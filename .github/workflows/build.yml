@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -51,6 +54,18 @@ jobs:
           cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
           ls -la out
           for f in out/*.apk; do [ -f "$f" ] && echo "$(basename "$f") $(stat -c %s "$f") bytes" >> "$GITHUB_STEP_SUMMARY"; done
+
+      - name: APK를 apk 브랜치에 올림 (내려받기 쉽게)
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          V=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts)
+          mkdir -p dist && cp out/*.apk "dist/feather-$V.apk"
+          cd dist
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "feather $V (${GITHUB_SHA::7})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
 
       - uses: actions/upload-artifact@v4
         if: always()
