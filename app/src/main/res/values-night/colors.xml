@@ -15,4 +15,8 @@
     <color name="danger">#FF5C69</color>
     <color name="ok">#2BC48A</color>
     <color name="warn">#FFAE33</color>
+    <color name="secret_bar">#2B2540</color>
+    <color name="secret_omni">#3D3558</color>
+    <color name="secret_text">#F2F4F6</color>
+    <color name="scrim">#66000000</color>
 </resources>

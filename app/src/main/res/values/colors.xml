@@ -17,4 +17,8 @@
     <color name="ok">#03B26C</color>
     <color name="warn">#FE9800</color>
     <color name="launcher_bg">#FFFFFF</color>
+    <color name="secret_bar">#2B2540</color>
+    <color name="secret_omni">#3D3558</color>
+    <color name="secret_text">#F2F4F6</color>
+    <color name="scrim">#66000000</color>
 </resources>

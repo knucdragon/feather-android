@@ -21,6 +21,8 @@ class InternalPages(private val assets: AssetManager, private val files: File) {
             path == "/bookmarks" -> html("ui/pages/bookmarks.html")
             path == "/history" -> html("ui/pages/history.html")
             path == "/settings" -> html("ui/android/settings.html")
+            path == "/reader" -> html("ui/android/reader.html", READER_HEADERS)
+            path == "/reading" -> html("ui/android/reading.html")
             path == "/common.css" -> asset("ui/common.css", "text/css")
             path == "/pages.css" -> asset("ui/pages/pages.css", "text/css")
             path == "/pages.js" -> asset("ui/pages/pages.js", "text/javascript")
@@ -35,7 +37,7 @@ class InternalPages(private val assets: AssetManager, private val files: File) {
         }
     }
 
-    private fun html(name: String): WebResourceResponse {
+    private fun html(name: String, headers: Map<String, String> = HTML_HEADERS): WebResourceResponse {
         val body = synchronized(htmlCache) {
             htmlCache.getOrPut(name) {
                 var s = assets.open(name).use { String(it.readBytes(), Charsets.UTF_8) }
@@ -51,7 +53,7 @@ class InternalPages(private val assets: AssetManager, private val files: File) {
                 s.toByteArray(Charsets.UTF_8)
             }
         }
-        return WebResourceResponse("text/html", "utf-8", 200, "OK", HTML_HEADERS, ByteArrayInputStream(body))
+        return WebResourceResponse("text/html", "utf-8", 200, "OK", headers, ByteArrayInputStream(body))
     }
 
     private fun asset(name: String, mime: String, cache: Boolean = false): WebResourceResponse = try {
@@ -82,6 +84,9 @@ class InternalPages(private val assets: AssetManager, private val files: File) {
             "Content-Security-Policy" to "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             "X-Content-Type-Options" to "nosniff",
         )
+        /** 읽기 모드: 글 속 그림은 https로 보여 주되 스크립트·틀은 여전히 막음 */
+        private val READER_HEADERS = HTML_HEADERS + ("Content-Security-Policy" to
+            "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'none'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 
         fun safeHost(h: String) = h.isNotEmpty() && h.length <= 253 && h.all { it.isLetterOrDigit() && it.code < 128 || it == '.' || it == '-' } &&
             !h.startsWith('.') && !h.contains("..")

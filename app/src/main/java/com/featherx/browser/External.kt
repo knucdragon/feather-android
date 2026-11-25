@@ -19,7 +19,15 @@ object External {
      * http·https 말고 다른 주소를 눌렀을 때 — 앱 열기 (결제·본인 인증·카카오톡 등 한국 사이트에 꼭 필요)
      * @return true면 처리함 (웹뷰에서 불러오지 않음), fallback은 앱이 없을 때 대신 열 주소를 돌려줌
      */
-    fun openScheme(a: Activity, url: String, fromUser: Boolean, fallback: (String) -> Unit): Boolean {
+    fun openScheme(a: Activity, url: String, fromUser: Boolean, ask: Boolean = false, fallback: (String) -> Unit): Boolean {
+        val prefs = (a as? MainActivity)?.prefs
+        // 사용자가 누르지 않았는데 다른 앱을 열려고 하면 먼저 물어봄 (설정)
+        if (ask && prefs?.askApp == true && !url.startsWith("market:", true) && isApp(url)) {
+            android.app.AlertDialog.Builder(a).setMessage("이 페이지가 다른 앱을 열려고 함 — 열까요?")
+                .setPositiveButton("열기") { _, _ -> openScheme(a, url, true, false, fallback) }
+                .setNegativeButton("취소", null).show()
+            return true
+        }
         val lower = url.lowercase()
         if (lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("about:") ||
             lower.startsWith("data:") || lower.startsWith("blob:") || lower.startsWith("javascript:")
@@ -52,7 +60,8 @@ object External {
             }
         }
         if (lower.startsWith("market:")) {
-            tryStart(a, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            // 앱 스토어로 몰래 넘기기 막기 — 사용자가 누른 것만
+            if (fromUser || prefs?.blockAppRedirect == false) tryStart(a, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             return true
         }
         // tel:, mailto:, sms:, kakaotalk:, ispmobile: 등 — 사용자가 누른 것만
@@ -63,6 +72,13 @@ object External {
             tryStart(a, i)
         }
         return true
+    }
+
+    /** 앱으로 넘기는 주소인지 (전화·메일 등 기본 기능은 빼고) */
+    private fun isApp(url: String): Boolean {
+        val l = url.lowercase()
+        return !(l.startsWith("http") || l.startsWith("about:") || l.startsWith("data:") || l.startsWith("blob:") || l.startsWith("javascript:") ||
+            l.startsWith("file:") || l.startsWith("content:") || l.startsWith("tel:") || l.startsWith("mailto:") || l.startsWith("sms:"))
     }
 
     private fun market(a: Activity, pkg: String) {

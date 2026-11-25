@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 깃털 브라우저 화면 — 위: 주소창, 가운데: 웹 페이지, 아래: 뒤로·앞으로·홈·탭·메뉴 -->
+<!-- 깃털 브라우저 화면 — 막대 하나(뒤로·주소창·버튼·탭·메뉴)만 두고 나머지는 모두 웹 페이지
+     막대는 아래(기본) 또는 위, 스크롤하면 숨김(아래일 때). 앞으로·홈·새로 고침은 메뉴와 주소창 안으로 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
@@ -7,52 +8,13 @@
     android:background="@color/bar"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/topbar"
+    <FrameLayout
+        android:id="@+id/slot_top"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp">
-
-        <ImageButton
-            android:id="@+id/btn_site"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="사이트 정보"
-            android:src="@drawable/ic_search" />
-
-        <EditText
-            android:id="@+id/url"
-            android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_weight="1"
-            android:background="@drawable/omni_bg"
-            android:hint="검색어 또는 주소 입력"
-            android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
-            android:importantForAutofill="no"
-            android:inputType="textUri"
-            android:maxLines="1"
-            android:paddingStart="16dp"
-            android:paddingEnd="12dp"
-            android:selectAllOnFocus="true"
-            android:singleLine="true"
-            android:textColor="@color/text"
-            android:textColorHint="@color/text3"
-            android:textSize="15sp" />
-
-        <ImageButton
-            android:id="@+id/btn_reload"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="새로 고침"
-            android:src="@drawable/ic_refresh" />
-    </LinearLayout>
+        android:layout_height="wrap_content" />
 
     <FrameLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -67,7 +29,7 @@
             android:id="@+id/progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="3dp"
+            android:layout_height="2dp"
             android:layout_gravity="top"
             android:indeterminate="false"
             android:max="100"
@@ -75,11 +37,56 @@
             android:progressTint="@color/accent"
             android:visibility="gone" />
 
+        <!-- 당겨서 새로 고침 표시 -->
+        <ProgressBar
+            android:id="@+id/pull"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/round_btn"
+            android:elevation="4dp"
+            android:indeterminateTint="@color/accent"
+            android:padding="6dp"
+            android:visibility="gone" />
+
+        <!-- 맨 위·맨 아래로 -->
+        <LinearLayout
+            android:id="@+id/scroll_btns"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btn_top"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:alpha="0.85"
+                android:background="@drawable/round_btn"
+                android:contentDescription="맨 위로"
+                android:elevation="3dp"
+                android:src="@drawable/ic_up" />
+
+            <ImageButton
+                android:id="@+id/btn_bottom"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:alpha="0.85"
+                android:background="@drawable/round_btn"
+                android:contentDescription="맨 아래로"
+                android:elevation="3dp"
+                android:src="@drawable/ic_down" />
+        </LinearLayout>
+
         <!-- 페이지에서 찾기 -->
         <LinearLayout
             android:id="@+id/find_bar"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="48dp"
             android:layout_gravity="top"
             android:background="@color/bar"
             android:elevation="4dp"
@@ -225,74 +232,17 @@
                     android:paddingBottom="16dp" />
             </ScrollView>
         </LinearLayout>
+
+        <!-- 메뉴·잠금 등 겹쳐 띄우는 판 (코드에서 채움) -->
+        <FrameLayout
+            android:id="@+id/overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 
-    <View
+    <FrameLayout
+        android:id="@+id/slot_bottom"
         android:layout_width="match_parent"
-        android:layout_height="1px"
-        android:background="@color/line" />
-
-    <LinearLayout
-        android:id="@+id/bottombar"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageButton
-            android:id="@+id/btn_back"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="뒤로"
-            android:src="@drawable/ic_back" />
-
-        <ImageButton
-            android:id="@+id/btn_forward"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="앞으로"
-            android:src="@drawable/ic_forward" />
-
-        <ImageButton
-            android:id="@+id/btn_home"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="첫 화면"
-            android:src="@drawable/ic_home" />
-
-        <FrameLayout
-            android:id="@+id/btn_tabs"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="탭 목록">
-
-            <TextView
-                android:id="@+id/tab_count"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:background="@drawable/tab_box"
-                android:gravity="center"
-                android:text="1"
-                android:textColor="@color/icon"
-                android:textSize="12sp" />
-        </FrameLayout>
-
-        <ImageButton
-            android:id="@+id/btn_menu"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="메뉴"
-            android:src="@drawable/ic_more" />
-    </LinearLayout>
+        android:layout_height="wrap_content" />
 </LinearLayout>

@@ -1,0 +1,3106 @@
+! Title: uBlock filters
+! Last modified: %timestamp%
+! Expires: 5 days
+! Description: Filters optimized for uBlock, to be used along EasyList
+! Homepage: https://github.com/uBlockOrigin/uAssets
+! License: https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE
+!
+! GitHub issues: https://github.com/uBlockOrigin/uAssets/issues
+! GitHub pull requests: https://github.com/uBlockOrigin/uAssets/pulls
+
+! https://github.com/uBlockOrigin/uAssets/issues/1408
+*_ad_$media,domain=youtube.com,3p
+! https://github.com/easylist/easylist/issues/5112
+! @@||youtube.com/get_video_info?*timedtext_editor$xhr,1p
+! https://redd.it/ggcmkp https://redd.it/gx03e0
+! https://github.com/uBlockOrigin/uAssets/pull/18106/
+! https://www.reddit.com/r/uBlockOrigin/comments/1atwzem/comment/l06ayn9/
+tv.youtube.com##+js(trusted-replace-xhr-response, '"adPlacements"', '"no_ads"', /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+!#if !cap_html_filtering
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?([A-Z]"\}|"\}{2\,4})\}\]\,/, , /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms, $1, /\/player(?:\?.+)?$/)
+www.youtube.com##+js(trusted-rpfr, '"adPlacements"', '"no_ads"', player?)
+www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', player?)
+!#else
+||www.youtube.com/playlist?list=$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/playlist?list=$xhr,1p,replace=/"adSlots"/"no_ads"/
+||www.youtube.com/watch?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/watch?$xhr,1p,replace=/"adSlots"/"no_ads"/
+||www.youtube.com/youtubei/v1/player?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/youtubei/v1/player?$xhr,1p,replace=/"adSlots"/"no_ads"/
+!#endif
+! https://www.reddit.com/r/uBlockOrigin/comments/154vtwy/getting_ads_on_youtube/jsu299l/
+! https://github.com/uBlockOrigin/uBlock-issues/issues/3083#issuecomment-1899349892
+! https://github.com/uBlockOrigin/uBlock-discussions/discussions/831#discussioncomment-8271839
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.playerAds, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adSlots, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, playerResponse.adPlacements, undefined)
+! https://github.com/uBlockOrigin/uAssets/issues/7636#issuecomment-1674303331
+m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots important)
+! https://github.com/uBlockOrigin/uAssets/issues/15632
+youtube.com##.ytlr-horizontal-list-renderer__items > .yt-virtual-list__container > .yt-virtual-list__item--visible.yt-virtual-list__item--selected.yt-virtual-list__item:has-text(Ad)
+! https://www.reddit.com/r/uBlockOrigin/comments/163cy47/youtube_antiadblock_and_ads_weekly_thread_august/jyemgzo/
+||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=$xhr,domain=youtube.com
+! Shorts Ad
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune-fetch-response, reelWatchSequenceResponse.entries.[-].command.reelWatchEndpoint.adClientParams.isAd entries.[-].command.reelWatchEndpoint.adClientParams.isAd, , propsToMatch, url:/reel_watch_sequence?)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, entries.[-].command.reelWatchEndpoint.adClientParams.isAd)
+! Sponsored
+m.youtube.com##+js(json-edit-fetch-response, ..itemSectionRenderer.contents.*[?.adSlotRenderer], propsToMatch, /get_watch)
+!
+||youtube.com/youtubei/v1/get_watch?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||youtube.com/youtubei/v1/get_watch?$xhr,1p,replace=/"adSlots"/"no_ads"/
+
+! https://github.com/NanoMeow/QuickReports/issues/2493
+newser.com##+js(aeld, load, Object)
+funnyand.com##.ad-unit-desktop
+beforeitsnews.com##[src*="/banner"]
+truthlion.com##.ad-banner-revcontent
+westword.com##.AirBillboardInlineContentresponsive
+
+! https://adblockplus.org/forum/viewtopic.php?f=2&t=43192
+! Users should not have to punch holes in their blockers if it can be avoided.
+*/fuckadblock-$script,redirect=fuckadblock.js-3.2.0:5
+*/fuckadblock.$script,redirect=fuckadblock.js-3.2.0:5
+! https://github.com/gorhill/uBlock/issues/1271
+! https://forums.lanik.us/viewtopic.php?f=62&t=40409
+*/blockadblock.$script,redirect=fuckadblock.js-3.2.0:5
+*/blockadblock-$script,redirect=fuckadblock.js-3.2.0:5
+
+! https://github.com/uBlockOrigin/uAssets/issues/1551
+! https://github.com/uBlockOrigin/uAssets/issues/1554
+*/wp-adblock-$script,redirect=fuckadblock.js-3.2.0:5
+
+! https://github.com/gorhill/uBlock/issues/949
+! https://github.com/uBlockOrigin/uAssets/issues/6541#issuecomment-1012435405
+tvspielfilm.de##.promo-box
+tvspielfilm.de##table.info-table tr:has(td[colspan] .promo-box-any-banner):remove()
+tvtoday.de##+js(nosiif, fireEvent, 500)
+@@||tvtoday.de^$ghide
+! https://forums.lanik.us/viewtopic.php?p=129561#p129561
+@@||a.bf-ad.net/makabo/ads_fol_init.js$script,domain=chip.de
+! https://github.com/uBlockOrigin/uAssets/issues/6587
+chip.de##.DownloadPageWidget-Cta:has(a[data-qa-download-page-manual-install-link]) > .RUC-DownloadButton-Wrap
+! https://github.com/uBlockOrigin/uAssets/issues/7589
+chip.de##+js(json-prune, enabled, force_disabled)
+
+##[href*="/afu.php"]
+
+! https://github.com/gorhill/uBlock/issues/1428
+onrpg.com##a[href*="mmo-it.com/"]
+onrpg.com##[href^="http://server.cpmstar.com/click.aspx"]
+onrpg.com###onrpg-hotbox-widget
+
+! https://github.com/uBlockOrigin/uAssets/issues/5156
+||adnxs.com/*/sport1.js$script,redirect=noopjs,domain=sport1.de
+||acdn.adnxs.com/as/1h/pages/sport1_mediathek.js$script,redirect=noopjs,domain=sport1.de
+||asadcdn.com/adlib/*$script,redirect=noopjs,domain=sport1.de
+@@||tag.aticdn.net^$script,domain=sport1.de
+@@||asadcdn.com/adlib/pages/sport1.js$script,domain=sport1.de
+sport1.de##+js(aeld, load, hard_block)
+sport1.de##.s1-ad
+sport1.de##strong:has-text(/anzeige/i)
+
+! https://adblockplus.org/forum/viewtopic.php?f=10&t=44887
+vaughn.live##+js(nosiif, header_menu_abvs, 10000)
+vaughn.live##.vs_v9_stream_content_abvs
+vaughn.live##.vs_v9_header_menu_abvs
+vaughn.live##div[id$="-ad"][id^="vs_v9_"]
+
+! Computers seizing thanks to these moronic scripts leading to system-wide out
+! of memory condition
+! https://github.com/gorhill/uBlock/issues/1449
+||twnmm.com/js/*/adobe_audience_manager$script,redirect=noopjs
+! https://forums.informaction.com/viewtopic.php?f=10&t=21675
+! https://github.com/uBlockOrigin/uAssets/issues/6221
+||twnmm.com/js/*/dfpad/*$script,redirect=noopjs
+
+! https://github.com/uBlockOrigin/uAssets/issues/362
+! https://github.com/uBlockOrigin/uAssets/issues/15820
+allmusic.com##+js(no-fetch-if, adsbygoogle)
+allmusic.com##.advertising
+
+! https://github.com/NanoMeow/QuickReports/issues/144
+redtube.*###paid_tabs_list
+! https://github.com/uBlockOrigin/uAssets/issues/7164
+pornhub.*##div[id^="customSkin"]
+pornhub.*##div.container:style(margin-top: 0px !important)
+pornhub.*##.adsRemoveButtonWrapper
+! https://github.com/uBlockOrigin/uAssets/issues/356
+! https://forums.lanik.us/viewtopic.php?p=120148#p120148
+youjizz.com##+js(noeval)
+youjizz.com###desktopFooterPr
+youjizz.com##.top_pr
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=31285&start=30
+||indiatimes.com/detector$script
+||static.clmbtech.com^$script,important,domain=indiatimes.com
+||chartbeat.com/js/chartbeat.js$script,important,domain=indiatimes.com
+||tags.crwdcntrl.net^$script,important,domain=indiatimes.com
+! https://github.com/uBlockOrigin/uAssets/issues/149
+economictimes.indiatimes.com##.active > ul > li:has-text(Ad:)
+indiatimes.com##[onclick] .btxt:has-text(/Ad/):xpath(../../..)
+indiatimes.com#@#a[onclick*="/click.htm?"]
+indiatimes.com##[onclick] p:has-text(/Ad/):xpath(../../..)
+indiatimes.com,samayam.com##[onclick] p:matches-css-before(content:/Ad /):xpath(../..):not(p:has-text(/MAHA/i)):not(p:has-text(/Times/i))
+samayam.com##:xpath(//span[(text()='Ad')]/../../..)
+m.economictimes.com##H2:has-text(/Promoted/) + DIV
+m.economictimes.com##h2:has-text(/Promoted/)
+||m.economictimes.com/mpetat/commons/images/rbc-red.png$image
+economictimes.indiatimes.com##div h2:has(span:matches-css-before(content: /Sponsored/))
+economictimes.indiatimes.com##div h2:has(span:matches-css-before(content: /Sponsored/)) + div
+indiatimes.com##h2:has-text(/Promoted/) + div
+indiatimes.com##h2:has-text(/Promoted/)
+indiatimes.com##.wzrk-overlay
+||media.indiatimes.in/idthat/commons/images/rbc-gray.png$image
+indiatimes.com##[onclick] h5:has-text(/Ad/):xpath(../../..)
+m.timesofindia.com##.brand_ctn:has-text(/Ad:/):xpath(../..)
+m.timesofindia.com##span:has-text(/Ad:/):xpath(../..)
+m.timesofindia.com##p:has-text(/Ad:/):xpath(../../..)
+indiatimes.com##p:matches-css(background-image: /colombia-icon/):xpath(../..)
+indiatimes.com##div:matches-css(background-image: /colombia_/):xpath(../..)
+m.timesofindia.com##.asAffiliate
+seithy.com##.slick-track
+indiatimes.com##.PPD_ADS_JS
+timesofindia.indiatimes.com##+js(set, nsShowMaxCount, 0)
+||assets.toiimg.com/affiliates/sdk/v2.js$script,domain=indiatimes.com|timesofindia.com
+||assets.toiimg.com/affiliates/sdk/v1.js$script,domain=indiatimes.com|timesofindia.com
+timesofindia.indiatimes.com##.nonAppView > .mPws3
+timesofindia.indiatimes.com##div[class*="personaliseWidgetLoader"]
+! https://github.com/uBlockOrigin/uAssets/issues/22603
+timesofindia.indiatimes.com##.sidebar_ad_fix .imageBanner
+! antiadb
+timesofindia.indiatimes.com##+js(no-fetch-if, toiads)
+
+! punemirror .com banner ads
+||punemirror.com/api/v1$xhr,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/4056
+||malayalam.samayam.com/*/amazon_widget.cms?type=amazondeal$frame
+! interstitial page
+economictimes.indiatimes.com##+js(set, objVc.interstitial_web,'')
+! https://github.com/uBlockOrigin/uAssets/issues/19766
+economictimes.indiatimes.com##+js(nosiif, adb)
+
+! https://github.com/uBlockOrigin/uAssets/issues/168#issuecomment-726134068
+maharashtratimes.com##.ad1
+maharashtratimes.com##.colombia
+*/pwafeeds/amazon_$frame
+||economictimes.com/amazonsale_widget.cms$xhr
+economictimes.com##.amazon.ttpwidget
+marathi.indiatimes.com##[href^="https://marathi.indiatimes.com/amazon-best-deals"]
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=indiatimes.com|iamgujarat.com|vijaykarnataka.com|tamil.samayam.com|telugu.samayam.com|malayalam.samayam.com,redirect=google-ima.js
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=m.economictimes.com
+||dealspakki.com^$frame,domain=eisamay.com|iamgujarat.com|indiatimes.com|maharashtratimes.com|samayam.com|vijaykarnataka.com
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=maharashtratimes.com,important
+! ads placeholders
+eisamay.com,iamgujarat.com,indiatimes.com,maharashtratimes.com,samayam.com,vijaykarnataka.com##.wdt-taboola
+eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##.pwa-deals.wdt_amz
+eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##div[class="news-card col4"]
+eisamay.com,iamgujarat.com,indiatimes.com,samayam.com,vijaykarnataka.com##.advertorialwrapper
+eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##.atf-wrapper
+eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##.top-atf-enabled-wrapper
+health.economictimes.indiatimes.com##.layer-overlay
+health.economictimes.indiatimes.com##.article-detail-ad-slot
+economictimes.com,eisamay.com,iamgujarat.com,indiatimes.com,maharashtratimes.com,samayam.com,vijaykarnataka.com##.fbnad
+economictimes.com,eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##.ad1
+economictimes.com,eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##div > .ad-wrapper-625
+economictimes.com,eisamay.com,indiatimes.com,samayam.com,vijaykarnataka.com##.ads-between-story.story-content
+indiatimes.com,maharashtratimes.com,samayam.com,vijaykarnataka.com##[href^="https://apnabazaar.indiatimes.com/"]
+eisamay.com###holderContainer
+! https://github.com/AdguardTeam/AdguardFilters/issues/180466
+educationtimes.com##div[class]:has(> div[class] > div[id^="div-gpt-ad"])
+
+! https://github.com/uBlockOrigin/uAssets/issues/88
+! https://github.com/uBlockOrigin/uAssets/issues/211
+! https://github.com/uBlockOrigin/uAssets/issues/223
+! https://github.com/uBlockOrigin/uAssets/issues/622
+! https://github.com/uBlockOrigin/uAssets/issues/753
+! https://github.com/uBlockOrigin/uAssets/issues/1404
+||svonm.com/hd-main.js$script,redirect=hd-main.js,domain=kicker.de|myspass.de|spielaffe.de|tele5.de
+
+! https://github.com/uBlockOrigin/uAssets/issues/70
+! https://github.com/uBlockOrigin/uAssets/issues/16999
+aranzulla.it##+js(aopr, navigator.userAgent)
+*$script,domain=aranzulla.it,redirect-rule=noopjs
+aranzulla.it##.banner:remove()
+aranzulla.it##[id^="ad"]:remove()
+
+! https://github.com/uBlockOrigin/uAssets/issues/66
+||paywall.folha.uol.com.br/wall.jsonp?callback=paywall.inicio$domain=blogfolha.uol.com.br|educacao.uol.com.br|folha.uol.com.br
+! https://github.com/uBlockOrigin/uAssets/issues/124
+||jsuol.com.br/*/detectadblock/$script,important,domain=uol.com.br
+! https://github.com/uBlockOrigin/uAssets/issues/765
+www.uol##.content-lightbox
+www.uol##.overlay-lightbox
+uol.com.br##.bg-banner
+uol.com.br##[id^="banner-300x250"]:remove()
+
+! https://github.com/gorhill/uBlock/issues/1879
+||popads.net/pop.js$script,redirect=popads.net.js
+
+! https://github.com/reek/anti-adblock-killer/issues/1698
+! https://github.com/uBlockOrigin/uAssets/issues/102
+businesstoday.in###zedoads1:style(height: 1px !important)
+businesstoday.in###zedoads2:style(height: 1px !important)
+businesstoday.in###zedotopnavads:style(height: 1px !important)
+businesstoday.in###zedotopnavads1:style(height: 1px !important)
+businesstoday.in###adbocker_alt
+! https://github.com/uBlockOrigin/uAssets/issues/102#issuecomment-241239514
+businesstoday.in##.adblocker-container
+businesstoday.in###story-maincontent:style(display: block !important)
+
+! https://adblockplus.org/forum/viewtopic.php?f=10&t=46010
+! https://github.com/uBlockOrigin/uAssets/issues/102
+indiatoday.in##.ad_bn.row
+indiatoday.in,intoday.in###adbocker_alt
+indiatoday.in,intoday.in###zedoads1:style(height: 1px !important)
+indiatoday.in,intoday.in###zedoads2:style(height: 1px !important)
+indiatoday.in,intoday.in##.adblockcontainer:style(display: block !important)
+! https://github.com/uBlockOrigin/uAssets/issues/102#issuecomment-239625264
+||zedo.com^$script,important,domain=indiatoday.in|intoday.in
+||googlesyndication.com^$script,important,domain=indiatoday.in|intoday.in
+
+! https://github.com/uBlockOrigin/uAssets/issues/98
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###stream_pagelet div[id^="hyperfeed_story_id_"]:has(a.uiStreamSponsoredLink)
+! "People You May Know": EasyList tries to block these, might as well block them fully
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###stream_pagelet div[id^="hyperfeed_story_id_"]:has(h6:has-text(People You May Know))
+touch.facebook.com,mtouch.facebook.com,x.facebook.com,iphone.facebook.com,m.beta.facebook.com,touch.beta.facebook.com,mtouch.beta.facebook.com,x.beta.facebook.com,iphone.beta.facebook.com,m.facebook.com,b-m.facebook.com,mobile.facebook.com,touch.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,mtouch.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,x.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,iphone.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,touch.beta.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,m.facebook.com,m.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,b-m.facebook.com,b-m.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion,mobile.facebook.com,mobile.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##article:has(footer > div > div > a[href^="/friends/center/?fb_ref="])
+! https://www.reddit.com/r/uBlockOrigin/comments/58o3k6/facebook_ads_solution/
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.ego_section:has(a.adsCategoryTitleLink)
+! https://github.com/uBlockOrigin/uAssets/issues/507
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###stream_pagelet [id^="hyperfeed_story_id_"]:has(span._4dcu)
+! https://github.com/uBlockOrigin/uAssets/issues/722
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.ego_column:has(a[href^="/campaign/landing"])
+! https://forums.lanik.us/viewtopic.php?p=128997#p128997
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.ego_section:has(a[href^="/ad_campaign"])
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.userContentWrapper:has(a[href*="/ads/"]):not(:has(a[href*="/ads/preferences"]))
+! https://github.com/uBlockOrigin/uAssets/issues/3367
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion#@#div[id^="hyperfeed_story_id_"]:has(a[href*="utm_campaign"])
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.userContentWrapper>div div>span>span:has-text(/^Suggested Post$/)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[id^="hyperfeed_story_id_"]:has(div > span:has(abbr .timestampContent):matches-css(display: none))
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##.ego_section:has(a[href*="campaign_id"])
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[id^=hyperfeed_story_id_]:has(span[data-ft="{\"tn\":\"j\"}"])
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion#?#.pagelet-group .pagelet:has(a:has-text(/Sponsored|Create ad|Crear un anuncio|Publicidad/))
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-1367973454
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[role="complementary"] div:not([class]):not([id]) > span:not([class]):not([id]):not([aria-labelledby])
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[role="region"] + div[role="main"] div[role="article"] div[style="border-radius: max(0px, min(8px, ((100vw - 4px) - 100%) * 9999)) / 8px;"] > div[class]:not([class*=" "])
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-1416733062
+! !#if env_chromium
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="en"] div[aria-posinset] svg[style$="width: 56.8906px;"] use:upward(div[aria-posinset])
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="pl"] div[aria-posinset] svg[style$="width: 78.5465px;"] use:upward(div[aria-posinset])
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="vi"] div[aria-posinset] svg[style$="width: 65.0684px;"] use:upward(div[aria-posinset])
+! !#endif
+! !#if env_firefox
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="en"] div[aria-posinset] svg[style$="width: 59px;"] use:upward(div[aria-posinset])
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="pl"] div[aria-posinset] svg[style$="width: 80.8px;"] use:upward(div[aria-posinset])
+! facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##html[lang="vi"] div[aria-posinset] svg[style$="width: 65px;"] use:upward(div[aria-posinset])
+! !#endif
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[aria-posinset]:has(a[aria-label="広告"]):style(height: 0 !important; overflow: hidden !important;)
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2094725581
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##:matches-path(/^\/(\?[a-z]+=\w+)?$/) div[aria-posinset] :is(h3, h4) span > a[href]:not([href^="/groups/"]):not([href*="section_header_type"]):matches-attr(href="/__cft__\[0\]=[-\w]{290,}/"):upward(div[aria-posinset]):style(height: 0 !important; overflow: hidden !important;)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[aria-describedby]:not([aria-posinset]) :is(h3, h4) span > a[href]:not([href^="/groups/"]):not([href*="section_header_type"]):matches-attr(href="/__cft__\[0\]=[-\w]{290,}/"):upward(div[aria-describedby]):style(height: 0 !important; overflow: hidden !important;)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###watch_feed div:not([class]) > div:not([class]) div[class] span[class] > a span[aria-labelledby]:has(> span[style="display: flex;"] > span[class]:has-text(/^S$/)):has(> span[style="display: flex;"] > span[class]:has-text(/^p$/)):has(> span[style="display: flex;"] > span[class]:has-text(/^d$/)):upward(div:not([class]) > div:not([class])):style(height: 0 !important; overflow: hidden !important;)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###watch_feed div:not([class]) > div:not([class]) div[class] span[class] > a[aria-label="広告"]:upward(div:not([class]) > div:not([class])):style(height: 0 !important; overflow: hidden !important;)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###watch_feed div:not([class]) > div:not([class]) div[class] [class] > a[href*="utm_source=facebook"] span[class] > span[class][style*="-webkit-line-clamp"]:has-text(広告):upward(div:not([class]) > div:not([class])):style(height: 0 !important; overflow: hidden !important;)
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2094875891
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##:matches-path(/search/) div[role="article"] span > a[href]:not([href^="/groups/"]):not([href*="section_header_type"]):matches-attr(href="/__cft__\[0\]=[-\w]{265,}/"):upward([role="article"]):style(height: 0 !important; overflow: hidden !important;)
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[aria-posinset] > div[data-virtualized]:has(div[style^="border-radius:"] a[href^="?__cft__"]:matches-attr(href="/__cft__\[0\]=[-\w]{290,}/"))
+facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion###right_rail_container div[data-visualcompletion]:has(div[data-visualcompletion] a[target="rhcad2"])
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-1993620105
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-1999029976
+! https://www.reddit.com/r/uBlockOrigin/comments/1bjfs9x/facebook_loading_slow/kvraphx/
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2048528598
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2054573634
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2232038379
+!#if env_chromium
+! web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.node, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.node.sponsored_data.ad_id)
+!#else
+! web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.[-].__bbox.result.data.node.sponsored_data.ad_id)
+!#endif
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-2095001151
+web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.serpResponse.results.edges.[-].relay_rendering_strategy.view_model.story.sponsored_data.ad_id)
+! https://www.facebook.com/marketplace/
+! https://www.facebook.com/watch/
+!#if cap_html_filtering
+||static.xx.fbcdn.net/rsrc.php/v*.js$script,replace=/return [a-zA-Z]\(JSON\.parse\([a-z]\(?\)?\)\)/return false/
+||static.xx.fbcdn.net/rsrc.php/v*.js$script,replace=/var n=s\(t\.call\(JSON\.parse\)\),/return false;var n=s(t.call(JSON.parse)),/
+||static.xx.fbcdn.net/rsrc.php/v*.js$script,replace=/=document\.body\|\|document\.documentElement;/=document.body||document.documentElement;return false;/
+web.facebook.com,www.facebook.com##+js(json-edit, ..node[?.*.__typename=="SponsoredData"], matches, '/^.{1000,}/')
+!#else
+web.facebook.com,www.facebook.com##+js(trusted-replace-xhr-response, /\{"node":\{"role":"SEARCH_ADS"[^\n]+?cursor":[^}]+\}/g, {}, /api/graphql)
+web.facebook.com,www.facebook.com##+js(trusted-replace-xhr-response, /\{"node":\{"__typename":"MarketplaceFeedAdStory"[^\n]+?"cursor":(?:null|"\{[^\n]+?\}"|[^\n]+?MarketplaceSearchFeedStoriesEdge")\}/g, {}, /api/graphql)
+web.facebook.com,www.facebook.com##+js(trusted-replace-xhr-response, /\{"node":\{"__typename":"VideoHomeFeedUnitSectionComponent"[^\n]+?"sponsored_data":\{"ad_id"[^\n]+?"cursor":null\}/, {}, /api/graphql)
+web.facebook.com,www.facebook.com##+js(rpnt, script, '/"[a-z0-9]{8}":true,/g', , condition, compat_iframe_token)
+!#endif
+web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.node, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.node.story.sponsored_data.ad_id)
+! https://www.facebook.com/marketplace/category/home/
+web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.marketplace_search.feed_units.edges.[-].node.story.sponsored_data.ad_id)
+! https://www.facebook.com/marketplace/category/vehicles
+web.facebook.com,www.facebook.com##+js(json-prune, require.0.3.0.__bbox.require.[].3.1.__bbox.result.data.viewer.marketplace_feed_stories.edges.[-].node.story.sponsored_data.ad_id)
+web.facebook.com,www.facebook.com###seo_pivots ~ div > div[style^="max-width"] > div[class] > div[style^="max-width"]:has(a[href^="/ads/about/?"])
+! https://www.reddit.com/r/uBlockOrigin/comments/1e4e9c1/fb_video_ads_is_getting_way_out_of_hand/ldel4vi/
+web.facebook.com,www.facebook.com##+js(json-prune-xhr-response, data.viewer.instream_video_ads data.scrubber, , propsToMatch, /api/graphql)
+! https://github.com/uBlockOrigin/uAssets/issues/3367#issuecomment-3064485056
+web.facebook.com,www.facebook.com##+js(json-edit, ..node[?.__typename=="MarketplaceFeedAdStory"], matches, '/^.{1000,}/')
+web.facebook.com,www.facebook.com##+js(jsonl-edit-xhr-response, ..node[?.__typename=="MarketplaceFeedAdStory"], propsToMatch, /graphql)
+web.facebook.com,www.facebook.com##:matches-path(/marketplace) div[role="main"] div[style^="--x-maxInlineSize:"] a[attributionsrc^="/privacy_sandbox/comet/register/source/?xt="]
+web.facebook.com,www.facebook.com##:matches-path(/marketplace/item) a[attributionsrc^="/privacy_sandbox/"]:is([aria-label$=" anunciante"][aria-label*=" d"],[aria-label="Lien de l’annonceur"],[aria-label$="autan pengiklan"],[aria-label="Adverteerderskakel"],[aria-label="Link sa nag-advertise"],[aria-label="Link oglašivača"],[aria-label="Odkaz od inzerenta"],[aria-label="Link fra annoncør"],[aria-label="Werbelink"],[aria-label="Link ng advertiser"],[aria-label="Link dell'inserzionista"],[aria-label="Veza oglašivača"],[aria-label="Manisautilirijimut kasurvik"],[aria-label="Kiunganishi cha mtangazaji"],[aria-label="Lyen konpayi ki fè piblisite a"],[aria-label="Reklāmdevēja saite"],[aria-label="Reklamuotojo nuoroda"],[aria-label="Hirdető hivatkozása"],[aria-label="Link tar-reklamatur"],[aria-label="Adverteerderslink"],[aria-label="Annonsørlenke"],[aria-label="Link reklamodawcy"],[aria-label="Link promotor"],[aria-label="Lidhja e reklamuesit"],[aria-label="Odkaz na inzerenta"],[aria-label="Povezava oglaševalca"],[aria-label="Mainostajan linkki"],[aria-label="Annonsörlänk"],[aria-label="Liên kết của nhà quảng cáo"],[aria-label="Reklamveren bağlantısı"],[aria-label="Σύνδεσμος διαφημιζόμενου"],[aria-label="Връзка на рекламодател"],[aria-label="Линк на огласувач на реклами"],[aria-label="Сурталчлагчийн холбоос"],[aria-label="Ссылка рекламодателя"],[aria-label="Веза оглашивача"],[aria-label="Посилання рекламодавця"],[aria-label="რეკლამის განმთავსებლის ბმული"],[aria-label="קישור של מפרסם"],[aria-label="ایڈورٹائزر کا لنک"],[aria-label="رابط المعلن"],[aria-label="जाहिरातदार लिंक"],[aria-label="विज्ञापनदाता द्वारा लिंक"],[aria-label="বিজ্ঞাপনদাতা লিংক"],[aria-label="বিজ্ঞাপনদাতার লিঙ্ক"],[aria-label="જાહેરાતકર્તા લિંક"],[aria-label="అడ్వర్టయిజర్ లింక్"],[aria-label="പരസ്യദാതാവിന്റെ ലിങ്ക്"],[aria-label="වෙළඳ ප්‍රචාරක සබැඳිය"],[aria-label="ลิงก์ผู้ลงโฆษณา"],[aria-label="광고주 링크"],[aria-label^="廣告"][aria-label$="連結"],[aria-label="广告主提供的链接"],[aria-label="広告主によるリンク"])
+
+!facebook.com,facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion##div[role="feed"] > div[class]:has([data-ad-preview])
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=31322&start=30
+ndtv.com###ndtv-myModal
+ndtv.com##body:style(overflow: auto !important)
+
+! https://github.com/uBlockOrigin/uAssets/issues/108
+wetteronline.*##+js(aopr, __eiPb)
+wetteronline.*##^script:has-text(runCount)
+wetteronline.*###topcontainer
+wetteronline.de###woRect
+wetteronline.de###woCsiAdContent
+
+! https://github.com/uBlockOrigin/uAssets/issues/104
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=m.timesofindia.com,redirect=google-ima.js
+! https://github.com/uBlockOrigin/uAssets/issues/176
+! https://github.com/NanoAdblocker/NanoFilters/issues/57
+@@||m.photos.timesofindia.com^$ghide
+||static.toiimg.com/ad-banner*/photo/*$image,redirect=2x2.png,domain=m.timesofindia.com
+m.timesofindia.com##.adsinview
+timesofindia.com##+js(aopr, detector)
+timesofindia.indiatimes.com##+js(aeld, , adb)
+m.timesofindia.com,timesofindia.indiatimes.com##+js(nostif, adb)
+! https://github.com/NanoMeow/QuickReports/issues/1905
+||indiatimes.com^$image,redirect-rule=1x1.gif
+
+! https://github.com/uBlockOrigin/uAssets/issues/104
+m.aajtak.in##body > #adbocker_alt.adblocker-page
+m.aajtak.in##body > .secArticleTitle:style(display: block !important)
+m.aajtak.in##body > .pubTime:style(display: block !important)
+m.aajtak.in##body > .secArticleImage:style(display: block !important)
+m.aajtak.in##body > .storyBody:style(display: block !important)
+/amazon_products_prod.js$script,domain=aajtak.in
+
+! https://news.ycombinator.com/item?id=12677179
+||x.shopsavvy.com^$3p
+
+! https://github.com/uBlockOrigin/uAssets/issues/161
+||uim.tifbs.net/js/*.js$script,redirect=noopjs,domain=gmx.*|web.de
+! https://github.com/uBlockOrigin/uAssets/issues/6834
+web.de##.main [data-ac]:empty
+gmx.*##.main [data-ac]:empty
+! https://github.com/uBlockOrigin/uAssets/issues/9083
+web.de##.iba-acceptable:has-text(/Anzeige|Info/)
+! https://github.com/uBlockOrigin/uAssets/issues/15422
+||js.ui-portal.de/uim/abd/live/abd.min.js
+*$image,redirect-rule=1x1.gif,domain=web.de
+@@*$ghide,domain=web.de|gmx.*
+web.de#@#.ad
+web.de##.ad:style(position:absolute !important; left:-10000px !important; display:block !important; pointer-events: none !important;)
+! https://github.com/uBlockOrigin/uAssets/issues/22834
+||web.de/*/nonfriendlyiframe.html$frame,1p
+web.de##+js(rmnt, script, '"Anzeige"')
+web.de##div[data-service-slot-initialized]
+
+! https://github.com/uBlockOrigin/uAssets/issues/8047
+! https://github.com/uBlockOrigin/uAssets/issues/5532
+! https://github.com/uBlockOrigin/uAssets/issues/5575
+! https://github.com/uBlockOrigin/uBlock-issues/issues/630
+! https://github.com/uBlockOrigin/uAssets/issues/6002
+golem.de##+js(acs, showAds)
+golem.de##+js(nostif, adBlockerDetected)
+golem.de##+js(nostif, show)
+||video.golem.de/*/scripts/radiant/homad$xhr,redirect=nooptext,domain=golem.de
+golem.de##[href^="https://ads.golem.de/"]
+golem.de##.sp-article:has(span:matches-css-before(content:/Anzeige/i))
+golem.de##.list-articles>li:has(.icon-addy:matches-css-before(content: "Anzeige"))
+golem.de##[data-article-id]:has([class]:matches-css-before(content:/ANZEIGE/))
+
+! https://github.com/uBlockOrigin/uAssets/issues/7753
+@@||bild.de^$ghide
+bild.de#@##fullBanner
+bild.de#@##powerplace
+bild.de#@##subchannelBanner1_1
+bild.de#@##subchannelBanner2_2
+bild.de#@#.cbErotikContentbar15
+bild.de#@#.contentbar
+bild.de#@#.eyecatcher
+bild.de#@#.footerbar
+bild.de#@#.jetzt_aufnehmen
+bild.de#@#.servicelinks
+bild.de#@#.tea-rectangle
+bild.de#@#.txe
+bild.de#@#.yield
+bild.de#@#.rectangle
+bild.de#@#.fullbanner
+bild.de#@#.ads
+bild.de##div:matches-css-before(content:/Anzeige/i)
+bild.de##.ad-wrapper
+bild.de##aside[data-type="ad"]
+! https://github.com/uBlockOrigin/uAssets/issues/8257
+! https://www.reddit.com/r/uBlockOrigin/comments/jxrzda/
+||tagger.opecloud.com^$xhr,redirect=noop.txt,domain=bild.de
+bild.de##+js(aopr, SmartAdServerASMI)
+! https://www.reddit.com/r/uBlockOrigin/comments/1gldn2v/bildde_adblockwall/
+!#if cap_html_filtering
+||bild.de^$doc,replace=/"adBlockWallEnabled":true/"adBlockWallEnabled":false/
+!#else
+bild.de##+js(rpnt, script, "adBlockWallEnabled":true, "adBlockWallEnabled":false)
+!#endif
+!#if !ext_ubol
+bild.de##+js(json-prune, CLIENT_STORE_INITIAL_STATE.pageAggregation.advertisement.adBlockWallEnabled)
+bild.de##+js(json-prune, CLIENT_STORE_INITIAL_STATE.pageAggregation.advertisement.adsOn)
+!#else
+bild.de##+js(trusted-replace-argument, JSON.parse, 0, repl:/"adBlockWallEnabled":true/"adBlockWallEnabled":false/, condition, adBlockWallEnabled)
+!#endif
+sport.bild.de#@#.ad-wrapper
+! https://github.com/uBlockOrigin/uAssets/issues/8360
+spiele.bild.de##+js(nano-stb, , 10000)
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,xhr,domain=spiele.bild.de
+spiele.bild.de##div[id^="ad-landingpage-"]
+spiele.bild.de##div[id^="ad-gamepage-"]
+spiele.bild.de##.ad-vertical-box
+||servedby.adbility-media.com^$3p
+! https://github.com/uBlockOrigin/uAssets/issues/9615
+bild.de##.main-nav .utilities > li:style(margin-left:-0.5px !important)
+! https://github.com/uBlockOrigin/uAssets/issues/21987
+! https://github.com/uBlockOrigin/uAssets/issues/32733
+! */www.bild.de/$media,redirect=noopmp3-0.1s
+! bild.de##+js(nostif, , 101-250)
+
+! https://github.com/uBlockOrigin/uAssets/issues/174
+! https://github.com/uBlockOrigin/uAssets/issues/4106
+sueddeutsche.de##+js(aopr, _sp_._networkListenerData)
+sueddeutsche.de##+js(aopw, SZAdBlockDetection)
+sueddeutsche.de##+js(set, _sp_.config, undefined)
+
+! https://github.com/uBlockOrigin/uAssets/issues/238
+8muses.com##.a-image
+8muses.com###content > div > .gallery > a.t-hover.c-tile:has(iframe[src^="/banner/"])
+8muses.com##[href^="https://bit.ly/"]
+
+! Popups triggered by webrtc
+2ddl.*,allitebooks.*,bonstreams.net,convertinmp4.com,ddlvalley.me,dramamate.*,eztv.*,fluvore.com,kiss-anime.*,letmewatchthis.*,mkvcage.*,oceanoffgames.com,skidrowcrack.com,uptobox.com,yts.*,zooqle.*##+js(nowebrtc)
+
+! https://github.com/uBlockOrigin/uAssets/issues/245
+gamer.com.tw##img[onload="AntiAd.check(this)"]
+gamer.com.tw##+js(aopr, AntiAd.check)
+
+! https://github.com/uBlockOrigin/uAssets/issues/244
+skidrowreloaded.com##+js(acs, open)
+skidrowreloaded.com##+js(no-fetch-if, /^/)
+! https://www.reddit.com/r/uBlockOrigin/comments/1eh8gsw/bypassing_ad_block_detected/
+!#if cap_html_filtering
+skidrowreloaded.com##^script:has-text(adserverDomain)
+!#else
+skidrowreloaded.com##+js(rmnt, script, adserverDomain)
+!#endif
+! https://github.com/uBlockOrigin/uAssets/issues/29627
+skidrowreloaded.com##+js(aeld, click, showNotice)
+
+! skidrowcodexgames.com ads
+skidrowcodexgames.com##[class^="aligncenter wp-image-"]
+*$script,3p,denyallow=googleapis.com,domain=skidrowcodexgames.com
+
+! Sourcepoint
+! https://forums.lanik.us/viewtopic.php?f=62&t=34570
+! https://github.com/uBlockOrigin/uAssets/issues/266
+autobytel.com,cesoirtv.com,huffingtonpost.co.uk,huffingtonpost.com,moviefone.com,playboy.de##+js(aopw, _sp_)
+faz.net##+js(acs, $, _sp_._networkListenerData)
+eltern.de,essen-und-trinken.de,focus.de##+js(aopr, _sp_.mms.startMsg)
+! https://github.com/jspenguin2017/uBlockProtector/issues/367
+! https://github.com/uBlockOrigin/uAssets/issues/701
+! https://github.com/uBlockOrigin/uAssets/issues/848
+! https://forums.lanik.us/viewtopic.php?p=127088#p127088
+! https://github.com/uBlockOrigin/uAssets/issues/1008
+! https://github.com/NanoAdblocker/NanoFilters/issues/12
+! https://github.com/uBlockOrigin/uAssets/issues/1442
+! https://forums.lanik.us/viewtopic.php?f=62&t=40162
+! https://github.com/uBlockOrigin/uAssets/issues/461
+! https://github.com/uBlockOrigin/uAssets/issues/4076
+! https://github.com/uBlockOrigin/uAssets/issues/5864
+! https://github.com/uBlockOrigin/uAssets/issues/848#issuecomment-3289573073
+20min.ch,al.com,alphr.com,autoexpress.co.uk,bikeradar.com,blick.ch,chefkoch.de,cyclingnews.com,democratandchronicle.com,denofgeek.com,esgentside.com,evo.co.uk,exclusivomen.com,ft.com,gala.de,gala.fr,heatworld.com,itpro.co.uk,livingathome.de,masslive.com,maxisciences.com,metabomb.net,mlive.com,motherandbaby.co.uk,motorcyclenews.com,muthead.com,neonmag.fr,newyorkupstate.com,ngin-mobility.com,nj.com,nola.com,ohmymag.*,oregonlive.com,pennlive.com,programme.tv,programme-tv.net,radiotimes.com,silive.com,simplyvoyage.com,stern.de,syracuse.com,theweek.co.uk,ydr.com##+js(aopr, _sp_._networkListenerData)
+! https://github.com/uBlockOrigin/uAssets/issues/271
+! https://forums.lanik.us/viewtopic.php?p=112285#p112285
+car.com,codeproject.com,familyhandyman.com,goldderby.com,headlinepolitics.com,html.net,indiewire.com,marmiton.org,mymotherlode.com,nypost.com,realgm.com,tvline.com,wwd.com##+js(aopw, _sp_)
+codeproject.com##+js(aopr, retrievalService)
+! https://github.com/NanoMeow/QuickReports/issues/928
+usatoday.com##+js(aopr, _sp_._networkListenerData)
+usatoday.com##[aria-label="advertisement"]
+usatoday.com##[data-gl-method="initTaboola"]
+usatoday.com##.gnt_n:style(top: 0 !important; margin-top: 0 !important;)
+familyhandyman.com##.ad
+familyhandyman.com##.advertisement
+familyhandyman.com##.cm-ad-unit-section
+
+! https://github.com/uBlockOrigin/uAssets/issues/273
+cwseed.com##+js(aopr, admrlWpJsonP)
+
+! https://github.com/el1t/uBlock-Safari/issues/24
+! https://github.com/uBlockOrigin/uAssets/commit/495baa68abad94e80bb3e21dbfbe6636f08cb10a#comments
+! https://forums.lanik.us/viewtopic.php?p=145520#p145520
+! https://github.com/NanoMeow/QuickReports/issues/3028
+||adition.com^$important,domain=spiegel.de
+@@||ad.yieldlab.net^$script,domain=spiegel.de,badfilter
+||cdn.prod.www.spiegel.de/public/spon/generated/web/js/header*.js$script,1p
+spiele.spiegel.de###ad-gamepage-top
+spiele.spiegel.de##.ad
+spiele.spiegel.de##div#ad-gamepage-bottom
+spiegel.de##[data-area="affiliatebox"]
+spiegel.de##[data-area="vouchers"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/289
+! https://github.com/uBlockOrigin/uAssets/issues/2114
+! https://github.com/uBlockOrigin/uAssets/issues/2262
+! https://github.com/uBlockOrigin/uAssets/issues/2404
+! https://github.com/uBlockOrigin/uAssets/issues/3640
+quora.com##.PromptsList
+quora.com##.AdBundle
+quora.com##.AdStory
+!#if env_mobile
+quora.com##.top_slot
+!#endif
+quora.com##div[id$="_content_box"]
+quora.com##.lower_slot
+quora.com##[disable_auto_login*="True"]
+quora.com##.FeedStory.feed_item > div > div:has-text(/by Quora for Business/i)
+quora.com##.Toggle.SimpleToggle.ToggleAnswerFooterWrapper > div:has-text(/Promoted/i)
+! from abp cv list for https://github.com/uBlockOrigin/uAssets/issues/8032
+quora.com##.u-margin-top--lg+div[class="UnifiedAnswerPagedList PagedListFoo unified"][id$="_paged_list"]
+quora.com##.pagedlist_item > div[id$="_paged_list"]
+quora.com##.answer_auto_expanded_comments + div > div.feed_expand
+quora.com##.feedback_wrapper.hidden:not(.negative_action) + .FeedStory.HyperLinkFeedStory.feed_item
+quora.com##div[class="question_main_col"]  > div:nth-child(3) > div[class="UnifiedAnswerPagedList PagedListFoo unified"]
+quora.com##div[class="pagedlist_item"]  div[id*="paged_list"]
+quora.com##.q-box.qu-borderAll>.q-box>div>div[class^="Box-sc-"]>div:not([class])
+quora.com##.q-box.qu-borderTop>[class^="Box-sc-"]>div:not([class])
+quora.com##div > [class^="Box-"] > div > .q-box.qu-pb--tiny.qu-pt--medium.qu-px--medium
+quora.com##.qu-bg--white>[class^="Box-"] .qu-pt--medium
+quora.com##.q-box.qu-borderTop>[class^="Box-"] .q-box.qu-pt--medium.qu-pb--tiny
+quora.com##.q-box.qu-borderAll>.q-box>div:not([class="q-box"])>[class^="Box-"]
+quora.com##.q-box.qu-borderAll.qu-bg--white>.q-box>div>[class="q-box "]>[class="q-box"]
+quora.com##[class="q-box qu-borderTop"]>[class="q-box "]
+quora.com##[class="q-box qu-bg--white"]>[class="q-box "]>[class="q-box"]
+quora.com##.dom_annotate_multifeed_bundle_AdBundle
+quora.com##div[class^="q-box dom_annotate_question_answer_item_"] .q-box.qu-borderTop:has(.dom_annotate_google_ad)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/8stv3y
+! https://github.com/uBlockOrigin/uAssets/issues/2667
+! https://github.com/uBlockOrigin/uAssets/issues/7220
+eurogamer.net,rockpapershotgun.com,vg247.com##+js(aopw, yafaIt)
+eurogamer.de,eurogamer.es,eurogamer.it,eurogamer.net,eurogamer.pt,rockpapershotgun.com,vg247.com##+js(aopr, _sp_.mms.startMsg)
+||bit.ly^$popup,domain=eurogamer.net
+eurogamer.net,rockpapershotgun.com##.leaderboards
+eurogamer.*##.advert
+
+! https://github.com/uBlockOrigin/uAssets/issues/299
+! https://github.com/uBlockOrigin/uAssets/issues/846
+gamestorrents.*,gogoanimes.*,limetorrents.*,piratebayz.*##+js(aopr, LieDetector)
+mediafire.com##+js(aeld, click, ClickHandler)
+mediafire.com##+js(aeld, load, IsAdblockRequest)
+mediafire.com##+js(nostif, InfMediafireMobileFunc, 1000)
+gamestorrents.*,gogoanimes.*,limetorrents.*,piratebayz.*##^script:has-text(AaDetector)
+mediafire.com##.errorExtraContent
+mediafire.com##.center:style(margin-top:50px !important)
+
+! https://github.com/uBlockOrigin/uAssets/issues/3826
+||rule34.us/ad.html$frame
+
+! https://github.com/uBlockOrigin/uAssets/issues/1081
+! https://www.reddit.com/r/uBlockOrigin/comments/8sbjjk
+! https://github.com/uBlockOrigin/uAssets/issues/8307
+rule34.xxx##+js(aopr, newcontent)
+rule34.xxx##[src^="https://rule34.xxx/aa/"]
+rule34.xxx###right-col > div > #lbot1.a_list
+rule34.xxx##body > a > div[id]:style(background: var(--c-bg, #aae5a3) !important)
+rule34.xxx###halloween
+! https://github.com/uBlockOrigin/uAssets/issues/16970#issuecomment-1803126533
+rule34.xxx##.dp
+||rule34.xxx/static/fp/$image,1p
+||rule34.xxx/images/clicker.png
+realbooru.com##+js(aopr, ExoLoader.serve)
+realbooru.com##.adzoneTest
+realbooru.com##.flex_content_main > div[style$="min-height: 125px;"]
+! https://github.com/uBlockOrigin/uAssets/issues/16970
+||rule34.xxx/*/nutaku/
+
+! rule34.top etc. popups
+||topxxxlist.net/eroclick.js
+/pop.js$domain=booru.*|erotic-beauties.com|hardsex.cc|rule34.top|sex-movies.biz|tube18.sexy|xvideos.name
+||rule34.top^$csp=sandbox allow-forms allow-same-origin allow-scripts allow-modals allow-orientation-lock allow-pointer-lock allow-presentation allow-top-navigation
+||rule34.top/eroclick.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1080
+xbooru.com##a[href^="https://xbooru.com/c.html"]
+||xbooru.com^$frame,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/17987
+@@||kbb.com^$ghide
+kbb.com##[id^="kbbAds"], [id^="kbbAds"] + p
+
+! Fingerprint2 popups
+dfiles.eu,downsub.com,j.gs,macserial.com,microify.com,onmovies.*,pirateproxy.*,psarips.*,solidfiles.com,thepiratebay.org,uptobox.com##+js(aopw, Fingerprint2)
+solidfiles.com##.remove
+thepiratebay.org##[href^="http://www.coiwqe.site/"]
+! https://github.com/uBlockOrigin/uAssets/issues/33206
+downsub.com##div[data-type="_mgwidget"]
+downsub.com##[href^="https://www.aiarty.com/ai-denoise-image/"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/331
+! https://github.com/uBlockOrigin/uAssets/issues/10133
+handelsblatt.com##+js(no-xhr-if, request=adb)
+@@||handelsblatt.com^$ghide
+||handelsblatt.com/*/empty.js$script,1p
+||wiwo.de/preparesite/empty.js$script,1p
+wiwo.de##+js(set, AdController, noopFunc)
+@@||wiwo.de^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/347
+transfermarkt.*##+js(acs, document.querySelector, popupBlocked)
+transfermarkt.*##+js(acs, Math, /\}\s*\(.*?\b(self|this|window)\b.*?\)/)
+transfermarkt.*##body > div[id]:has(a[href^="/intern/adblock"])
+||s0.2mdn.net/instream/video/client.js$script,redirect=noopjs,domain=player.performgroup.com
+||sascdn.com^$important,script,domain=transfermarkt.de
+transfermarkt.*###werbung_superbanner
+transfermarkt.*##.werbung
+transfermarkt.*##[id^="home-rectangle-"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/4864
+*expires$media,redirect=noopmp3-0.1s,domain=sat1.de|wetter.com
+||vidapi.expepp.de/files/*$media,domain=moviepilot.de
+! https://github.com/uBlockOrigin/uAssets/issues/14619
+moviepilot.de##+js(nano-stb, _0x, *)
+moviepilot.de##+js(no-xhr-if, doubleclick)
+! https://github.com/uBlockOrigin/uAssets/issues/20985
+moviepilot.de##+js(rmnt, script, Promise)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=36750
+! https://github.com/uBlockOrigin/uAssets/issues/406
+! https://github.com/NanoAdblocker/NanoFilters/issues/100
+! https://github.com/uBlockOrigin/uAssets/issues/2509
+! https://github.com/NanoMeow/QuickReports/issues/253
+@@||poststar.com^$ghide
+poststar.com##.dfp-ad
+grubstreet.com,twitchy.com##+js(aopr, stop)
+||em0n.com^$domain=grubstreet.com|twitchy.com
+popculture.com##div.modernInContent
+! https://github.com/uBlockOrigin/uAssets/issues/2904
+||static.tvtropes.org/design/js/google-adblock.js$script
+! https://popculture.com/celebrity/news/austin-butler-tears-up-remembering-lisa-marie-presley/ video breakage
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=popculture.com,important
+! https://www.reddit.com/r/uBlockOrigin/comments/17w81gw/remove_whitespace_at_the_top_and_move_everything/
+popculture.com##body:not(.skybox-loaded) > header:style(top: 0 !important;)
+popculture.com##body.pcm-public:not(.skybox-loaded):style(margin-top: 90px !important;)
+tvtropes.org##[href*="justwatch.com"]
+tvtropes.org##.justwatch-tab, .compact_watch_button
+
+! Prevent popunders + redirections on multiple websites
+||go.oclasrv.com/apu.php$script,redirect=noopjs
+||onclkds.com/apu.php$script,redirect=noopjs
+||xxlargepop.com/apu.php$script,redirect=noopjs
+
+! https://github.com/gorhill/uBlock/issues/3176
+rule34hentai.net##+js(aopr, open)
+||rule34hentai.net/*.php$script,1p
+rule34hentai.net##[href^="https://syndication.dynsrvtbg.com/splash.php"]
+rule34hentai.net###commentlistimage ~ section[id$="main"]
+rule34hentai.net###imagelist ~ section[id$="main"]
+rule34hentai.net##section[id$="left"]:has(> .blockbody > script[type])
+rule34hentai.net##section[id$="main"]:has(> .blockbody > .adsbyexoclick)
+
+! https://github.com/uBlockOrigin/uAssets/issues/444
+kingofdown.com##+js(aeld, load, onload)
+
+! https://github.com/uBlockOrigin/uAssets/issues/446
+mind42.com###sidebar
+mind42.com###content.sidebar2:style(margin-right: 0 !important;)
+
+! https://twitter.com/v_josel/status/877137961615273985
+elmundo.es##.Bloque-anuncios-shadow
+elmundo.es##.Bloque-anuncios
+elmundo.es##.disabled-vscroll:style(overflow: auto !important; position: initial !important;)
+
+! https://github.com/uBlockOrigin/uAssets/issues/492
+||andreas-unterberger.at/includes/js/helperFunctions.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/498
+receive-sms-online.info##+js(aopr, ga.length)
+
+! https://github.com/uBlockOrigin/uAssets/issues/905
+||fux.com/*banner$image
+fux.com##.autonextAd
+.com/external/*?width=300&height=250$frame,1p
+.com/nativeexternal/$frame,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/558
+! https://github.com/uBlockOrigin/uAssets/issues/578
+! https://github.com/uBlockOrigin/uAssets/issues/4272
+! https://github.com/NanoAdblocker/NanoCore/issues/234#issuecomment-450343022
+torrentz2.*##[class]:not(body):not(html):has-text(/Protect your privacy/i)
+torrentz2.*##[class]:not(body):not(html):has-text(Sponsored)
+torrentz2.*##.xpressa
+
+! https://github.com/uBlockOrigin/uAssets/issues/571
+informer.com##+js(aopr, adblock_added)
+informer.com##.screen_ad
+
+! https://github.com/uBlockOrigin/uAssets/issues/1286
+torlock.*,torlock2.*##+js(acs, setTimeout, admc)
+||torlock.*/sww.js$script,1p
+torlock.*##:xpath(//strong[contains(text(),"VPN")]/../../..)
+torlock.*,torlock2.*##+js(nowebrtc)
+torlock2.*##:xpath(//strong[contains(text(),"VPN")]/../../..)
+torlock.*,torlock2.*##.extneed
+/script/bootstrap.js$script,3p,domain=torlock.*|torlock2.*
+
+! https://github.com/uBlockOrigin/uAssets/issues/590
+! https://www.reddit.com/r/uBlockOrigin/comments/76srms/local_news_sites_in_the_uk_now_attempting_to/
+bordertelegraph.com,bournemouthecho.co.uk,dailyecho.co.uk,dorsetecho.co.uk,eveningtimes.co.uk,guardian-series.co.uk,heraldscotland.com,iwcp.co.uk,lancashiretelegraph.co.uk,oxfordmail.co.uk,salisburyjournal.co.uk,theargus.co.uk,thetelegraphandargus.co.uk,yorkpress.co.uk##+js(aopw, _sp_)
+
+! https://github.com/uBlockOrigin/uAssets/issues/598
+! https://github.com/uBlockOrigin/uAssets/issues/7124
+9to5google.com,9to5mac.com,9to5toys.com,dronedj.com,electrek.co##+js(rmnt, script, fundingChoicesCalled)
+9to5google.com,9to5mac.com,9to5toys.com,dronedj.com,electrek.co,marketrealist.com##.ad-disclaimer-container, .inlinead, .ad-container
+||googlesyndication.com^$xhr,redirect=noopjs,domain=9to5google.com|9to5mac.com|9to5toys.com|dronedj.com|electrek.co|marketrealist.com
+*$script,redirect-rule=noopjs,domain=9to5google.com|9to5mac.com|9to5toys.com|dronedj.com|electrek.co|marketrealist.com
+dronedj.com##.adsense, a[target="_blank"][rel="noopener noreferrer"]
+9to5toys.com,dronedj.com##.slot-leaderboard
+marketrealist.com###Track\.End + div[class]
+marketrealist.com##.gXgoom > div
+
+! https://github.com/uBlockOrigin/uAssets/issues/611
+||dslr-forum.de/ads/$image
+*/plugin/advertisement/$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/12823
+@@||myreadingmanga.disqus.com^$script
+myreadingmanga.info##.imgtop
+myreadingmanga.info##center
+! https://github.com/uBlockOrigin/uAssets/issues/27015
+myreadingmanga.info##+js(aopr, exoNoExternalUI38djdkjDDJsio96)
+
+youtubedownloader.*##+js(nowoif)
+
+! https://github.com/uBlockOrigin/uAssets/issues/829
+iptvbin.com##+js(aost, String.prototype.charCodeAt, ai_)
+
+! https://github.com/uBlockOrigin/uAssets/issues/688
+spaste.com##+js(nofab)
+spaste.com##[href^="http://bit.ly/"]
+spaste.com##[href="javascript:showhide('deals')"]
+spaste.com##b
+spaste.com##h5:has(> a[href^="javascript:"])
+spaste.com##h5 > a[href^="http://amzn.to/"]
+
+! https://forums.lanik.us/viewtopic.php?p=124271#p124271
+dailyuploads.net##+js(acs, $, window.open)
+dailyuploads.net##+js(nowoif)
+*$script,3p,denyallow=google.com|gstatic.com,domain=dailyuploads.net
+
+! https://github.com/uBlockOrigin/uAssets/issues/739
+||zergnet.com/zerg-inf-multi$3p,script
+
+! https://github.com/gorhill/uBlock/issues/3114
+wunderground.com##+js(aopw, _sp_)
+wunderground.com##[class*="-ad-box-"]
+! https://github.com/uBlockOrigin/uAssets/issues/22408
+wunderground.com##.content-wrap #inner-wrap:style(height: 100vh !important;)
+wunderground.com##body wu-header:style(margin-top: 0px !important;)
+
+! https://github.com/uBlockOrigin/uAssets/issues/841
+putlockerc.*##+js(nowoif)
+putlocker.*##[id*="ScriptRoot"]
+putlocker.*##.ep_buttons
+! https://github.com/AdguardTeam/AdguardFilters/issues/184115
+||putlocker.*/sab_*.html$frame
+||earn-bitcoins.net^$frame,3p
+fstream365.com###overlay-ads
+fstream365.com###ol-ads
+
+! https://github.com/uBlockOrigin/uAssets/issues/4674
+! https://forums.lanik.us/viewtopic.php?f=62&t=40397
+! https://www.reddit.com/r/uBlockOrigin/comments/aqcoi3/annoying_ads_on_putlockertv/
+putlockertv.*##+js(nowoif)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/9vmhj2
+||greedseed.world/vpaid/YtVpaid.php
+putlocker.*##+js(aopw, open)
+putlocker.*##+js(aopw, adcashMacros)
+||putlocker.*/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/757
+@@||ultrahorny.com^$ghide
+@@||ajax.googleapis.com^$script,domain=ultrahorny.com
+ultrahorny.com##.afs_ads
+ultrahorny.com###hideads
+
+! https://www.reddit.com/r/uBlockOrigin/comments/75zmyk/ublock_not_blocking_grammarly_ads_on_citation/
+! https://github.com/uBlockOrigin/uAssets/issues/806
+bibme.org,citationmachine.net##+js(aopr, SBMGlobal.run.pcCallback)
+citationmachine.net,citethisforme.com,easybib.com##+js(aopr, SBMGlobal.run.gramCallback)
+citethisforme.com##.sbm-ad
+! https://github.com/uBlockOrigin/uAssets/issues/2155
+bibme.org,citationmachine.net##+js(aeld, load, (!o))
+easybib.com##+js(aeld, load, (!i))
+citethisforme.com##.ads_top_middle
+||contributor.google.com/scripts/*/loader.js$script,domain=citationmachine.net
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=38653
+radio.*##.topAdSpacer
+
+! https://www.reddit.com/r/uBlockOrigin/comments/772sm4/help_me_figure_out_how_to_block_these/
+! https://github.com/NanoMeow/QuickReports/issues/2485
+mmorpg.com##[onclick^="trackClick"]
+mmorpg.com##a[href^="http://v2.g.99.com/"]
+mmorpg.com##.vhadb
+
+! https://github.com/uBlockOrigin/uAssets/issues/19806
+sankakucomplex.com##.vce-ad-container
+sankakucomplex.com#@#.scad
+sankaku.app##+js(no-xhr-if, googlesyndication)
+chan.sankakucomplex.com##body.no-scroll:style(overflow: auto !important; position: static !important; width: unset !important;)
+! https://github.com/uBlockOrigin/uAssets/issues/25266
+sankakucomplex.com##+js(set, Object.prototype.hideAds, true)
+
+! https://github.com/uBlockOrigin/uAssets/issues/778
+@@||anghami.com^$ghide
+anghami.com##anghami-ads
+
+! https://github.com/uBlockOrigin/uAssets/issues/5952
+player.glomex.com,merkur.de,tz.de##+js(set, Object.prototype._getSalesHouseConfigurations, noopFunc)
+player.glomex.com##+js(no-fetch-if, player-feedback)
+||player-feedback*.glomex.*^
+
+! https://github.com/uBlockOrigin/uAssets/issues/790
+androidrepublic.org##+js(acs, $, samInitDetection)
+
+! https://github.com/uBlockOrigin/uAssets/issues/796
+! https://github.com/uBlockOrigin/uAssets/issues/6880
+biqle.*##+js(acs, decodeURI, decodeURIComponent)
+biqle.*##+js(aopr, Date.prototype.toUTCString)
+||biqle.ru/swp.js$script,1p
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=32450
+! https://github.com/uBlockOrigin/uAssets/issues/2973
+mp4upload.com##+js(aopw, adcashMacros)
+mp4upload.com##+js(aopr, Adcash)
+mp4upload.com###lay.lay
+*$script,redirect-rule=noopjs,domain=mp4upload.com
+*$script,3p,denyallow=cloudflare.com|cloudflare.net|fontawesome.com|gstatic.com|hwcdn.net|jquery.com|jsdelivr.net,domain=mp4upload.com
+
+! https://github.com/AdguardTeam/AdguardFilters/issues/133530
+userupload.*##+js(rmnt, script, /adbl/i)
+@@||userupload.*^$ghide
+userupload.*##.btn-danger:has-text(/download/i)
+userupload.*##a[href*="hotstar"]
+userupload.*##ins.adsbygoogle
+userupload.*##.ads
+||tgwidget.com^$3p
+
+! https://github.com/reek/anti-adblock-killer/issues/3723
+wetter.com##+js(acs, $, lobster)
+at.wetter.com##+js(aopw, openLity)
+
+! https://www.camp-firefox.de/forum/viewtopic.php?p=1057609#p1057609
+! https://forums.lanik.us/viewtopic.php?p=127880#p127880
+motorradonline.de,zentralplus.ch##+js(nofab)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39052
+powerthesaurus.org##+js(aopw, ad_abblock_ad)
+
+! https://github.com/uBlockOrigin/uAssets/issues/846
+! https://github.com/jspenguin2017/uBlockProtector/issues/816
+! https://github.com/uBlockOrigin/uAssets/issues/16180
+! Popups triggered by popads
+animepahe.*##^script:has-text('shift')
+animepahe.*##^script:has-text(\'shift\')
+animepahe.*##+js(acs, String.fromCharCode, 'shift')
+animepahe.*##+js(aopr, open)
+animepahe.*##+js(aopr, PopAds)
+pahe.*##+js(nowoif)
+! https://forums.lanik.us/viewtopic.php?f=62&t=44940 pahe .in / .ph
+! https://github.com/uBlockOrigin/uAssets/issues/8398
+pahe.*##+js(aeld, , _0x)
+@@||pahe.*^$ghide
+
+! https://forums.lanik.us/viewtopic.php?f=64&t=39161
+zonebourse.com##+js(acs, $, AdBlocker)
+
+! bad*.it network sites
+! https://github.com/NanoMeow/QuickReports/issues/3260
+badtaste.it##+js(aeld, , Adblock)
+
+! https://github.com/reek/anti-adblock-killer/issues/3760
+aofsoru.com##+js(acs, addEventListener, displayMessage)
+
+! https://github.com/uBlockOrigin/uAssets/issues/5397
+! https://github.com/uBlockOrigin/uAssets/issues/8295
+! https://github.com/uBlockOrigin/uAssets/pull/12748
+yts.*##+js(aeld, , _0x)
+yts.*##+js(aopr, runAdblock)
+yts.*##+js(nowoif)
+yts.*##+js(nostif, "admc")
+yts.*##+js(acs, document.createElement, admc)
+yts.*##+js(aopw, Adcash)
+yts.*##^script:has-text(admc)
+*/script/clock.js$script,domain=yts.*
+yts.*##[id*="container"][id^="id"]
+yts.*##html:style(overflow: auto !important;)
+yts.*##.cborz-bordered
+yts.*##.madikf
+! https://github.com/uBlockOrigin/uAssets/issues/19405
+yts.mx##.title ~ a[href] .button:upward(.container > div)
+yts.mx##^script:has-text(document.write)
+!#if !cap_html_filtering
+yts.mx##+js(rmnt, script, document.write)
+!#endif
+yts.mx##.container > [class]:has-text(VPN)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/7fr9jc/help_with_disabling_the_antiadbock_message_on/
+sarugbymag.co.za##+js(aopr, showAds)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39202
+! https://github.com/AdguardTeam/AdguardFilters/issues/78153
+! https://github.com/AdguardTeam/AdguardFilters/issues/116391
+imgdrive.net,imgwallet.com##+js(acs, jQuery, TestAdBlock)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(aopr, ExoLoader)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(aopr, loadTool)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(aopw, cticodes)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(aopw, imgadbpops)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(acs, document.getElementById, document.write)
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##+js(nano-stb, redirect, 4000)
+/(?:com|net)\/[a-z-]{3,10}\.html$/$frame,1p,domain=imgadult.com|imgdrive.net|imgtaxi.com|imgwallet.com
+/(?:com|net)\/[0-9a-f]{12}\.js$/$script,1p,domain=imgadult.com|imgdrive.net|imgtaxi.com|imgwallet.com
+/ea/fl.js
+/ea2/fl.js
+/altiframe.php$domain=imgadult.com|imgdrive.net|imgtaxi.com|imgwallet.com
+/altiframe2.php$domain=imgadult.com|imgdrive.net|imgtaxi.com|imgwallet.com
+/frame.php$domain=imgadult.com|imgdrive.net|imgtaxi.com|imgwallet.com
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##.blink
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##.sidebar > div:first-of-type
+imgadult.com,imgdrive.net,imgtaxi.com,imgwallet.com##.sidebar > h3:first-child
+imgadult.com,imgdrive.net,imgwallet.com##.bottom_abs
+imgadult.com,imgdrive.net,imgwallet.com##.centered
+imgtaxi.com###image_details:style(margin-top: 30px !important)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1197
+lacuevadeguns.com##+js(aost, onload, inlineScript)
+||cdn.jsdelivr.net/npm/@rimiti/abm@latest/dist/$script,css,3p
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39244
+filescdn.com##+js(nowoif)
+
+! URL Shortener
+! https://github.com/uBlockOrigin/uAssets/issues/2768
+adbull.*##+js(ra, onclick)
+adbull.*##[src^="https://i.imgur.com/"]
+srt.am##+js(nowebrtc)
+! https://github.com/uBlockOrigin/uAssets/issues/6299
+srt.am##+js(aopr, RunAds)
+||srt.am/sw.js$script,1p
+! https://github.com/uBlockOrigin/uAssets/issues/3091
+adyou.*##+js(aeld, /^(?:click|mousedown)$/, bypassEventsInProxies)
+
+! https://github.com/uBlockOrigin/uAssets/issues/883
+||fbs.com^$3p
+! https://github.com/uBlockOrigin/uAssets/issues/1009#issuecomment-352160776
+! https://github.com/jspenguin2017/uBlockProtector/issues/791
+! https://github.com/jspenguin2017/uBlockProtector/issues/792
+! https://github.com/NanoMeow/QuickReports/issues/354
+123link.*##+js(aopr, jQuery.adblock)
+123link.*##+js(acs, $, test-block)
+123link.*##+js(acs, $, adi)
+123link.*##+js(acs, $, undefined)
+||123link.*/push/
+123link.*##.ads-block-warning
+! https://github.com/uBlockOrigin/uAssets/issues/3374
+123link.*##+js(aopr, ads_block)
+123link.*##+js(aopr, blockAdBlock)
+123link.*##+js(nano-sib)
+123link.*##+js(set, blurred, false)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39252&p=128960#p128838
+||player.ooyala.com/static/*ad$script,redirect=noopjs,domain=dugout.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/891
+sheshaft.com##+js(aopr, decodeURI)
+sheshaft.com##[class*="banner"]
+sheshaft.com##.adv-aside
+
+! https://github.com/uBlockOrigin/uAssets/issues/892
+alrincon.com##+js(aopr, loadTool)
+alrincon.com##+js(aopr, ExoLoader.serve)
+alrincon.com##+js(aopr, open)
+alrincon.com##+js(acs, onload, open)
+||trcklks.com^$3p
+! ##[href^="https://sex.cam/"]
+alrincon.com##center:has-text(deal)
+||alrincon.com/2022/varios/crazyshit.jpg
+||alrincon.com/imagenes/stasyq/
+/nbk/frnd_ld.js
+
+! https://github.com/uBlockOrigin/uAssets/issues/893
+@@||playview.io/*/showads.js$xhr,1p
+playview.io##.ads_player
+
+! https://github.com/uBlockOrigin/uAssets/issues/896
+hdporn.net##+js(aopr, exoOpts)
+hdporn.net##+js(aopr, doOpen)
+hdporn.net##[href^="http://www.hdporn.net/site.php"]
+||grandfuckauto.xxx^$3p
+||long.xxx^$3p
+||amateurporn.net/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/897
+watch-my-gf.com##+js(aopr, prPuShown)
+watchmygf.me##+js(set, flashvars.adv_pre_src, '')
+watch-my-gf.com##.table
+||watch-my-gf.com/images/bear.png
+
+! https://github.com/uBlockOrigin/uAssets/issues/907
+*$frame,domain=clik.pw
+*$script,3p,denyallow=google.com|gstatic.com|recaptcha.net,domain=clik.pw
+@@||api-secure.solvemedia.com^$frame
+clik.pw##a[href^="https://href.li/"]
+clik.pw##body > div[style]:has(input[type="button"])
+clik.pw##div[style*="z-index:99999"] > div[style*="width:300px"]
+##a[href^="https://syndication.exdynsrv.com/splash.php"]
+*$popup,domain=clik.pw,3p
+clik.pw##+js(aopr, open)
+
+@@||api.solvemedia.com^$script,frame
+
+! https://github.com/uBlockOrigin/uAssets/issues/911
+adshort.*##+js(aopw, Fingerprint2)
+adshort.*,adsrt.*##+js(nowoif)
+adshort.*##+js(set, blurred, false)
+adshort.*##A[href$=".html"][rel="nofollow norefferer noopener"]
+adshort.*,adsrt.*##[id*="frme"]
+! https://github.com/uBlockOrigin/uAssets/issues/911#issuecomment-417348509
+adsrt.*#@#div[id*="ScriptRoot"]
+! https://github.com/uBlockOrigin/uAssets/issues/911#issuecomment-423769642
+||adsrt.*/sw.js$script,1p
+adsrt.*##div[id^="SC_TBlock"]
+@@||adshort.*^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/2482
+tube8.*##+js(set, showPopunder, false)
+tube8.*##+js(aeld, , _0x)
+tube8.*##+js(aopw, IS_ADBLOCK)
+tube8.*##+js(nowoif)
+tube8.*##+js(set, page_params.holiday_promo, true)
+tube8.*##.adsbytrafficjunky
+tube8.*##.js-remove-ads-premium-link
+tube8.*##main.row > aside.col-4 > div[class]
+tube8.*##input + div:has(.adsbytrafficjunky)
+tube8.*##.gridList > [class]:has(.adsbytrafficjunky)
+tube8.*##[href^="https://ads.trafficjunky.net/ads"]
+tube8.*##[style="background-color: rgb(255, 255, 255); display: block;"]
+tube8.*###flvplayer > [style]:has(.js-remove-ads-premium-link)
+tube8.*###result_container_wrapper > [style]:has(.js-remove-ads-premium-link)
+tube8.*###result_container > [class]:not(.video_box)
+
+! https://github.com/uBlockOrigin/uAssets/issues/915
+hdpornt.com##+js(aopr, ExoLoader)
+hdpornt.com##+js(aopw, __NA)
+
+! https://github.com/uBlockOrigin/uAssets/issues/922
+@@||simply-hentai.com^$ghide
+*$script,redirect-rule=noopjs,domain=simply-hentai.com
+simply-hentai.com##.page-leave
+simply-hentai.com##.native + div
+
+! https://github.com/uBlockOrigin/uAssets/issues/916
+||daporn.com/*banner$image
+||daporn.com/frames/$frame
+daporn.com##.ntv-media
+daporn.com##.bottom-promo
+daporn.com###mediaOverlay
+daporn.com###close-aff
+*.gif$domain=daporn.com,image
+daporn.com##[href*="offer"]
+daporn.com##[href*="&aff"]
+daporn.com##.sponsor
+
+! https://github.com/uBlockOrigin/uAssets/issues/918
+4tube.com##+js(aopr, ExoLoader)
+4tube.com##+js(aopw, ads_priv)
+||4tube.com/*banner$image
+
+! https://adblockplus.org/forum/viewtopic.php?f=10&t=54673
+mp3cut.net##+js(aopw, ab_detected)
+
+! https://github.com/uBlockOrigin/uAssets/issues/925
+pornerbros.com##+js(aopr, ExoLoader)
+pornerbros.com##+js(aopw, ads_priv)
+pornerbros.com##+js(set, adsEnabled, true)
+pornerbros.com##+js(aopr, document.dispatchEvent)
+||pornerbros.com/*banner$image
+||pornerbros.com/sw.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/927
+@@||media.oadts.com/www/delivery/afv.php$domain=serienjunkies.de
+@@||media.oadts.com/www/delivery/video.php$domain=serienjunkies.de
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=media.oadts.com
+serienjunkies.de###sj-ad-wrapper
+
+! https://github.com/uBlockOrigin/uAssets/issues/930
+pichaloca.com##+js(aopr, ExoLoader)
+pichaloca.com##.publis-bottom
+
+! https://github.com/uBlockOrigin/uAssets/issues/931
+pornodoido.com##+js(aopr, ExoLoader)
+
+! https://github.com/uBlockOrigin/uAssets/issues/941#issuecomment-405022292
+@@||ucoz.com^$ghide
+||googlesyndication.com/pagead/js/adsbygoogle.js$script,redirect=noopjs:10,domain=shidurlive.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/945
+vortez.net##+js(nowoif)
+vortez.net##+js(acs, $, Adblock)
+
+! https://github.com/uBlockOrigin/uAssets/issues/948
+! https://forums.lanik.us/viewtopic.php?p=140858#p140858
+platinmods.com##+js(aopr, adBlockDetected)
+platinmods.*##+js(nano-sib)
+
+! https://github.com/uBlockOrigin/uAssets/issues/949
+||whentai.com/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/966
+mcfucker.com##+js(aopw, t4PP)
+sponsor=$domain=mcfucker.com
+mcfucker.com##.vadv
+mcfucker.com##.c2p
+
+! https://github.com/uBlockOrigin/uAssets/issues/704
+! https://github.com/uBlockOrigin/uAssets/issues/10283
+imgprime.com##+js(aopr, document.createElement)
+imgprime.com##+js(ra, href|target, a[href="https://imgprime.com/view.php"][target="_blank"], complete)
+||imgprime.com/*.php$script
+imgprime.com##.overlayBg
+
+! https://github.com/uBlockOrigin/uAssets/issues/969
+imgshots.com##+js(popads.net)
+imgshots.com###introOverlayBg
+
+! https://github.com/uBlockOrigin/uAssets/issues/1005
+porn.com##+js(nowoif)
+porn.com##+js(set, String.prototype.charAt, trueFunc)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2042
+bdupload.*##+js(nano-stb)
+bdupload.*##[href*="/dloadbutton.php"]
+||bdupload.*/sw.js$script,1p
+||socialbars-web5.com/*/notifications/$script
+
+! https://github.com/uBlockOrigin/uAssets/issues/976
+taroot-rangi.com##+js(aopw, sc_adv_out)
+
+! https://github.com/uBlockOrigin/uAssets/issues/980
+! https://github.com/AdguardTeam/AdguardFilters/issues/78763
+pornwatchers.com##+js(aopr, ExoLoader)
+pornwatchers.com##+js(aopr, document.dispatchEvent)
+pornwatchers.com##.aside-block
+pornwatchers.com##.fluid_nonLinear_bottom
+pornwatchers.com##.stage-promo
+##.aff-content-col
+##.aff-inner-col
+##.aff-item-list
+||pornwatchers.com/sw.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/983
+sotemnovinhas.com##+js(nofab)
+||sotemnovinhas.com/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/979
+gotporn.com##+js(aeld, , open)
+gotporn.com##+js(aopr, ExoLoader)
+
+! https://github.com/easylist/easylist/issues/11901
+! https://github.com/AdguardTeam/AdguardFilters/issues/129925
+! https://github.com/AdguardTeam/AdguardFilters/issues/130267
+! https://github.com/AdguardTeam/AdguardFilters/issues/131192
+bdsmx.tube##+js(aopr, mz)
+bdsmx.tube##.btn-close
+bdsmx.tube##article
+blackporn.tube,xmilf.com##.right
+blackporn.tube,mrgay.tube##.video-info > section
+blackporn.tube,mrgay.tube,xmilf.com##.wrapper > section
+blackporn.tube,mrgay.tube,xmilf.com##article > section
+bdsmx.tube,blackporn.tube,mrgay.tube,xmilf.com##[is-footer-banners]
+bdsmx.tube,blackporn.tube,mrgay.tube,xmilf.com##.headline.wrapper
+bdsmx.tube,blackporn.tube,mrgay.tube,xmilf.com##[style="display:flex !important"] > div > div:not(:last-child)
+mrgay.*##.right
+
+! https://github.com/uBlockOrigin/uAssets/issues/992
+||googlesyndication.com^$script,important,domain=mypapercraft.net
+mypapercraft.net##+js(nofab)
+mypapercraft.net##.ezoic-ad
+
+! https://github.com/uBlockOrigin/uAssets/issues/993
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=supergames.com
+||adservice.google.com.*/adsid/integrator.js?domain=player.tubia.com$xhr,redirect=nooptext
+@@||universal.wgplayer.com/tag/$script,domain=supergames.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/801
+! https://github.com/uBlockOrigin/uAssets/issues/4084
+tune.pk###tpk-revenue-sharing-program
+tune.pk##+js(set, ad_blocker, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/5339
+europixhd.*,hdeuropix.*,topeuropix.*##+js(aopr, AaDetector)
+europixhd.*,hdeuropix.*,topeuropix.*##+js(aopr, LieDetector)
+europixhd.*,hdeuropix.*,topeuropix.*##+js(popads-dummy)
+europixhd.*,topeuropix.*##+js(nowoif)
+topeuropix.*##+js(aeld, , _0x)
+europixhd.*,hdeuropix.*,topeuropix.*###MyImageId
+europixhd.*,topeuropix.*##[id^="MyAdsId"]
+
+! https://forums.lanik.us/viewtopic.php?p=129417#p129417
+$script,domain=zdnet.fr,3p
+@@||ajax.googleapis.com^$script,domain=zdnet.fr
+
+! https://github.com/uBlockOrigin/uAssets/issues/1010
+pornxs.com##+js(acs, ExoLoader)
+pornxs.com##+js(aopr, _abb)
+||pornxs.com/*.php
+pornxs.com##[id^="div_theAd"]
+pornxs.com##[data-ad-index-parent]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1013
+||megayoungsex.com/func.js
+megayoungsex.com##.SAbnsBotBl
+megayoungsex.com##.SHVidBlockUndBn
+megayoungsex.com##.SHVidBlockR
+
+! https://github.com/uBlockOrigin/uAssets/issues/1014
+mangoporn.net##+js(acs, puShown, /doOpen|popundr/)
+mangoporn.net##+js(aopr, document.dispatchEvent)
+mangoporn.net##+js(aopw, pURL)
+mangoporn.net##+js(nowoif)
+bigshare.io##+js(rmnt, script, window.open)
+bigshare.io##+js(nowoif)
+bigshare.io##+js(rpnt, script, "art.on('video:play', setUpAds);", art.on('video:play');)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1020
+frprn.com##+js(nosiif, readyState)
+frprn.com##.spot
+frprn.com##.footer-spot
+
+! watchseries.unblocked.* popups
+watchseries.unblocked.*##+js(nowebrtc)
+vidlox.*##A[href$=".html"][rel="nofollow norefferer noopener"]
+
+! https://github.com/uBlockOrigin/uAssets/commit/91f936dbaeaa681fab4d9259a818458db2200e74#commitcomment-26342002
+/all-for-adsense/*
+
+! https://github.com/uBlockOrigin/uAssets/issues/1045
+ah-me.com##+js(acs, $, serve)
+ah-me.com##+js(aopr, open)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1046
+! https://github.com/uBlockOrigin/uAssets/issues/1052
+||hprofits.com^$domain=gogaytube.tv|shemaleporntube.tv
+gogaytube.tv,shemaleporntube.tv##.videojs-hero
+/iframe.php?spotID=
+
+! https://forums.lanik.us/viewtopic.php?p=129648#p129648
+@@||mdsrwdassets-a.akamaihd.net^$xhr,script,other,domain=telecinco.es|cuatro.com
+@@||imasdk.googleapis.com/js/sdkloader/ima3_dai.js$script,domain=telecinco.es|cuatro.com
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=telecinco.es|cuatro.com
+@@||cuatro.com^$ghide
+@@||telecinco.es^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/1051
+! https://github.com/uBlockOrigin/uAssets/issues/2752
+! https://github.com/uBlockOrigin/uAssets/issues/1235
+! https://github.com/uBlockOrigin/uAssets/issues/2754
+! https://github.com/uBlockOrigin/uAssets/issues/3055
+ouo.*##+js(aopr, AaDetector)
+ouo.*##+js(nowebrtc)
+ouo.*##+js(nano-sib, stop())
+ouo.*##^script:has-text('shift')
+ouo.*##^script:has-text(\'shift\')
+ouo.*##[style*="width:300px"] > a[href][target="_blank"] > img
+||ouo.*/js/jbitly.js$script,1p
+||ouo.*/js/webpush.ma.js$script,1p
+||ouo.*/sw$script,1p
+*$script,redirect-rule=noopjs,domain=ouo.*
+ouo.*##[href^="https://dynamicadx.com/"]
+ouo.*##iframe:not([src])
+ouo.*##[id*="ScriptRoot"]
+ouo.*##.dlbtns
+ouo.press##.skip-container > .text-center > span[style="display: block;color: #aaa;font-size: 13px;padding-bottom: 2px;"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/4225#issuecomment-449619422
+! https://github.com/NanoMeow/QuickReports/issues/1048
+x1337x.*##[href*=".php"]
+1337x.*,x1337x.*,1337x.unblock2.xyz,1337x.unblocked.*,1337x.unblockit.*##ul > li:has-text(/‌/i)
+1337x.*,x1337x.*,1337x.unblock2.xyz,1337x.unblocked.*,1337x.unblockit.*##:xpath('//*[contains(text(),"Hide your IP")]/..')
+1337x.unblock2.xyz,1337x.unblockit.*##+js(aopr, btoa)
+1337x.unblock2.xyz,1337x.unblocked.*,1337x.unblockit.*##+js(aopr, open)
+1337x.unblock2.xyz##+js(aopr, Math.floor)
+1337x.unblocked.*###lb-banner
+1337x.*,1337x.unblockit.*##a[href$="Promo.php"] > img
+||topblockchainsolutions.*^$all
+
+! https://github.com/uBlockOrigin/uAssets/issues/1063
+xiaopan.co##+js(aopw, AdBlockDetectorWorkaround)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1064
+shooshtime.com##+js(nowoif)
+||monad.network^$script,domain=shooshtime.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1663
+seattletimes.com##+js(nostif, apstagLOADED)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1068
+noticias.gospelmais.com.br##+js(set, blockAdBlock, true)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1070
+songs.*##+js(aopr, AaDetector)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1076
+mel.fm##+js(nofab)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1101
+dailygeekshow.com##+js(aopr, jQuery.hello)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1093
+! https://www.reddit.com/r/uBlockOrigin/comments/otw7nq/adblock_detected/
+@@||seirsanduk.*^$ghide
+@@||seirsanduk.*/$script,1p
+seirsanduk.*##+js(popads.net)
+seirsanduk.*##[href^="https://www.bybit.com/"]
+seirsanduk.*##ins.adsbygoogle
+seirsanduk.*##[href^="//bgtop.net/"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1099
+! https://github.com/uBlockOrigin/uAssets/issues/21880
+! https://github.com/uBlockOrigin/uAssets/issues/23845
+bestgames.com,yiv.com##+js(nostif, /Adb|moneyDetect/)
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=bestgames.com|yiv.com,redirect=google-ima.js
+bestgames.com,yiv.com#@##adsContainer
+bestgames.com,yiv.com###LeftAdDiv
+bestgames.com,yiv.com###game_middle_ad
+bestgames.com,yiv.com###RightAdTopDiv
+bestgames.com,yiv.com###RightAdMiddleDiv
+
+! https://github.com/uBlockOrigin/uAssets/issues/1087
+gotgayporn.com##+js(aopr, decodeURI)
+||gotgayporn.com/sw.js$script,1p
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/771
+rue89lyon.fr##+js(aopr, isShowingAd)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=38298
+kitguru.net##body:style(background-image:none !important)
+
+! https://github.com/uBlockOrigin/uAssets/issues/7062
+! https://github.com/uBlockOrigin/uAssets/issues/16657
+viki.com##+js(set, VikiPlayer.prototype.pingAbFactor, noopFunc)
+viki.com##+js(set, player.options.disableAds, true)
+*expire=$media,redirect=noopmp3-0.1s,domain=viki.com
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=viki.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1115
+realgfporn.com##+js(aopr, ExoLoader)
+realgfporn.com##+js(aopw, __htapop)
+realgfporn.com##+js(popads-dummy)
+realgfporn.com##+js(aopr, ExoLoader.serve)
+realgfporn.com##+js(aeld, click, exopop)
+realgfporn.com##+js(aeld, /^(?:load|click)$/, popMagic)
+realgfporn.com##+js(acs, document.createElement, 'script')
+realgfporn.com###fixedBanner
+realgfporn.com##.overlay-banner
+realgfporn.com##.video-overlay
+realgfporn.com##.banner-video-right
+||realgfporn.com/sw.js$script,1p
+*$popunder,domain=realgfporn.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1122
+picturelol.com###rang2
+picturelol.com##+js(aopr, ExoLoader)
+picturelol.com##+js(nowoif)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1128
+mitly.us##+js(aopr, adBlockDetected)
+mitly.us##+js(aopr, open)
+mitly.us##+js(aopw, adcashMacros)
+mitly.us##+js(aopw, atOptions)
+mitly.us##+js(set, blurred, false)
+@@||mitly.us^$ghide
+*$script,3p,denyallow=google.com|gstatic.com|recaptcha.net,domain=mitly.us
+||googlesyndication.com/pagead/$script,redirect=noopjs,domain=mitly.us
+mitly.us##ins.adsbygoogle
+mitly.us##[href^="http://deloplen.com/"]
+
+! https://forums.lanik.us/viewtopic.php?p=138269#p138269
+! https://github.com/AdguardTeam/AdguardFilters/issues/80460
+watch-series.*,watchseries.*##+js(acs, Math, XMLHttpRequest)
+watch-series.*,watchseries.*##+js(nowebrtc)
+watch-series.*,watchseries.*##+js(nowoif)
+watch-series.*,watchseries.*##+js(set, console.clear, trueFunc)
+watchseries.*##+js(aopr, Adcash)
+watch-series.*,watchseries.*##.freeEpisode
+watch-series.*,watchseries.*##.sp-leader
+watch-series.*,watchseries.*##.shd_button
+watch-series.*,watchseries.*##.sp-leader-bottom
+watch-series.*,watchseries.*##.category-item-ad
+watch-series.*,watchseries.*###related
+watch-series.*,watchseries.*###rotating-item-wrapper
+watch-series.*,watchseries.*##div.block-left-home-inside[style^="height:252"]
+@@||watchseries.*^$ghide
+||watch-series.*/sw.js$script,1p
+! https://github.com/uBlockOrigin/uAssets/issues/5723
+||watchseries.*/sw.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1132
+fetishshrine.com##+js(aopr, decodeURI)
+fetishshrine.com##.adv-aside
+
+! https://github.com/uBlockOrigin/uAssets/issues/1133
+sleazyneasy.com##+js(aopr, decodeURI)
+sleazyneasy.com##+js(set, flashvars.adv_pre_vast, '')
+sleazyneasy.com##+js(set, flashvars.adv_pre_vast_alt, '')
+sleazyneasy.com##+js(set, x_width, 1)
+/contents/images-banners/*
+sleazyneasy.com##.container-aside > .item
+sleazyneasy.com##.remove-spots
+
+! https://github.com/uBlockOrigin/uAssets/issues/1131
+vikiporn.com##+js(aeld, getexoloader)
+vikiporn.com##+js(aopr, decodeURI)
+
+! https://github.com/NanoMeow/QuickReports/issues/2426
+@@||anime-loads.org^$ghide
+anime-loads.org###leaderwidget
+anime-loads.org##.skycontent
+/static/js/amvn.js
+
+! https://github.com/reek/anti-adblock-killer/issues/3825
+! https://www.reddit.com/r/uBlockOrigin/comments/l0vsp6/globalrph_blurs_the_webpage_upon_detecting_adblock/
+globalrph.com##+js(nostif, disableDeveloper)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/755
+onlinemschool.com##+js(aopr, oms.ads_detect)
+onlinemschool.com###oms_left_block
+
+! https://github.com/uBlockOrigin/uAssets/issues/1144
+e-glossa.it##+js(nostif, Blocco, 2000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1151
+pornsocket.com##+js(set, _site_ads_ns, true)
+||adspaces.ero-advertising.com/adspace/*$script,redirect=noopjs,domain=pornsocket.com
+
+! http://forum.chip.de/rund-um-online/werbeterror-spendenaufruf-pic-upload-de-microsoft-alarm-u-google-benachr-1879678.html
+pic-upload.de##+js(aopw, Fingerprint2)
+
+! https://twitter.com/tj_fogarty/status/948169965546430464
+limerickleader.ie###abr_purchase_div
+
+! https://github.com/uBlockOrigin/uAssets/issues/3761
+pornhd.com##+js(aopr, hasAdBlock)
+pornhd.com,pornhdin.com##+js(aopr, ExoLoader.serve)
+pornhd.com##+js(popads-dummy)
+pornhd.com##+js(nowoif)
+pornhd.com##+js(aeld, , pop)
+pornhdin.com##+js(aopr, open)
+||syndication.exoclick.com/ads-iframe-display.php$script,redirect=noopjs,domain=pornhd.com
+pornhd.com##.phdZone
+pornhd.com##.overlay-content
+pornhd.com##.video-list-corner-ad
+##.inplayer-ad
+
+! https://github.com/uBlockOrigin/uAssets/issues/2375
+! https://github.com/uBlockOrigin/uAssets/issues/18091
+luxuretv.com##+js(acs, $, ltvModal)
+luxuretv.com##+js(set, luxuretv.config, '')
+luxuretv.com##+js(aopr, popns)
+luxuretv.com##iframe[data-src^="https://rokymedia.com/"]
+luxuretv.com###lien
+luxuretv.com###vz_im_ad
+luxuretv.com##.linkvideo
+
+! https://github.com/uBlockOrigin/uAssets/issues/1161
+! https://github.com/uBlockOrigin/uAssets/issues/19368
+*$script,3p,denyallow=gstatic.com|polyfill.io,domain=sexu.com
+||sexu.com^$frame,1p
+sexu.com##.footerBanners
+sexu.com###jw_video_popup
+sexu.com##.container > .info
+sexu.com##.player-related
+sexu.com##.player-block__line
+sexu.com##.title--sm
+sexu.com##.player-block__square
+
+! https://github.com/uBlockOrigin/uAssets/issues/3616
+pussyspace.*##+js(aopr, open)
+pussyspace.com,pussyspace.net##+js(aost, navigator.userAgent, pushiserve)
+pussyspace.com,pussyspace.net##+js(aeld, load, creativeLoaded-)
+pussyspace.com,pussyspace.net##+js(norafif, exoframe)
+pussyspace.com,pussyspace.net##+js(aeld, /^load[A-Za-z]{12\,}/)
+pussyspace.com,pussyspace.net##+js(aost, document.createElement, rollexzone)
+pussyspace.com,pussyspace.net##+js(nostif, tick, 1000)
+pussyspace.com,pussyspace.net##+js(set, registerLazyExo, noopFunc)
+pussyspace.com,pussyspace.net##a[href$="/live/meet-and-fuck/"]
+pussyspace.com,pussyspace.net##a:matches-attr(/^on/=/event/)
+pussyspace.com,pussyspace.net##a:matches-attr(/-h?ref/)
+pussyspace.com,pussyspace.net###alphabet, #channels, #divx-container, #hmenu, #inform, #nowlooking, #playerCamBox, #playerMenu, #qcat, #showPlayer, #tabel_tagslist, #video_content, #web_cam, .BaseRoomContents, .buttons, .carouselTopScroll, .carusel-keys-box-ps, .footerdesc, .in_top, .load_more_rel, .mainBoxTitle, .pagIno, .playerContent100pr, .relatedVideo, .right-160px, .videos-related, footer, header, [href^="/webcams.php"]:others()
+pussyspace.com,pussyspace.net##.left *:not(div):not(span):not(p):not(a):not(video):not(i):not(ul):not(li):not(b):not(button):not(svg):not(g):not(h1):not(h2):not(pjsdiv):not(noindex):not(select) img
+pussyspace.com,pussyspace.net##[style] [style*="cursor"] img
+pussyspace.com,pussyspace.net##a[href$="/watch/tiktok/"]
+||pussyspace.*/live/meet-and-fuck/$all
+||pussyspace.*/js/all.js?v=gitcache_gulp_
+$frame,1p,redirect=noop.html,domain=pussyspace.com|pussyspace.net
+/click.php?$popup,3p,domain=pussyspace.com|pussyspace.net
+$image,3p,denyallow=cdn77.org|fpbns.net|globalcdn.co|others-cdn.com|rncdn7.com|sb-cd.com|stream.highwebmedia.com|thumb.live.mmcdn.com|upsiloncdn.net|xvideos-cdn.com|youjizz.com|ypncdn.com,from=pussyspace.com|pussyspace.net
+||pussyspace.$image
+@@||www.pussyspace.com/player/playBTN.png|
+@@||www.pussyspace.com/favicon.ico|
+@@||www.pussyspace.com/style/03/img/bg.png|
+@@||www.pussyspace.com/style/03/img/dropmenudownarrow.png|
+@@||www.pussyspace.com/style/03/img/navbg.hover.png|
+@@||www.pussyspace.com/style/03/img/navbg.png|
+@@||www.pussyspace.com/style/03/img/pinkbg.gif|
+@@||www.pussyspace.com/style/03/img/speed-dials.png|
+@@||www.pussyspace.com/style/03/img/x-sprite.png|
+@@||www.pussyspace.com/style/10/img/logo.png|
+@@||www.pussyspace.com/style/10/img/logo_mobile.png|
+@@||www.pussyspace.com/style/webcam.jpg|
+@@||www.pussyspace.net/player/playBTN.png|
+@@||www.pussyspace.net/favicon.ico|
+@@||www.pussyspace.net/style/03/img/bg.png|
+@@||www.pussyspace.net/style/03/img/dropmenudownarrow.png|
+@@||www.pussyspace.net/style/03/img/navbg.hover.png|
+@@||www.pussyspace.net/style/03/img/navbg.png|
+@@||www.pussyspace.net/style/03/img/pinkbg.gif|
+@@||www.pussyspace.net/style/03/img/speed-dials.png|
+@@||www.pussyspace.net/style/03/img/x-sprite.png|
+@@||www.pussyspace.com/style/05/img/JhsdsSD221.svg|
+@@||www.pussyspace.net/style/10/img/logo.png|
+@@||www.pussyspace.net/style/10/img/logo_mobile.png|
+@@||www.pussyspace.net/style/webcam.jpg|
+!#if !ext_ubol
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/xv7\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\/\d\/xv_\d{1,2}_t\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/(?:yip?|xvs)\/videos\/20\d{4}\/\d{2}\/\d{9}\/(?:original|thumbs_\d{2})\/\d{0,2}(?:\(m=e[0-9A-Za-z]{5,7}(?:aaaa)?\)\(mh=[-_0-9A-Za-z]{16}\))?\d{0,2}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/(?:yip?|xvs)\/videos\/thumbs169l\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{32}(?:-\d)?\/[0-9a-f]{32}\.\d{1,2}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/(?:yip?|xvs)\/videos\/thumbs_5\/\d{1,2}(?:\(m=e[0-9A-Za-z]{5,7}aaaa\)\(mh=[-_0-9A-Za-z]{16}\))?\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/[a-z]?jz\/(?:[0-9a-f]\/){3,5}[0-9a-f]{42}-?(?:\d{2,3}|(?:(?:\d{3,4}-){3}h264)?\.(?:mp4-\d{1,2}|flv-\d))\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(?:com|net)\/sb\/t\/\d{6,8}\/(?:\d|[0-9a-f]{2})\/(?:\d|[0-9a-f]{2})\/w:300\/t\d{1,2}-enh\/(?:[0-9a-z]+-)*[0-9a-z]+\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.(?:com|net)\/upload\/cat\.image\/[_3a-z]{2,16}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.(?:com|net)\/upload\/poster_img_url\/par\/c3Rhci9[%0-9A-Za-z]{16,32}&size_width\/par\/160\/l\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+!#else
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/xv7\/[0-9a-f]+-([0-9a-f]+-){3}[0-9a-f]{12}\/\d\/xv_\d{1,2}_t\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/(yip?|xvs)\/videos\/20\d{4}\/\d{2}\/\d+\/(original|thumbs_\d{2})\/\d{0,2}(\(m=e[0-9A-Za-z]+(aaaa)?\)\(mh=[-_0-9A-Za-z]+\))?\d{0,2}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/(yip?|xvs)\/videos\/thumbs169l\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]+(-\d)?\/[0-9a-f]+\.\d{1,2}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/(yip?|xvs)\/videos\/thumbs_5\/\d{1,2}(\(m=e[0-9A-Za-z]{5,7}aaaa\)\(mh=[-_0-9A-Za-z]+\))?\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/[a-z]?jz\/([0-9a-f]\/){3,5}[0-9a-f]+-?(\d{1,3}|((\d{3,4}-){3}h264)?\.(mp4-\d{1,2}|flv-\d))\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.(com|net)\/sb\/t\/\d+\/(\d|[0-9a-f]{2})\/(\d|[0-9a-f]{2})\/w:300\/t\d{1,2}-enh\/([0-9a-z]+-)*[0-9a-z]+\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.(com|net)\/upload\/cat\.image\/[_3a-z]{2,}\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.(com|net)\/upload\/poster_img_url\/par\/c3Rhci9[%0-9A-Za-z]+&size_width\/par\/160\/l\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+!#endif
+!#if env_safari
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/xv7\/[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+-[0-9a-f]+\/[0-9]\/xv_[0-9][0-9]?_t\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/[yx][iv][ps]?\/videos\/20[0-9][0-9][0-9][0-9]\/[0-9][0-9]\/[0-9]+\/[ot][rh][iu][gm][ib][ns][a_][l0-9][0-9]?\/[0-9]?[0-9]?\(?m?=?e?[0-9A-Za-z]*a?a?a?a?\)?\(?m?h?=?[-_0-9A-Za-z]*\)?[0-9]?[0-9]?\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/[yx][iv][ps]?\/videos\/thumbs169l\/[0-9a-f][0-9a-f]\/[0-9a-f][0-9a-f]\/[0-9a-f][0-9a-f]\/[0-9a-f]+-?\d?\/[0-9a-f]+\.[0-9][0-9]?\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/[yx][iv][ps]?\/videos\/thumbs_5\/[0-9][0-9]?\(?m?=?e?[0-9A-Za-z]*a?a?a?a?\)?\(?m?h?=?[-_0-9A-Za-z]*\)?\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/[a-z]?jz\/[0-9a-f]\/[0-9a-f]\/[0-9a-f]\/[0-9a-f]?\/?[0-9a-f]?\/?[0-9a-f]+-?[0-9][0-9][0-9]*-?[0-9]*-?[0-9]*-?h?2?6?4?\.?[mf]?[pl]?[4v]?-?[0-9]*\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/[a-z]\.pussyspace\.[cn][oe][mt]\/sb\/t\/[0-9]+\/[0-9a-f][0-9a-f]?\/[0-9a-f][0-9a-f]?\/w:300\/t[0-9][0-9]?-enh\/[0-9a-z-]*[0-9a-z]+\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.[cn][oe][mt]\/upload\/cat\.image\/[_3a-z]+\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+@@/^https:\/\/www\.pussyspace\.[cn][oe][mt]\/upload\/poster_img_url\/par\/c3Rhci9[%0-9A-Za-z]+&size_width\/par\/160\/l\.jpg$/$image,domain=pussyspace.com|pussyspace.net
+!#endif
+@@||www.pussyspace.com/ajax/contact/exo-logo.png|
+@@||www.pussyspace.com/upload/no_img.jpg|
+@@||www.pussyspace.com/favicon.ico|
+@@||www.pussyspace.com/class/captcha/captcha.php|
+@@||www.pussyspace.com/class/captcha/arrow.png|
+@@||www.pussyspace.com/player/loading.gif|
+@@||www.pussyspace.com/style/img/abuse.email.png#|
+@@||www.pussyspace.com/style/img/navbg.hover.png|
+@@||www.pussyspace.net/ajax/contact/exo-logo.png|
+@@||www.pussyspace.net/upload/no_img.jpg|
+@@||www.pussyspace.net/favicon.ico|
+@@||www.pussyspace.net/class/captcha/captcha.php|
+@@||www.pussyspace.net/class/captcha/arrow.png|
+@@||www.pussyspace.net/player/loading.gif|
+@@||www.pussyspace.net/style/img/abuse.email.png#|
+@@||www.pussyspace.net/style/img/navbg.hover.png|
+
+! https://github.com/uBlockOrigin/uAssets/commit/fd983e43ba12355945f0f0bc836006df299d1106#commitcomment-32736940
+||propbigo.com/*.xml$xhr,redirect=nooptext
+||doathair.com^
+
+! https://github.com/uBlockOrigin/uAssets/issues/1179
+bigtitsxxxsex.com##+js(aopr, ALoader)
+bigtitsxxxsex.com##+js(nowoif)
+bigtitsxxxsex.com##+js(noeval)
+bigtitsxxxsex.com##.bano1
+
+! https://github.com/uBlockOrigin/uAssets/issues/3768
+||adn.porndig.com^
+||videos.porndig.com/js/videojs.logobrand.js
+porndig.com##+js(set, Object.prototype.AdOverlay, noopFunc)
+porndig.com##+js(set, tkn_popunder, null)
+videos.porndig.com##+js(aost, document.querySelector, detect)
+||porndig.com/sw$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1185
+perfectgirls.*,perfektdamen.*##+js(acs, ExoLoader)
+perfectgirls.*,perfektdamen.*##+js(aopw, ads_priv)
+perfectgirls.*,perfektdamen.*##+js(noeval)
+perfectgirls.*,perfektdamen.*##.advertisement
+perfectgirls.*,perfektdamen.*##.promo
+
+! https://github.com/uBlockOrigin/uAssets/issues/1182
+area51.porn##+js(aopr, document.dispatchEvent)
+area51.porn##.under-video-banner
+
+! https://github.com/uBlockOrigin/uAssets/issues/1186
+hentaipulse.com##+js(acs, ExoLoader)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1189
+1fichier.com##+js(nowebrtc)
+1fichier.com##+js(nano-stb, dlw, 40000)
+1fichier.com##+js(nano-stb, ctt(), 1000, 0.001)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1202
+||googlesyndication.com^$script,important,domain=incredibox.com
+@@||incredibox.com/ad/*$xhr,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1196
+webcheats.com.br##+js(set, can_run_ads, true)
+webcheats.com.br##+js(nostif, test, 0)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1167
+! https://github.com/uBlockOrigin/uAssets/issues/1199
+! https://github.com/uBlockOrigin/uAssets/issues/1200
+! https://github.com/uBlockOrigin/uAssets/issues/1201
+ceesty.com,gestyy.com##+js(set, adsBlockerDetector, noopFunc)
+@@||ceesty.com^$ghide
+@@||corneey.com^$ghide
+@@||destyy.com^$ghide
+@@||festyy.com^$ghide
+@@||gestyy.com^$ghide
+@@||sh.st^$ghide
+ceesty.com,corneey.com,destyy.com,festyy.com,gestyy.com,sh.st##.skip-advert
+ceesty.com,corneey.com,destyy.com,festyy.com,gestyy.com,sh.st##+js(set, globalThis, null)
+*$3p,xhr,domain=ceesty.com|corneey.com|destyy.com|festyy.com|gestyy.com
+ceesty.com,corneey.com,destyy.com,festyy.com,gestyy.com##+js(aopr, NREUM)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1209
+imgcloud.pw##+js(popads-dummy)
+*$script,3p,denyallow=fastly.net|google.com|googleapis.com|gstatic.com|jsdelivr.net|jwpcdn.com,domain=imgcloud.pw
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39613
+angrybirdsnest.com##+js(set, adblock, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1211
+nitroflare.com##+js(acs, $, window.open)
+nitroflare.com##+js(acs, pop3, window.open)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1223
+sexytrunk.com,teensark.com##+js(aopr, document.dispatchEvent)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1224
+planetsuzy.org##+js(set, __ads, true)
+planetsuzy.org##+js(acs, jQuery, ready)
+planetsuzy.org##div[style]:has(> script[src*="ads.exoclick.com/"])
+
+! https://github.com/uBlockOrigin/uAssets/issues/1227
+zrozz.com##+js(set, adblock, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/7021
+empflix.com##+js(aopw, popzone)
+empflix.com##+js(nowoif)
+empflix.com##+js(set, FlixPop.isPopGloballyEnabled, falseFunc)
+empflix.com##+js(aeld, , /exo)
+tnaflix.com##+js(aopr, ads.pop_url)
+tnaflix.com##+js(aeld, getexoloader)
+||tnaflix.com/*.php$script,1p
+empflix.com,tnaflix.com##.lastLiAvx
+tnaflix.com###vidPlayer span:has-text(Advertisement)
+tnaflix.com###vidPlayer > div:last-child
+tnaflix.com###zoneInPlayer
+tnaflix.com##.improveADS
+empflix.com##.mewDv
+empflix.com##.padAdvx
+empflix.com#@##hideAd
+empflix.com##.col-xs-6:not([data-vid])
+! https://github.com/uBlockOrigin/uAssets/issues/22389
+tnaflix.com##+js(set-cookie, popunder_stop, 1)
+tnaflix.com##.pause-overlay
+||adsession.com^$popup
+
+! https://github.com/uBlockOrigin/uAssets/issues/1238
+urlcero.*##+js(aopr, open)
+urlcero.*##+js(nostif, checkAdblockUser, 1000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1244
+onlinetv.planetfools.com##+js(acs, setTimeout, 1000)
+planetfools.com##+js(nowebrtc)
+
+! https://forums.lanik.us/viewtopic.php?f=91&t=39633
+! https://github.com/uBlockOrigin/uAssets/pull/1248
+gala.fr,gentside.com,geo.fr,hbrfrance.fr,nationalgeographic.fr,ohmymag.com,serengo.net,vsd.fr##+js(nostif, checkPub, 6000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1247
+! https://github.com/NanoMeow/QuickReports/issues/1618#issuecomment-517955406
+@@||startimez.com^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/1225
+newsextv.com##+js(acs, ExoLoader)
+anyporn.com##+js(nowoif)
+anyporn.com##+js(acs, ExoLoader)
+||anyporn.com/if2/
+
+! https://github.com/reek/anti-adblock-killer/issues/3841
+||img.stomp.com.sg/sites/all/themes/stompst/images/placeholder.jpg$image
+stomp.straitstimes.com##.content:has(> div:has-text(Branded Content))
+
+! https://github.com/NanoAdblocker/NanoFilters/issues/13
+linkrex.net##+js(aopr, open)
+linkrex.net##+js(aopw, __htapop)
+linkrex.net,linx.cc##+js(set, blurred, false)
+*$script,3p,denyallow=cloudflare.com|cloudflare.net|google.com|gstatic.com|recaptcha.net,domain=linkrex.net|linx.cc
+
+! https://github.com/uBlockOrigin/uAssets/issues/1274
+shrtfly.*##+js(aopr, open)
+shrtfly.*##+js(aopr, tabUnder)
+@@||shrtfly.*^$ghide
+shrtfly.*##ins.adsbygoogle
+shrtfly.*##.banner
+
+! https://github.com/uBlockOrigin/uAssets/issues/1273
+oke.io##+js(aopr, open)
+oke.io##+js(aopw, Fingerprint2)
+oke.io##+js(set, blurred, false)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/7pyzt3/lots_of_ads_on_gogoanime/
+! https://github.com/uBlockOrigin/uAssets/issues/2256
+! https://www.reddit.com/r/uBlockOrigin/comments/94alm0/gogoanimesh_prevalent_ads_bypasses_older/
+! https://github.com/uBlockOrigin/uAssets/issues/3710
+! https://www.reddit.com/r/uBlockOrigin/comments/aiv8xl/ublock_origin_not_blocking_ads_on_gogoanime/
+! https://github.com/uBlockOrigin/uAssets/issues/4991
+! https://github.com/uBlockOrigin/uAssets/issues/6953
+gogoanime.*##+js(acs, atob, decodeURIComponent)
+gogoanime.*,gogoanimes.*##+js(nowoif)
+gogoanime.*##+js(set, console.clear, undefined)
+gogoanime.*##+js(set, check_adblock, true)
+gogoanime.*##+js(acs, document.createElement, l.parentNode.insertBefore(s)
+gogoanime.*##.banner_center
+gogoanime.*##.anime_video_body_cate > div[style]:has(> div[id] + script[src])
+gogoanime.*##.adx
+gogoanimetv.*##+js(aopr, AaDetector)
+gogoanimetv.*##+js(nosiif, _0x)
+||gogoanime.*/api/pop.php$xhr,1p
+gogoanimetv.*##+js(nowoif)
+||gogoanime.me/*.gif$image
+/get/*?zoneid=$script
+
+! https://github.com/uBlockOrigin/uAssets/issues/1277
+cpmlink.net##+js(acs, decodeURI, decodeURIComponent)
+cpmlink.net##+js(nowebrtc)
+cpmlink.net##.__web-inspector-hide-shortcut__
+*$script,3p,denyallow=cloudflare.com|cloudflare.net|disqus.com|disquscdn.com|fastly.net|fastlylb.net|google.com|googleapis.com|gstatic.com|hcaptcha.com|hwcdn.net|jsdelivr.net|jquery.com|jwpcdn.com|recaptcha.net|tawk.to,domain=cpmlink.net
+cpmlink.net##+js(aeld, , _blank)
+*$frame,3p,domain=cpmlink.net
+cpmlink.net##[href^="https://bit.ly"]
+cpmlink.net##iframe[src="about:blank"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1282
+sunporno.com##+js(aopr, ExoLoader.addZone)
+sunporno.com##+js(aopr, exoNoExternalUI38djdkjDDJsio96)
+sunporno.com##.flirt
+sunporno.com##.flirt-footer
+sunporno.com##.flirt-block
+sunporno.com##.thumbs-container > .th-ba
+||sunporno.com/*.php$script,1p
+sunporno.com##.safelink
+/api/model/feed?siteId=$xhr,3p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1285
+namethatporn.com##+js(popads-dummy)
+namethatporn.com##[data-flba^="https://landing.brazzersnetwork.com"]
+||namethatporn.com/assets/imgs/1x1.gif$badfilter
+||namethatporn.com/assets/imgs/1x1.gif$frame,redirect=noopframe
+
+! https://github.com/uBlockOrigin/uAssets/issues/1299
+! https://forums.lanik.us/viewtopic.php?t=48326-nsfw-freeviewmovies-com
+freeviewmovies.com##+js(aopw, encodeURIComponent)
+freeviewmovies.com##+js(set, isAdBlockActive, false)
+freeviewmovies.com###pause-container
+
+! https://github.com/uBlockOrigin/uAssets/issues/1298
+badjojo.com##+js(aopw, encodeURIComponent)
+pornhost.com##+js(aopr, raConf)
+badjojo.com##.embed-overlay
+
+! https://github.com/uBlockOrigin/uAssets/issues/1300
+eroprofile.com##+js(acs, ExoLoader)
+||eroprofile.com/js/nvbla.js
+eroprofile.com##.center-block
+eroprofile.com###divVideoListAd2
+
+! https://github.com/uBlockOrigin/uAssets/issues/1301
+feet9.com##[data-vid^="live-"]:remove()
+feet9.com##[href^="https://go.cam.feet9.com/"]:upward(3)
+||feet9.com/t/newbuttonyellow.png$image
+feet9.com##.pup
+feet9.com##.video:has(span:has-text(Live))
+! https://github.com/uBlockOrigin/uAssets/issues/1301#issuecomment-1364615843
+feet9.com##+js(acs, __ADX_URL_U)
+feet9.com##[onclick*="banner"]:upward(.video)
+feet9.com##.hvr-pulse
+feet9.com##[class^="ig"]
+||feet9.com^$csp=worker-src 'none';
+
+! https://github.com/uBlockOrigin/uAssets/issues/1297
+absoluporn.*##+js(acs, ExoLoader)
+@@||chaturbate.com/*embed$frame,domain=absoluporn.com
+/code/script/back.php|
+
+! https://github.com/uBlockOrigin/uAssets/issues/4069
+short.pe##+js(acs, atob, tabunder)
+short.pe##+js(acs, RegExp, POSTBACK_PIXEL)
+short.pe##+js(aopr, AaDetector)
+short.pe##+js(aopr, console.clear)
+short.pe##+js(aeld, mousedown, preventDefault)
+short.pe##+js(nowebrtc)
+short.pe##+js(nowoif)
+short.pe##+js(nostif, '0x)
+*$frame,denyallow=google.com|hcaptcha.com,domain=short.pe
+short.pe##a[href^="https://href.li/"]
+short.pe##body > div[style]:has(input[type="button"])
+short.pe##div[style*="z-index:99999"] > div[style*="width:300px"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1332
+orgyxxxhub.com##+js(aopr, ExoLoader)
+orgyxxxhub.com##+js(aopr, Aloader)
+orgyxxxhub.com##+js(aopr, advobj)
+orgyxxxhub.com##+js(noeval-if, replace)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1324
+repelis.net##+js(aopr, popTimes)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1355
+pornomico.com##+js(aeld, getexoloader)
+pornomico.com##+js(aopr, addElementToBody)
+pornomico.com##+js(popads-dummy)
+pornomico.com##+js(aopr, decodeURI)
+pornomico.com##.vjs-overlay
+
+! https://github.com/uBlockOrigin/uAssets/issues/1356
+donkparty.com##+js(aopr, phantomPopunders)
+donkparty.com##+js(nowoif)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1357
+watchmygf.me##+js(noeval)
+||watchmygf.me/js/popupimage.js
+watchmygf.me##+js(aopr, open)
+watchmygf.me##+js(set, $.magnificPopup.open, noopFunc)
+watchmygf.me##[href^="https://wct.link/click"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1358
+mylust.com##+js(aopr, document.dispatchEvent)
+mylust.com##+js(aopr, console.clear)
+mylust.com##.no_pop.centeredbox
+mylust.com##iframe.clear_both
+mylust.com##div[class^="span"] > div.box:has(> .title > div:has-text(Advertisement))
+mylust.com###wrapper > div[style*="height:18px"]
+mylust.com##.list_videos_ad
+mylust.com###main_video_fluid_html_on_pause
+||mylust.com/*.jsx
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39765
+! https://github.com/uBlockOrigin/uAssets/issues/4806
+deepbrid.com##+js(acs, document.getElementById, undefined)
+deepbrid.com##+js(set, adsenseadBlock, noopFunc)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1374
+boysfood.com##+js(aopw, encodeURIComponent)
+boysfood.com###pause-container
+
+! https://github.com/uBlockOrigin/uAssets/issues/1381
+sextingforum.net##+js(aopw, stagedPopUnder)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1394
+! https://github.com/AdguardTeam/AdguardFilters/issues/77244
+linkshorts.*##+js(aopr, open)
+linkshorts.*##+js(set, blurred, false)
+*$script,3p,denyallow=google.com|gstatic.com|recaptcha.net,domain=linkshorts.*
+
+! https://github.com/uBlockOrigin/uAssets/issues/1392
+dz4link.com##+js(aopw, Fingerprint2)
+dz4link.com##+js(set, blurred, false)
+dz4link.com##+js(nowoif)
+dz4link.com##.banner
+dz4up.com##.container + div[style] > [title="Download Now"] > img
+*$frame,denyallow=google.com,domain=dz4link.com
+*$script,3p,denyallow=facebook.net|google.com|gstatic.com|recaptcha.net,domain=dz4link.com
+
+! https://adblockplus.org/forum/viewtopic.php?f=1&t=54957
+readmng.com##.desk
+readmng.com##.sideways
+||readmng.com/dist/img/banner*$image,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/10665
+! https://www.reddit.com/r/uBlockOrigin/comments/171bmjh/
+@@||next-episode.net^$ghide
+@@||next-episode.net^$script,1p
+*$script,redirect-rule=noopjs,domain=next-episode.net
+!next-episode.net##+js(rmnt, script, /<.*>.*\x40/)
+!next-episode.net##.adsbygoogle
+next-episode.net##[id=""]
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39824
+||beinsports.com/*/adbw/
+
+! https://github.com/uBlockOrigin/uAssets/issues/1406
+! https://github.com/uBlockOrigin/uAssets/pull/9827
+indi-share.com##+js(nano-stb, seconds)
+indi-share.com##+js(nano-sib, clearInterval)
+techmyntra.net##+js(nano-stb)
+||dwf6crl4raal7.cloudfront.net^$script,3p
+||techmyntra.net^$3p
+
+! https://forums.lanik.us/viewtopic.php?f=62&p=131716#p94691
+@@||fwmrm.net/ad/$script,domain=dplay.dk
+||dniadops-a.akamaihd.net/video-assets/*.mp4$media,domain=dplay.dk
+
+! https://github.com/uBlockOrigin/uAssets/issues/1687
+updato.com##+js(nostif, document.querySelector, 5000)
+
+! https://github.com/easylist/easylist/commit/8b6e6544f04b3ded98fbd70bd832dfcc4e61db52#commitcomment-27222476
+! https://github.com/uBlockOrigin/uAssets/issues/3126
+! https://github.com/NanoMeow/QuickReports/issues/1258
+! https://github.com/NanoMeow/QuickReports/issues/1270
+! https://github.com/uBlockOrigin/uAssets/issues/8847
+imgdew.*,imgoutlet.*,imgsen.*,imgsto.*,imgtown.*,imgview.*##+js(aopr, CustomEvent)
+imgdew.*,imgmaze.*,imgoutlet.*,imgtown.*,imgview.*##+js(aopr, exoJsPop101)
+imgdew.*,imgmaze.*,imgtown.*,imgview.*##+js(aopr, ExoLoader.addZone)
+imgmaze.*,imgtown.*##+js(aopr, popjs.init)
+imgdew.*,imgmaze.*,imgoutlet.*,imgtown.*,imgview.*##+js(aopw, Fingerprint2)
+imgdew.*,imgmaze.*,imgoutlet.*,imgtown.*,imgview.*##+js(nowoif)
+dewimg.*,imgrock.*,imgviu.*,mazpic.*,outletpic.*,picrok.*##+js(nowoif)
+*$script,frame,xhr,3p,domain=mazpic.*,denyallow=imgmaze.com
+*$script,frame,xhr,3p,domain=picrok.*,denyallow=imgrock.net
+*$script,frame,xhr,3p,domain=imgviu.*,denyallow=imgview.net
+*$script,frame,xhr,3p,domain=outletpic.*,denyallow=imgoutlet.com
+*$script,frame,xhr,3p,domain=dewimg.*,denyallow=imgdew.com
+*$script,frame,xhr,3p,domain=imgtown.*,denyallow=imgtown.net
+*$script,3p,domain=imgsen.com
+@@||imgtown.*^$ghide
+@@||imgmaze.*^$ghide
+@@||imgoutlet.*^$ghide
+@@||imgview.*^$ghide
+/\/[0-9a-z]{5,9}\.js(\?[a-z]{3})?$/$script,domain=dewimg.*|imgtown.*|imgviu.*|mazpic.*|outletpic.*|picrok.*
+dewimg.*,imgtown.*,imgviu.*,mazpic.*,outletpic.*,picrok.*##+js(acs, addEventListener, -0x)
+dewimg.*,imgtown.*,imgviu.*,mazpic.*,outletpic.*,picrok.*##div[style^="z-index: 999999; background-image: url(\"data:image/gif;base64,"][style$="position: absolute;"]
+dewimg.*,imgtown.*,imgviu.*,mazpic.*,outletpic.*,picrok.*##[href^="//"][rel="nofollow norefferer noopener"]
+
+! https://github.com/easylist/easylist/commit/8b6e6544f04b3ded98fbd70bd832dfcc4e61db52#commitcomment-27222476
+imgclick.net##+js(aopw, Fingerprint2)
+imgclick.net##+js(noeval)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1417
+behindwoods.com###cboxOverlay
+behindwoods.com###cboxWrapper
+behindwoods.com###colorbox
+behindwoods.com##.vedio-block
+
+! https://github.com/uBlockOrigin/uAssets/issues/1423
+rojadirecta.*,tarjetarojatvonline.*##+js(aopw, closeMyAd)
+rojadirecta.*,rojadirectatv.*,tarjetarojatvonline.*##+js(aopw, smrtSP)
+capshd.*,rojadirectatvlive.*##+js(nowoif)
+||adblockenterpriseedition.com^
+
+! https://www.reddit.com/r/uBlockOrigin/comments/7uncmj/help_remove_dynamic_antiadblocker_overlay/
+@@||ekstrabladet.dk^$ghide
+@@||adtech.de/dt/common/DAC.js$domain=ekstrabladet.dk
+ekstrabladet.dk##.eb-placement
+
+! https://github.com/uBlockOrigin/uAssets/issues/1458
+webnovel.com##+js(set, adblockSuspected, false)
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=webnovel.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1463
+! https://github.com/uBlockOrigin/uAssets/issues/1463#issuecomment-534039208
+totaldebrid.*##+js(nostif, nextFunction, 250)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1464
+streamwish.*##+js(set, xRds, true)
+streamwish.*##+js(set, cRAds, false)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/835#issuecomment-362782205
+! Add filters to boost timers, for the reasoning read the link above
+! Copied from https://github.com/NanoAdblocker/NanoFilters/blob/a57366bd7b42a31d25af47eefc031218826bcae0/NanoFiltersSource/NanoTimer.txt
+! https://github.com/uBlockOrigin/uAssets/issues/1497
+! https://github.com/uBlockOrigin/uAssets/issues/1521
+! https://github.com/uBlockOrigin/uAssets/issues/1731
+al.ly,bbf.lt,cpmlink.net,eg4link.*,idlelivelink.*,igram.*,iiv.pl,ur.ly,url.gem-flash.com,zeiz.me##+js(nano-sib)
+srt.am##+js(nano-stb)
+! https://github.com/uBlockOrigin/uAssets/issues/1481
+1ink.cc##+js(nano-sib)
+1ink.cc##[id^="Ad"]
+*$frame,domain=1ink.cc
+! https://github.com/jspenguin2017/uBlockProtector/issues/173
+freepdf-books.com##+js(nano-sib, myTimer, 1500)
+@@||met.bz^$ghide
+*.gif$domain=met.bz,image
+met.bz##+js(noeval)
+met.bz##+js(aopr, AaDetector)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/840
+hideout.*##+js(acs, stop, adblock)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1475
+@@||pastpapers.papacambridge.com^$ghide
+pastpapers.papacambridge.com##[id^="aswift"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1480
+mimaletadepeliculas.*##+js(aeld, load, advertising)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/228#issuecomment-311761121
+themeslide.com##+js(nano-sib, countdown, 2000)
+themeslide.com##+js(nano-stb)
+
+! https://github.com/NanoAdblocker/NanoFilters/issues/272
+! https://github.com/NanoMeow/QuickReports/issues/25
+! https://github.com/uBlockOrigin/uAssets/pull/6696
+@@||aternos.org^$ghide
+*$script,redirect-rule=noopjs,domain=aternos.org
+@@||hb.vntsm.com/v2/live/$xhr,domain=aternos.org
+@@||tlx.3lift.com/header/auction?$xhr,domain=aternos.org
+@@||fastlane.rubiconproject.com/a/api/fastlane.json?$xhr,domain=aternos.org
+@@||bidder.criteo.com/cdb?$xhr,domain=aternos.org
+@@||hbopenbid.pubmatic.com/translator?source=prebid-client$xhr,domain=aternos.org
+@@||mp.4dex.io/prebid$xhr,domain=aternos.org
+@@||prg.smartadserver.com/prebid/v1$xhr,domain=aternos.org
+@@||venatusmedia-d.openx.net/w/1.0/arj$xhr,domain=aternos.org
+@@||adx.adform.net/adx/openrtb$xhr,domain=aternos.org
+@@||htlb.casalemedia.com/cygnus?s=$xhr,domain=aternos.org
+@@||prebid.a-mo.net/a/c$xhr,domain=aternos.org
+@@||vntsm.com/*/ad-manager.min.js$script,domain=aternos.org
+@@||hb.vntsm.io/content.html$xhr,domain=aternos.org
+@@||securepubads.g.doubleclick.net/tag/js/gpt.js$script,domain=aternos.org
+||aternos.org/panel/ajax/reportDetection.php?$xhr,1p
+||aternos.org/ajax/account/report-detection$xhr,1p
+||tech426.com^$3p
+||ultra-rv.com^$3p
+||atom-ds.com^$3p
+||fastlane.rubiconproject.com^$removeparam,domain=aternos.org
+||htlb.casalemedia.com^$removeparam=r,domain=aternos.org
+
+! https://github.com/uBlockOrigin/uAssets/issues/1027
+@@||imasdk.googleapis.com/js/sdkloader/*$script,domain=video.gjirafa.com
+gjirafa.com##[id^="gjc"]
+gjirafa.com##[id^="an-holder"]
+!video.gjirafa.com##+js(json-prune, 0)
+
+||s3.amazonaws.com/dmas-public/revcontent/bundle.js
+
+! https://github.com/uBlockOrigin/uAssets/pull/1506
+pcworld.com###amazon-bottom-widget
+
+! https://github.com/uBlockOrigin/uAssets/pull/1507
+thedailywtf.com##.article-body > div:has(a[href*="utm_medium"])
+
+! https://github.com/uBlockOrigin/uAssets/issues/1522
+befap.com##+js(aopr, ExoLoader)
+befap.com##+js(aopw, tiPopAction)
+befap.com##.row-middle
+
+! https://github.com/uBlockOrigin/uAssets/issues/1523
+tubemania.org##+js(nowoif)
+||tubemania.org^$frame,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1531
+#@#.reklama
+##.reklama:not(.ads)
+offmoto.com#@#.reklama:not(.ads)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1538
+cumlouder.com##+js(aopw, ExoLoader)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=39983
+nme.com##.advert:style(z-index: -999999 !important;)
+nme.com###wrapper:style(padding-top: 0 !important;)
+idealhome.co.uk,look.co.uk##body > div#wrapper:style(padding-top: 0px !important;)
+goodtoknow.co.uk,marieclaire.co.uk,womanandhome.com##.header-advert-wrapper
+
+! mejortorrent.com popups
+mejortorrent.*,mejortorrento.*,mejortorrents.*,mejortorrents1.*,mejortorrentt.*##+js(nowebrtc)
+mejortorrento.*,mejortorrents.*,mejortorrents1.*,mejortorrentt.*##iframe[src^="publi"]
+||mejortorrent.*/bannner
+
+! https://github.com/uBlockOrigin/uAssets/issues/911#issuecomment-366335870
+! https://github.com/NanoMeow/QuickReports/issues/3664
+adsrt.*##+js(acs, atob, decodeURIComponent)
+adsrt.*##+js(aopw, Fingerprint2)
+adsrt.*##+js(aopr, rmVideoPlay)
+adsrt.*##+js(set, blurred, false)
+*$script,3p,denyallow=google.com|gstatic.com|recaptcha.net,domain=adsrt.*
+
+! https://github.com/uBlockOrigin/uAssets/issues/1555
+linclik.com##+js(set, blurred, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2938#issuecomment-445134813
+||uptostream.com/assets/ads.xml$xhr,domain=imasdk.googleapis.com
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=uptostream.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/6447
+bs.to,burningseries.*##+js(aeld, click, preventDefault)
+*$popunder,3p,domain=bs.to|burningseries.*
+bs.to,burningseries.*##+js(ra, onclick)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/7ys9hz/nsfw_how_do_you_get_rid_of_those_dancing_girls/
+hentaigo.com##+js(aopr, loadTool)
+hentaigo.com##+js(aopr, r3H4)
+hentaigo.com##a[href*="//www.nutaku.net/signup/"]
+hentaigo.com###text-7
+hentaigo.com###text-10
+hentaigo.com###text-22
+||hentaigo.com/*/ads-*/$image,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1584
+lin-ks.*##+js(nano-sib)
+
+! https://github.com/AdguardTeam/AdguardFilters/issues/83544
+||thebookee.net^$image,redirect-rule=1x1.gif,1p
+@@||thebookee.net^$ghide
+thebookee.net##ins.adsbygoogle
+
+! https://github.com/gorhill/uBlock/issues/3539
+webdesigndev.com##+js(nowoif)
+
+! https://forums.lanik.us/viewtopic.php?f=90&t=40053
+! https://forums.lanik.us/viewtopic.php?p=145117#p145117
+@@||schwaebische.de/*/ad$script,1p
+schwaebische.de##+js(set, disasterpingu, false)
+@@||schwaebische.de^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/1608
+dz4soft.*##+js(noeval)
+dz4soft.*##+js(aeld, load, 2000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1607
+imageweb.ws##+js(nowoif)
+||imageweb.ws/*.gif$image
+imageweb.ws##a[href^="http://refer.ccbill.com/"]
+hardcoreluv.com,imageweb.ws,pezporn.com,wildpictures.net##.box1[style^="height"]
+hardcoreluv.com,pezporn.com##+js(acs, document.querySelectorAll, popMagic)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1614
+stream2watch.*##+js(acs, atob)
+stream2watch.*##+js(aopr, AdservingModule)
+stream2watch.*##p[style="color:white;"]
+stream2watch.*##.min-test
+streamcdn.*##+js(aopr, AaDetector)
+streamcdn.*##+js(aopr, open)
+wizhdsports.fi##+js(nowebrtc)
+||stream2watch.*/sw.js$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/pull/1623
+dirpy.com##a[href*="bit.ly"]
+dirpy.com##a[href*="out.dirpy.com"]
+dirpy.com###dirpy-news
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/865
+clix4btc.com##+js(set, adblock, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1629
+mp3guild.*,mp3clan.*##+js(aopw, Fingerprint2)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1632
+vidoza.net##+js(noeval)
+vidoza.net##+js(nowoif)
+vidoza.net##.in-block
+vidoza.net###plo_0
+vidoza.net##[id*="ScriptRoot"]
+vidoza.net##.simpleToast
+vidoza.net##.download-green
+
+! https://github.com/uBlockOrigin/uAssets/issues/2695
+*$image,redirect-rule=1x1.gif,domain=freeopenvpn.org
+freeopenvpn.org##.ipspeed
+freeopenvpn.org#@##advert_top
+freeopenvpn.org##div[style^="display: block"][style*="width: 336px"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1639
+! https://forums.lanik.us/viewtopic.php?f=103&t=32877
+@@||diariosur.es^$ghide
+@@||diariovasco.com^$ghide
+@@||elcomercio.es^$ghide
+@@||elcorreo.com^$ghide
+@@||eldiariomontanes.es^$ghide
+@@||elnortedecastilla.es^$ghide
+@@||hoy.es^$ghide
+@@||ideal.es^$ghide
+@@||larioja.com^$ghide
+@@||lasprovincias.es^$ghide
+@@||leonoticias.com^$ghide
+||static.vocento.com/dab/*.js
+diariovasco.com,eldiariomontanes.es,elnortedecastilla.es,hoy.es,ideal.es,larioja.com,lasprovincias.es,leonoticias.com##.voc-advertising
+
+! https://github.com/uBlockOrigin/uAssets/issues/7298
+*$script,redirect-rule=noopjs,domain=spiegel.de
+*$xhr,redirect-rule=noopjs,domain=spiegel.de
+||doubleclick.net^$script,important,domain=spiegel.de
+spiegel.de#@#.asset-affiliatebox
+spiegel.de#@#.nativead
+spiegel.de#@#.nativead + .headline-date
+spiegel.de#@#a[href^="http://paid.outbrain.com/network/redir?"]
+spiegel.de#@#a[href^="https://paid.outbrain.com/network/redir?"]
+spiegel.de#@#a[data-nvp*="'trafficUrl':'https://paid.outbrain.com/network/redir?"]
+spiegel.de#@#a[onmousedown^="this.href='https://paid.outbrain.com/network/redir?"]
+spiegel.de#@#a[onmousedown^="this.href='http://paid.outbrain.com/network/redir?"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1642
+||focus.de/src/js/spmsg$script,redirect=noopjs,1p
+focus.de##.clearfix.branding > .surftipp:has-text(Anzeige)
+focus.de##[href^="https://www.cyberport.de"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1644
+! https://github.com/uBlockOrigin/uAssets/issues/25812
+@@||ariva.de^$ghide
+*$script,domain=ariva.de,redirect-rule=noopjs
+||ariva.de/js/fcm-sw.js$script,1p
+ariva.de##.werb_textlink
+ariva.de###iqd_mainAd
+
+! https://github.com/uBlockOrigin/uAssets/issues/1649
+haxmaps.com##+js(acs, ab1, ab2)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40124
+vsco.co##.page-wrap > section:has-text(Download the free)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/873
+@@||bittube.me/*/js/ads2.js$xhr,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1669
+generacionretro.net##+js(aeld, load, 2000)
+
+! https://github.com/NanoAdblocker/NanoFilters/issues/39
+arlinadzgn.com,idntheme.com##+js(aopw, hidekeep)
+
+! https://github.com/uBlockOrigin/uAssets/issues/3441
+ma-x.org##+js(aeld, load, adb)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40167
+||waybig.com/*.gif$image
+waybig.com##.aff-list
+waybig.com##.content-aff
+waybig.com##.aside-adds-col
+
+! https://github.com/uBlockOrigin/uAssets/issues/1953
+! animeflv.net | animeflvnet.com | animeflv.ac | animeflv.cc | animeflv.la | animeflv.ru  ads/popup
+animeflv.*##+js(acs, jQuery, 'pp12')
+*$script,3p,denyallow=0gomovies.com.tr|cloudflare.com|cloudflare.net|cloudfront.net|disqus.com|disquscdn.com|facebook.net|fastly.net|fastlylb.net|fbcdn.net|google.com|googleapis.com|gstatic.com|hcaptcha.com|hwcdn.net|jquery.com|jsdelivr.net|mega.nz|recaptcha.net|somoskudasai.com,domain=animeflv.*
+@@||animeflv.*/assets/vast/videojs$script,1p
+||animeflv.*/api/pop.php
+
+! https://github.com/uBlockOrigin/uAssets/issues/1690
+! https://github.com/uBlockOrigin/uAssets/issues/21463
+jkanime.*##+js(nowoif)
+sfastwish.com##+js(aopr, __Y)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1686
+8tracks.com##+js(set, App.views.adsView.adblock, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1692
+nudecelebforum.com##+js(aopr, __ads)
+nudecelebforum.com##+js(noeval)
+nudecelebforum.com##+js(nostif, document.querySelectorAll, 1000)
+nudecelebforum.com###floatingbar
+
+! https://github.com/uBlockOrigin/uAssets/issues/1697
+! https://github.com/NanoAdblocker/NanoFilters/issues/103
+@@||hyperdebrid.*^$ghide
+hyperdebrid.*##+js(acs, decodeURI, atob)
+
+! https://www.reddit.com/r/uBlockOrigin/comments/83f3nn/please_verify_this_antiadblock_filter_for/
+pronpic.org##+js(aopr, document.createEvent)
+pronpic.org##+js(aopw, ShowAdbblock)
+pronpic.org##+js(nostif, style)
+@@||visitweb.com^$script,domain=pronpic.org
+
+! https://www.reddit.com/r/uBlockOrigin/comments/83l1l7/how_can_i_bypass_this_adblock_detenction/
+! https://github.com/NanoMeow/QuickReports/issues/3304
+||player.ooyala.com/*/ad-plugin/google_ima.min.js$script,important,redirect=noopjs,domain=nrl.com
+||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js,domain=nrl.com
+@@||nrl.com^$ghide
+nrl.com##[id^="publift-ad-"]
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/883
+! https://github.com/jspenguin2017/uBlockProtector/issues/940
+! https://github.com/jspenguin2017/uBlockProtector/issues/959
+! https://github.com/NanoMeow/QuickReports/issues/524
+@@||ccbluex.net^$ghide
+*/adsid/integrator.js$script,redirect=noopjs,domain=dl.ccbluex.net
+||googlesyndication.com^$script,redirect=noopjs,domain=dl.ccbluex.net
+
+! https://github.com/uBlockOrigin/uAssets/issues/1708
+thewebflash.com##+js(nostif, clientHeight)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1709
+! https://github.com/uBlockOrigin/uAssets/issues/3172
+chyoa.com##+js(aopr, __NA)
+chyoa.com##+js(aopw, ExoLoader)
+chyoa.com##.chyoa-banner
+chyoa.com##.chyoa-adzone
+
+! https://github.com/uBlockOrigin/uAssets/issues/1711
+3movs.com##+js(popads-dummy)
+3movs.com##+js(noeval-if, ExoLoader)
+3movs.com##+js(set, flashvars.adv_pause_html, '')
+3movs.com##[src*="aid="]
+3movs.com###player-pop-layer
+||3movs.com/su4unbl-ssu.js
+
+! https://github.com/uBlockOrigin/uAssets/issues/1705
+@@||seekingalpha.com^$ghide
+||seekingalpha.com/boot_data.js$important
+seekingalpha.com##[id^="ad-slot-"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1714
+! https://github.com/uBlockOrigin/uAssets/issues/4687
+! https://github.com/uBlockOrigin/uAssets/issues/4711
+! https://github.com/uBlockOrigin/uAssets/issues/5919
+twitter.com,twitter3e4tixl4xyajtrzo62zg5vztmjuricljdp2c5kshju4avyoid.onion,x.com##[data-testid="trend"]:has-text(/Promoted|Gesponsert|Promocionado|Patrocinat|Sponsorisé|Sponsorizzato|Promowane|Promovido|Реклама|Uitgelicht|Sponsorlu|Promotert|Promoveret|Sponsrad|Mainostettu|Sponzorováno|Promovat|Ajánlott|Προωθημένο|Dipromosikan|Được quảng bá|推廣|推广|推薦|推荐|プロモーション|프로모션|ประชาสัมพันธ์|प्रचारित|বিজ্ঞাপিত|تشہیر شدہ|مُروَّج|تبلیغی|מקודם/):upward(1)
+twitter.com,twitter3e4tixl4xyajtrzo62zg5vztmjuricljdp2c5kshju4avyoid.onion,x.com##div[style^="transform"] h2 > div[style^="-webkit-line-clamp"] > span:has-text(/^(?:Promoted Post|Promowany Post|Post promovat|プロモポスト)$/):upward(3)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40228#p133884
+popularmechanics.com##+js(nostif, addEventListener, 0)
+
+! https://github.com/uBlockOrigin/uAssets/issues/4458
+xmovies8.*##+js(nowoif)
+xmovies8.*##+js(aeld, /^(?:click|mousedown|mousemove|touchstart|touchend|touchmove)$/, system.popunder)
+xmovies8.*##+js(set, check_adblock, true)
+xmovies08.org##+js(aeld, , '0x)
+xmovies8.*###upgrade_pop
+
+||hipercontas.com.br^$3p
+
+! https://forums.lanik.us/viewtopic.php?f=90&t=30966
+main-echo.de##div[id^="traffective-ad"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1739
+divxtotal.*,divxtotal1.*##+js(acs, jQuery, btoa)
+divxtotal.*,divxtotal1.*###banner_publi
+
+! https://github.com/uBlockOrigin/uAssets/issues/1740
+broadwayworld.com##a[href^="https://ad.doubleclick.net/ddm/"]
+
+! https://www.reddit.com/r/uBlockOrigin/comments/85mgro/%C2%B5block_doesnt_block_ads_on_this_site/
+birdsandblooms.com,bombshellbling.com,dorkly.com,dryscalpgone.com,eclypsia.com,familyhandyman.com,gala.fr,gentlemansgazette.com,homeschoolgiveaways.com,hotbeautyhealth.com,ketoconnect.net,mom4real.com,mynaturalfamily.com,oneessentialcommunity.com,pageflutter.com,printablecrush.com,psychologyjunkie.com,skinnyms.com,skintagsgone.com,stayglam.com,tasteandtellblog.com,thecelticblog.com,thecozyapron.com,theendlessmeal.com,thehappierhomemaker.com,thelovenerds.com,yellowblissroad.com##+js(acs, btoa, BOOTLOADER_LOADED)
+thisisfutbol.com##+js(aopr, PerformanceLongTaskTiming)
+pcwelt.de##+js(aopr, proxyLocation)
+sixsistersstuff.com##+js(aopr, Int32Array)
+
+! https://github.com/NanoAdblocker/NanoFilters/commit/f711954f407c43329b5d242a7516a5a38c3bee4e#commitcomment-28218753
+revealname.com##+js(set, $.fx.off, true)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1768
+alphaporno.com##+js(aopr, ExoLoader)
+alphaporno.com##+js(set, console.clear, noopFunc)
+alphaporno.com,zedporn.com##.bnnrs-player
+alphaporno.com,zedporn.com##.bottom-banners
+alphaporno.com,zedporn.com##.block-banner
+alphaporno.com##.movies-block > div[style*="text-align:center;"]
+alphaporno.com,zedporn.com##.sponsor
+||alphaporno.com/bravoplayer/custom/alphapornocom/scripts/inplaybn-
+
+! https://github.com/uBlockOrigin/uAssets/issues/1767
+?zoneId=*&sponsor$frame
+
+! https://github.com/uBlockOrigin/uAssets/issues/1774
+porntube.com##.relatedContainer
+porntube.com##.col-md-3:has(> iframe[src^="/external"])
+||porntube.com/external/
+||porntube.com/nativeexternal/
+
+! https://bugzilla.mozilla.org/show_bug.cgi?id=1404468#c44
+jeuxvideo.com##^script:has-text(wadsBlocking)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1796
+comunidadgzone.es##+js(nostif, nextFunction, 2000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1797
+tubous.com##+js(aopr, popMagic.init)
+tubous.com##+js(aopr, document.dispatchEvent)
+||fuckandcdn.com/*/ads/
+||fuckandcdn.com/*/frms/
+tubous.com##.allIM
+tubous.com###good_money
+tubous.com##a.DarkBg
+
+||ichlnk.com^
+
+! https://github.com/uBlockOrigin/uAssets/issues/1804
+! freecoursesonline. me
+freecoursesonline.*##+js(aeld, load, nextFunction)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1814
+globaldjmix.com##+js(aeld, /DOMContentLoaded|load/, y.readyState)
+@@||globaldjmix.com^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/2393
+pelisplus2.*##+js(acs, document.getElementsByTagName, onclick)
+pelisplus.*##+js(aopr, AaDetector)
+pelisplus.*,pelisplushd.*##+js(aopw, adcashMacros)
+pelisplus.*##+js(aopw, smrtSP)
+pelisplus.*##+js(aopw, smrtSB)
+pelisplus.*,pelisplushd.*##+js(nowoif)
+pelisplus.*##+js(ra, href, #opfk)
+pelisplus.*##[class^="smartadtags"]
+pelisplus.*##.links > a.btn[class*="fa-"]
+pelisplus2.*##[style^="margin:-30px"] > [href][target="_blank"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1816
+||gotprofits.com^$3p
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/894
+@@||whiskypreisvergleich.de^$ghide
+@@||whiskyprices.co.uk^$ghide
+@@||whiskyprijzen.*^$ghide
+@@||whiskyprix.*^$ghide
+whiskypreisvergleich.de,whiskyprices.co.uk,whiskyprijzen.be,whiskyprijzen.nl,whiskyprix.be,whiskyprix.fr##.blocker
+
+! https://github.com/uBlockOrigin/uAssets/issues/1823
+jellynote.com##+js(nostif, byepopup, 5000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1827
+pcbolsa.com###ContenidoPubliCotiza
+pcbolsa.com##.InfoPcBolsaAdBlock:xpath(..)
+pcbolsa.com###ContenidoPubliCotizax1
+
+! https://github.com/uBlockOrigin/uAssets/issues/1828
+minecraftraffle.com##+js(acs, awm, location)
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/885
+! https://github.com/NanoMeow/QuickReports/issues/1531
+golfchannel.com##+js(set, adBlockEnabled, false)
+@@||v.fwmrm.net^$xhr,domain=stream.golfchannel.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1830
+downloadpirate.com##+js(aopw, Fingerprint2)
+downloadpirate.com##+js(nowoif, _blank)
+||downloadpirate.com/sw.js$script
+||dogsprotectedfeed.info^$popup,doc
+
+! https://github.com/uBlockOrigin/uAssets/issues/1833
+! https://github.com/uBlockOrigin/uAssets/issues/2253
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##.size-compact.Post:has([class*="promoted"])
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##div[id*="sidebar"][data-before-content="advertisement"]:upward(3)
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##div[class][data-before-content="advertisement"]:not([id])
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##div[class][data-before-content="Werbung"]:not([id])
+! https://github.com/uBlockOrigin/uAssets/issues/13072
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##[id^="t3"].promotedlink:upward(.rpBJOHq2PR60pnwJlUyP0 > div)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40330
+toyoheadquarters.com##+js(aopr, document.dispatchEvent)
+
+! https://github.com/NanoAdblocker/NanoFilters/issues/52
+insidemarketing.it##+js(aopr, adblock)
+insidemarketing.it##.homeBannerMax
+
+! https://github.com/uBlockOrigin/uAssets/issues/1835
+9xupload.*##+js(nano-stb)
+desiupload.*##+js(acs, getCookie)
+desiupload.*##+js(aeld, , history.go)
+desiupload.*###container > center > a[href][target="_blank"] > img
+||a2ztechworld.com^$3p
+
+! https://github.com/uBlockOrigin/uAssets/issues/1839
+vermangasporno.com##+js(aeld, , _0x)
+vermangasporno.com##+js(aopr, dataPopUnder)
+vermangasporno.com##[href^="https://bit.ly"]
+vermangasporno.com##[href*="http://www.ciberhentai.net"]
+*$script,3p,denyallow=cloudflare.net|cloudfront.net|disqus.com|disquscdn.com|fastlylb.net,domain=vermangasporno.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1842
+bdsmstreak.com##+js(aopr, ExoLoader.serve)
+bdsmstreak.com##+js(aeld, , _blank)
+*$script,3p,denyallow=cloudflare.com|cloudflare.net|fastly.net|fastlylb.net|fluidplayer.com|google.com|googleapis.com|gstatic.com|hcaptcha.com|hwcdn.net|jquery.com|jsdelivr.net|recaptcha.net|twitter.com|x.com,domain=bdsmstreak.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1843
+! https://github.com/uBlockOrigin/uAssets/issues/991
+! https://github.com/uBlockOrigin/uAssets/issues/17736
+gamcore.com,porcore.com,porngames.tv,69games.xxx##+js(nowoif)
+gamcore.com,porcore.com,porngames.tv,69games.xxx##+js(set, puShown, true)
+zazzybabes.com##+js(aeld, /error|canplay/, (t))
+*$frame,script,3p,denyallow=bootstrapcdn.com|cloudflare.com|cloudflare.net|fastly.net|fastlylb.net|getbootstrap.com|google.com|googleapis.com|gstatic.com|hcaptcha.com|hwcdn.net|jquery.com|recaptcha.net|serverable.com|zencdn.net,domain=porcore.com|zazzybabes.com
+@@||tm-offers.gamingadult.com/?offer=$frame,domain=gamcore.com|69games.xxx
+://a.*/ipp?id=$script,3p
+://a.*/loader?a=$frame,3p
+/strip_ngn_2020_august$script,domain=porcore.com
+||serverable.com/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/1993
+cinedetodo.*##.alignnone
+cinedetodo.*##.bnr
+cinedetodo.*##[id*="yellow"]
+||cda-online.pl/wp-content/uploads/*.js$script
+
+! https://github.com/uBlockOrigin/uAssets/issues/1850
+aquipelis.*##+js(aopw, smrtSB)
+aquipelis.*##+js(aopw, smrtSP)
+aquipelis.net##[class^="adsbutt"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/2081
+! https://github.com/easylist/easylist/issues/7486
+! https://www.reddit.com/r/uBlockOrigin/comments/177nvxn/popup/
+eporner.com##+js(set-cookie, ADBp, yes)
+eporner.com##+js(set-cookie, ADBpcount, 1)
+eporner.com##+js(aopw, EPeventFire)
+eporner.com##+js(nostif, additional_src, 300)
+*.xml$xhr,3p,domain=eporner.com
+||eporner.com/js/bowser.php
+||eporner.com/cppb/
+||eporner.com/dotm/
+eporner.com##.mb:has(> .adnative-1x1)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1855
+! https://forums.lanik.us/viewtopic.php?p=134829#p134829
+@@||arenavision.*^$ghide
+arenavision.*##+js(nowoif)
+||imgpfx.arenavision.
+
+! https://github.com/uBlockOrigin/uAssets/issues/1857
+vintage-erotica-forum.com##+js(acs, __ads)
+vintage-erotica-forum.com##+js(acs, setTimeout, ____POP)
+vintage-erotica-forum.com##+js(nowoif)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1862
+htmlgames.com##+js(no-fetch-if, openx)
+||yollamedia.com^
+||htmlgames.com/js/yolla.php
+@@||yolla-d.openx.net/|$script,domain=cdn.htmlgames.com
+cdn.htmlgames.com###afgContainer
+
+! https://github.com/uBlockOrigin/uAssets/issues/1864
+siamfishing.com##+js(acs, is_noadblock, window.location)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1885
+! https://github.com/NanoMeow/QuickReports/issues/564
+pornbimbo.com##+js(nostif, (), 2000)
+@@||pornbimbo.com^$ghide
+pornbimbo.com##[href^="https://ca.clcknads.pro"]
+pornbimbo.com##.bottom-adv
+pornbimbo.com##[src^="http://pornbimbo.com/player/html.php"]
+
+! https://www.reddit.com/r/Buffalo/comments/89dzra/buffalo_news_paywall_x2/dwqze26/
+! https://github.com/uBlockOrigin/uAssets/issues/2330
+! https://github.com/uBlockOrigin/uAssets/issues/3870
+@@||bntech.io^$script,domain=buffalonews.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/1890
+! https://github.com/uBlockOrigin/uAssets/issues/18832
+momondo.com##+js(nowoif)
+momondo.com##[onclick*="inline.ad"]
+momondo.*##div[id$=-list] div[role=tab]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1891
+! https://github.com/NanoMeow/QuickReports/issues/1019
+! https://github.com/uBlockOrigin/uAssets/issues/7447
+! https://www.reddit.com/r/uBlockOrigin/comments/17pwuvh/ublock_detected_firefox_haaretzcoil/
+haaretz.co.il,haaretz.com##+js(aeld, load, hblocked)
+haaretz.co.il,haaretz.com##+js(acs, $, AdBlockUtil)
+haaretz.co.il,haaretz.com##+js(set, showAds, true)
+! https://github.com/uBlockOrigin/uAssets/issues/30427
+haaretz.com##+js(no-fetch-if, googlesyndication)
+@@||haaretz.com^$ghide
+haaretz.com##.advert
+
+! https://github.com/uBlockOrigin/uAssets/issues/1892
+avoiderrors.com##+js(nostif, css_class.show)
+avoiderrors.com##.ai-viewport-1.code-block-3.code-block
+avoiderrors.com##[href^="https://www.avoiderrors.com/robinhood"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1895
+slate.com##+js(aeld, , /adbl/i)
+slate.com##+js(nostif, /adbl/i)
+slate.com##.slate-ad
+slate.com##+js(aeld, error, , elements, [src])
+
+! https://github.com/uBlockOrigin/uAssets/issues/1907
+4tests.com##+js(set, adblock, false)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1914
+@@||farmeramania.de^$ghide
+farmeramania.de##+js(acs, $, show)
+
+||sersh.com^
+
+! https://github.com/uBlockOrigin/uAssets/issues/5587
+guidedhacking.com##[href="https://guidedhacking.com/advertise"]
+||guidedhacking.com/*banner$image
+||guidedhacking.com/*.gif$image
+
+! https://github.com/uBlockOrigin/uAssets/issues/1741
+theralphretort.com##+js(aopw, adBlockDetected)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40436
+||ads.puhutv.com/i.jpg$image,redirect=2x2.png
+
+! https://forums.lanik.us/viewtopic.php?f=96&t=40440
+@@||hdblog.it^$ghide
+hdblog.it#@#.item_compra
+hdblog.it#@#.box_flame
+hdblog.it#@#.box_grampa_shadow
+hdblog.it##[id^="google_ads_iframe"]
+hdblog.it##.ads_container_top
+hdblog.it##.ads_block
+
+! https://forums.lanik.us/viewtopic.php?f=96&t=40447
+@@||hdmotori.it^$ghide
+hdmotori.it##body:style(background: none !important; overflow: auto !important;)
+hdmotori.it##+js(nostif, CANG, 3000)
+hdmotori.it##.ads_block
+
+! https://github.com/uBlockOrigin/uAssets/issues/1938
+megalinks.info##+js(aeld, DOMContentLoaded, adlinkfly)
+megapaste.xyz###newlayercontent
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/905
+updato.com##+js(nostif, updato-overlay, 500)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1946
+lolhentai.net##+js(nowoif)
+lolhentai.net##+js(aopr, loadTool)
+lolhentai.net##.sponsor
+||lolhentai.net/cornergirls.js
+! ! adding sites using the same script
+! https://www.reddit.com/r/uBlockOrigin/comments/a6bbib/this_website_seems_to_be_able_to_bypass_ublock/
+mangafreak.me##+js(nowoif)
+mangafreak.me##+js(acs, setTimeout, document.querySelector)
+||cdn.siteswithcontent.com/js/push/subscribe.js$script,important
+||cdn.contentsitesrv.com/js/push/subscribe.js$script,important
+! https://github.com/uBlockOrigin/uAssets/issues/13147
+*$script,3p,denyallow=bootstrapcdn.com|cloudflare.net|cloudfront.net|disqus.com|disquscdn.com|facebook.com|facebook.net|fastlylb.net|fbcdn.net|fontawesome.com|google.com|googleapis.com|gstatic.com|hwcdn.net|jquery.com|kisscartoon.info|sharethis.com|unpkg.com|watchcartoonsonline.info|wp.com,domain=kiss-anime.*
+kiss-anime.*###rightside > .clear2 ~ .rightBox
+kiss-anime.*##.episodeList > div > div[style*="text-align: center"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/1965
+freepornvideo.sex,teenpornvideo.xxx##+js(aopr, ExoLoader.serve)
+freepornvideo.sex##noindex
+teenpornvideo.xxx##.aside-spots
+
+! https://github.com/uBlockOrigin/uAssets/issues/10266
+tubsexer.*##.sponsored_top
+tubsexer.*##.table
+tubsexer.*##.desktop_link
+tubsexer.*##+js(nostif, innerText, 2000)
+tubsexer.*##.advertising
+
+! https://github.com/uBlockOrigin/uAssets/issues/1969
+yourlust.com##+js(aopr, ExoLoader.serve)
+yourlust.com##+js(aeld, getexoloader)
+
+! https://github.com/uBlockOrigin/uAssets/issues/719
+www.twitch.tv##+js(nowoif, /amazon-adsystem|example\.com/)
+||amazon-adsystem.com/aax2/apstag.js$script,domain=twitch.tv,important
+||ddacn6pr5v0tl.cloudfront.net^
+! https://github.com/AdguardTeam/AdguardFilters/issues/196646
+twitch.tv##.video-player__overlay .player-overlay-background:has(> div[class^="Layout-"] > div[class^="Layout-"] > div[class^="Layout-"] > a:is([href*="/how-to-allow-ads-browser"], [href="https://www.twitch.tv/turbo"]))
+
+! https://github.com/uBlockOrigin/uAssets/issues/1977
+imx.to##+js(aopr, ExoLoader.serve)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1980
+crazyshit.com##+js(acs, jQuery, document.cookie)
+||crazyshit.com/aff/$frame
+
+! https://github.com/uBlockOrigin/uAssets/issues/1982
+strikeout.*##+js(nowoif, |)
+strikeout.*##+js(acs, setTimeout, admc)
+strikeout.*##.position-absolute:style(opacity: 0 !important;)
+strikeout.*##.d-none.d-lg-block.col-lg-3
+strikeout.*##+js(acs, String.fromCharCode, 'shift')
+strikeout.*##.m-1.btn-danger.btn
+strikeout.*##.w-100.position-absolute.h-100
+*$image,redirect-rule=1x1.gif,domain=strikeout.*
+! https://github.com/uBlockOrigin/uAssets/issues/14879
+plyjam.*##+js(set, attr, {})
+plyjam.*##+js(set, scriptSrc, '')
+
+! https://github.com/NanoAdblocker/NanoDefender/issues/38
+lejdd.fr##+js(aopr, SmartWallSDK)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1994
+peliculasmx.net###pbar_outerdiv
+peliculasmx.net##.selected:has-text(Ads)
+peliculasmx.net##+js(nowebrtc)
+peliculasmx.net##+js(aopw, segs_pop)
+##[href^="https://www.onclickperformance.com/"]
+peliculasmx.net###pills-ads
+peliculasmx.net###pills-ads-tab
+
+! https://github.com/uBlockOrigin/uAssets/issues/1995
+ciberdvd.*##+js(nowoif)
+ciberdvd.*##+js(aopw, smrtSB)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2001
+@@||windows10gadgets.pro^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/2018
+anonymousemail.me##+js(acs, document.getElementById, adblock)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2019
+porngem.com##+js(set, console.clear, noopFunc)
+porngem.com##.video-right
+porngem.com###player-pop-layer
+porngem.com##.adv-in-video
+porngem.com##.bottom-b-s
+
+! https://forums.lanik.us/viewtopic.php?f=104&t=40485&p=135354#p135178
+@@||e-komplet.dk^$ghide
+
+! https://forums.lanik.us/viewtopic.php?p=135477#p135477
+@@||btc-echo.de^$ghide
+btc-echo.de##.elementor-row:has-text([Anzeige])
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=41254
+foxsports.com.au##+js(set, cxStartDetectionProcess, noopFunc)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2064
+thememypc.net##+js(aopr, Abd_Detector)
+thememypc.net##+js(nano-sib, counter, 2000)
+kinoger.*##+js(aopr, __Y)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2068
+cityam.com##+js(aopr, paywallWrapper)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2061
+! https://www.reddit.com/r/uBlockOrigin/comments/13dz3wp/
+thesimsresource.com##+js(set, isAdBlocked, false)
+thesimsresource.com##+js(no-xhr-if, /enthusiastgaming|googleoptimize|googletagmanager/)
+thesimsresource.com##.crtv-bottom-wrapper
+thesimsresource.com##.pleasewaitad
+
+! https://github.com/uBlockOrigin/uAssets/issues/2075
+xbabe.com##.bnnr
+xbabe.com##.bnnrs-bottom
+*$script,3p,denyallow=googleapis.com|hwcdn.net|fastly.net|jwpcdn.com,domain=xbabe.com
+
+! https://www.camp-firefox.de/forum/viewtopic.php?p=1081244#p1081244
+||akamaihd.net/vod/*$media,redirect=noopmp3-0.1s,domain=7tv.de
+
+! https://github.com/uBlockOrigin/uAssets/issues/2082
+satcesc.com##+js(nostif, css_class)
+||wpfc.ml/b.gif$image,redirect=1x1.gif,domain=satcesc.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/2085
+pornoreino.com##+js(aopr, ExoLoader)
+pornoreino.com##+js(aopr, open)
+pornoreino.com##.banner
+
+! https://github.com/uBlockOrigin/uAssets/issues/2097
+! https://github.com/uBlockOrigin/uAssets/issues/19474
+@@||dogefaucet.com^$ghide
+dogefaucet.com##.loader
+||a-ads.com^$frame,redirect=noopframe,domain=dogefaucet.com
+
+! https://github.com/uBlockOrigin/uAssets/issues/2095
+playretrogames.com##+js(nano-stb, ez, *, 0.02)
+playretrogames.com##.adblock
+
+! https://github.com/uBlockOrigin/uAssets/issues/2092
+shrt10.com##+js(aopr, open)
+shrt10.com##+js(aopw, adcashMacros)
+shrt10.com##+js(set, blurred, false)
+*$script,3p,denyallow=cloudflare.com|google.com|gstatic.com|recaptcha.net,domain=shrt10.com
+||dx-tv.com^$3p
+@@||shrt10.com^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/2093
+fxporn69.*##+js(aeld, click, exopop)
+fxporn69.*##+js(set, adblock, noopFunc)
+fxporn69.*##+js(nostif, nextFunction, 2000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/4546
+*$popup,domain=vipbox.*,3p
+@@|about:blank|$popup,domain=vipbox.*
+vipbox.*##a[href^="https://s3.amazonaws.com/"]
+vipbox.*##button[data-open="_blank"]
+vipbox.*##.btn-lg.btn
+~vipbox.pl,vipbox.*,vipboxtv.*##.position-absolute
+##[data-lnguri*="vipbox"]
+*$image,redirect-rule=1x1.gif,domain=vipbox.*
+@@||vipbox.*^$ghide
+vipbox.*##.btn-success.btn
+vipbox.*,viprow.*##+js(set, path, '')
+vipbox.*,vipboxtv.*##+js(json-prune, *, *.adserverDomain)
+vipbox.*##+js(nowoif, , 10)
+vipbox.*##+js(acs, JSON.parse, atob)
+! https://github.com/uBlockOrigin/uAssets/issues/27593
+!#if cap_html_filtering
+vipbox.*##^script:has-text(/delete window|adserverDomain|FingerprintJS/)
+!#else
+vipbox.*##+js(rmnt, script, /delete window|adserverDomain|FingerprintJS/)
+!#endif
+
+! https://github.com/uBlockOrigin/uAssets/issues/2104
+wkyc.com##+js(acs, btoa)
+wkyc.com##.grid__sticky-column_side_left
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/915
+crackllc.com##.onp-sl-content:style(display: block !important;)
+crackllc.com##.onp-sl-social-locker
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40607
+animeid.tv##+js(nowebrtc)
+animeid.tv##[href^="http://play.leadzupc.com/"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/2111
+geo.fr##+js(aopw, $getWin)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2115
+! https://github.com/uBlockOrigin/uAssets/issues/15909
+gnomio.com##+js(no-xhr-if, /doubleclick|googlesyndication/)
+
+! https://forums.lanik.us/viewtopic.php?f=64&t=40616
+@@||nba.com^$ghide
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=nba.com
+! https://www.reddit.com/r/uBlockOrigin/comments/jz12a7/cant_watch_videos_without_turning_off_ubo/
+@@||neulionms-a.akamaihd.net^$script,domain=nba.com
+! https://github.com/AdguardTeam/AdguardFilters/issues/118188
+||ugdturner.com/xd.sjs$script,redirect=noopjs,domain=nba.com
+||clips-manifests-aka.warnermediacdn.com^$xhr,removeparam=caid,domain=nba.com
+! https://github.com/uBlockOrigin/uAssets/issues/21165
+! https://github.com/uBlockOrigin/uAssets/issues/30320
+nba.com##+js(set, __NEXT_DATA__.props.clientConfigSettings.videoAds, undefined)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2122
+hotcopper.com.au##+js(acs, $, blockAds)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2140
+trekbbs.com##div[style^="width:970px"]
+
+! https://github.com/uBlockOrigin/uAssets/issues/2130
+@@||benkhouya.com^$script,domain=anonymousemail.me
+
+! https://github.com/jspenguin2017/uBlockProtector/issues/919
+designmodo.com##.onp-sl-content:style(display: block !important;)
+designmodo.com##.onp-sl-social-locker
+
+! https://github.com/uBlockOrigin/uAssets/issues/2145
+! https://github.com/uBlockOrigin/uAssets/issues/4787
+||ctrl.blog/ac/rba$frame,1p
+ctrl.blog##+js(set, _ctrl_vt.blocked.ad_script, false)
+ctrl.blog##.boxa
+
+! https://github.com/uBlockOrigin/uAssets/issues/2153
+! https://github.com/uBlockOrigin/uAssets/commit/de1a12fbfcc5bf8942173a395e3746cc45575166#commitcomment-28816238
+*/wp-content/plugins/adunblocker/*$script,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/2173
+sportlife.es##+js(set, blockAdBlock, noopFunc)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40676
+inhabitat.com##+js(aopr, registerSlideshowAd)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2194
+*$frame,domain=lusthero.com,3p
+lusthero.com##+js(nostif, (), 50)
+
+! https://github.com/uBlockOrigin/uAssets/issues/1849
+! https://forums.lanik.us/viewtopic.php?p=136255#p136255
+m4ufree.*##+js(nostif, debugger)
+m4ufree.*,streamm4u.*##+js(nowebrtc)
+m4ufree.*##+js(aopr, mm)
+streamm4u.*##+js(aopr, AaDetector)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2198
+! https://github.com/uBlockOrigin/uAssets/issues/2198#issuecomment-478436892
+mega-dvdrip.*,peliculas-dvdrip.*##+js(aeld, DOMContentLoaded, shortener)
+peliculas-dvdrip.*##+js(aopr, AdservingModule)
+peliculas-dvdrip.*##[class*="col-"] > p > [href] > img.alignnone
+megapastes.com##+js(aeld, DOMContentLoaded, adlinkfly)
+megapastes.com##.content > center
+
+! https://www.reddit.com/r/uBlockOrigin/comments/bv37t2/animedao_blocking_ublock_origins/
+! https://github.com/NanoMeow/QuickReports/issues/1325
+@@||anime-update*.*^$ghide
+@@||animedao*.*^$ghide
+animedao.*##.gads
+*$script,redirect-rule=noopjs,domain=animedao.*
+@@||animedao*.stream^$script,1p
+animedao.*##.ab
+animedao.*##hr
+
+! https://www.reddit.com/r/uBlockOrigin/comments/8hgrg9/blocking_deals_on_kinja_sites_gizmodo_kotaku/
+! https://github.com/uBlockOrigin/uAssets/issues/2836
+! https://www.reddit.com/r/uBlockOrigin/comments/b3co9c/ublock_origin_doesnt_work_properly_on_some/
+avclub.com,clickhole.com,deadspin.com,earther.com,gizmodo.com,jalopnik.com,jezebel.com,kotaku.com,lifehacker.com,splinternews.com,theinventory.com,theonion.com,theroot.com,thetakeout.com##article.postlist__item:has(.meta__network)
+!#if env_firefox
+@@||amazon-adsystem.com/$script,domain=avclub.com|clickhole.com|deadspin.com|earther.com|gizmodo.com|jalopnik.com|jezebel.com|kotaku.com|lifehacker.com|splinternews.com|theinventory.com|theonion.com|theroot.com|thetakeout.com
+!#endif
+
+! https://github.com/uBlockOrigin/uAssets/issues/2204
+worldfreeware.com##+js(aopr, require)
+@@||worldfreeware.com^$ghide
+
+! https://github.com/uBlockOrigin/uAssets/issues/2207
+||tibiabr.com/$frame,1p
+
+! https://github.com/uBlockOrigin/uAssets/issues/11351
+einthusan.*##+js(no-xhr-if, /^(?!.*(einthusan\.io|yahoo|rtnotif|ajax|quantcast|bugsnag))/)
+@@||einthusan.*/prebid.js$script,1p
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=einthusan.*
+@@||googletagmanager.com/gtm.js$xhr,domain=einthusan.tv
+||einthusan.tv/promo/$xhr
+||einthusan.io/promo/$media
+einthusan.*##.adspace-lb
+einthusan.*##.adspace-lr
+
+! https://github.com/uBlockOrigin/uAssets/issues/2236
+nuevos-mu.ucoz.com##+js(aeld, load, 2000)
+
+! https://github.com/uBlockOrigin/uAssets/issues/5710
+@@||esradio.libertaddigital.com/ad/*$xhr,1p
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=esradio.libertaddigital.com
+@@||imasdk.googleapis.com/js/sdkloader/ima3.js$script,domain=storage.oraclecloud.com
+@@||storage.oraclecloud.com/*/smartclip-services/sc_player/$script,1p
+esradio.libertaddigital.com###mega-atf
+
+! Fix navbar being stuck in the middle of the page
+dailydot.com##.dd-nav-global:style(top: 0 !important; transform: none !important;)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2242
+pornfay.*##+js(nowoif)
+*$frame,domain=pornfay.*
+pornfay.*##.rmedia
+pornfay.*##.zone
+pornfay.*##.bottom-adv
+
+! https://github.com/uBlockOrigin/uAssets/issues/2247
+finofilipino.org##+js(set, caca, noopFunc)
+
+! https://forums.lanik.us/viewtopic.php?f=62&t=40733
+mypornstarbook.net##+js(aopr, ExoLoader.serve)
+mypornstarbook.net##table > tbody > tr:has-text(Advertisement)
+
+! https://github.com/uBlockOrigin/uAssets/issues/2260
+grantorrent.*,grantorrent1.*##+js(aopr, getUrlParameter)
+grantorrent.*##+js(acs, onload, btoa)
+grantorrent.*##+js(aopr, LieDetector)
+grantorrent.*,grantorrents.*##+js(nano-stb)
+grantorrent.*,grantorrent1.*##+js(aopw, Fingerprint2)
+grantorrent.*,grantorrent1.*##+js(acs, decodeURI, decodeURIComponent)
+grantorrents.*##.myButton
+grantorrents.*##.custom-html-widget.textwidget > [style*="width:300px; height:600px"]
+##[href*="passtechusa.com"]
+! https://github.com/uBlockOrigin/uAssets/issues/2260#issuecomment-488532216
+desbloqueador.*##+js(aeld, mousedown, trigger)
+desbloqueador.*##+js(set, Ok, true)
+desbloqueador.*##+js(nowoif, given)
+*_ad_$media,domain=youtube.com,3p
+! @@||youtube.com/get_video_info?*timedtext_editor$xhr,1p
+tv.youtube.com##+js(trusted-replace-xhr-response, '"adPlacements"', '"no_ads"', /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?([A-Z]"\}|"\}{2\,4})\}\]\,/, , /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms, $1, /\/player(?:\?.+)?$/)
+www.youtube.com##+js(trusted-rpfr, '"adPlacements"', '"no_ads"', player?)
+www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', player?)
+||www.youtube.com/playlist?list=$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/playlist?list=$xhr,1p,replace=/"adSlots"/"no_ads"/
+||www.youtube.com/watch?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/watch?$xhr,1p,replace=/"adSlots"/"no_ads"/
+||www.youtube.com/youtubei/v1/player?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||www.youtube.com/youtubei/v1/player?$xhr,1p,replace=/"adSlots"/"no_ads"/
+! https://www.reddit.com/r/uBlockOrigin/comments/154vtwy/getting_ads_on_youtube/jsu299l/
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.playerAds, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adSlots, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, playerResponse.adPlacements, undefined)
+m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots important)
+youtube.com##.ytlr-horizontal-list-renderer__items > .yt-virtual-list__container > .yt-virtual-list__item--visible.yt-virtual-list__item--selected.yt-virtual-list__item:has-text(Ad)
+! https://www.reddit.com/r/uBlockOrigin/comments/163cy47/youtube_antiadblock_and_ads_weekly_thread_august/jyemgzo/
+||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=$xhr,domain=youtube.com
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune-fetch-response, reelWatchSequenceResponse.entries.[-].command.reelWatchEndpoint.adClientParams.isAd entries.[-].command.reelWatchEndpoint.adClientParams.isAd, , propsToMatch, url:/reel_watch_sequence?)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, entries.[-].command.reelWatchEndpoint.adClientParams.isAd)
+m.youtube.com##+js(json-edit-fetch-response, ..itemSectionRenderer.contents.*[?.adSlotRenderer], propsToMatch, /get_watch)
+||youtube.com/youtubei/v1/get_watch?$xhr,1p,replace=/"adPlacements"/"no_ads"/
+||youtube.com/youtubei/v1/get_watch?$xhr,1p,replace=/"adSlots"/"no_ads"/
+youtubedownloader.*##+js(nowoif)
+||youtube.com/get_video$media,redirect=noopmp4-1s,domain=games2rule.com
+ftlauderdalebeachcam.com,ftlauderdalewebcam.com,juneauharborwebcam.com,keywestharborwebcam.com,kittycatcam.com,mahobeachcam.com,miamiairportcam.com,morganhillwebcam.com,njwildlifecam.com,nyharborwebcam.com,paradiseislandcam.com,pompanobeachcam.com,portbermudawebcam.com,portcanaveralwebcam.com,portevergladeswebcam.com,portmiamiwebcam.com,portnywebcam.com,portnassauwebcam.com,portstmaartenwebcam.com,portstthomaswebcam.com,porttampawebcam.com,sxmislandcam.com##+js(nostif, innerHTML)
+ftlauderdalebeachcam.com,ftlauderdalewebcam.com,juneauharborwebcam.com,keywestharborwebcam.com,kittycatcam.com,mahobeachcam.com,miamiairportcam.com,morganhillwebcam.com,njwildlifecam.com,nyharborwebcam.com,paradiseislandcam.com,pompanobeachcam.com,portbermudawebcam.com,portcanaveralwebcam.com,portevergladeswebcam.com,portmiamiwebcam.com,portnywebcam.com,portnassauwebcam.com,portstmaartenwebcam.com,portstthomaswebcam.com,porttampawebcam.com,sxmislandcam.com##.horiz-banner-box-1, .info-left, .info-right
+||smrmembers-smr.smartmediarep.com/*/video/*.mp4$media,domain=tv.naver.com,redirect=noopmp4-1s
+*$frame,denyallow=facebook.com|google.com|youtube.com,domain=foxseotools.com
+*$frame,denyallow=cloudflare.com|facebook.com|google.com|hcaptcha.com|youtube.com|jungleofferwall.com,domain=dutchycorp.*
+*$script,3p,denyallow=cloudflare.net|fastly.net|google.com|googleapis.com|gstatic.com|jwpcdn.com|jsdelivr.net|eastream.net|youtube.com|ytimg.com,domain=vidfast.co
+*$frame,denyallow=cloudflare.com|facebook.com|google.com|hcaptcha.com|youtube.com,domain=fc.lc|fc-lc.com
+viz.com##+js(set, show_youtube_preroll, false)
+! https://www.reddit.com/r/uBlockOrigin/comments/cmxap7/embedded_youtubeads_inside_streaming_videos/ew6h7h8/
+||goodnewsnetwork.org^$csp=script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagservices.com *.wp.com *.air.tv *.addthis.com *.cloudflare.com *.facebook.net *.facebook.com *.gstatic.com *.youtube.com *.ytimg.com *.google.com *.googletagmanager.com *.instagram.com
+||youtube.com/embed/*$domain=1shortlink.com
+*$script,xhr,3p,denyallow=ahcdn.com|ampproject.org|arc.io|b-cdn.net|blogger.com|bootstrapcdn.com|bunnycdn.ru|bytecdntp.com|cackle.me|chatango.com|cloudflare.com|cloudflare.net|cloudflarestorage.com|consentframework.com|disqus.com|disquscdn.com|dmca.com|doodcdn.io|ebacdn.com|facebook.com|facebook.net|fastcomments.com|fastly.net|fastlylb.net|fbcdn.net|fluidplayer.com|fontawesome.com|github.io|google.com|googleapis.com|graphcomment.com|gstatic.com|h-cdn.com|hcaptcha.com|hwcdn.net|ilfcdn.li|instagram.com|intensedebate.com|jquery.com|jsdelivr.net|jwpcdn.com|jwplatform.com|jwpsrv.com|linkvertise.com|media-amazon.com|media-imdb.com|pinterest.com|plyr.io|rabbitstream.net|recaptcha.net|rsc.cdn77.org|sharecast.ws|sharethis.com|shrink.pe|statically.io|staticfile.org|tawk.to|twimg.com|twitter.com|ulogin.ru|unpkg.com|userapi.com|vidazoo.com|vixcloud.co|vk.com|vuukle.com|wp.com|x.com|yastatic.net|youtube.com|ytimg.com|zdassets.com|zencdn.net,domain=everia.club|files.im|filmpornofrancais.fr|gamesmountain.com|mangaplus.shueisha.tv|moredesi.com|nkiri.com|onlyfullporn.video|shueisharaw.tv|vjav.*
+*$script,xhr,3p,denyallow=ahcdn.com|ampproject.org|arc.io|b-cdn.net|blogger.com|bootstrapcdn.com|bunnycdn.ru|bytecdntp.com|cackle.me|chatango.com|cloudflare.com|cloudflare.net|cloudflarestorage.com|consentframework.com|disqus.com|disquscdn.com|dmca.com|doodcdn.io|ebacdn.com|facebook.com|facebook.net|fastcomments.com|fastly.net|fastlylb.net|fbcdn.net|fluidplayer.com|fontawesome.com|github.io|google.com|googleapis.com|graphcomment.com|gstatic.com|h-cdn.com|hcaptcha.com|hwcdn.net|ilfcdn.li|instagram.com|intensedebate.com|jquery.com|jsdelivr.net|jwpcdn.com|jwplatform.com|jwpsrv.com|linkvertise.com|media-amazon.com|media-imdb.com|pinterest.com|plyr.io|rabbitstream.net|recaptcha.net|rsc.cdn77.org|sharecast.ws|sharethis.com|shrink.pe|statically.io|staticfile.org|tawk.to|twimg.com|twitter.com|ulogin.ru|unpkg.com|userapi.com|vidazoo.com|vixcloud.co|vk.com|vuukle.com|wp.com|x.com|yastatic.net|youtube.com|ytimg.com|zdassets.com|zencdn.net,domain=everia.club|files.im|filmpornofrancais.fr|gamesmountain.com|mangaplus.shueisha.tv|moredesi.com|nkiri.com|onlyfullporn.video|shueisharaw.tv|vjav.com|vjav.tube
+.js|$script,3p,to=~ai|~au|~be|~br|~cc|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tr|~tw|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~mdeianet.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=chartgo.com|chessgames.com|musicity.gr|safood.tw|sarkisozleri.bbs.tr|sqlservertutorial.net
+saint.to,sankakucomplex.com,saradahentai.com,scat.gold,scatkings.com,scatnetwork.com,see-xxx.com,sekaikomik.live,seksrura.net,seksualios.com,seneporno.com,seoul-station-druid.com,seriesyonkis.*,sesso-escort.com,severeporn.com,sex-babki.com,sex-pic.info,sex-torrent.net,sexbixbox.com,sexgay18.com,sexkbj.com,sexmutant.com,sexmv.com,sexoverdose.com,sexpornasian.com,sexpox.com,sexpuss.org,sexrura.pl,sexsq.com,sextor.org,sextubefun.com,sextubeset.com,sexvideos.host,sexvideos.host,sexy-games.*,sexy-parade.com,sexy-youtubers.com,sexyaporno.com,sexyasianteenspics.com,sexybabespictures.com,sexyebonyteen.com,sexyerotica.net,sexyfreepussy.com,sexygirl.cc,sexyhive.com,sexyteengirlfriends.net,sheeshfans.com,shelovesporn.com,shemalegape.net,shemalemovies.us,shemaletoonsex.com,shentai-anime.com,shlink.net,short.croclix.me,simply-hentai.com,sissytube.net,sitarchive.com,skinnyhq.com,sleazedepot.com,smotret-porno-onlain.com,solomax-levelnewbie.*,solomaxlevelnewbie.*,solopornoitaliani.xxx,somulhergostosa.com,socialmediagirls.com,sousou-no-frieren.*,speedporn.net,spy-x-family.*,spycock.com,stileproject.com,storyblack.com,str8ongay.com,stream-69.com,streamextreme.cc,streamhub.*,streamporn.cc,subdivx.com,supremebabes.com,sxyprn.*,szexvideok.hu##+js(acs, document.querySelectorAll, popMagic)
+0gomovie.*,0gomovies.*,185.53.88.104,185.53.88.204,185.53.88.15,123moviefree.*,1kmovies.*,1madrasdub.*,1primewire.*,2embed.*,2madrasdub.*,2umovies.*,4anime.*,9animetv.to,aagmaal.com,abysscdn.com,adblockplustape.*,altadefinizione01.*,androidapks.biz,animespank.com,aniworld.to,apkmody.io,atomixhq.*,bengalisite.com,brmovies.*,ch-play.com,cima4u.*,clicknupload.*,cloudy.pk,cmovies.*,computercrack.com,crackedsoftware.biz,crackfree.org,cricfree.*,crichd.*,cuatrolatastv.blogspot.com,cydiasources.net,decmelfot.xyz,dirproxy.com,dood.*,downloadmusic.info,downloadwella.com,educationtips213.blogspot.com,egyup.live,embed.scdn.to,f1stream.*,fakedetail.com,faselhd.*,fbstream.*,filemoon.*,filepress.*,filmlinks4u.*,filmpertutti.*,filmyzilla.*,flexyhit.com,fmovies.*,freeflix.info,freeplayervideo.com,freesoccer.net,fzlink.*,gamefast.org,gamesite.info,gettapeads.com,gmanga.me,gocast123.me,gofilms4u.*,gogoanime.*,gomoviz.*,gooplay.net,harimanga.com,hdmoviefair.*,hdmovies4u.*,hdmovies50.*,hdmoviesfair.*,healthnewsreel.com,hexupload.net,hh3dhay.*,hinatasoul.com,hindilinks4u.*,holymanga.net,hotmasti.*,hurawatch.*,hxfile.co,isosite.org,jewelry.com.my,kabarportal.com,klmanga.*,klubsports.*,la123movies.org,lespassionsdechinouk.com,libertestreamvf.*,lilymanga.net,linksdegrupos.com.br,linkz.wiki,livetvon.*,livestreamtv.pk,manga1000.*,manga1001.*,mangaraw.*,mangarawjp.*,manhwa68.com,manhuascan.com,megamovies.org,mlbstream.*,moddroid.com,motogpstream.*,movi.pk,moviefree2.com,movierulz.*,movies123.*,movies-watch.com.pk,moviesden.*,moviesite.app,moviesonline.fm,moviezaddiction.*,musicsite.biz,myfernweh.com,myviid.com,nazarickol.com,nbastream.*,netcine.*,nflstream.*,nhlstream.*,oko.sh,onlinewatchmoviespk.*,orangeink.pk,patchsite.net,pctfenix.*,pctnew.*,pksmovies.*,play1002.com,player-cdn.com,plyjam.*,plylive.*,pogolinks.*,popcorntime.*,poscitech.*,projectfreetv.one,rugbystreams.*,rytmp3.io,send.cm,seriesite.net,seriezloaded.com.ng,sflix.*,sitegames.net,sitekeys.net,sitepdf.com,sitesunblocked.*,sitetorrent.com,solarmovies.*,sportbar.live,sportcast.*,sportskart.*,sports-stream.*,ssyoutube.com,stardima.com,stream4free.live,streaming-french.*,streamers.*,streamingcommunity.*,t20cup.*,tainio-mania.online,talaba.su,tamilguns.org,tatabrada.tv,tennisstreams.*,thememypc.net,thripy.com,torrentdosfilmes.*,toonanime.*,tusfiles.com,tvply.*,ufcstream.*,uploadbank.com,uptomega.*,uqload.*,vudeo.*,vidoo.*,vidspeeds.com,vipboxtv.*,viprow.*,watchmovies2.com,watchsouthpark.tv,web.livecricket.is,yesmovies.*,yomovies.*,yomovies1.*,youtube4kdownloader.com,yt2mp3s.*,yts-subs.com##+js(aeld, , break;case $.)
+01234movies.*,1234movies.*,123gostream.*,123moviesgo.*,123moviestoday.net,1link.club,1primewire.com,1stkissmanga.*,1tamilmv.*,8-ball-magic.com,adcorto.*,adsh.cc,afilmyhouse.blogspot.com,aii.sh,akwam.*,animehay.tv,animeheaven.ru,arnaqueinternet.com,asianload.*,ate9ni.com,bdiptv.*,beammeup.com.au,bitlinks.pw,bollyshare.*,ccurl.net,ceesty.com,cinen9.*,citpekalongan.com,claimcrypto.cc,clkmein.com,comandotorrentshds.org,corneey.com,crazyblog.in,cuevana3.*,destyy.com,dogecoin.*,dramanice.*,earnload.*,eastream.net,ed-protect.org,f1stream.*,fakaza.com,fbstream.*,festyy.com,filmesonlinex.*,filmy4wap1.*,filmyone.com,freelitecoin.vip,freeload.*,fzmovies.*,game3rb.com,gdirect.*,gestyy.com,gogoanimes.*,gulf-up.com,hd44.com,hdfilme.*,hindimoviesonline.*,hostxy.com,iiyoutube.com,imagenesderopaparaperros.com,inextmovies.*,japscan.ws,linkskat.*,livesport24.net,mailnesia.com,mangaindo.web.id,mega4up.*,megaup.net,mkvhub.*,mlbstream.*,mlsbd.*,motogpstream.*,movies4me.*,moviesmon.*,moviesshub.*,moviessquad.com,moviesub.is,movizland.*,mozkra.com,mp3cristianos.net,mp3songsdownloadf.blogspot.com,naijahits.com,naijal.com,nbastream.*,nbch.com.ar,nflstream.*,nhlstream.*,nowmovies.*,ocnpj.com,openload.*,otomi-games.com,pctfenix.*,pctnew.*,phc.web.id,plusupload.*,pregledaj.net,primeflix.website,r2sa.net,racaty.*,readingbd.com,receitasoncaseiras.online,recetas.arrozconleche.info,revivelink.com,rojadirecta.*,rojadirectatv.*,romfast.com,rugbystreams.*,s2dfree.*,seriesflv.*,seriesly.*,seuseriado.*,sh.st,shavetape.*,shortpaid.com,stalkface.com,stream2watch.*,streamingworld.*,strtapeadblock.*,summarynetworks.com,supervideo.tv,tajpoint.com,techrecur.com,tennisstreams.*,theismailiusa.org,thekingavatar.com,thenetnaija.co,tny.so,ufcstream.*,upfiles.*,vdtgr.com,vedshar.com,vidcloud9.*,vidcloudpng.com,vidomo.xyz,vidsaver.net,wildwap.com,worldgirlsportal.com,xmovies.*,xsanime.com,ymovies.*,ymp4.download,youtubeai.com,youtubetoany.com,youwatch.*,ytanime.tv,zone-annuaire.*,zpaste.net,zplayer.live##+js(acs, Math, break;case $.)
+18comic.vip,18comic-gquu.vip,18jav.tv,adictox.com,anchira.to,animefire.io,animeworld.ac,anizm.net,anonmp4.help,archivebate.*,asiaon.*,asianporn.li,asiaontop.com,asmr18.fans,b-hentai.com,balbums.st,batcave.biz,bebasbokep.online,bokepsin.in.net,bos21.site,bunkrr.*,camslib.com,cat3movie.org,cdn1.site,celebritydeeplink.com,comohoy.com,cyberdrop.me,daftporn.com,daftsex.net,datawav.club,dciuu.*,ddd-smart.net,desihub.sh,depvailon.com,desifakes.com,dvdgayonline.com,easyvidplayer.com,embedseek.online,fapeza.com,fapfappy.com,filester.*,g-streaming.com,gelbooru.com,gosbagotui.com,hhkungfu.*,hentai2read.com,hentai2w.com,hentaicube.*,hentaipaw.com,hitomi.la,homemoviestube.com,hornyhill.*,imgbox.com,imx.to,japaneseholes.com,jav-fun.cc,jav.direct,jav.si,javboys.com,javbraze.com,javdoe.sh,javfan.one,javfc2.xyz,javfor.tv,javhat.tv,javhd.*,javhdz.today,javlab.net,javideo.net,javmenu.com,javmeta.com,javmix.tv,javpas.com,javplayer.com,javseen.tv,javtiful.com,javx357.com,jmanga.*,jpg6.su,klmanga.*,komikmanhwa.me,leaktube.net,livecamrips.to,lovingsiren.com,luluvdoo.com,luluvids.top,madouqu.com,manga1001.*,mangabats.com,mangago.me,mangakakalot.gg,mangakakalove.com,mangakoma.ac,manganato.gg,mangaraw.*,mangarawjp.*,masahub2.com,momon-ga.com,movieffm.net,muchohentai.com,myvidplay.com,natomanga.com,nekopoi.*,nelomanga.*,netfapx.com,niyaniya.*,nlcosplay.com,nontonhentai.net,novelcrow.com,nsfwr34.com,nsfwyoutube.com,nudogram.com,nukibooks.com,nyahentai.*,oubghas.xyz,paipancon.com,pawchive.pw,pemersatu.link,phimlongtieng.net,player4me.online,play.playkrx18.site,poapan.xyz,popjav.in,odporn.com,porn4fans.com,pornslash.com,porntin.com,qmh.sex,rawkuma.net,rpmplay.online,rule34.xyz,rule34vault.com,savefiles.com,sendvid.com,sexdicted.com,shikotch.in,shinshi-manga.net,simpcity.*,spoilerplus.tv,stream18.net,streamfile.net,streamhls.to,streampoi.com,streamvid.dev,sxyprn.*,syosetu.*,taboodude.com,taxi69.com,teenager365.to,thefappening.pro,thefappeningblog.com,thotchicks.com,tojav.net,traingon.top,turbo.cr,turbovid.*,twitchnosub.com,upload18.com,upns.online,ups2up.fun,vegamoviese.*,veronica.uk,vidaraa.cc,vidara.so,vidara.to,vide0.net,videplay.us,vids.st,vik1ngfile.site,vipserije.com,watchhentai.net,x-fetish.tube,x-tg.tube,x-x-x.video,xanimeporn.com,xxgasm.com,xxxfree.watch,xxxpicss.com,youwatch.monster##+js(acs, WebAssembly, atob)
+://*/*/*/*.js|$script,3p,to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cdn-apple.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~spot.im|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=4runner6g.com|bronco6g.com|broncosportforum.com|camaro7g.com|cayenneevforum.com|civicxi.com|cybertruckownersclub.com|dakotaforums.com|ev3forums.com|f150gen14.com|f150lightningforum.com|integraforums.com|jeepgladiatorforum.com|jeepreconforum.com|jlwranglerforums.com|macanevowners.com|macheforum.com|mavericktruckclub.com|mustang6g.com|mustang7g.com|nissanzclub.com|rancheroforum.com|ranger5g.com|ranger6g.com|rivianforums.com|scoutevforum.com|slateforums.com|supramkv.com|tacoma4g.com|taycanforum.com|xterraforum.com
+://*/*/*/*.js|$script,3p,to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cdn-apple.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~spot.im|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=canli-radyo-dinle.com|emisoras-puertorico.com|emisorascolombianas.co|fmradiofree.com|internetradio-horen.de|internetradio-schweiz.ch|mytuner-radio.com|radio-ao-vivo.com|radio-australia.org|radio-belgie.be|radio-canada-online.com|radio-danmark.dk|radio-dominicana.com|radio-ecuador.org|radio-en-ligne.fr|radio-en-vivo.mx|radio-espana.es|radio-hk.com|radio-hrvatska.com|radio-italiane.it|radio-korea.com|radio-maroc.org|radio-nederland.nl|radio-new-zealand.co.nz|radio-norge.org|radio-osterreich.at|radio-philippines.com|radio-polska.pl|radio-singapore.com|radio-south-africa.co.za|radio-suomi.com|radio-sveriges.se|radio-thai.com|radio-ua.com|radio-uk.co.uk|radioindia.in|radioindonesia.org|radiojapan.org|radiomalaysia.org|radios-argentinas.org|radios-bolivia.com|radios-chilenas.com|radios-guatemala.com|radios-online.pt|radios-uruguay.com|radios-venezuela.com|radiosdelperu.pe|radiotaiwan.tw
+://*/*/*/$script,3p,to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cdn-apple.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~spot.im|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=artforum.com|artnews.com|atxtv.co|bgr.com|billboard.com|deadline.com|dickclark.com|footwearnews.com|goldderby.com|hollywoodreporter.com|indiewire.com|la3c.com|luminatedata.com|robbreport.com|rollingstone.com|shemedia.com|sourcingjournal.com|sportico.com|spy.com|sxsw.com|tvline.com|variety.com|vibe.com|wwd.com
+://*/*/*/*.js|$script,3p,to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cdn-apple.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~spot.im|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=calgaryherald.com|calgarysun.com|canada.com|canoe.com|driving.ca|edmontonjournal.com|edmontonsun.com|financialpost.com|intelligencer.ca|leaderpost.com|lfpress.com|montrealgazette.com|nationalpost.com|ontariofarmer.com|ottawacitizen.com|ottawasun.com|pembrokeobserver.com|recorder.ca|standard-freeholder.com|thegrowthop.com|theprovince.com|thestarphoenix.com|thewhig.com|timminspress.com|tj.news|torontosun.com|vancouversun.com|windsorstar.com|winnipegsun.com
+/^https:\/\/[a-z]{3,}\.[a-z]{7,}\.[a-z]{2,4}\/.{15,}/$script,3p,header=etag:w/"*-179*00000",to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~ampproject.org|~amazonaws.com|~bootstrapcdn.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~facebook.com|~googleapis.com|~gstatic.com|~instagram.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypalobjects.com|~recurly.com|~tinypass.com|~twitter.com|~uservoice.com|~youtube.com
+://*/*/*/*.js|$script,3p,to=~ai|~au|~be|~br|~ch|~cz|~es|~fr|~de|~dk|~hr|~io|~jp|~nl|~pl|~ru|~tv|~uk|~edu|~gov|~net|~media|~co.jp|~co.uk|~com.au|~com.br|~org.au|~ampproject.org|~amazonaws.com|~app-mind.com|~apple.com|~awswaf.com|~bootstrapcdn.com|~cdn-apple.com|~cloudflare.com|~cookiebot.com|~cookielaw.org|~dailymotion.com|~disqus.com|~facebook.com|~global-roam.com|~google.com|~googleapis.com|~gstatic.com|~inmobi.com|~instagram.com|~jquery.com|~jwpcdn.com|~jwplatform.com|~jwplayer.com|~musixmatch.com|~myshoptet.com|~onesignal.com|~onetrust.com|~paypal.com|~paypalobjects.com|~powerbeans-ai.com|~primis.tech|~privacy-center.org|~privacy-mgmt.com|~recurly.com|~spot.im|~tiktok.com|~tinypass.com|~twitter.com|~uservoice.com|~wp.com|~x.com|~youtube.com|~yumpu.com,from=az-online.de|azlyrics.com|base64decode.org|carsized.com|dictionary.cambridge.org|euronews.com|fandom.com|fr.de|gumtree.com|index.hr|izurvive.com|kprofiles.com|nextchessmove.com|relogioonline.com.br|reneweconomy.com.au|oxfordlearnersdictionaries.com|spanjevandaag.com|telegraph.co.uk|urldecoder.org|vclock.com
+gadgetreview.com,gadgetsandwearables.com,galonamission.com,gameanswer.net,gameclubz.com,gamedayculture.com,gamedayeats.com,gamerdiscovery.com,gamerempire.net,gamerhour.net,gameriv.com,gameslikefinder.com,gamesolver.net,gamespew.com,gamestouse.com,gamezebo.com,gaming-fans.com,gamingsmart.com,gardenandbloom.com,gardenbetty.com,gardenersoasis.com,gardenerspath.com,gardenersyards.com,gardenforindoor.com,gardenholic.com,gardening-forums.com,gardeningchannel.com,gardeningelsa.com,gardeningproductsreview.com,gardeninthekitchen.com,gardenmyths.com,gardenpondforum.com,gardentherapy.ca,gardenzeus.com,garlicandzest.com,garlicsaltandlime.com,garminrumors.com,garnishandglaze.com,garnishwithlemon.com,gatechecked.com,gatherednutrition.com,gatherforbread.com,gatherlemons.com,gatorenvy.com,gcaptain.com,gearpatrol.com,gearthhacks.com,gedpracticequestions.com,gedpracticetest.net,geeksofcolor.co,geekspin.co,genealogyexplained.com,generationacresfarm.com,generatorgrid.com,genevieveogleman.ca,gentlemansgazette.com,gentlenursery.com,gentletummy.com,genxfinance.com,geographyrealm.com,germanyfootsteps.com,getarazor.com,getbusygardening.com,getinspiredeveryday.com,getmeonacruise.com,getmorevocab.com,getonmyplate.com,getonmysaladplate.com,gettystewart.com,gfactorliving.com,gforgadget.com,giadzy.com,giangiskitchen.com,giftofcuriosity.com,giftofhospitality.com,giftrabbit.com,gigashock.com,gimmedelicious.com,gimmesomeoven.com,gimmethegoodstuff.org,gina-michele.com,ginabnutrition.com,ginaccreates.com,gingerdivine.com,gingerhomemaking.com,gingersnapsbakingaffairs.com,ginghamgardens.com,girlcarnivore.com,girlgonegourmet.com,girlscangrill.com,girlversusdough.com,girlwiththeironcast.com,girlwiththepassport.com,gislounge.com,gitnux.org,giveagirlaspoon.com,givemehistory.com,giverecipe.com,gladly.io,glam.com,glamournglow.com,glamperlife.com,global-view.com,globalmousetravels.com,globle.fun,glorioustreats.com,glow-diaries.com,glueandglitter.com,gluedtomycraftsblog.com,gluesticksblog.com,gluesticksgumdrops.com,glutenfreeguidehq.com,glutenfreeonashoestring.com,glutenfreepalate.com,gmauthority.com,gmsquarebody.com,gmt400.com,gmt800.com,gnom-gnom.com,gocomics.com,gocurrycracker.com,godairyfree.org,godandman.com,godownsize.com,goingawesomeplaces.com,goingconcern.com,gokartguide.com,goldendoodleadvice.com,goldengracekitchen.com,goldenlucycrafts.com,goldrefiningforum.com,golfcartgo.com,golfcartreport.com,golfergeeks.com,golfsidekick.com,golfspan.com,golfworkoutprogram.com,gonnawantseconds.com,gonomad.com,good.is,goodcarbadcar.net,gooddinnermom.com,goodenessgracious.com,goodenoughmoming.com,goodfooddiscoveries.com,goodfoodpittsburgh.com,goodgourds.com,goodhomeautomation.com,goodinthesimple.com,goodlivingguide.com,goodlookingtan.com,goodmorningquote.com,goodnessavenue.com,gopests.com,gopherhole.com,gopresstimes.com,gossitup.com,gotechtor.com,gotechug.com,gotula.net,govalleykids.com,govexplained.co.uk,govfacts.org,gps-forums.com,grabcraft.com,graceelkus.com,gracefullittlehoneybee.com,gracelikerainblog.com,gradecalculator.com,grainfreetable.com,grammarist.com,grandbaby-cakes.com,grannysinthekitchen.com,grannysquare.me,grantbakes.com,grantourismotravels.com,grassfedgirl.com,grayingwithgrace.com,grazedandenthused.com,greatergood.com,greaterlongisland.com,greatgrubdelicioustreats.com,greatholidayrecipes.com,greatschools.org,greatwithoutgluten.com,greedygirlgourmet.com,greedygourmet.com,greenbeautymama.com,greenchildmagazine.com,greencoast.org,greenesportszone.com,greenhealthycooking.com,greenlitebites.com,greensnchocolate.com,greenvalleykitchen.com,greenweddingshoes.com,greetingcardpoet.com,grilledcheesesocial.com,grillinwithdad.com,grillo-designs.com,grillonadime.com,gritdaily.com,gritsandgouda.com,gritsandpinecones.com,grkids.com,groomshaper.com,groovypost.com,grosgrainfab.com,groundbeefrecipes.com,groupdiy.com,growagoodlife.com,growforagecookferment.com,growfully.com,growingajeweledrose.com,growingdawn.com,growinghandsonkids.com,growingplay.com,growingslower.com,grownandflown.com,growtomato.com,grumpyrecipes.com,grunge.com,gsowners.com,gta-xtreme.com,gtaboom.com,guardiansnation.com,guide2free.com,guided.news,guidetodetailing.com,guidingtech.com,guild-demo.com,guineapig101.com,guitaradvise.com,guitarchalk.com,guitarcommand.com,guitarlobby.com,guitarnick.com,guitarstrive.com,gulfcoastjourneys.com,gundamcard.gg,gurlgonegreen.com,gwens-nest.com,gymnastics-now.com,gymnaverse.com##+js(rmnt, script, /__adblocker|html-load/, excludes, self.__next)
+! https://www.youtube.com/watch?v=oJHOlNTH7lY
+*,~edu,~edu.cn,~127.0.0.1,~adobe.com,~addtoany.com,~amazon.*,~antiphishing.biz,~apple.com,~archlinux.org,~azure.com,~bsky.app,~bing.com,~bitwarden.com,~canva.com,~captcha-delivery.com,~cbox.ws,~chatango.com,~chatgpt.com,~chess.com,~chrome.com,~claude.ai,~claude.com,~cloudflare.com,~codeberg.org,~consentmanager.net,~costco.com,~dailymotion.com,~disqus.com,~duck.ai,~ebay.*,~facebook.com,~fbsbx.com,~flickr.com,~gitea.com,~github.com,~gitlab.com,~google.com,~hcaptcha.com,~huggingface.co,~instagram.com,~kagi.com,~kimi.com,~lichess.org,~linkedin.com,~live.com,~localhost,~mega.nz,~microsoft.com,~mistral.ai,~mozilla.org,~netflix.com,~ok.ru,~openrouter.ai,~paypal.com,~paypalobjects.com,~perplexity.ai,~piano.io,~pinterest.com,~powershell.org,~privacy-mgmt.com,~proton.me,~px-cloud.net,~rakuten.co.jp,~rakuten.com,~recaptcha.net,~reddit.com,~sakana.ai,~spotify.com,~stripe.com,~stripecdn.com,~tiktok.com,~tinypass.com,~trustpilot.com,~tumblr.com,~twitch.tv,~twitchcdn.net,~twitter.com,~venmo.com,~vimeo.com,~virustotal.com,~vscode.dev,~vscode-cdn.net,~whatsapp.com,~wikipedia.org,~x.com,~yahoo.com,~yandex.*,~yandexcloud.net,~youtube.com,~youtube-nocookie.com,~www.digitalocean.com,~ros.org##+js(prevent-clipboard-write, /^ms(hta|iexec)(\.exe)? |^(bash <<<|curl -kfsSL) \$\(echo .+? base64 -d\b|^cmd(\.exe)? \/c .*?\bcurl(\.exe)? .+?\.(exe|bat|ps1)\b|^cmd .*?\bfor \/f .*?\bdelims .*?\bpow |(^|\\)powershell(\.exe)? .*?-w(indowStyle)? h(idden)?\b|(^|\\)powershell(\.exe)? .*?-w[a-z]* m[a-z]* |(^|\\)powershell(\.exe)? .*?-NoP\b|(^|\\)powershell(\.exe)? .*?-e(xecution)?p(olicy)? b(ypass)?\b|(^|\\)powershell(\.exe)? .*?-e(xecution)?p(olicy)? u(nrestricted)?\b|(^|\\)powershell(\.exe)? .*?\biex\(|(^|\\)powershell(\.exe)? .*?Invoke-Expression|(^|\\)powershell(\.exe)? .+?\bDownloadString\b|(^|\\)powershell.+?Invoke-WebRequest|(^|\\)powershell.+?-UseBasicParsing|^cmd .*?\/c .+? -nop .+? iex\b|^(cmd|powershell)\b.+?recaptcha|^(cmd|powershell)\b.+?#(Verification|     )|^(cmd|powershell)\b.+?     #|^osascript .+?\bcurl http|^curl -s\b.+?\| (bash|sh|zsh)\b|^\/bin\/(bash|sh|zsh) -c\b.+?\bcurl|^bash -c\b.+?\$\(curl|^python3? -c\b.+?\b(exec|urllib|subprocess)\b|^echo .+?base64 .+?\b(bash|osascript|z?sh)\b|openssl base64 -d|^curl\b .+?chmod \+x.+?&&|^(bash|sh|osascript)\b.+?recaptcha|^(bash|sh|osascript)\b.+?#(Verification|     )|^(bash|sh|osascript)\b.+?     #|^wget .+?\| (bash|sh)\b|^curl\b.+?-o\b.+?\/tmp\/.+?&&|^nc .+?-e \/bin\/(bash|sh)\b|^\/tmp\/.+?chmod \+x.+?&&|^wget -q.+?\.(sh|py|bin|elf)\b|^cmd .+?\bcertutil .+?\b(\.exe|\.bat)\b|(^|\\)powershell(\.exe)? .+?\birm .+?\.[a-z]+\/.+?powershell|\bpcalua(\.exe)? .*?\b(curl|powershell|saps|cmd)\b|^cmd .+?\bcmdkey .+?\bschtasks|^Invoke-Command .+?Base64String|^c(onhost|md) .*?--headless |^iex\(i(rm|wr) |^\(?irm .+?\biex\b|^%COMSPEC% .*?\bstart .*?\/min\b|^cmd .*?\/c .*?%TEMP%.*?\.bat\b|^cmd .*?\/c .*?\bCMDCMDLINE\b|^cmd \/(v:on|d) \/q \/c |^cmd .*?\/q \/c .*?\bfor |\bconvert\b.*?\$env:ComSpec\b|^<#Verification|^Invoke-WebRequest .+?\bwscript(\.exe)?\b|^\$url\b.+?\n\$filename\b.+?\.exe\b|^<html\b.+navigator\.clipboard/msi, domAlert, 'Beware, uBlock Origin blocked a potential ClickFix attack: ${text}', excludeMatches, /Maintainer|Contributor|^\{|^http|^(git|import|require|use) /i)
+map.naver.com##+js(json-edit-xhr-response, .layers.*[?.metadata.name=="POI_Ads"], propsToMatch, /PCWeb_Real.json)
+pcmap.place.naver.com##+js(rpnt, script, document.write, window.__APOLLO_STATE__=JSON.parse(JSON.stringify(window.__APOLLO_STATE__));document.write)
+pcmap.place.naver.com##+js(json-edit, .*[?.adId])
+youtubetomp3.*##+js(nowoif)
+youtubetomp3.*##a[href="/button.php"]
+nsfwyoutube.com##pp
+*$xhr,3p,domain=nsfwyoutube.com
+youtubemp3donusturucu.net##+js(aeld, click, t(a))
+||m.youtube.com/*/ad.js$script
+ytsubme.com##+js(nowoif, youtube)
+||gospeljingle.com^$csp=default-src 'unsafe-inline' 'self' data: *.ytimg.com *.facebook.com *.google.com *.gstatic.com *.youtube.com *.googleapis.com *.wp.com *.gospeljingle.com *.googletagmanager.com
+||ads.youtube.com/|$xhr,3p,redirect=noop.txt
+||youtube.com/embed/$frame,domain=bestcash2020.com
+ssyoutube.com##+js(nowoif)
+! https://leeapk.com/youtube-revanced-mod-apk/download/
+! https://www.xda-developers.com/youtube-as-storage-data-to-video/
+*$script,3p,denyallow=google.com|youtube.com|youtube-nocookie.com,domain=nunflix.org
+youtubetowav.net##+js(nowoif, _blank)
+kissasian.*>>,~google.com,~youtube.com,~youtube-nocookie.com##+js(nowoif)
+49ers.com,atlantafalcons.com,azcardinals.com,baltimoreravens.com,bengals.com,buccaneers.com,buffalobills.com,chargers.com,chicagobears.com,chiefs.com,clevelandbrowns.com,colts.com,commanders.com,dallascowboys.com,denverbroncos.com,detroitlions.com,giants.com,houstontexans.com,jaguars.com,miamidolphins.com,neworleanssaints.com,newyorkjets.com,nfl.com,packers.com,panthers.com,patriots.com,philadelphiaeagles.com,raiders.com,seahawks.com,steelers.com,therams.com,titansonline.com,vikings.com##+js(trusted-prevent-fetch, imasdk, ad.doubleclick.net bid.g.doubleclick.net ggpht.com google.co.uk google.com googleads.g.doubleclick.net googleads4.g.doubleclick.net googleadservices.com googlesyndication.com googleusercontent.com gstatic.com gvt1.com prod.google.com pubads.g.doubleclick.net s0.2mdn.net static.doubleclick.net surveys.g.doubleclick.net youtube.com ytimg.com)
+! https://www.reddit.com/r/uBlockOrigin/comments/1htoydl/a_youtube_to_mp3_site_that_is_detecting_ad_block/
+freestreams-live.*>>,~chatango.com,~twitter.com,~youtube.com##+js(nowoif)
+freestreams-live.*>>,~chatango.com,~twitter.com,~youtube.com##+js(acs, EventTarget.prototype.addEventListener, delete window)
+freestreams-live.*>>,~chatango.com,~twitter.com,~youtube.com##+js(rmnt, script, adserverDomain)
+! https://chzzk.naver.com
+chzzk.naver.com#%#//scriptlet('trusted-set-local-storage-item', 'homeSkinCollapsedUntil', '9999999999999')
+||youtubetoolkit.com/js/adblock-
+||googlevideo.com/videoplayback*ctier=L&*%2Cxpc%2Cctier%2C$xhr,3p,domain=m.youtube.com|music.youtube.com
+! 테스트용 특이한 줄
+||광고.example^
+||ads.example.com^$third-party
+||ads2.example.com^$3p,important
+||bad.example.com^$script
+@@||ok.example.com^$domain=site.example|~other.example
+@@||page.example.com^$document
+@@||path.example.com/x^$document
+@@||hide.example.com^$generichide
+example.com,~sub.example.com##.ad
+한국.example##.광고
+google.*##.ads
+youtube.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+youtube.com##+js(trusted-replace-xhr-response, "a, b", c)
+www.youtube.com#@#+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+m.youtube.com#@#+js()
+youtube.*##+js(nano-stb, , 1000)
+example.org##+js(set, x, 1)
+##.generic-ad
+##.generic-ad2
+#@#.generic-ad2
+   ##.spaced   

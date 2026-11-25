@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>읽기 모드</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="reader">
+  <div class="rd-bar">
+    <button class="btn sm" id="rdorig">원래 페이지</button>
+    <span class="grow"></span>
+    <button class="btn sm" id="rdminus" aria-label="글자 작게">가−</button>
+    <button class="btn sm" id="rdplus" aria-label="글자 크게">가+</button>
+    <button class="btn primary sm" id="rdsay"><span class="emoji">🔊</span> 듣기</button>
+  </div>
+  <article class="rd" id="rd"><p class="muted">불러오는 중…</p></article>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

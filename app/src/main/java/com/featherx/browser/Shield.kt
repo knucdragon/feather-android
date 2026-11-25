@@ -39,11 +39,12 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
     fun pageAllowed(pageHost: String?): Boolean = pageHost != null && suffixes(pageHost).any { has(pageAllow, hash(it)) }
 
     /** 요청을 막을지 — 본 문서(주 프레임)는 부르지 않음 */
-    fun shouldBlock(reqHost: String, pageHost: String?): Boolean {
+    fun shouldBlock(reqHost: String, pageHost: String?, strict: Boolean = false): Boolean {
         if (block == null) return false
         val sx = suffixes(reqHost)
         var hit = sx.any { has(block, hash(it)) }
-        if (!hit && pageHost != null && Urls.site(reqHost) != Urls.site(pageHost)) hit = sx.any { has(block3p, hash(it)) }
+        // 강력 차단: '다른 사이트에서만' 규칙을 같은 사이트 요청에도
+        if (!hit && pageHost != null && (strict || Urls.site(reqHost) != Urls.site(pageHost))) hit = sx.any { has(block3p, hash(it)) }
         if (!hit) return false
         if (sx.any { has(allow, hash(it)) }) return false
         if (pageHost != null) {
@@ -54,15 +55,15 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
     }
 
     /** 이 사이트에 넣을 숨김 CSS (없으면 null) */
-    fun css(pageHost: String): String? {
+    fun css(pageHost: String, sb: StringBuilder = StringBuilder()): String? {
         val c = cosm ?: return null
         val keys = cosmKeys(pageHost)
-        val sb = StringBuilder()
+        val start = sb.length
         for (k in keys + "*") {
             val sels = lookup(c, k) ?: continue
             for (sel in sels.split('\n')) if (sel.isNotEmpty()) sb.append(sel).append("{display:none!important}\n")
         }
-        return if (sb.isEmpty()) null else sb.toString()
+        return if (sb.length == start) null else sb.toString()
     }
 
     private fun lookup(c: ByteBuffer, key: String): String? {
@@ -160,6 +161,79 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
                 }
             }
             return ks + es
+        }
+    }
+}
+
+/**
+ * 방패 묶음 — ads(광고·추적) · annoy(쿠키 동의창·앱으로 보기 띠) · social(SNS 버튼) · strict(강력 차단)
+ * 기기에서 새로 만든 표(filesDir/shield)가 APK에 든 것보다 새것이면 그것을 씀
+ */
+class ShieldSet(
+    val ads: Shield,
+    private val annoy: Shield?,
+    private val social: Shield?,
+    private val strict: Shield?,
+    /** 주요 사이트용 스크립트릿 (없으면 null) */
+    val script: String?,
+    val stamp: Long,
+    val fromDevice: Boolean,
+) {
+    class Opts(val annoy: Boolean, val social: Boolean, val strict: Boolean)
+
+    fun pageAllowed(pageHost: String?) = ads.pageAllowed(pageHost)
+
+    fun shouldBlock(reqHost: String, pageHost: String?, o: Opts): Boolean =
+        ads.shouldBlock(reqHost, pageHost, o.strict) ||
+            (o.strict && strict?.shouldBlock(reqHost, pageHost, true) == true) ||
+            (o.annoy && annoy?.shouldBlock(reqHost, pageHost) == true) ||
+            (o.social && social?.shouldBlock(reqHost, pageHost) == true)
+
+    fun css(pageHost: String, o: Opts, extra: List<String>): String? {
+        val sb = StringBuilder()
+        ads.css(pageHost, sb)
+        if (o.annoy) annoy?.css(pageHost, sb)
+        if (o.social) social?.css(pageHost, sb)
+        for (sel in extra) sb.append(sel).append("{display:none!important}\n")
+        return if (sb.isEmpty()) null else sb.toString()
+    }
+
+    companion object {
+        val GROUPS = listOf("ads", "annoy", "social", "strict")
+
+        fun load(assets: android.content.res.AssetManager, files: java.io.File): ShieldSet {
+            val dir = java.io.File(files, ShieldJob.DIR)
+            val apkStamp = try { assets.open("shield/stamp").use { String(it.readBytes()).trim().toLong() } } catch (_: Exception) { 0L }
+            val devStamp = try { java.io.File(dir, "stamp").readText().trim().toLong() } catch (_: Exception) { 0L }
+            val useDev = devStamp > apkStamp
+            fun mapFile(f: java.io.File): ByteBuffer? = try {
+                java.io.FileInputStream(f).channel.use { it.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, 0, it.size()) }
+            } catch (_: Exception) {
+                null
+            }
+            fun mapAsset(name: String): ByteBuffer? = try {
+                assets.openFd(name).use { fd ->
+                    java.io.FileInputStream(fd.fileDescriptor).channel.use { ch -> ch.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength) }
+                }
+            } catch (_: Exception) {
+                null
+            }
+            fun part(g: String, kind: String): ByteBuffer? {
+                val f = java.io.File(dir, "$g.$kind.fbs")
+                return if (useDev && f.isFile) mapFile(f) ?: mapAsset("shield/$g.$kind.fbs") else mapAsset("shield/$g.$kind.fbs") ?: if (f.isFile) mapFile(f) else null
+            }
+            fun group(g: String): Shield? {
+                val n = part(g, "net")
+                val c = part(g, "cosm")
+                return if (n == null && c == null) null else Shield(n, c)
+            }
+            val script = try {
+                val f = java.io.File(dir, "sl.js")
+                if (useDev && f.isFile) f.readText() else assets.open("shield/sl.js").use { String(it.readBytes(), Charsets.UTF_8) }
+            } catch (_: Exception) {
+                null
+            }?.takeIf { it.isNotEmpty() }
+            return ShieldSet(group("ads") ?: Shield(null, null), group("annoy"), group("social"), group("strict"), script, maxOf(apkStamp, devStamp), useDev)
         }
     }
 }

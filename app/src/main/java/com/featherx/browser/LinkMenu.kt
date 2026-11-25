@@ -31,15 +31,21 @@ object LinkMenu {
 
     private fun linkMenu(a: MainActivity, url: String, image: String?) {
         if (!Urls.isHttp(url)) return
-        val items = mutableListOf("새 탭에서 열기", "뒤에서 열기", "링크 복사", "링크 공유")
+        val items = mutableListOf("새 탭에서 열기", "뒤에서 열기", "비밀 탭에서 열기", "링크 복사", "깨끗한 링크 복사", "링크 공유", "읽기 목록에 추가")
         if (image != null) items += "그림 저장"
         AlertDialog.Builder(a).setTitle(url.removePrefix("https://").take(120))
             .setItems(items.toTypedArray()) { _, i ->
                 when (items[i]) {
-                    "새 탭에서 열기" -> a.openTab(url, parent = a.active)
-                    "뒤에서 열기" -> a.openTab(url, background = true, parent = a.active)
+                    "새 탭에서 열기" -> a.openTab(if (a.prefs.linkClean) LinkClean.clean(url) else url, parent = a.active)
+                    "뒤에서 열기" -> a.openTab(if (a.prefs.linkClean) LinkClean.clean(url) else url, background = true, parent = a.active)
+                    "비밀 탭에서 열기" -> a.openSecretTab(url)
                     "링크 복사" -> a.copy(url)
-                    "링크 공유" -> a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url), "공유"))
+                    "깨끗한 링크 복사" -> a.copy(LinkClean.clean(url))
+                    "읽기 목록에 추가" -> {
+                        if (a.reading.find(url) == null) { a.reading.add(Urls.defaultTitle(url), url); a.saveReading() }
+                        a.toast("읽기 목록에 추가함")
+                    }
+                    "링크 공유" -> a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, if (a.prefs.linkClean) LinkClean.clean(url) else url), "공유"))
                     "그림 저장" -> image?.let { Downloads.start(a, it, a.defaultUa, null, null) }
                 }
             }.show()

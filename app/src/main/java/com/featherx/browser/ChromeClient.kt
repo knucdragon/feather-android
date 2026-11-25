@@ -31,7 +31,10 @@ class ChromeClient(private val a: MainActivity, private val t: Tab) : WebChromeC
 
     /** 바로 가기 아이콘 — 첫 화면에 있는 사이트만 저장 */
     override fun onReceivedIcon(view: WebView, icon: Bitmap?) {
-        if (icon != null) Icons.maybeSave(a, t.url, icon)
+        if (icon != null) {
+            t.icon = if (icon.width > 96) android.graphics.Bitmap.createScaledBitmap(icon, 96, 96 * icon.height / maxOf(1, icon.width), true) else icon
+            Icons.maybeSave(a, t.url, icon)
+        }
     }
 
     override fun onReceivedTouchIconUrl(view: WebView, url: String?, precomposed: Boolean) {

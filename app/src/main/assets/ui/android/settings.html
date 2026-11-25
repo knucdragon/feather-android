@@ -15,30 +15,115 @@
       <h2><span class="emoji">🔍</span>검색·시작</h2>
       <div class="row"><div class="grow">검색 엔진</div>
         <div class="seg" data-key="engine"><button data-v="naver">네이버</button><button data-v="google">구글</button><button data-v="daum">다음</button><button data-v="bing">Bing</button></div></div>
+      <div class="row"><div class="grow">검색어 추천<div class="muted">입력하는 동안 검색 엔진이 추천하는 검색어를 보여 줌 (비밀 탭에서는 안 함)</div></div>
+        <div class="seg" data-key="suggest"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">앱을 열면</div>
         <div class="seg" data-key="startup"><button data-v="restore">지난 탭 그대로</button><button data-v="newtab">새 탭</button></div></div>
+      <div class="row"><div class="grow">내 검색 엔진<div class="muted">주소창 칩과 '키워드 검색어'로 바로 검색 — 주소의 검색어 자리에 %s</div></div></div>
+      <div id="englist"></div>
+      <div class="toolbar-row"><input id="engname" class="input" placeholder="이름 (예: 쿠팡)" maxlength="20"><input id="engkw" class="input mono" placeholder="키워드 (예: c)" maxlength="8"></div>
+      <div class="toolbar-row"><input id="engurl" class="input mono" spellcheck="false" placeholder="https://www.coupang.com/np/search?q=%s"><button class="btn primary" id="engadd">추가</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">📱</span>화면 구성</h2>
+      <div class="row"><div class="grow">주소창 위치<div class="muted">아래에 두면 엄지로 닿기 쉬움</div></div>
+        <div class="seg" data-key="bar_pos"><button data-v="bottom">아래</button><button data-v="top">위</button></div></div>
+      <div class="row"><div class="grow">스크롤하면 주소창 숨기기<div class="muted">아래 주소창일 때 — 페이지를 화면 끝까지 씀</div></div>
+        <div class="seg" data-key="bar_hide"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">스크롤하면 상태 표시줄도 숨기기</div>
+        <div class="seg" data-key="hide_status"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">주소창 옆 버튼</div><select id="barbtn" class="input" style="width:auto"></select></div>
+      <div class="row"><div class="grow">주소 전체 보기<div class="muted">끄면 사이트 이름만 짧게</div></div>
+        <div class="seg" data-key="full_url"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">당겨서 새로 고침</div>
+        <div class="seg" data-key="pull_refresh"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">맨 위·맨 아래 버튼<div class="muted">긴 페이지를 스크롤할 때 오른쪽에 잠깐</div></div>
+        <div class="seg" data-key="scroll_buttons"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">글자 크기<div class="muted">사이트마다 따로 정하려면 메뉴 › 글자 크기</div></div>
+        <div class="seg" data-key="text_zoom"><button data-v="85">작게</button><button data-v="100">보통</button><button data-v="115">크게</button><button data-v="130">아주 크게</button></div></div>
+      <div class="row"><div class="grow">확대 막은 사이트도 확대</div>
+        <div class="seg" data-key="force_zoom"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">웹 페이지도 어둡게<div class="muted">폰이 어두운 모드일 때, 어두운 화면이 없는 사이트도 어둡게 바꿈</div></div>
+        <div class="seg" data-key="web_dark"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
     </section>
 
     <section class="card">
       <h2><span class="emoji">🛡️</span>광고·추적 차단</h2>
       <div class="row"><div class="grow">깃털 방패<div class="muted" id="blocked"></div></div>
         <div class="seg" data-key="shield"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
-      <div class="row"><div class="grow muted" id="offlist"></div><button class="btn sm" id="offclear">모두 다시 켜기</button></div>
-      <p class="muted">PC 깃털과 같은 목록(uBlock Origin·EasyList·AdGuard·한국 사이트 목록)으로 광고·추적 서버를 막고, 광고 자리를 숨김. 사이트별로 끄려면 그 사이트에서 메뉴 ⋮ › 방패</p>
+      <div class="row"><div class="grow">쿠키 동의창·'앱으로 보기' 띠 숨기기<div class="muted">uBlock Origin·AdGuard 성가심 목록</div></div>
+        <div class="seg" data-key="annoy"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">SNS 버튼·위젯 숨기기<div class="muted">페이스북·X 공유 버튼, 댓글 위젯 등 (켜면 목록을 받아 만듦)</div></div>
+        <div class="seg" data-key="social"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">강력 차단<div class="muted">같은 사이트 광고 서버까지 막고 AdGuard 추적 목록 추가 — 드물게 사이트가 깨질 수 있음</div></div>
+        <div class="seg" data-key="strict"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">유튜브 쇼츠 숨기기</div>
+        <div class="seg" data-key="yt_shorts"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">유튜브 추천 영상 숨기기<div class="muted">첫 화면 추천과 영상 옆·아래 추천</div></div>
+        <div class="seg" data-key="yt_related"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">목록 자동 갱신<div class="muted" id="stamp"></div><div class="muted">일주일에 한 번, 와이파이·충전 중일 때 따로 떨어진 프로세스에서</div></div>
+        <div class="seg" data-key="auto_update"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="btns"><button class="btn sm" id="shupdate">지금 갱신</button></div>
+      <div class="row hidden" id="offrow"><div class="grow muted" id="offlist"></div><button class="btn sm" id="offclear">모두 다시 켜기</button></div>
+      <p class="muted">PC 깃털과 같은 목록(uBlock Origin·EasyList·AdGuard·한국 사이트 목록)으로 광고·추적 서버를 막고, 광고 자리를 숨김. 유튜브·네이버 등 주요 사이트는 광고 차단 감지 우회 스크립트도 씀. 사이트별로 끄려면 그 사이트에서 메뉴 › 사이트 설정</p>
     </section>
 
     <section class="card">
-      <h2><span class="emoji">⚡</span>속도·메모리</h2>
+      <h2><span class="emoji">🔒</span>개인정보</h2>
+      <div class="row"><div class="grow">링크 정리<div class="muted">추적 꼬리표(fbclid·utm 등) 지우기, AMP·중간 거쳐 가기 건너뛰기</div></div>
+        <div class="seg" data-key="link_clean"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">HTTPS로 바꿔 열기<div class="muted">http 주소를 안전한 https로 — 안 되는 사이트는 기억해 두고 http로</div></div>
+        <div class="seg" data-key="https_up"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">추적하지 마세요(GPC) 알리기</div>
+        <div class="seg" data-key="gpc"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">제3자 쿠키 막기<div class="muted">다른 사이트에 낀 쿠키를 막음 — 일부 로그인·결제가 안 될 수 있음</div></div>
+        <div class="seg" data-key="block_3p_cookies"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">위험 사이트 경고<div class="muted">구글 세이프 브라우징</div></div>
+        <div class="seg" data-key="safe_browsing"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">앱·스토어로 몰래 넘기기 막기<div class="muted">누르지 않았는데 플레이 스토어로 보내는 것을 막음</div></div>
+        <div class="seg" data-key="block_app_redirect"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">다른 앱 열기 전에 묻기<div class="muted">누르지 않았는데 앱을 열려고 할 때 (결제·본인 인증 앱도 물어봄)</div></div>
+        <div class="seg" data-key="ask_app"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">누르는 순간 미리 불러오기<div class="muted">링크에 손가락이 닿으면 미리 받아 더 빨리 열림</div></div>
+        <div class="seg" data-key="prefetch"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🕶️</span>비밀 탭</h2>
+      <div class="row"><div class="grow">돌아올 때 잠그기<div class="muted">앱을 떠났다가 30초 뒤에 돌아오면 지문·얼굴·화면 잠금으로 풀기</div></div>
+        <div class="seg" data-key="secret_lock"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <p class="muted" id="secretnote">비밀 탭은 쿠키·저장소를 따로 쓰고, 방문 기록·탭을 남기지 않으며, 모두 닫으면 지워짐. 화면 녹화·캡처도 막음</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🎬</span>영상</h2>
+      <div class="row"><div class="grow">전체 화면 영상을 작은 화면(PiP)으로<div class="muted">홈으로 나가면 영상이 작은 창으로 이어짐</div></div>
+        <div class="seg" data-key="pip"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">화면을 꺼도 소리 계속<div class="muted">앱을 내려도 영상·음악이 이어지고 알림에 멈춤 버튼이 생김</div></div>
+        <div class="seg" data-key="bg_play"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">전체 화면 제스처<div class="muted">왼쪽 위아래로 밝기, 오른쪽 위아래로 소리, 양쪽 두 번 눌러 10초</div></div>
+        <div class="seg" data-key="video_gestures"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">⚡</span>탭·속도·메모리</h2>
       <div class="row"><div class="grow">안 보는 탭 잠재우기<div class="muted">잠든 탭은 메모리를 비우고, 다시 열면 그 자리부터 불러옴</div></div>
         <div class="seg" data-key="sleep_min"><button data-v="5">5분</button><button data-v="10">10분</button><button data-v="30">30분</button><button data-v="0">안 함</button></div></div>
+      <div class="row"><div class="grow">오래된 탭 자동 닫기<div class="muted">오랫동안 안 본 탭은 닫음 (닫은 탭은 탭 목록에서 되살림)</div></div>
+        <div class="seg" data-key="auto_close_days"><button data-v="1">하루</button><button data-v="7">1주</button><button data-v="30">1달</button><button data-v="0">안 함</button></div></div>
     </section>
 
     <section class="card">
-      <h2><span class="emoji">🎨</span>화면</h2>
-      <div class="row"><div class="grow">글자 크기</div>
-        <div class="seg" data-key="text_zoom"><button data-v="85">작게</button><button data-v="100">보통</button><button data-v="115">크게</button><button data-v="130">아주 크게</button></div></div>
-      <div class="row"><div class="grow">웹 페이지도 어둡게<div class="muted">폰이 어두운 모드일 때, 어두운 화면이 없는 사이트도 어둡게 바꿈</div></div>
-        <div class="seg" data-key="web_dark"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <h2><span class="emoji">🌐</span>사이트별 설정</h2>
+      <div id="sitelists"></div>
+      <p class="muted">사이트에서 메뉴 › 사이트 설정으로 바꿀 수 있음</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">⭐</span>즐겨찾기</h2>
+      <div class="row"><div class="grow">다른 브라우저와 주고받기<div class="muted">크롬·삼성 인터넷·웨일 등이 쓰는 HTML 파일</div></div></div>
+      <div class="btns"><button class="btn sm" id="bmexport">내보내기</button><button class="btn sm" id="bmimport">가져오기</button></div>
     </section>
 
     <section class="card">
@@ -62,13 +147,22 @@
         <label class="row"><input type="checkbox" value="cookies"> 쿠키·사이트 데이터 (로그인이 풀림)</label>
       </div>
       <div class="btns"><button class="btn danger" id="clear">삭제</button></div>
+      <div class="row"><div class="grow">메뉴 › 종료할 때 지우기<div class="muted">아래에서 고른 것을 지우고 앱을 닫음</div></div>
+        <div class="seg" data-key="clear_on_exit"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div id="exitbox" class="btns">
+        <label class="chk"><input type="checkbox" value="history"> 방문 기록</label>
+        <label class="chk"><input type="checkbox" value="cache"> 캐시</label>
+        <label class="chk"><input type="checkbox" value="cookies"> 쿠키</label>
+        <label class="chk"><input type="checkbox" value="tabs"> 열린 탭</label>
+      </div>
     </section>
 
     <section class="card">
       <h2><span class="emoji">ℹ️</span>정보</h2>
       <p class="muted" id="engine"></p>
-      <p class="muted">글꼴: 프리텐다드(SIL OFL 1.1) · 차단 목록: uBlock Origin·EasyList·AdGuard·filterslists-KO(GPLv3 등) · Peter Lowe 목록</p>
+      <p class="muted">글꼴: 프리텐다드(SIL OFL 1.1) · 차단 목록: uBlock Origin·EasyList·AdGuard·filterslists-KO(GPLv3 등) · Peter Lowe 목록 · 스크립트릿: uBlock Origin(GPLv3) · 읽기 모드: Mozilla Readability(Apache-2.0)</p>
     </section>
+
   </div>
   <div class="toast" id="toast"></div>
   <script src="/pages.js"></script>

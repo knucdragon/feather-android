@@ -1,0 +1,112 @@
+package com.featherx.browser
+
+import android.view.View
+import android.view.ViewGroup
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.URL
+
+/** 주소창 도우미 — 빠른 검색 엔진 칩, 검색어 추천(검색 엔진 제안), 미리 연결 */
+object Suggest {
+    private val warmed = LinkedHashMap<String, Long>()
+    @Volatile private var seq = 0
+
+    /** 주소창을 누르는 순간 검색 엔진에 미리 연결 */
+    fun warm(a: MainActivity) = preconnect(a, a.prefs.engine.searchUrl("x"))
+
+    /** 갈 곳에 미리 연결 (지원하면 웹 엔진이 직접, 아니면 DNS만) — 같은 곳은 1분에 한 번 */
+    fun preconnect(a: MainActivity, url: String) {
+        val host = Urls.hostOf(url) ?: return
+        val now = System.currentTimeMillis()
+        if ((warmed[host] ?: 0) > now - 60_000) return
+        warmed[host] = now
+        if (warmed.size > 40) warmed.remove(warmed.keys.first())
+        val origin = (if (url.startsWith("http://")) "http://" else "https://") + host
+        if (Wk.preconnect(origin, a.active?.secret == true)) return
+        a.net.execute { try { InetAddress.getByName(host) } catch (_: Exception) {} }
+    }
+
+    /** 첫 줄 아래에 검색 엔진 칩 (네이버·구글·유튜브·나무위키 … + 사용자가 더한 엔진) */
+    fun engineChips(a: MainActivity, text: String) {
+        val row = LinearLayout(a)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.setPadding(a.dp(12), a.dp(2), a.dp(12), a.dp(6))
+        val all = Engines.QUICK + Engines.custom(a.prefs).map { it.name to it.template }
+        for ((name, tpl) in all) {
+            val c = TextView(a)
+            c.text = name
+            c.textSize = 13.5f
+            c.typeface = a.fontSemi
+            c.setTextColor(a.getColor(R.color.text2))
+            c.background = a.getDrawable(R.drawable.omni_bg)
+            c.setPadding(a.dp(14), a.dp(7), a.dp(14), a.dp(7))
+            c.setOnClickListener { a.submitUrl(text, template = tpl) }
+            row.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = a.dp(6) })
+        }
+        val sc = HorizontalScrollView(a)
+        sc.isHorizontalScrollBarEnabled = false
+        sc.addView(row)
+        sc.tag = "chips"
+        a.suggestList.addView(sc, minOf(1, a.suggestList.childCount))
+    }
+
+    /** 검색 엔진의 검색어 추천 (150ms 기다렸다가, 마지막 입력만) */
+    fun remote(a: MainActivity, text: String) {
+        val my = ++seq
+        val engine = a.prefs.engine
+        val url = when (engine) {
+            Engine.GOOGLE -> "https://suggestqueries.google.com/complete/search?client=firefox&hl=ko&q="
+            Engine.DAUM -> "https://suggest.search.daum.net/sushi/opensearch/pc?q="
+            Engine.BING -> "https://api.bing.com/osjson.aspx?query="
+            else -> "https://ac.search.naver.com/nx/ac?con=1&frm=nv&ans=2&r_format=json&r_enc=UTF-8&r_unicode=0&t_koreng=1&run=2&rev=4&q_enc=UTF-8&st=100&q="
+        } + Urls.encode(text)
+        a.ui.postDelayed({
+            if (my != seq) return@postDelayed
+            a.net.execute {
+                val list = try { fetch(url) } catch (_: Exception) { emptyList() }
+                a.ui.post {
+                    if (my != seq || a.suggestBox.visibility != View.VISIBLE) return@post
+                    var at = a.suggestList.childCount.coerceAtMost(2)
+                    for (s in list.filter { !it.equals(text, true) }.take(4)) {
+                        a.addSuggest("🔎", s, "", engine.searchUrl(s), at++)
+                    }
+                }
+            }
+        }, 150)
+    }
+
+    private fun fetch(url: String): List<String> {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 3000
+        c.readTimeout = 3000
+        try {
+            if (c.responseCode != 200) return emptyList()
+            return parse(c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** OpenSearch 형식(["검색어",["추천"…]])과 네이버 형식({"items":[[["추천"]…]]}) */
+    fun parse(body: String): List<String> {
+        val t = body.trim()
+        val out = ArrayList<String>()
+        if (t.startsWith("[")) {
+            val a = JSONArray(t).optJSONArray(1) ?: return out
+            for (i in 0 until a.length()) a.optString(i).takeIf { it.isNotBlank() }?.let { out.add(it) }
+        } else if (t.startsWith("{")) {
+            val items = JSONObject(t).optJSONArray("items")?.optJSONArray(0) ?: return out
+            for (i in 0 until items.length()) {
+                val e = items.opt(i)
+                val s = if (e is JSONArray) e.optString(0) else e?.toString() ?: ""
+                if (s.isNotBlank()) out.add(s)
+            }
+        }
+        return out.take(8)
+    }
+}

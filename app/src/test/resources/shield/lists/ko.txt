@@ -1,0 +1,2700 @@
+! Title: filterslists-KO unified (uBlock Origin)
+! Description: uBlock Origin용 filterslists-KO 통합 필터 리스트입니다. 한국어권 및 국제 웹 페이지 및 앱에 있는 광고, 트래커, 방해 요소와 안티 애드블록을 차단합니다.
+! Version: 2026.20779.0
+! Expires: 1 day (update frequency)
+! Homepage: https://github.com/FilteringDev/filterslists-KO
+! Licence: https://github.com/FilteringDev/filterslists-KO/blob/master/LICENSE
+
+!#if ext_ublock
+||mixtower.net^
+||adflow.kr^
+||go.trvdp.com^
+||priel.co.kr^$third-party
+||api-external.adsvani.com^
+||cdn.adsvani.com^
+||awesomeclick.co.kr^
+||optbeacon.net^
+||api.adapi.co.kr^
+||adv.imadrep.co.kr^
+||delivery.pryzmads.com^
+||barohere.xyz^
+||ad.adwiser.kr^
+||digitalcamp.co.kr^$third-party
+||mman.kr^
+||admize.io^
+||adguru.kr^$third-party
+||image.cauly.co.kr^
+||bridgelabs.kr^
+||daro.so^
+||adrop.io^
+||adgirl.yes24.com^
+||ad.api.adwiser.kr^
+||recoshopping.naver.com^
+||ad-creative.pstatic.net^
+||centaurs-rest.coupang.com^
+||ad.cashdoc.io^
+||sv.govkorea24.com^
+||static.bidrich.com^
+||ad.tpmn.io^
+||cdn.nhnace.com^
+||tae.middlepoint.co.kr^
+||d23poh9wsma6va.cloudfront.net^
+||d1cykymlllue3h.cloudfront.net^
+||ad1.missyusa.com^
+||ads.motorgraph.com^
+||arm.c.appier.net^
+||ad.mediamixer.co.kr^
+||aproxylog-next.tving.com^
+||aproxy-next.tving.com^
+||supersonicads.com^
+||ad.doorigo.co.kr^
+||adad.z00.kr^
+||adreal.dt.co.kr^
+||d1ap9gbbf77h85.cloudfront.net^
+||ad-api.band.us^
+||tivan.naver.com^
+||live.primis.tech^
+||pub.tvads.co.kr^
+||api.linkmine.co.kr^
+||io.smartmyd.com^
+||dhgywazgeek0d.cloudfront.net^
+||shopsquare.naver.com^
+||adcenter-api.cashwalk.co^
+||adxv.zum.com^
+||ad.viewus.co.kr^
+||z.o00.kr^
+||adsmrapi.imbc.com^
+||ads.imbc.com^
+||a.applvn.com^
+||d.applvn.com^
+||ms.applvn.com^
+||iadsdk.apple.com^
+||skt-asum.com^
+||iad-*.braze.com^
+||epnt.ebay.com^
+||img.side.mythiell.com^
+||static.tpmn.co.kr^
+||js.newsmobile.co.kr^
+||ad.smartinmedia.co.kr^
+||adw.gomtv.com^
+||ad.ari.skt-jive.com^
+||ad.planbplus.co.kr^
+||ad.buzzvil.com^
+||screen.buzzvil.com^
+||ad.admine.co.kr^
+||ads.sportsseoul.com^
+||ad.cyycoy.com^
+||ads.admaru.com^
+||wmars-client.wemakeprice.com^
+||displayad.lotteon.com^
+||io.smartmyd.com^
+||zumads.vrixon.com^
+||ad-script.viewus.co.kr^
+||ad-insight.sellermill.com^
+||reqde.sooplive.com^
+||serv.ds.kakao.com^
+||ad.auction.co.kr^
+||dadispapi.auction.co.kr^
+||banners.cams.com^
+||aduniv.nesin.com^
+||adserver.joseilbo.com^
+||finead.o00.kr^
+||md.r114.co.kr^
+||ad5.koreadaily.com^
+||mini.m-able.app^
+||ads.uwayapply.com^
+||daimg.encar.com^
+||amp.diningcode.com^
+||dmxleo.dailymotion.com^
+||addb.interpark.com^
+||ad1.sportschosun.com^
+||adimg.newdaily.co.kr^
+||api.botad.kr^
+||adimg.cgv.co.kr^
+||ad.cgv.co.kr^
+||naverpa-phinf.pstatic.net^
+||ad2.mimint.co.kr^
+||wwwads.seoul.co.kr^
+||adballoon.sooplive.com^
+||ad.themedianw.com^
+||ad.3dpop.kr^
+||cdndn.3dpop.kr^
+||ad.pping.kr^
+||imasdk.googleapis.com^
+||nkwadv.nate.com^
+||ad.search.nate.com^
+||cyad.nate.com^
+||ads.gamemeca.com^
+||adcdn.gamemeca.com^
+||powerclick.about.co.kr^
+||ads.tapzin.com^
+||advod.sbs.co.kr^
+||adservice.sbs.co.kr^
+||cpa.greenp.kr^
+||api.valista.io^
+||api.linkmine.co.kr^$document
+||api.greenp.kr^
+||ad-img.ebaykorea.com^
+||api.ezadsystem.com^
+||ad.planbplus.co.kr^$document
+||poweredby.jads.co^
+||ad.a-ads.com^
+||acceptable.a-ads.com^
+||display.admonseller.com^
+||ad.ciokorea.com^
+||cf-eba.everytime.kr^
+||ad.everytime.kr^
+||shoppingbox.zum.com^
+||deepdive.zum.com^
+||ad.zumst.com^
+||adxr.zum.com^
+||ads.mobitree.co.kr^
+||ad.danawa.com^
+||xconf.cauly.co.kr^
+||kitweb.tadapi.info^
+||ad.khan.co.kr^
+||adservice.hani.co.kr^
+||adx.mocoplex.com^
+||xdsp.snadx.com^
+||gwx.adnext.co^
+||action.adoffice.11st.co.kr^
+||adw.heraldm.com^
+||ad.adjw.co.kr^
+||adn.admixer.co.kr^
+||adv.khan.co.kr^
+||ad.yonhapnews.co.kr^
+||nvapi.feeldmc.com^
+||imgnewad.ytn.co.kr^
+||adv.zdnet.co.kr^
+||nad.tf.co.kr^
+||adc.ohmynews.com^
+||ad.kmib.co.kr^
+||ads.kmib.co.kr^
+||adimage.hankookilbo.com^
+||ad.hankookilbo.com^
+||adimg*.search.naver.net^
+||ad*.thisisgame.com^
+||adv.bandi.so^
+||ads.adoffice.11st.co.kr^
+||ad.feedbag.co.kr^
+||ad.ilikesponsorad.com^
+||ad.bidrich.com^
+||displayadimg.zumst.com^
+||ad.tpmn.co.kr^
+||ad.ilbe.com^
+||acache.ilbe.com^
+||displayad.zum.com^
+||networkad.nate.com^
+||cyad1.nate.com^
+||adimg.nate.com^
+||api-ao-list.adison.co^
+||ad-api.enuri.info^
+||searchad-phinf.pstatic.net^
+||ad.newspim.com^
+||ad.imp.joins.com^
+||ads.inven.co.kr^
+||addc.dcinside.com^
+||adscdn.orbi.kr^
+||ads.orbi.kr^
+||ads.mtgroup.kr^
+||tracker.digitalcamp.co.kr^
+||tads.tenping.kr^
+||search-ads-api.joongna.com^
+||adg.dawin.tv^
+||ads.quanta.la^
+||adm.smartmediarep.com^
+||deapi.sooplive.com^
+||ds.11st.co.kr^
+||ad.mrab.co.kr^
+||ad.mediafarm.co.kr^
+||ad.cauly.co.kr^
+||xconf.cauly.co.kr^
+||adx-exchange.toast.com^
+||adsrv-up.mcrony.com^
+||ads.priel.co.kr^
+||ad.phaserep.com^
+||ad.aceplanet.co.kr^
+||ad.doyouad.com^
+||ad.ajitad.co.kr^
+||simg.imadrep.co.kr^
+||adv.dailyissue.co.kr^
+||ad.idnad.co.kr^
+||deepdive.zum.com^
+||minishop.linkprice.com^
+||ad.linkprice.com^
+||ad.tjtune.com^
+||adex.ednplus.com^
+||ad.smartmediarep.com^
+||ad*.wisenut.co.kr^
+||ad.esmplus.com^
+||adcheck.about.co.kr^
+||ads.mncmedia.co.kr^
+||mtag.mman.kr^
+||ssp.meba.kr^
+||ad.adnmore.co.kr^
+||adapi.about.co.kr^
+||adx.turl.co.kr^
+||tpc.googlesyndication.com^
+||adservice.google.co.*
+||ads-partners.coupang.com^
+||tvetamovie.pstatic.net^
+||searchad-phinf.pstatic.net^
+||ad.adjw.co.kr^
+||compass.adop.cc^
+||ad.adinc.kr^
+||ad.about.co.kr^
+||adv.imadrep.co.kr^
+||ad.reople.co.kr^
+||ad.daum.net^
+||adcr.naver.com^
+||ads.stickyadstv.com^
+||ads-*.v.ssp.yahoo.com^
+||ads.adaptv.advertising.com^
+||ads.betweendigital.com^
+||pagead2.googlesyndication.com^
+||safeframe.googlesyndication.com^
+||adservice.google.com^
+||partner.googleadservices.com^
+||ad.qanda.ai^
+!
+! DOMAIN-REFRESHER: START
+!
+||creative.mayzaent.com^
+||reebr.com^
+||ntkimg.cloud^
+||ttse.b-cdn.net^
+||i.keezip.com^
+||awd.spochak.com^
+!
+! DOMAIN-REFRESHER: END
+
+||ad.syncad.kr^
+||ads-api.daum.net^
+||serv.ds.kakao.com^
+||cafe-ads-api.daum.net^
+||worker.gsr-ads.co.kr^
+||ad.mojisead.co.kr^
+||get*bannerads-6egeg2u34q-du.a.run.app^
+||ad.kakaobank.com^
+||dnzedhceh7nim.cloudfront.net^
+||appmon.shinhan.com^
+||ads.ahnlab.com^
+||adpacker.net^
+||ad.yna.co.kr^
+||veta.naver.com^
+||planad.net^
+||aedi.ai^$third-party
+||mobon.net^$third-party
+||nhnace.com^$third-party
+||splash-ad.classting.com^
+||ad-files.classting.com^
+||middlepoint.co.kr^$third-party
+||kiesta.net^$third-party
+||nsmartad.com^
+||authanalysis.com^$third-party
+||adfork.co.kr^
+||planmix.co.kr^$third-party
+||ads-api.kidsnote.com^
+||i18n-pglstatp.com^
+||unityads.unity3d.com^
+||pangolin*.sgsnssdk.com^
+||cp.edl.co.kr^
+||ad.*.doubleclick.net^
+||mediavisor.doubleclick.net^
+||static.doubleclick.net^
+||n4403ad.doubleclick.net^
+||g.doubleclick.net^
+||cdn-adn-*.rayjump.com^
+||net.rayjump.com^
+||vungle.com^
+||stream.spongead.com^
+||rainbownine.net^
+||ad-brix.com^
+||wtg-ads.com^
+||external-api.impression-neo.naver.com^
+||shoppingcall.me^
+||googletagservices.com^
+||bidr.io^
+||bidswitch.net^
+||taboola.com^
+||pubmatic.com^$third-party
+||3lift.com^
+||casalemedia.com^$third-party
+||33across.com^$third-party
+||openx.net^$third-party
+||criteo.com^$third-party
+||rubiconproject.com^$third-party
+||smartadserver.com^$third-party
+||lijit.com^$third-party
+||360yield.com^$third-party
+||quantserve.com^$third-party
+||criteo.net^
+||adnxs.com^$third-party
+||adskeeper.com^$third-party
+||widerplanet.com^$third-party
+||ad4989.co.kr^
+||marketingking.co.kr^$third-party
+||dable.io^
+||catad5959.com^
+||targetpush.co.kr^
+||netinsight.co.kr^
+||realclick.co.kr^
+||googleadservices.com^
+||ad-mapps.com^
+||acrosspf.com^$third-party
+||mobon.net^
+||adpnut.com^
+||thetopic.co.kr^$third-party
+||msadsense.com^
+||interworksmedia.co.kr^
+||adplex.co.kr^
+||tadapi.info^$third-party
+||clickmon.co.kr^
+||mrep.kr^$third-party
+||fastview.co.kr^
+||keywordsconnect.com^$third-party
+||adhooah.com^$third-party
+||contentsfeed.com^
+||mediacategory.com^
+||innorame.com^
+||ad.doubleclick.net^
+||adbinead.com^
+||cizion.com^
+||adop.cc^$third-party
+||stax.kr^$third-party
+||megadata.co.kr^
+||impactify.io^$third-party
+||teads.tv^
+||exelbid.com^
+||adinc.co.kr^
+||innity.net^
+||shoppingcall.me^
+||kodcad.kr^
+||hancomad.com^
+||ahnlabad.com^
+||tagtree.co.kr^
+||onepx.kr^$third-party
+||tapioni.com^
+||shukriya90.com^
+||trafficforce.com^
+||adbc.io^
+||realssp.co.kr^
+||bizspring.net^
+||nefing.com^$document
+||deployads.com^
+||mediabp.kr^
+||newscover.co.kr^
+||vrixon.com^
+||piclick.kr^
+||ads-twitter.com^
+||2mdn.net^
+||adxadserv.com^
+||admax.me^
+||nitropay.com^$third-party
+||bestcontentitem.top^
+||contentcave.co.kr^
+||adpopcorn.com^
+||koreanzad.xyz^
+||admonseller.com^
+||applovin.com^
+||andbeyond.media^
+||adlooxtracking.com^
+||aniview.com^
+||tnkad.net^
+||advertising.com^
+||contextweb.com^
+||ndexww.com^
+||adsrvr.org^
+||admanmedia.com^
+||sitescout.com^
+||undertone.com^
+||admaru.net^
+||pltapad.com^
+||mobwithad.com^
+||adxcorp.kr^
+||mmnneo.com^
+||amazon-adsystem.com^
+||tsyndicate.com^
+||vntsm.com^
+||optad360.io^
+||admixer.co.kr^
+||xlviirdr.com^
+||xn--s-4z5e652a53k.com^
+||categorysort.com^$document
+||tenping.kr^$third-party
+||infolinks.com^
+||adcastmarket.com^
+||ads.aceplanet.co.kr^
+
+##iframe[src*="//ad.imp.joins.com/"]
+##amp-ad
+##iframe[src*="//authanalysis.com/"]
+##amp-embed
+##iframe[src*="//ad.ad4989.co.kr/"]
+##.ad_wrapper
+##iframe[src*="//adad.z00.kr/"]
+##iframe[src*="//burgeon.co.kr/mad/"]
+##iframe[src*="//js.newsmobile.co.kr/"]
+##iframe[src*="//api.linkmine.co.kr/"]
+##._popIn_recommend_article_ad
+##iframe[src*="://ad.ad4989.co.kr/"]
+##iframe[src*="//ad.planbplus.co.kr/"]
+##iframe[src*="//displayad.zum.com/"]
+##ins[data-aiinad-inv]
+##iframe[src*="//ads.mtgroup.kr/"]
+##iframe[src*="//adv.imadrep.co.kr/"]
+##iframe[src*="//io.smartmyd.com/"]
+###admaru
+##tenping[tenping-ad-display-type]
+##.revenue_unit_item.tenping
+##ins.viewus-ad
+##iframe[src*="//stt.pltapad.com/"]
+##iframe[src*="//mediaindex.co.kr/DABanner.php"]
+##ins[class^="MediaIndex_AD_"]
+##iframe[src*="//www.mobwithad.com/"]
+##iframe[src*="//ad.3dpop.kr/"]
+##div[id^="div-gpt-"]
+##iframe[src*=".clickmon.co.kr/"]
+##a[href*="//ad.planbplus.co.kr/"]
+##iframe[src*="//api.ezadsystem.com/"]
+##iframe[src*="//ad.a-ads.com/"]
+##iframe[src*="//www.mediabp.kr/"]
+##iframe[src*="//shoppingbox.zum.com/"]
+##iframe[src*="//ads.mobitree.co.kr/"]
+##iframe[src*="//www.bodnara.co.kr/advert/advert.php"]
+##.revenue_unit_item.dable
+##.revenue_unit_item.adfit
+###livereAdWrapper
+##div[class^="__staxbn"]
+##img[src*="//static.stax.kr/resource/banner/"]
+##iframe[src*="//ad.phaserep.com/"]
+##iframe[src*="/ad.bidrich.com/"]
+##a[href*="//adv.imadrep.co.kr/"]
+##iframe[src*="//www.kodcad.kr/"]
+##iframe[src*="//ai.onepx.kr/"]
+##a[href*="//ad-api.enuri.info/"]
+##img[src*="//ad-api.enuri.info/"]
+##[id^="div-gpt-ad"]
+##iframe[src*="//adsrv-up.mcrony.com/"]
+##a[href*="//click.soonwe.com/"]
+##iframe[src*="//coupa.ng/"]
+##img[src^="/bannerpop/"]
+##iframe[src*="//ads.priel.co.kr/"]
+##img[src*="//ads.priel.co.kr/"]
+##iframe[src*="//img.mrep.kr/"]
+##ins.fastview-ad
+##iframe[src*="//ad.aceplanet.co.kr/"]
+##iframe[src*="//ad.ajitad.co.kr/"]
+##iframe[src*="//vod.shoppingcall.me/ad_shoppingCallme.php"]
+##iframe[src*="//deepdive.zum.com/widget/"]
+##iframe[src*="//minishop.linkprice.com/"]
+##iframe[src*="//ad.linkprice.com/"]
+##iframe[src*="//kitweb.tadapi.info/"]
+##iframe[src^="https://was.livere.me/ad"]
+##iframe[src*="//io1.innorame.com/"]
+##iframe[src*="//cdn.interworksmedia.co.kr/"]
+##iframe[src*="//adex.ednplus.com/"]
+##iframe[src*="//adv.imadrep.co.kr/"]
+##iframe[src*="https://media.adpnut.com/"]
+##iframe[src*="veta.naver.com/fxshow?"]
+##iframe[src*="//ad.adinc.kr/"]
+##iframe[src^="https://api.dable.io/"]
+##iframe[src*="//ad.reople.co.kr/"]
+##iframe[src*=".contentsfeed.com/RealMedia/ads/"]
+##iframe[src*="//ads.mncmedia.co.kr/"]
+##ins.adsbyadop
+##iframe[src^="https://realdsp.realclick.co.kr"]
+##iframe[src^="https://googleads.g.doubleclick.net/"]
+##ins.adsbygoogle[data-ad-slot]
+##iframe[src^="https://ads-partners.coupang.com/"]
+##ins.kakao_ad_area
+##iframe[src*="//www.mediacategory.com/servlet/"]
+##div[id^="targetpushAd_"]
+##iframe[src*="clickon.kr"]
+naver.com##[aria-label="웨일 브라우저 설치 안내"] 
+!
+namu.wiki,~board.namu.wiki##div[class] > div[class*=" "] > div[class*=" "] ~ div[class*=" "] > div[id][class]:not([class*=" "]):empty
+namu.wiki,~board.namu.wiki##div[class*=" "]:not([class^="_"]) > div[class]:not([class*=" "]) > div[class*=" "]:has(> div[id][class] > div[id][class])
+!
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/\\/malzero(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/\\/f-e\\/cafes\\/14605461(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/clubid(=|%3[Dd])14605461/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(malzero|14605461)(\\/|\\?)/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(ghdi58|14062859)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/ghdi58(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/14062859(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])14062859/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(dieselmania|11262350)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/dieselmania(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/11262350(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])11262350/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr:has(~ tr img[id="userImg8967591"]):matches-path(/\\/feko(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr:has(~ tr img[id="userImg8967591"]):matches-path(/\\/f-e\\/cafes\\/10912875(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr:has(~ tr img[id="userImg8967591"]):matches-path(/clubid(=|%3[Dd])10912875/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(drhp|11196414)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/drhp(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/11196414(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])11196414/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(inmacbook|12175294)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/inmacbook(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/12175294(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])12175294/)
+sbs.co.kr##sbs-player-ad-wrapper
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(true8|18736796)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/true8(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/18736796(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])18736796/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(perfumelove|10001688)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/perfumelove(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/10001688(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])10001688/)
+m.cafe.naver.com##.banner_add.bottom:matches-path(/ca-fe\\/web\\/cafes\\/(jpnstory|10110775)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com###main-area > #cafe-intro:matches-path(/\\/jpnstory(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###main-area > #cafe-intro:matches-path(/\\/f-e\\/cafes\\/10110775(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###main-area > #cafe-intro:matches-path(/clubid(=|%3[Dd])10110775/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/jpnstory(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/10110775(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])10110775/)
+m.cafe.naver.com##.banner_add:matches-path(/ca-fe\\/web\\/cafes\\/(appleiphone|12789486)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/appleiphone(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/12789486(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])12789486/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent table:not([width$="%"]) > tbody > tr > td[width][valign]:matches-path(/\\/appleiphone(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent table:not([width$="%"]) > tbody > tr > td[width][valign]:matches-path(/\\/f-e\\/cafes\\/12789486(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent table:not([width$="%"]) > tbody > tr > td[width][valign]:matches-path(/clubid(=|%3[Dd])12789486/)
+m.cafe.naver.com##.banner_add.bottom:matches-path(/ca-fe\\/web\\/cafes\\/(ghdi58|14062859)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent > div:nth-child(1):matches-path(/\\/ghdi58(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent > div:nth-child(1):matches-path(/\\/f-e\\/cafes\\/14062859(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent > div:nth-child(1):matches-path(/clubid(=|%3[Dd])14062859/)
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/\\/ghdi58(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/\\/f-e\\/cafes\\/14062859(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.ArticleFormBanner:matches-path(/clubid(=|%3[Dd])14062859/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/xst(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/27738104(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])27738104/)
+~m.cafe.naver.com,cafe.naver.com###main-area #cafe-intro:matches-path(/\\/xst(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###main-area #cafe-intro:matches-path(/\\/f-e\\/cafes\\/27738104(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###main-area #cafe-intro:matches-path(/clubid(=|%3[Dd])27738104/)
+~m.cafe.naver.com,cafe.naver.com###upperArticleList ._noticeArticle:matches-path(/\\/xst(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###upperArticleList ._noticeArticle:matches-path(/\\/f-e\\/cafes\\/27738104(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###upperArticleList ._noticeArticle:matches-path(/clubid(=|%3[Dd])27738104/)
+~m.cafe.naver.com,cafe.naver.com##.article-board .board-notice:matches-path(/\\/xst(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.article-board .board-notice:matches-path(/\\/f-e\\/cafes\\/27738104(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##.article-board .board-notice:matches-path(/clubid(=|%3[Dd])27738104/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad + tr:not([class]):matches-path(/\\/malzero(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad + tr:not([class]):matches-path(/\\/f-e\\/cafes\\/14605461(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad + tr:not([class]):matches-path(/clubid(=|%3[Dd])14605461/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad:matches-path(/\\/malzero(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad:matches-path(/\\/f-e\\/cafes\\/14605461(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent tr ~ .ad:matches-path(/clubid(=|%3[Dd])14605461/)
+m.cafe.naver.com##.banner_add.bottom:matches-path(/ca-fe\\/web\\/cafes\\/(anycallusershow|13764661)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/anycallusershow(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/13764661(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])13764661/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/malzero(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/14605461(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])14605461/)
+~m.cafe.naver.com,cafe.naver.com###cafe-data > #cafe-intro:matches-path(/\\/fx8300(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###cafe-data > #cafe-intro:matches-path(/\\/f-e\\/cafes\\/28173877(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###cafe-data > #cafe-intro:matches-path(/clubid(=|%3[Dd])28173877/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent a[href*="//cafe.naver.com/eyejoker7?iframe"][target="_blank"] ~ *:matches-path(/\\/eyejoker7(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent a[href*="//cafe.naver.com/eyejoker7?iframe"][target="_blank"] ~ *:matches-path(/\\/f-e\\/cafes\\/29560217(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com###editorMainContent a[href*="//cafe.naver.com/eyejoker7?iframe"][target="_blank"] ~ *:matches-path(/clubid(=|%3[Dd])29560217/)
+m.cafe.naver.com##.banner_add.bottom:matches-path(/ca-fe\\/web\\/cafes\\/(steamindiegame|27842958)(\\/|\\?)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/steamindiegame(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/\\/f-e\\/cafes\\/27842958(\\/|$)/)
+~m.cafe.naver.com,cafe.naver.com##img[src][alt="매니저 등록 배너"]:matches-path(/clubid(=|%3[Dd])27842958/)
+!
+! DOMAIN-REFRESHER: START
+!
+/anilife[0-9]+\.tv/##*[class^="partner-banner-"]
+/xtoon[0-9]+\.com/##.container > div.row > div > a[target="_blank"] > picture
+/funbe[0-9]+\.com/##.mobile-banner > div[class^="main_top_bann"]
+/funbe[0-9]+\.com/##.mobile-banner div.banner_m
+/funbe[0-9]+\.com/###bo_list div[class^="bancol"]
+/mingky[0-9]+\.net/##.contents_wrap.column div[style="display: flex; flex-direction: column; align-items: center;"]
+nightofpeace.com,ilovebees.io##.e-con-full.e-flex.e-con:has(a[target="_blank"] img)
+nightofpeace.com,ilovebees.io##.e-grid.e-con-full.e-con.e-child:has(a[target="_blank"] img)
+/^torrentqq[0-9]+.com/##.at-banner
+/torrentzota[0-9]+\.com/##a[href^="/adver-"]
+/^tv[0-9]+\.wiki/###cpb-popup-banners
+/^tv[0-9]+\.wiki/##.custom_banner_wra
+/^tkor[0-9]+\.com/##*[class*="top_bann"]
+/^jusokorea[0-9]+\.com/##div[class*="-ad-banner"]
+/^torrentnx[0-9]+\.com/##a[href*="/bbs/link.php"]
+/^sptv[0-9]+\.com/##.modal_contents
+/^avguri[0-9]+\.com/##div[id$="_bn"]
+/^avpink[0-9]+\.com/###foogallery_widget-3
+/^avpink[0-9]+\.com/###foogallery_widget-12
+/^avpink[0-9]+\.com/###foogallery_widget-13
+/^torrentnx[0-9]+\.com/##a[href*="/bbs/link.php"]
+/^avguri[0-9]+\.com/###hd_pop
+/^ygy[0-9]+\.com/##.popup_wrap
+/^nolgoga[0-9]+\.com/###hd_pop
+/^bontv[0-9]+\.com/##div[class$="_ban"]
+/^bontv[0-9]+\.com/##div[class^="popup_"]
+/^tvzota[0-9]+\.com/##div[class$="_ban"]
+/^tvzota[0-9]+\.com/##div[class^="popup_"]
+/^opworlds1[0-9]+\.com/##.basic-banner-gallery
+/^jusoyo1[0-9]+\.net/##.hd_pops
+/^jusoyo1[0-9]+\.net/##.basic-banner-gallery
+/^torrentdin[0-9]+\.com/###hd_pop
+/^torrentdin[0-9]+\.com/##div[class*="at-"] > .widget-box
+/^tvchak[0-9]+\.com/##div[style].border-shadow
+/^tvchak[0-9]+\.com/##.banner-box
+/^agit[0-9]+\.com/##.banner
+/^torrentqq[0-9]+\.com/##.at-banner
+/^torrentqq[0-9]+\.com/##.row-banner
+/^torrenttip[0-9]+\.com/##a[href*="/ad/"]
+/^torrenttt[0-9]+\.com/##a[href*="/ad/"][target="_blank"]
+/^tvzota[0-9]+\.com/##div[class^="popup_"]
+/^tvzota[0-9]+\.com/##.wid
+/^jgmoa[0-9]+\.com/##.popup
+/^torrenttop[0-9]+\.com/##a[href^="/adver-"]
+/^yaburi[0-9]+\.com/###popups
+/^linkrand[0-9]+\.com/##.is-hover a[href^="http"][target="_blank"]
+/^linkrand[0-9]+\.com/##div[id][class*=" "][data-interval] div[style*="/data/apms/background"]
+/^tvbox[0-9]+\.xyz/##div[class*="-banner"] div[class*=" "][style=" "]
+/^ydbox[0-9]+\.com/##div[class*="-banner"] div[class*=" "][style=" "]
+/^linkeye[0-9]+\.com/##div[class*="banner-"]
+/^booktoki[0-9]+\.com/##div[id*="-banner-"] > div[class*=" "] > div[class*=" "][style*=" "]
+/^spotv[0-9]+\.com/##div[id$="-banner"]
+/^yagong[0-9]+\.com/##div[x-data="popups()"]
+/^redsun[0-9]+\.me/##div[id*="ads"]
+/^manamoa[0-9]+\.com/##div[class*="banner"]
+/^torrentgram[0-9]+\.com/##.panel-default ~ .row > .col-sm-6
+/^torrentgram[0-9]+\.com/##.npia-board-gallery
+/^torrentgram[0-9]+\.com/###body_text > .at-main.at-col[style]
+/^torrentbam[0-9]+\.com/##a[href*="/ad/"][target="_blank"]
+/^torrentbot[0-9]+\.[a-z]+/##a[href^="/go/"][target="_blank"]
+/^torrentbot[0-9]+\.[a-z]+/##div[id^="ad_"]
+/^ktxtorrent[0-9]+\.com/##img[src*=".imgbox.com/"]
+/^torrentsome[0-9]+\.com/##a[href^="/go/"][target="_blank"]
+/^torrentrj[0-9]+\.com/##a[href^="/go/"][target="_blank"]
+/^bobaelink[0-9]+\.xyz/##a[href^="/ad-"]
+/^frtoon[0-9]+\.com/##.ad-form > .row > div[class^="col-md-"]
+/^manaboza[0-9]+\.com/##.payment_fullbnr
+/^manaboza[0-9]+\.com/##.comic_bot_bnr
+/^newtoon[0-9]+\.com/##.ad-form > .row > div[class^="col-md-"]
+/^blacktoon[0-9]+\.com/##.banner.container > .row > .col-6
+/^manatoki[0-9]+\.net/###hd_pop
+/^booktoki[0-9]+\.com/###hd_pop
+/^booktoki[0-9]+\.com/##img[src^="/tokinbtoki/"]
+/^manatoki[0-9]+\.net/##[style="margin-bottom: 20px;"].row.row-15
+/^manatoki[0-9]+\.net/##.basic-banner.row.row-10
+/^manatoki[0-9]+\.net/##.board-tail-banner
+/blacktoon[0-9]+\.com/##.toon-viewer .col-12[style^="padding:"]
+/majorlink[0-9]+\.com/##.major_site_latest
+/newto[0-9]+\.com/##div[class^="basic-banner-"]
+/bookto[0-9]+\.com/##div[class^="basic-banner-"]
+/mato[0-9]+\.com/##div[class^="basic-banner-"]
+/torrentsee[0-9]+\.com/##.container > div[style^="z-index:999; "]
+!
+! DOMAIN-REFRESHER: END
+!
+
+! ndsoft.co.kr - An internet press hosting service
+/^https?:\/\/[a-z0-9-\.]*[a-z0-9-]+\.[a-z]+\/bannerManager\//$match-case
+/^https?:\/\/[a-z0-9-\.]*[a-z0-9-]+\.[a-z]+\/bannerpop\/uploads\//
+/^https?:\/\/[a-z0-9-\.]*[a-z0-9-]+\.[a-z]+\/adManager\/(css|js)\/[A-z]+\.(css|js)$/
+!
+/api/inventory?entryId=
+/gnetwork/adforus.
+/studio_backend/adforus.
+/^https?:\/\/[a-z0-9-\.]*[a-z0-9-]+\.[a-z]+\/RealMedia\/ads\//
+/data/banner.json?$domain=~nintendo.*
+
+! naver.com
+||ssl.pstatic.net/sstatic/fe/sfe/whale-dl-banner/$script,domain=search.naver.com
+! danawa.com
+||search.danawa.com/api/proxy/search/api/ad/
+||search.danawa.com/js/elevenStAd.min.js
+||img.danawa.com/img/m/prod/ajungdang_banner/
+||danawa.com/main/ajax/getAdSmartProductList.ajax.php
+||search.danawa.com/js/adSmart.min.js
+||search.danawa.com/js/powerShopping.min.js
+||search.danawa.com/js/powerClick.min.js
+||search.danawa.com/js/powerLink.min.js
+||search.danawa.com/js/temuAd.min.js
+||prod.danawa.com/list/ajax/getAdSmartProductList.ajax.php
+||img.danawa.com/ui_category/topBanner/
+! aglint-disable-next-line no-invalid-modifiers
+||search.danawa.com/mobile/ajax/adProduct/$xmlhttprequest
+! aglint-disable-next-line no-invalid-modifiers
+||search.danawa.com/ajax/adProduct/$xmlhttprequest
+||dpg.danawa.com/news/ad/rest/
+||dpg.danawa.com/mobile/rest/ad/
+||prod.danawa.com/info/ajax/getPlanBPlusProductList.ajax.php
+||prod.danawa.com/info/ajax/getPowerShopping.ajax.php
+||danawa.com/mobile/ajax/jehuProduct/
+||danawa.com/mobile/js/powerShopping.min.js
+||danawa.com/*/NBP/powerLink*.js.php
+||prod.danawa.com/list/ajax/getAdBrandHall.ajax.php
+||dpg.danawa.com/*/powerLink|
+||danawa.com/ajax/getAdSmartProductList.ajax.php|
+||dpg.danawa.com/powerLink|
+||danawa.com/jehu/selectNBP.json
+||prod.danawa.com/info/ajax/getPowerClickProductList.ajax.php
+||prod.danawa.com/bridge/loadingBridgePowerClick.php$document
+!
+||cdn.jsdelivr.net/npm/@adrop/ads-web-sdk@
+||etoland.co.kr/api/naver/powerplace
+||pam.dakgg.io/sdk/pam.js
+||cdn.mania.kr/wepoll/file/ad/
+||deeplol.gg/images/ad/
+||tokenpost.kr/index/ajax/getLogClickBanner
+||foapi.teescanner.com/v1/homemenu/getHomeIntroList
+||rest.memic.at/*/ad-campaigns/banners
+||kkutugame.kr/api/ad-config
+||kkutugame.kr/css/site-ads.css
+/storage/banners/$image,domain=ani.ohli24.com|aniweek.com
+||linkani.tv/tvwiki-banners/$image
+||api.bunjang.co.kr/api/pms/v1/external-ads/
+||ds-cdn.inicis.com/ad/$image
+||scripts.mediavine.com/creativeBlocks
+||pam-assets.dak.gg/creatives/
+ipokergosu.com/banner/$domain=pokergosu.com
+||amazing.today/_next/image?url=%2Fads%2F2
+||image.gamechosun.co.kr/ad_banner/
+||file.chuchu.gg/*/pop_up_ad/
+/^https:\/\/(www\.)?busan\.com\/nas\/wcms\/public\/m\/images\/new\/[0-9]{6}[a-z]{2,3}\./$domain=busan.com
+||joinsmedia.sfo2.digitaloceanspaces.com/ad/
+||graynews.co.kr/api/*/ads/imp
+||graynews.co.kr/img/cms/*PC.$image
+||img*.quasarzone.com/banner/
+||api.a-bly.com/api/*/retail_ad/
+||image.iloa.gg/ad/%
+||img.z-pro.co.kr/ad/
+||infoloop.co.kr/wp-content/themes/*/local/ad.css
+||mediawatch.kr/data/banner/
+||mediapen.com//banner/load/
+||image.mediapen.com/etc/*/*_banner.
+||singleskorea.com/api/campaign-ads
+||breaknews.com/data/breaknews_com/banner/
+||beautywiki.net/banners/
+||fin.land.naver.com/front-api/*/realtor/advertisement
+||resources.chimhaha.net/app/*/naverPowerLink.
+||dvdprime.com/file/2608/banner_
+||autopostkorea.com/wp-content/themes/fastviewPressTwo/local/ad.css
+||fpn119.co.kr/data/fpn119_co_kr/upload/bn_
+||fpn119.co.kr/data/fpn119_co_kr/bn_img/
+||map.naver.com/p/api/ads/common-marker
+||viewus.co.kr/image/unse_banner_
+||photo.newsen.com/images/adba/
+||bnt.kod.es/data/bnt/upload/save//banner/
+||coucounews.com/coupas/
+||handsfriend.com/mootoon-affiliate.js
+||assets.cueknow.co.kr/script/phantomad.min.js
+||82cook.com/imagedb/headline/nmain_banner
+||static.viewus.co.kr/image/unse_banner_new
+||image.ichannela.com/images/ad/
+||wimg.mk.co.kr/svc/banner/
+||service-images.richgo.ai/original/campaign/
+||muko.kr/files/attach/ads/
+||static.fmkorea.com/modules/fmad/tpl/*/naver_power_link.
+||jeongcheogi.edugamja.com/ads/
+||algumon.com/n/api/ca/list
+||api.coupangstreaming.com/ads-vod-public/
+/mobus/resources/images/route_inquiry_addBoxImg$domain=m.bustago.or.kr
+||m.stock.naver.com/front-api/ad/reward
+||img.tvchosun.com/news/article/content_ad.js
+||mapleland.gg/img/Latal
+||web.joongna.com/main-web/_next/static/chunks/ProductAdsBlock
+||common.joongna.com/static/json/exclude-adsense.json
+||kyobobook.co.kr/api/gw/onk/ad/
+||contents.kyobobook.co.kr/advrcntr/IMAC/creatives/
+||p-api.vortexgaming.io/api/banner?
+||resources.vortexgaming.io/default/abadsimages/
+||enuri.com/api/adRelay.jsp
+||enuri.com/wide/script_min/ad/
+||coupang.com/next-api/products/banners?productId=
+||asked.kr/pclickframe/
+||myrealtrip.com/ad/
+||trip.com/restapi/soa2/*/bjjson/queryAdsDisplayData
+||gall.dcinside.com/_js/ad.js
+||gall.dcinside.com/_js/ad_context_powLink.js
+||filetad.tygem.com/updata/banner/
+||cdn.wishket.com/yozmit_ad/ad_image/
+||cdn.zigcou.com/static/*.webp$domain=2798731938.zigcou.com
+||news.sbs.co.kr/js/news-player/player.adInfoUrlList.js
+||11st.co.kr/js/ver/*/powerLink.js
+||ssl.pstatic.net/t.static.blog/mylog/versioning//js/post/ssp/SspAdContentCallerFor
+||uwayapply.com/js/adscript_
+||ssl.pstatic.net/t.static.blog/mylog/versioning/SspAdPost-
+||nate.com/js/common/natead_
+||nate.com/js/data/jsonAdFunFun.js
+||static.kbdmp.com/moa/moa_ads_
+! aglint-disable-next-line no-invalid-modifiers
+*$denyallow=ilbe.com,script,xmlhttprequest,domain=ilbe.com
+||i.postimg.cc^$domain=m-sooriya.tistory.com
+||t1.daumcdn.net/top/daum/op/chanel/
+||t1.daumcdn.net/top/daum/op/smartfarm/
+||cdn.lol.ps/static/prod/*/_app/immutable/assets/banner-
+||platformgreat.kr/coupang_1.jpg
+||maplescouter.com/ads/
+||issuetory.co.kr/wp-content/boost-cache/static/4f167c936d.min.js
+||pedia.watcha.com/api/contents/*/venus|
+||betanews.net/data/beta/upload/save/banner/
+||newsis.com/h_www/advertise/
+||static.kbs.co.kr/advertisement/ad_config.json
+||ggtics-static.s3.ap-northeast-1.amazonaws.com/dev-slot-image/$domain=your.gg
+||biz.sbs.co.kr/ad/
+||biz.sbs.co.kr/img/pc/end_banner_250423.jpg
+||api.eyejokerdb.com/api/banners/
+||darknsilver.com/reaction
+||item.gmarket.co.kr/Nbp/PowerClick
+||script.auction.co.kr/style/js/ad_icon.js
+||c.011st.com/img/common/sprites/sp_ad_2x.png
+||conist-cdn.com/*/iV/BO/
+||conist-cdn.com/*/9j/4A/
+||conist-cdn.com/dd/ad/
+||dcinside.com/ads/reload/
+||dogdrip.net/modules/dnad/
+||edge-live.joongna.com/api/web-ads/
+||cloudfront-ap-northeast-1.images.arcpublishing.com/chosunbiz/
+/^https:\/\/biz\.chosun\.com\/resizer\/v[0-9]+\/[A-Z0-9]+\.[a-z]+\?auth=.+&width=/$domain=biz.chosun.com,header=x-edgeconnect-cache-status
+||wimg.heraldcorp.com/svc/banner/
+||product.kyobobook.co.kr/api/gw/onk/ad/
+||eyejokerdb.com/assets/banners/
+||www.naver.com/nvhaproxy/*/lazy?*&target=PC-MEDIA-SHOPPING-TODAY
+||content.livesportmedia.eu/media?name=
+||10000recipe.com/common/sc_banner.html
+||url.kr/banner/admin/uploads/banners/
+||theceluv.com/banner/
+||celuvmedia.com/ad/
+||ibb.co^$domain=heye.kr,image
+||photo.jtbc.co.kr/news/cms/etc/
+||cdn.lol.ps/assets/img/bg-skins/
+||firebasestorage.googleapis.com/v0/b/kimchi-premium.appspot.com/o/banner-imgs
+||cdn.theddari.com/banner/
+||arca.live/static/assets/images/karisuma-point
+||boardlife.co.kr/data/adv_sponsor
+||boardlife.co.kr/data/adv_promote
+||dctrend.ai/widget/trendWidget.html$domain=dcinside.com
+||imgdb.in/b/$domain=gnu.kilho.net
+||moneypin.biz/_next/image/?url=https%3A%2F%2Fmoneypin-web.s3.ap-northeast-2.amazonaws.com%2Fbizno-ad%2F
+||kilho.net/img/b/
+/partners/*$domain=kilho.net
+||cpaheaven.co.kr/files/pr_banner/
+||url.kr/my_url_ad.png
+||d2c8akc1t97nhh.cloudfront.net/static/images/academies/*_ad_banner_$domain=academy.prompie.com
+||d2c8akc1t97nhh.cloudfront.net/media/creators/$domain=academy.prompie.com
+||cvsnet.co.kr/image/2024/4/202404230404320390.png
+||mitem.gmarket.co.kr/Item/PowerClickAd
+||trendjournal.co.kr/theme/*/include/adsense.php
+||cvsnet.co.kr/image/2024/4/202404230404320090.png
+||ecomedia.co.kr/support/_updata/banner
+||news.mtn.co.kr/_next/image?url=%2Fimages%2Fbanner%2Fbanner-
+||news.mtn.co.kr/_next/image?url=https%3A%2F%2Ffile.mtn.co.kr%2Fimages%2F*BANNER%2F
+||img.investchosun.com/invbanner/
+||img.daara.co.kr/kidd/banner/
+||ggeal.com/banner/
+||sejonghub.com/theme/BS4-Basic/storage/image/title-
+||stoo.com/banner/
+||stoo.com/ad/
+/mnt/webdata/ad/*$domain=ekn.kr|yeongnam.com|kyeongin.com
+||news1.kr/ads/iframe/
+||data.navyism.com/asset/aliexpressDeal.png
+||m.dcinside.com/ajax/*naverad
+||op.skill.or.kr/~gitbook/image?url=https:%2F%2Fads-partners.coupang.com%2F
+||brainbox.co.kr/data/banner/
+||100news.kr/data/100news_kr/banner/
+||ad-img.gmarket.com/ADS/Contents_/$domain=signin.gmarket.co.kr
+||bjapi.sooplive.com/api/ad/
+||google.com/adsense/ad
+||google.com/adsense/domains
+||google.com/adsense/search/$third-party
+||okky.kr/api/okky-web/banners
+||file.doctornow.co.kr/ad/banner-ad/
+||arca.live/external/callad|
+||humorpick.com/data/banner/
+||sportsw.kr/support/_updata/banner
+/^https?:\/\/img\.tvchosun\.com\/upload_img\/rnbImg\/[0-9]+\./$domain=news.tvchosun.com
+/^https:\/\/nng-phinf\.pstatic\.net\/.+\/.+_naverads\./$domain=game.naver.com
+||file.kinolights.com/*/banner/
+||businesspost.co.kr/images/banner/
+||whosaeng.com/data/whosaeng_com/*banner/
+||whosaeng.com/data/m.whosaeng.com/mo_
+||m.enter.etoday.co.kr/images/ad/
+/^https:\/\/nng-phinf\.pstatic\.net\/[A-z]+\/[A-z0-9._-]+\/Banner_[A-z0-9_-]+\.[A-z]+$/$domain=chzzk.naver.com
+||tvdaily.co.kr/banner/
+||tvdaily.co.kr/ad/
+||dentalnews.or.kr/data/banner/
+||m2.nateimg.co.kr/cms/*.gif|$image
+/^https?:\/\/www\.tinnews\.co\.kr\/data\/tinnews_co_kr\/banner\/(?!(favicon\.ico|2020040642392902))/$domain=tinnews.co.kr
+/^https:\/\/api-gw\.sports\.naver\.com\/cms\/contents\/adContents\/(?!(GENERAL|BRAND_STORY))/$domain=m.sports.naver.com
+||da.namu.la^$domain=arca.live
+! aglint-disable-next-line no-invalid-modifiers
+||arca.live/api/*pagead?$xmlhttprequest
+/^https:\/\/sports-phinf\.pstatic\.net\/[0-9]+_[0-9]+\/[A-z0-9]+_[A-Z]+\/(%[A-Z0-9]+)+_(%[A-Z0-9]+)+_/$image,match-case,domain=m.sports.naver.com
+||nosearch.com/api/naver*Ad?channel=
+/wp-content/plugins/advanced-ads
+||cdn-img.viewus.co.kr/common/ad/
+||comm-api.game.naver.com/nng_main/*/cpa/adList
+||mobilitytv.co.kr/wp-content/plugins/advanced-ad
+/^https:\/\/img\.sedaily\.com\/\/?Html\/Banner\//$domain=sedaily.com
+||cdn.onnetwork.tv/js/*/embedOptAd.min.js
+||richgo.ai/api/ads
+||wiizmkrstorage.blob.core.windows.net/wiadcontainer/
+||go.bandisoft.com/coupang.bandizip|$document
+||busan.com/nas/wcms/public/pc/images/new/bluebanner.png
+/^https?:\/\/www\.busan\.com\/nas\/wcms\/public\/pc\/images\/new\/[0-9]+[a-z]+([0-9]?|[a-z]+_[a-z]+_[a-z]+)\./$domain=busan.com
+||coinreaders.com/data/coinreaders_com/upload/banner/
+||healtho.co.kr/biz_files/sub_news/
+||healtho.co.kr/biz_files/main_right/
+||public-api.wadiz.kr/main/info/marketing
+||service.wadiz.kr/api/*/wadizad/host/keyvisual
+/^https?:\/\/timg\.humoruniv\.com\/thumb_crop_resize\.php\?url=https?:\/\/[A-z0-9\.]+\/.+\?SIZE=[0-9]+(x|X)[0-9]+\?OPT=center/$domain=m.humoruniv.com
+||src.hidoc.co.kr/image/ad/
+||m.health.chosun.com/js/*_banner_
+||health.chosun.com/images/event/app_
+||player.globalsun.io/*-player.js
+||nanumy.co.kr/images/main/banner/nanumy/
+||nanumy.co.kr/Files/*/Template/
+||mydaily.co.kr/upload/ads/
+||img.nate.com/kwshop/ad_img/nice/
+||img.koreatimes.com/*/images/townads/
+||img.koreatimes.com/banner/files/
+||beautynury.com/data/ad/
+/^https:\/\/[a-z0-9_]+\.dishcrop\.care\//$domain=databasefootball.com
+||msearch.shopping.naver.com/api/search/reactiveSearchAd
+||recipe1.ezmember.co.kr/ad/img/
+||slrclub.com/bbs/*.php*slrclub.ch*keyword*&callback=
+||static.coupangcdn.com/image/$domain=lifedesk.co.kr|eanews.kr|nbiznews.net
+||ehom.kr/banner/$domain=lifedesk.co.kr|eanews.kr|nbiznews.net
+||catnews.net/data/mtopbanner/
+||catnews.net/img/banner/banner
+||catnews.net/bbs/img/banner
+||hojunara.com/_files/admin/$image
+||atlantachosun.com/files/ads/
+||atlantachosun.com/files/media/
+||likeonepiece77.com/wp-content/plugins/bloom/js/custom.js
+||pigpeople.net/data/banner/
+||etfcheck.co.kr/assets/img/banner/
+||click.linkprice.com/lpfront/coupang_iframe.php 
+||shopping.interpark.com/resources/js/common/powerLink.js
+||shopping.interpark.com/static/styles/pages/powerLink.css
+||shopapi.interpark.com/advertisement/
+||shopping.interpark.com/resources/js/plugin/powerLinkLoad.js
+||openimage.interpark.com/dia/images/
+||wiki1.kr/images/main/*_banner
+||wiki1.kr/images/thumb/e/ef/
+||ruliweb.com/banneriframe
+||forwarder.kr/data/file/banner/
+/^https?:\/\/5l\.co\.kr\/img\/[0-9A-z]+_[0-9]+X[0-9]+\./$domain=5l.co.kr
+||burgeon.co.kr/mad/
+||res.heraldm.com/realfoods/*/ad/
+||kwnews.co.kr/upload/ad/
+||img.dt.co.kr/images/bnr_
+||img.dt.co.kr/images/*_ad_
+||ildaro.com/data/ildaro_com/banner/
+||srv-kyeonggi.kr.object.ncloudstorage.com/*/resources/banner/
+||scsgozneamae10236445.cdn.ntruss.com/*/resources/banner/
+||spastatic.naver.com/*/shopad/static/shopad-square-node/
+||live.staticflickr.com/65535/$domain=platum.kr
+||edge-live.joongna.com/api/prdt/ads/
+||yes24.com/event/Adgirl/getAdstream
+||image.yes24.com/momo/scmfiles/AdvertFiles/
+||khgames.co.kr/Autobox/pop$subdocument
+||buy.11st.co.kr/cart/RecommendProduct.tmall
+||11st.co.kr/advert/HotClick.tmall
+/^https?:\/\/adsenseforum[0-9]*\.co\.kr\/data\/editor\//$match-case,domain=adsenseforum.co.kr|adsenseforum2.co.kr
+||buy.m.11st.co.kr/MW/Cart/Vue/Recommend/ad.tmall
+||m.11st.co.kr/MW/MyPage/api/*/hotClick.tmall|
+||m.11st.co.kr/MW/MyPage/api/*/myPageHistoryTopBannerInfo.tmall
+||coupang.com/vp/products/*/items/*/carousel-widget
+||images.mimint.co.kr/banner/
+||melon-pan.com/plugin/adcover/
+/wp-content/plugins/brave-popup-builder/assets/frontend/brave.js$domain=smartinpress.com|hotissuepoint.com|keela.co.kr
+||resources.chimhaha.net/banner/
+||ilbe.com/img/banner/
+||i0.wp.com/atlantak.com/wp-content/uploads/*.gif?resize=*&ssl=1
+||i0.wp.com/atlantak.com/wp-content/uploads/*?w=*&ssl=1
+/^https:\/\/i0\.wp\.com\/atlantak\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/[0-9A-z%]+\.[a-z]+\?fit=[A-Z%,0-9]+&ssl=1$/$domain=atlantak.com
+||thepumpkin.io/wp-content/uploads/*/length
+||thepumpkin.io/wp-content/uploads/*/width
+||economist.co.kr/data/ecn/upload/save/popup/
+||semoi.kr/data/file/ad
+||deliverypoint.co.kr/data/file/ad
+||m.ytn.co.kr/img/etc/btn_ad_close.png
+||cdn.ppomppu.co.kr/zboard/data*/banner/
+||i.ibb.co/*/$domain=rgy0409.tistory.com
+||simcong.com/static/banner/
+||script.auction.co.kr/common/SRUAdserverSubHeader.htm
+||kookje.co.kr/design/busanmedi.jpg
+||kookje.co.kr/design/kfmask.png
+||kookje.co.kr/design/bn_
+||kookje.co.kr/design/banner_
+||cdn.incheonilbo.com/script/bannerpop.js
+||cdn.cms.outstanding.kr/images/origin/
+||search.zumst.com/scripts/*search.powercontents.js
+||search.zumst.com/scripts/*search.powershopping.js
+||search.zumst.com/scripts/zum.search.adshopping.js
+||hojubada.com/data/file/mbanner/
+||m.11st.co.kr/products/v1/mw/recommend/branding-banner/
+||m.11st.co.kr/products/v1/mw/ad/
+||m.11st.co.kr/MW/api/app/elevenst/ad/
+||11st.co.kr/products/view/pc/top/*?mDispCtgrNo=*&isShockingDeal=
+/^https:\/\/te31\.com\/m\/[a-z]+[0-9]*\.jpg/$domain=te31.com
+||cdn.news.unn.net/image/banner/
+||ddaily.co.kr/data/banner/
+||t1.daumcdn.net/tistory_admin/promotion/
+||geojejournal.co.kr/script/ad.control.js
+||geojejournal.co.kr/banner/
+||s-econ.kr/Files/*/Template/
+||s-econ.kr/images/main/banner/
+||allaboutshaving.kr/wp-content/plugins/quick-adsense-reloaded/
+/^https?:\/\/adsenseforum[0-9]*\.co\.kr\/skin\/board\/WS_Board_QA.+\./$match-case,image,domain=adsenseforum.co.kr|adsenseforum2.co.kr
+||avdbs.com/*/img/banner/
+||avdbs.com/*/img/aashop/
+||live.sooplive.com/api/get_ad.php
+/^https:\/\/soxak\.com\/system\/covers\/[0-9]+\/[0-9]+\/[0-9]+\/[a-z0-9]+\/original_/$domain=soxak.com,image
+/^https:\/\/soxak\.com\/images\/([a-z]+_)?banner(_[a-z_]+)?\./$domain=soxak.com
+||heye.kr/wysiwyg/
+||i.ibb.co^$domain=heye.kr
+||api.smartbaedal.com/web/site/*/ad/
+||pennmike.com/script/bannerpop.js
+||jjang0u.com/img/banner_ad_
+||ssl.pstatic.net/static*/comic/im*/txt_ads_v
+||medicaltimes.com/Main/images/*AD
+||newstomato.com/js/adtomato_lib_
+||kids.donga.com/www/data/banner/
+||kids.donga.com/cpc_*.php
+||watchfreejavonline.co/wp-content/uploads/*.mp4
+/^https:\/\/i0\.wp\.com\/watchfreejavonline\.co\/wp-content\/uploads\/[0-9]+\/[0-9]+\/cropped-favicon-watchfreejav\.png/$domain=watchfreejavonline.co
+/^https:\/\/www\.busan\.com\/nas\/wcms\/public\/pc\/images\/new\/[0-9]+[a-z]+\.gif/$domain=busan.com
+||edudonga.com/data/banner/
+||img.asiatoday.co.kr/adver/
+||dcinside.com/_js/ad_keyword_powLink.js
+||joseilbo.com/Ent/banner/
+||starjn.com/data/starjn_com/banner/
+||viva100.com/main/images/banner/
+||shinmoongo.net/data/shinmoongo_net/banner/
+||cdn.news2day.co.kr/data1/resources/banner/
+||nimage.newsway.co.kr/banner/
+||coronaita.com/static/media/*_banner
+||betanews.net/banner.html
+||star.mbn.co.kr/js/artsnews_ad.js
+/^https:\/\/blogger\.googleusercontent\.com\/img\/a\/[A-z0-9_-]+=s[0-9]+$/$domain=itwind.co.kr
+||data.ygosu.com/ygosu_data/banner_img/
+||segyebiz.com/static/segyefn/resources/images/*_ad.
+||hellot.net/data/cache/public/banner/
+/^https?:\/\/[a-z0-9]+\.soonwe\.com\/[A-z0-9-]+\/ad_[0-9]+_[0-9]+\.js/$domain=fomos.kr
+/^https?:\/\/[a-z0-9]+\.soonwe\.com\/[A-z0-9-]+\/wt_[0-9]+_[0-9]+\.html/$domain=fomos.kr
+||m.ppomppu.co.kr/js/naver_power_ad.js
+||bbongtv.com/img/*.gif|
+||jlpt.or.kr/banner/
+||gobest.co.kr/img*/cp-ad
+||gobest.co.kr/img*/coupang-
+||thewordcracker.com/wp-content/uploads/*/maintenance$image
+||thewordcracker.com/wp-content/uploads/*/navercafe.webp
+||thewordcracker.com/wp-content/uploads/*/BH_D.jpg
+||ifh.cc^$domain=m-sooriya.tistory.com
+||m-economynews.com/data/banner/
+/^https?:\/\/view[0-9]+\.wemep\.co\.kr\/wmp-banner\/[0-9]{2}\/[0-9]{6}\/[0-9]{2}\//$match-case,domain=wemakeprice.com
+/^https?:\/\/view[0-9]+\.wemep\.co\.kr\/wmp-main\/[0-9]{2}\/[0-9]{6}\/[0-9]{2}\/(pmt|pmb)_[a-z0-9]{12}\./$match-case,domain=wemakeprice.com
+||yeskey.or.kr/bnr-img/
+||static.hankyung.com/img/tenasia/w/banners/
+||side.mythiell.com/readUrl.php?url=https://ad.mapy.co.kr/
+||side.mythiell.com/tenasiaAd
+||magazine.hankyung.com/magazine_images/banner/
+||m.humoruniv.com/banner/
+||m.humoruniv.com/js/adpost
+/skin/images/banner$domain=xn--ok0bj0i6sfoyp9no.com
+||clien.net/service/api/hongbo/
+||disco.re/detail/get_area_timeline_top_list/
+||disco.re/detail/getAreaAdSale/
+||thebook.io/img/banners/
+||inven.co.kr/*/lib/js/zicf*.js
+||blockchainhub.kr/data/apms/background/
+||inven.co.kr/common/lib/js/ad_$script
+||isplus.com/data/isp/upload/save/banner/
+||daumcdn.net/tistory_admin/static/revenue/
+||daisomall.co.kr/data/templet_data/templet/daiso/images/login_phone.jpg
+||enuri.com/*/api/ad/
+||enuri.com/*/ajax/getNewBrandThema_ajax.jsp
+||enuri.com/*/ajax/connectApiPowerlink.jsp
+||enuri.com/*/ajax/getSponsor11st_ajax.jsp
+||enuri.com/ebayCpc/jsp/connectApi*.jsp
+||enuri.com/main/*/ajax/banSrchKeyword.json
+||enuri.com/*/ajax/connectApiNaverShop.jsp
+/^https:\/\/img[0-9]+\.joongna\.com\/media\/original\/[0-9]{4}\/[0-9]{2}\/[0-9]{2}\/[0-9]{13}\./$domain=joongna.com
+||nongmin.com/-/raw/srv-nongmin/data1/srv-nongmin/*/common/images/*_bnr.
+||nongmin.com/wps/engine/rest/bannerGroup
+/^https:\/\/nstatic\.dcinside\.com\/dc\/event\/nft_gaejugi\/(?!nftcon)/$domain=dcinside.com
+||kmug.co.kr/data/ebslider/
+||bikem.co.kr/files/ad/
+||thebike.co.kr/data/file/slider/
+||thebike.co.kr/data/file/banner/
+||thebike.co.kr/img/btn_
+||thebike.co.kr/img/ad/
+||thebike.co.kr/img/ban_
+||corearoadbike.com/*banner/
+||img.wowtv.co.kr/MainManage/
+||vop.co.kr/templates/adv/
+||vop.co.kr/templates/admanager/
+||gameangel.com/System/html/iframe/common_banner.php
+||media.a-ha.io/aha-qna/assets/common/$image
+||media.a-ha.io/aha-qna/dd/$image
+||xetown.com/files/cache/assets/minified/modules.ads.views.display.min.js
+||play-store.co.kr/ads/
+||kidkids.net/ddoran/img/*_free_banner.
+/^https?:\/\/img\.kidkids\.net\/banner\/upimage\/[A-Z]+(_|-)[A-Z0-9]+(_|-)(?!LOGO)/$match-case,domain=kidkids.net
+||img.kidkids.net/search/banner/
+||img.ruliweb.com/js/criteo.publishertag.js
+||wassada.com/banner_view.php
+||wassada.com/*_banner.php
+||colormytree.me/ad/
+||bobaedream.co.kr/adsmov/
+/^https:\/\/haninpost\.com\/wp-content\/uploads\/[0-9]{4}\/[0-9]{2}\/.*(webbanner-|%EA%B4%91%EA%B3%A0|.{1}banner.{1}[0-9]+x[0-9]+)/$domain=haninpost.com
+/^https:\/\/haninpost\.com\/wp-content\/uploads\/[0-9]{4}\/[0-9]{2}\/[A-Z0-9_]+\./$match-case,domain=haninpost.com
+||image.jtbcplus.kr/data/UPLOAD/ad_img_banner/
+||newsprime.co.kr//data/banner/
+||pbf.lotteon.com/product/*/detail/advertisement/
+||pbf.lotteon.com/display/*/dpShop/seltDpCorn
+||sellclub.co.kr/community/data/ad-pay/
+/^https:\/\/cdn[0-9]+\.boribori\.co\.kr\/rimg\/(0|110x250)\/cdn\/contents\/disp_corner_conts\//$domain=boribori.co.kr
+||mzthinks.com/app/data/file/article/banner/
+/^https:\/\/evape\.kr\/data\/editor\/[0-9]+\/[a-z0-9]+_[a-z0-9]+_[a-z0-9]+\./$domain=evape.kr
+/^https:\/\/evape\.kr\/data\/file[0-9]+\/client\//$domain=evape.kr
+||daumcdn.net/tistory/2120872/skin/images/adsense_
+||bikesell.co.kr/site/images/ban/
+||yakup.com/data/banner/
+||cliimage.commutil.kr/phpwas/restmb_allidxmake.php
+||daumcdn.net/tistory/1999484/skin/images/bal.jpg
+||ibric.org/upload/board/files/enterprise/
+||ibric.org/upload/board/files/new_protech_pri/
+||ibric.org/about/banner/
+||gene.postech.ac.kr/upload/board/files/banner/
+||ibric.org/upload/board/files/banner
+||ujnews.co.kr/support/_updata/banner
+||popco.net/openx/www/delivery/ajs.php
+||inews365.com/data/banner/
+||domin.co.kr/bannerpop/
+||maxmovie.com/ad/
+||daenews.co.kr/data/banner/
+||mtnews.net/data/file/banner/
+||mtnews.net/data/file/banner_fixed/
+||url.kr/data/banner/
+||ibabynews.com/news/photo/fixbanner/
+||ksg.co.kr/upload/banner/
+||ksg.co.kr/upload/ad_html/
+||autopostkorea.com/wp-content/cache/min/*-ad.js
+||assets.repress.co.kr/covers/*/original.
+||cnbnews.com/data/banner/
+||image.ajunews.com/content/ads/
+||cdnimage.ebn.co.kr/ban/
+||img-display.sooplive.com/creatives/
+||imnews.imbc.com/operate/common/view/ad/
+||image.dnews.co.kr/uhtml/images/art/*_banner_
+||gamefocus.co.kr/bncode2/banner_
+||gamefocus.co.kr/taboolacode/
+||gamefocus.co.kr/img_mobile/bn_main_*_m.
+||t1.daumcdn.net/kas/static/na.min.js$domain=~shoppinghow.kakao.com
+||api.wikitree.co.kr/api/v1/getArticles.php?*&type=11&
+||blockmedia.co.kr/wp-content/uploads/*/Blockfesta_*uprise.
+||coronaboard.kr/images/square-banner
+||gmarket.co.kr/Nbp/NbpInfo
+||thesegye.com/support/_updata/banner
+||script.auction.co.kr/style/css/ad/
+||script.auction.co.kr/ad/
+/^https:\/\/[a-z0-9-]+\.orbi\.kr\/[0-9]+\/[a-z0-9]+\./$domain=orbi.kr
+||eleccar.co.kr/images/main/type3/dummy_banner
+/^https?:\/\/(www\.)?eleccar\.co\.kr\/Files\/[0-9]+\/Template\/[0-9]+\/[0-9]+_[0-9]+\./$domain=eleccar.co.kr
+||kpenews.com/images/main/banner/
+/^https?:\/\/kpenews\.com\/images\/main\/[a-z]+_[0-9]+\./$domain=kpenews.com
+/^https?:\/\/kpenews\.com\/Files\/[0-9]\/Template\/[0-9]+\/[0-9]+_[0-9]+\./$domain=kpenews.com
+/^https:\/\/nimage\.g-enews\.com\/phpwas\/restmb_allidxmake\.php\?idx=999&simg=[a-f0-9]+_0\./$domain=g-enews.com
+||img.principlesofknowledge.kr/images/cpcbanner/
+||idsn.co.kr/support/_updata/banner
+/^https:\/\/haninvegas\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/[%A-Z0-9-]+-[0-9]+x[0-9]+/$domain=haninvegas.com
+||upinews.kr/data/upi/banner/
+||isplus.com/data/json/main/banner.json
+||dt.co.kr/ad.html
+||knnews.co.kr/edb/banner/
+/^https:\/\/dbr\.donga\.com\/upload_dir\/source\/.+\([0-9]+x[0-9]+\)\./$domain=donga.com
+||m.segye.com/static/*_segyeMobile/resources/js/commonAD.js
+||segye.com/static/*_segye/resources/js/common_AD_
+||img.segye.com/static/*_segye/resources/js/banner.js
+||image.kmib.co.kr/css/www/ad.css
+||m.etoday.co.kr/common/js/ad/
+||link.coupang.com^$object,domain=tistory.com
+||sundaynewsusa.com/wp-content/uploads/*_ad
+||cosinkorea.com/data/banner/
+||cosinkorea.com/data/skin/content_custom/*/ban_
+||bemil.chosun.com/bemil/resources/js/ad/
+||m.health.chosun.com/images/banner/
+||m.health.chosun.com/img/*_banner_
+/^https:\/\/health\.chosun\.com\/images\/[0-9]+x[0-9]+/$domain=chosun.com
+||health.chosun.com/js/*_banner.js
+||health.chosun.com/images/*_banner_
+/https:\/\/(www\.)?koreatimes\.net\/images\/attach\/[A-Z0-9]+-[0-9]+\//$domain=koreatimes.net
+||koreatimes.net/images/AdImage/
+/^https:\/\/(www\.)?koreatimes\.net\/images\/attach\/[a-z]+[0-9]+\//$domain=koreatimes.net
+||cdn.oasisfeed.com/js/ad/
+||news.oasisfeed.com/banner/
+||ppss.kr/wp-content/uploads/2022/10/spacey
+||cams.com/images/cams/lib/camslivebanner-
+||image.aladin.co.kr/img/bn/book/*_search
+||image.aladin.co.kr/img/bn/book/*_best
+/^https:\/\/image\.aladin\.co\.kr\/img\/banner\/flash\/welcome\/nav\/(?!181010)[0-9]+_tab/$domain=aladin.co.kr
+||image.aladin.co.kr/img/adbn/
+||image.aladin.co.kr/img/bn/wflash/*_ad
+||image.dizzo.com/dizzo2/banner/
+/https:\/\/[a-z0-9]+\.wp\.com\/wowtale\.net\/wp-content\/uploads\/[0-9]{4}\/[0-9]{2}\/wowtale\.net-.+[0-9]{2,}(x|-)[0-9]{2,}\./$domain=wowtale.net
+||images.nstatic.org/br/
+||nesin.com/images/Ad_img/
+||kharn.kr/data/banner/
+||kharn.kr/data/cache/public/banner/
+||medicaltimes.com/Banner/
+||img.sbs.co.kr/news/ad/
+||programs.sbs.co.kr/show/advertise_ch/
+||image.kyobobook.co.kr/newimages/adcenter/
+/^https?:\/\/(www\.)?defensetimes\.kr\/imgs\/[A-z_]+[0-9]+x[0-9]+\./$domain=defensetimes.kr
+||lawnb.com/lbimg/Banner/
+||mediapen.com/banner
+/^https:\/\/tbc\.imgdl\.xcache\.kinxcdn\.com\/cdn[0-9]{3}\/[0-9]{8}\/[0-9%A-z_]+\([0-9]{3,4}x[0-9]{3,4}\)/$domain=thesingle.co.kr
+/^https:\/\/static\.wixstatic\.com\/media\/[0-9a-z]{6}_[a-z0-9]{32}~(?!.+doc).+/$domain=ponh.info
+||lawtalk.co.kr/api/beta?categories=
+||lawtalk.co.kr/api/adcategories/
+||kpanews.co.kr/common_files/upload_files/banner/
+||medipana.com/upload/banner/
+||pds.dailypharm.com/ADManager_
+||vod.dailypharm.com/tv_AdVOD/
+||dailypharm.com/Users/Event/
+||drapt.com/banner/
+||drapt.com/index/img/*_bnn
+||realty.chosun.com/RealtyCommon/
+||gameinsight.co.kr/banner/
+||gameinsight.co.kr/Autobox/
+||medifonews.com/data/banner/
+||r114.com/?*&banner=*_ad
+||r114.com/?*&_a=*Ad
+||r114.com/?*&_a=*Advertise
+||jjalbot.com/images/banners/
+||images.nstatic.org/banner/
+||ikbn.news/data/banner/
+||mjmedi.com/bannerpop/popup.html$document
+||cdn.emetro.co.kr/data1/resources/banner/
+||cdn.emetro.co.kr/data1/resources/popup/
+||nzkoreapost.com/banners/
+||koreadaily.com/assets/js/*/kd_adviedo
+||koreadaily.com/newkd_css/ad_$stylesheet
+||koreadaily.com/resources/css/koreadaily/*/ad_
+||news.koreadaily.com/ad/
+||chosunlatimes.com/thema/Miso-Basic*/assets/img/developer_
+||chosunlatimes.com/data/file/banner/
+||onechurch.nz/banners/
+||geo.dailymotion.com/libs/player/$domain=ggilbo.com
+||api.dailymotion.com/video/$domain=ggilbo.com
+||medigatenews.com/file/banner/
+||ssl.pstatic.net/adimg3.search/adpost/js/
+||t1.kakaocdn.net/brand_sa_public/creative/
+!#if !adguard_ext_android_cb
+||t1.daumcdn.net/kas/static/ba.min.js
+!#endif
+||tv.nate.com/adv/
+||pervsi.com/info/skin_board/m/img/coupang.jpeg
+||image.laftel.net/guango/
+||hairshop.kakao.com/proxy/app/*/search/around/hair-shops/ad|
+||community.rememberapp.co.kr/_next/image?url=*%2Fuploads%2Fbanner%2F
+||geo.dailymotion.com^$domain=huffingtonpost.kr
+||cfnimage.commutil.kr/phpwas/restmb_allidxmake.php
+||m.ceoscoredaily.com/upload/*_banner_
+||ceoscoredaily.com/upload/ads/
+||naver.com/shoppingbox/
+||zdnet.co.kr/template_ad/
+||zdnet.co.kr/ads/
+||img.ypbooks.co.kr/ypbooks_mobile/event/
+||img.ypbooks.co.kr/upload/banner/
+||img.ypbooks.co.kr/upload/HTML/popup/
+||fpn119.co.kr/data/*/banner/
+||shop.zumst.com/upload/shoppingbox/
+||zumst.com/scripts/adDefence.js
+||srv-asiatime.kr.object.ncloudstorage.com/*/resources/banner/
+||ssl.pstatic.net/static/kin/*/promotion/mobile/
+||ssl.pstatic.net/static/kin/*/promotion/main/
+||dqwc99gnfppi1.cloudfront.net/media/banner/
+||loader.fmkorea.com//_loader/
+||image.alltimelegend.net/ad/
+||kayak.co.kr/ads/dfp/*/ads.js|
+||image.hogangnono.com/image/nowatermark/original/ad/
+||d29dbfyawlamz6.cloudfront.net/media/ad/
+||d29dbfyawlamz6.cloudfront.net/media/ask/fullscreen_ad/
+||m.pann.nate.com/da/$subdocument
+||bobaedream.co.kr/direct/special/
+||bobaedream.co.kr/partner/special/
+||img.mbong.kr/files/thumbnails/
+||arca.live/static/assets/*/external_call_ad.
+||cdn.topstarnews.net/bannerpop/
+||jobkorea.co.kr/*/ADLink/Banner/
+||jobkorea.co.kr/Banner/
+||etnews.com/static/js/hns_ad.js
+||iframe.joynews24.com/ad/
+||iframe.inews24.com/ad/
+||api-zero.livere.com/*/comments/list/ad
+||djf7qc4xvps5h.cloudfront.net/ad/
+/^https?:\/\/img\.tf\.co\.kr\/ss\/[0-9]{4}\/fns\/ads_/$domain=tf.co.kr
+||newsis.com/assets/js/ad.js
+||m.sportschosun.com/ad/
+||sportschosun.com/data/file/scad/
+||sportschosun.com/update/$image
+||manhwa.co.kr/xml/*banner_*_json.php
+||menu.mt.co.kr/mobile*/images/mobileLineBanner_
+||img.tvchosun.com/upload_img/*/ad/
+||res.heraldm.com/js/adjson_disp.js
+||hogaeng.co.kr/data/file/sponsor_
+||hogaeng.co.kr/data/banner/
+||talk.gamemarket.kr/images/*%EB%B0%B0%EB%84%88
+||paxnet.co.kr/banner/
+||image.paxnet.co.kr/rpan/common/js/mobile_ad.js
+||paxnet.co.kr/common/*BannerAjax|
+||cfnews.kr/gears/banner_pds/
+||ombudsmannews.com/data/designImages/BANNER_
+/^https?:\/\/www\.ombudsmannews\.com\/default\/image\/[a-z]+\.gif/$domain=ombudsmannews.com
+||mediaindex.co.kr/DABanner.php
+||kpja.kr/PEG/banner/
+||kpja.kr/rankup_module/rankup_banner
+||kpja.kr/template/rankup_module/rankup_banner/
+||anyangnews.co.kr/new_sources/banner/
+||daebusinmun.com/data/ansanj_com/banner/
+||ibjnews.kr/modules//banner/
+||anewsa.com/master/banner/
+||kcilbo.com/gears/banner_pds/
+||jjang0u.com/js/jjang_banner.js
+||sjtoday.kr/upload/userfiles/
+||hn-morning.com/banner/
+||hn-morning.com/event/popup.php3
+||cast.imp.joins.com/bid/
+||fs.jtbc.co.kr/home/img/banner/
+||yonhapnewsi.com/n_news/nad/
+||yhinews.com/cms_images/banner/
+||ycehn.net/popupManagerVer2/
+||osannews.net/data/osannews_net/banner/
+||ytn.co.kr/img/banner/
+||d23zwvh2kbhdec.cloudfront.net/media/public/sale/
+||opgg-gnb.akamaized.net/static/images/banners/$image
+||k-today.com/script/banner.js
+||ybcmediagroup.com/banner/
+||ourtoday.co.kr/data/banner/
+||wonjutoday.co.kr/script/ad.control.js
+||wonjutoday.co.kr/script/banner.js
+||e-healthnews.com/news/images/banner/
+||dongbujungang.co.kr/data/designImages/BANNER_
+||arca.live/external/callad
+||noteforum.co.kr/file/_banner/
+||susailbo.com/banner/
+||esuwon.net/data/esuwon_net/banner/
+||cgeimage.commutil.kr/phpwas/restmb_allidxmake.php$domain=~globalepic.co.kr
+||cgeimage.commutil.kr/smartfn_www/img/*/*_banner*.
+||db-times.com/banner/
+||djmail.co.kr/data/intnews_net/banner/
+||namwon.net/files/attach/banner_images/
+||goseong114.com/img/
+||goseong114.com/slide_*/index.html|
+||hompgo.synology.me/banner/
+||gyeryongilbo.com/script/ad.control.js
+||gyeryongilbo.com/script/banner.js
+||bgchang.co.kr/data/file/banner/
+||bgchang.co.kr/news/img/*_banner.
+||nursenews.co.kr/popup/
+||gapyeongnow.kr/script/banner.js
+||sports.chosun.com/update/$image
+||pohangnews.co.kr/m_images/*_ban.
+||pohangnews.co.kr/phpads/
+||pohangnews.co.kr/banner/
+||ohmytaxi.cafe24.com/banner/
+||ohmytaxi.cafe24.com/img/spontitile.gif
+||ggjil.com/happy_banner_scroll.php
+||ggjil.com/master/banner/
+||cadgraphics.co.kr/UPLOAD/board/
+||mt.co.kr/news/articleBanner/
+||mt.co.kr/news/wingBanner/
+||pdpop.com/images/images_re/banner/
+||boannews.com/images/event
+||boannews.com/media/include/*_banner.asp
+||image.newsis.com/h_www/common/*_banner_
+||image.newsis.com/new_www/banner/
+||newsis.com/view/ad/
+||image.newsis.com/h_www/advertise/
+||backstage.bada.io/vueController/getAmazonProductCode|
+||inven.co.kr/common/lib/style/ad.css
+||static.marketinven.com/data/brand/
+||panel.co.kr/user/img/banner/
+||meeco.kr/files/thumbnails/*/*/*/400x100.crop.jpg
+||i.incru.it/ui/static/image/common/banner/
+||i.incru.it/ui/static/image/edit/login_new_bn2_
+||soccerline.kr/ads/
+/^https:\/\/(www\.)?0db\.co\.kr\/files\/attach\/images\/[0-9]{5}\/[a-z0-9]{32}\.jpg$/$domain=0db.co.kr
+||e-himart.co.kr/app/goods/getBannerAjax|
+/^https:\/\/static[0-9]\.e-himart\.co\.kr\/contents\/content\/display\/cornerContents\/imageBanner\/[0-9]{3}\/imageBanner_/$domain=e-himart.co.kr
+||e-himart.co.kr/contents/content/display/special/
+/^https?:\/\/(www\.)?stockinfo7\.com\/img\/(banner\/|%E)/$domain=stockinfo7.com
+||reurl.kr/data/bbs/
+||image-comic.pstatic.net/mobilewebimg/*/*/contents_banner_MOBILE_$image
+||image-comic.pstatic.net/webtoon/*/*/contents_banner_$image
+||3p.ampproject.net/*/vendor/dable.js
+||cdn.ampproject.org/v0/amp-ad-*.js
+||cdn.ampproject.org/rtv/*/v0/amp-ad-*.js
+||image.fmkorea.com/images/ad/
+||cdn.funshop.co.kr/BannerImage/
+||amazonaws.com/adpick.co.kr/apis/adpick_cps.js
+||static.uni1id.com/resource/adver.config.json|
+/^https:\/\/moyo-cdn\.[a-z0-9]{2,3}\.[a-z0-9-]{12,15}\.amazonaws\.com\/img\/banner\//$domain=moyoplan.com
+||file.mk.co.kr/sports/AD/
+||api.pping.kr/front/*/ad/
+||cdnjs.happyshopping.kr/_*/css/*/pages/adv.css
+||api.pping.kr/front/*/ads/
+||api.pping.kr/front/*/curation/
+||cdnimg.happyshopping.kr/img_ad/
+||sumpic.com/shop/upload/banner/
+/^https:\/\/h5\.dcinside\.com\/assets\/(aaa%20|banner|[%A-F0-9]{20,})/$domain=dcinside.com
+||res.heraldm.com/banner/
+||ilbe.com/oa/ad_bbs_list.js
+||aitimes.com/bannerpop/uploads/
+||junggi.co.kr/data/__banner/
+||junggi.co.kr/image/banner/
+||photo.coolenjoy.co.kr/banner/
+||json*.dcinside.com/json*/comment_boy_v*.php
+||dcinside.com/_js/ad_context_powLink.js
+/^https:\/\/shop\.nate\.com\/shopbox\/shopbox.+&svcpage=news/$domain=nate.com
+/^https:\/\/(comm\.|m\.)?news\.nate\.com\/(etc|Etc)\/[A-z]*(ad|Ad|AD)[A-z]*/$domain=nate.com
+||shop-redapi.daum.net/red-apigate/shopad/
+||t1.daumcdn.net/kas/static/ka-middle-ad-event-handler.js
+||t1.kakaocdn.net/gamepub/daumgame/gamebar/$domain=~www.daum.net
+||ssl.pstatic.net/adimg3.search/*/nx_powerlink.css
+/^https:\/\/t1\.daumcdn\.net\/b2\/creative\/[0-9]{6}\/[a-z0-9]{32}\./
+/^https:\/\/www\.filecity\.co\.kr\/img\/btn\/top_banner_[a-z]{4}\./$domain=filecity.co.kr
+||mimg.filecity.co.kr/mimg3/admin/banner2/
+/^https:\/\/[a-z]+\.hungryapp\.co\.kr\/main\/main[0-9]{4}\/_main_event\.php$/$domain=hungryapp.co.kr
+||appdata.hungryapp.co.kr//event/
+||hungryapp.co.kr/banner/banner_*.php
+||appdata.hungryapp.co.kr/banner/
+||appdata.hungryapp.co.kr/event/mobi/
+||ssl.pstatic.net/melona/libs/
+||images.coocha.co.kr/static/images/deal/ad.png
+||ilbe.com/oa/loader.js
+||playwares.com/api/redirectAd.php$document
+/^https?:\/\/playwares\.com\/files\/attach\/images\/[0-9]{8}\/[0-9]{3}\/[0-9]{3}\/[0-9]{3}\/[a-z0-9]{32}\./$domain=playwares.com
+||kormedi.com/wp-content/uploads/ads/
+/^https:\/\/shop[0-9]\.daumcdn\.net\/shophow\/sib\/[0-9]_[0-9]{12}_[A-z]{10,}/
+/^https:\/\/image[0-9]{1,2}\.compuzone\.co\.kr\/img\/images\/main[0-9]{4}\/[A-z]{1,2}\/[A-z]{3,}Banner(|[0-9])_(|add_)[0-9]{5,6}\./$domain=compuzone.co.kr
+||daumcdn.net/tistory/927313/skin/images/book_300_poster.png
+||img.peterpanz.com/images/banner/adimUpload/
+||cdn.011st.com/browsing/banner/$domain=login.11st.co.kr
+||cdn.011st.com/browsing/space/banner/$domain=login.11st.co.kr
+||recipe1.ezmember.co.kr/cache/shop/$domain=10000recipe.com
+||webapi2.edaily.co.kr/BoardMgnt/popup|
+/^https:\/\/image\.edaily\.co\.kr\/images\/content\/[A-z0-9]+640x100\./$domain=edaily.co.kr
+/^https:\/\/image\.edaily\.co\.kr\/images\/content\/[A-z0-9]+1080x128\./$domain=edaily.co.kr
+/^https:\/\/thumb\.toomics\.com\/upload\/banner\/(?!main|cut)/$domain=toomics.com
+||ppss.kr/wp-content/uploads/2021/09/ktx_
+||ppss.kr/wp-content/uploads/2022/02/cartax-
+||image.happymoney.co.kr/extimage/mobileBanner/
+||cultureland.co.kr/etc/main_AD_$document
+||allyearcdn.com/img/banner_main/
+||coinpan.com/modules/sejin7940_banner/tpl/js/banner.js
+||ilogen.com/static/images/m/min_n_g.png
+||firebasestorage.googleapis.com/v0/b/kimchi-premium.appspot.com/o/banner-imgs
+||mdtoday.co.kr/support/_updata/banner
+||thespike.co.kr/support/_updata/banner
+||hobbyen.co.kr/support/_updata/banner
+||iframe.inews24.com/adm/
+||iframe.joynews24.com/adm/
+||usjournal.kr/support/_updata/banner
+||socialvalue.kr/support/_updata/banner
+||tcafe2a.com/ad/
+||tistory2.daumcdn.net/tistory/5193955/skin/images/cumpc.js
+||happycampus.com/images/hcBanner/
+||sportalkorea.com/ad_new/ad_close.png
+||dcinside.com/_js/ad.js
+||image.ichannela.com/images/common/shinhan_
+||entertainpost.com/wp/wp-content/uploads/newPS/ad/
+||entertainpost.com/wp/wp-content/uploads/newPS/css/sub/right_ad.css
+||res.sooplive.com/script/da/af_da_block.js
+||res.sooplive.com/script/da/ad_check.js
+||hankyung.com/resource/js/*/view.ads.js
+||upto.tk/ads.html
+||m.ytn.co.kr/ad/
+||djtimes.co.kr/banner/
+||gginews.co.kr/data/gginews_co_kr/banner/
+||mangacat.cc/mainhover/
+||a.realsrv.com/ad-provider.js
+||watchfreejavonline.co/wp-content/uploads/*.gif
+||static.javhd.com/h5/files/
+||mdjournal.kr/banner/
+||nts.go.kr/images/ad/lgnm/popup/popup_img_openinfo_high.jpg
+||dogdrip.net/addons/ddnetspt/js/ddnetspt_ad.js
+||dogdrip.net/addons/ddnetspt/js/ddnetspt_uf.js
+||allyearcdn.com/img/guanggo/new/
+||ppomppu.co.kr/inform_ad_click.php$document
+||dogdrip.net/common/dload.php
+||eduyonhap.com/data/banner/
+||basketkorea.com/support/_updata/banner
+||cdnews.co.kr/script/banner.js
+||hellot.net/data/banner/
+||cdn.bizwatch.co.kr/ads/
+||rhythmer.net/common/js/Banner.js
+||koreapas.com/bbs/data/
+||koreapas.com/bbs/athe/
+||search.zumst.com/scripts/zum.search.power*.js
+||ojsfile.ohmynews.com/AD_FILE/
+||googlesyndication.com/pagead/
+||api.popin.cc/lib*-lightweight/popIn-*.min.js$domain=dispatch.co.kr
+||m.ppomppu.co.kr/banner/google_ad.html
+||mobile.newsis.com/ad_list/
+||m.news1.kr/template/ads/
+||image.news1.kr/system/ads_t/
+||nocutnews.co.kr/ad/
+||image.lawtimes.co.kr/ContentsImgs/
+||boannews.com/main_contents/main_banner_
+||boannews.com/images/banner/
+||etnews.com/tools/refresh_script.html?*src=
+||news.imaeil.com/wcms_ad.php$document
+||news.imaeil.com/upload/ads/
+||fnnews.com/resources/js/fnnewsAd.js
+||hoppingcall.me/ad_shoppingCallme.php
+||res.heraldm.com/HeraldResource/doubleuad/
+||yeongnam.com/web/js/statAd.js
+||5donews.co.kr/layouts/5donews/images/banner/
+||image.ajunews.com/images/site/img/ads/
+||r.yna.co.kr/ad/
+||play.acs.wecandeo.com/html/*/player/src/ad/adManager.js
+||ytn.co.kr/inc_banner/
+||tf.co.kr/public/layout/*/top_menu_bar_*.php
+||tf.co.kr/public/ad/
+||img.tf.co.kr/img/tfad/
+||ojsimg.ohmynews.com/*_ad_rolling.htm
+||image.dnews.co.kr/uhtml/images/banner/
+||image.munhwa.com/www/banner/
+||img.mk.co.kr/mk/1/*/right_middle/
+||bloomingbit-media.*.amazonaws.com/real/banner/
+||static.hankyung.com/img/logo/spr-footer-sponsor.svg
+||img.segye.com/static/*_segye/resources/js/ad/
+||pandalive.co.kr/code:pandatv/partner/banner/
+||seoul.co.kr/ad/
+||realty.chosun.com/RealtyCommon/Promotion*.html
+||monthly.chosun.com/common/inc/main_right_banner.asp
+||monthly.chosun.com/images/banner/
+||hwbattle.com/partner/
+||hwbattle.com/img/partner/
+||bodnara.co.kr/advert/
+||bodnara.co.kr/advert/click.php$document
+||img.kbench.com/banner/
+||dothome.co.kr/ad/ad_windowsforum.php$document
+||dothome.co.kr/advertisement/
+||shop.nate.com/shopbox/shopbox$domain=pann.nate.com
+||dschool.co.kr//uploadedFiles/ADVERTISE/
+||bloter.net/data/blt/banner/
+||was.livere.me/api/ad|
+||itcm.co.kr/files/thumbnails
+||adshort.co/toolfp.js
+||knowledgepower.co.kr/uploads/cpcbanner/
+||img.entertainpost.com/uploads/someblossom/$domain=postshare.co.kr
+||img.postshare.co.kr/images/banner/
+||image.ruliweb.com/view/view.js?zoneid=
+||vogue.co.kr/wp-content/plugins/wppas/
+||sslimg.appstory.co.kr/@files/snc/eventbanner/
+||shop-redapi.daum.net/red-apigate/daumtop/
+||static.sooplive.com/asset/service/ad/
+||image.thebell.co.kr/banner/
+||koya-culture.com/data/banner/
+||api.ruliweb.com/floating_ad|
+||file.osen.co.kr/*/css/ad.css
+||api.aniplustv.com:3100/geoip$domain=aniplustv.com
+||img.mbn.co.kr/ad/
+||techworld.speedgabia.com/epnc.co.kr/ad/
+||clien.net/service/api/coupang/ad?
+||cdn.halfclub.com/images_web/Etc/banner/
+||cimage.ondisk.co.kr/data/mdns_bigbanner/
+||img.newspim.com/banner/
+||img.newspim.com/ad/
+||arca.live/static/ad/
+||kukinews.com/data/kuk/banner/
+||mmzone.co.kr/menu/top_ad.php
+||img*.quasarzone.co.kr/banner/
+||arca.live/static/assets/js/pagead.min.js
+||nstatic.dcinside.com/ad/
+||s3-class.orbi.kr/event/
+||livere.me/ad?
+||t1.daumcdn.net/adfit/
+||loader2.fmkorea.com/_myphp/adpost/content_new.php
+||loader.fmkorea.com/_loader/
+||ssl.pstatic.net/tveta/libs/
+||vclock.kr/inf0/hot.php^
+! aglint-disable-next-line no-invalid-modifiers
+||aproxy-vast.wavve.com/*/v/*_AD_*/req/$xmlhttprequest
+!
+! DOMAIN-REFRESHER: START
+!
+||tvwiki*.net/data/banner/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/anilife[0-9]+\.tv\/tvwiki-banners\//$domain=/anilife[0-9]+\.tv/
+/^https:\/\/tkor[0-9]+\.com\/bann\//
+/^https:\/\/tkor[0-9]+\.com\/images\//
+*$image,denyallow=tvchak.live|smartnote.blog|wiselife.blog,domain=tvchak.live
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/nooo[0-9]+\.tv\/theme\/renew\/img\/banner\//$domain=/nooo[0-9]+\.tv/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/www\.tfreeca[0-9]+\.[a-z]+\/ad\//$domain=/tfreeca[0-9]+\.[a-z]+/
+/^https:\/\/imancomics\.com\/wp-content\/uploads\/[0-9]+/$domain=imancomics.com
+! aglint-disable-next-line no-invalid-modifiers
+/https:\/\/majorlink[0-9]+\.com\/uploads\/post\//$domain=/majorlink[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/\/data\/apms\/banner\//$domain=/mato[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/\/data\/apms\/banner\//$domain=/newto[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/\/data\/apms\/banner\//$domain=/bookto[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\/[a-z0-9-_]+\./$image,domain=/wfwf[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/cdn\.xtoon[0-9]+\.com\/collaboration\//$domain=/xtoon[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/funbe[0-9]+\.com\/images\//$domain=/funbe[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+||mingk*.net/data/file/passfree/$domain=/mingky[0-9]+\.net/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/(www\.)?yako[0-9]+\.com\/upload\/banner\//$domain=/yako[0-9]+\.com/
+||wdwd*.com/data/banner/
+||static.tzstatic.top/z/*.gif
+||ddal.xyz/project/mc/js/nuevo.min.js
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/tv[0-9]+\.wiki\/wp-content\/uploads\/[0-9]+\/[0-9]+\/.+\.gif/$domain=/^tv[0-9]+\.wiki/
+||img.mingk.xyz/data/file/passfree/
+! aglint-disable-next-line no-invalid-modifiers
+||mingk*.net/theme/BS4-Basic/js/pf-loader.js$domain=/^mingky[0-9]+\.net/
+/^https:\/\/(www\.)?aniya24\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/[a-z]+[0-9]+x[0-9]+\./$domain=aniya24.com
+||aniya24.com/wp-content/uploads/*.gif
+||sutom.org/wp-content/uploads/*.webp
+||nooo*.tv/theme/basic_player/img/banner/
+.gif^$image,domain=itrulli.com
+||365tvda.com/data/file/bojng/
+||xn--hy1bm2ltmr.com/img/banner/
+||xn--9i2bm5b28j1sr.com/img/banner/
+/^https:\/\/aniwolf\.com\/storage\/[A-Za-z0-9]+\./$domain=aniwolf.*
+||hoduhodu.com/_next/image?url=https%3A*.hoduhodu.com%2Fbanner%2F%
+||mzgtoon.com/_next/image?url=https%*.mzgtoon.com%2Fbanner%2F%
+||cdn.ksportscdn.com/data/popup/
+||rj.filesbest.xyz/r/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/torrentrj[0-9]+\.com\/uploadfile\/up[0-9a-z]+\.gif/$domain=/^torrentrj[0-9]+\.com/
+||moeni.net/img/a/ad
+||sptv-sportscdn.com/data/popup/
+||images.request-support.com/br/
+/^https:\/\/cdn-[a-z]+-[0-9]+\.hasha\.in\/[a-zA-Z_0-9-]+\./$domain=hasha.in
+||anilife.live/assets/banner/
+||moeni.net/img/a/lula.gif
+! aglint-disable-next-line no-invalid-modifiers
+/theme/basic/img/banner/*$domain=/nunu[0-9]+\.tv/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/avpink[0-9]+\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/[0-9-%A-Z]+x[0-9]+/$domain=/^avpink[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/avpink[0-9]+\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/[0-9]+-[0-9]+-[0-9]+\./$domain=/^avpink[0-9]+\.com/
+||cdn.ksportscdn.com/data/editor/
+||xn--h10b90b998c.site/img/
+/^https:\/\/v[0-9]+\.dasibogo\.net\/wp-content\/uploads\/sites\/[0-9]+\/[0-9]+\/[0-9]+\/[a-z0-9]+\./$domain=dasibogo.net
+/^https:\/\/v[0-9]+\.jogemovie\.net\/wp-content\/uploads\/sites\/[0-9]+\/[0-9]+\/[0-9]+\/[a-z0-9-]+\./$domain=dasibogo.net
+||xn--vv4b11c.com/main/data/file/_sh_banner_/
+||xn--vv4b11c.com/assets/img/banner_
+||xn--vv4b11c.com/main/data/file/goodsite/
+||anilife.*/assets/images/banner/$domain=anilife.*
+||tvzone.*/data/banner/$domain=tvzone.*
+||xvideos-kr.com/img/banner/
+! aglint-disable-next-line no-invalid-modifiers
+||telegra.ph/file/$domain=/^avguri[0-9]+\.com/
+||ohli365.*/data/apms/$domain=ohli365.*
+||bbongtv.*/img/*.gif$domain=bbongtv.*
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/www\.ygy[0-9]+\.com\/upload_files\/banner\//$domain=/ygy[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/www\.ygy[0-9]+\.com\/upload_files\/popup\//$domain=/ygy[0-9]+\.com/
+/^https:\/\/linkssakda\.com\/upload\/images\/[0-9]+\./$domain=linkssakda.com
+! aglint-disable-next-line no-invalid-modifiers
+||i.imgur.com^$domain=/avguri[0-9]+\.com/
+||moeni.net/img/a/*x
+||cdnbuzz.buzz//banner/
+/^https:\/\/avjoa[0-9]+\.com\/wp-content\/uploads\/[0-9]+\/[0-9]+\/.+\.gif$/
+/^https:\/\/www\.ttking[0-9]+\.me\/ad\//
+/^https:\/\/nolgoga[0-9]+\.com\/data\/.+\.gif$/
+||ohli24.com/img/
+||nanatv.*/resource/images/$domain=nanatv.*
+||xn--cm2by8iw5h6xm8pc.*/data/banner/$domain=xn--cm2by8iw5h6xm8pc.*
+! aglint-disable-next-line no-invalid-modifiers
+||imgbox.com/*.gif$domain=/^bontv[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/tor[0-9]+\.com\/data\/file\/test\//$domain=/tvzota[0-9]+\.com/
+||agitwebtoon.*/upload/$domain=agitwebtoon.*
+/^https:\/\/18moa[0-9]+\.com\/data\/file\/main_top_banner\/thumb-/
+||topgirl.co/project/bm/js/nuevo.min.js
+||wwwimageup.live-009.com/other/wx_app_admin/
+/^https:\/\/opss[0-9]+\.com\/img\/[A-z]+\.gif(\?v=[0-9]+)?$/
+/thumb/kh/bn/*$domain=1004past.com
+/^https:\/\/jiok[0-9]+\.net\/img\//
+! aglint-disable-next-line no-invalid-modifiers
+/data/apms/background/*$domain=/^opworlds[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/data/editor/*$domain=/^opworlds[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/data/file/primium/*$domain=/^opworlds[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/yt[0-9]+\.org\/files\/attach\/banner_images\/[0-9]+\/([\d-]+(x|X)[0-9]+|(%[A-Z0-9]+)+)\./$domain=/yt[0-9]+\.org/
+^https:\/\/bookmoa[0-9]+\.com\/data\/apms\/background\//
+||kormovie.com/img/*.gif|
+/^https:\/\/jusoyo[0-9]+\.(net|com)\/data\/apms\/background\//
+/^https:\/\/jusoyo[0-9]+\.(net|com)\/.+\.webp$/
+/^https:\/\/yadong[0-9]+\.net\/Uploads\/images\/\d{4}-\d{2}-\d{2}/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/iabn[0-9]+\.net\//$domain=/^fxfx[0-9]+\.com/
+/^https:\/\/mkmk[0-9]+\.com\/img\/[a-z]+[0-9]+x[0-9]+\//
+/^https:\/\/mkmk[0-9]+\.com\/img\/[a-z0-9_-]+\.gif$/
+||agitnovel.*/data/file/novel/banner/$domain=agitnovel.*
+||jmana.*/resouce/img/adimg/
+/^https:\/\/ww[0-9]+\.torrentdin[0-9]+\.com\/data\/editor\/[0-9]+\/[a-z0-9]+_[a-z0-9]+_[a-z0-9]+\./
+/^https:\/\/ww[0-9]+\.torrentdin[0-9]+\.com\/data\/file\/ad\//
+/^https:\/\/[a-z]+\.aniwolf\.com\/storage\/[A-z0-9]+\./$domain=aniwolf.*
+||tinypic.host^$domain=tvroom.*|mvking.*
+/^https:\/\/www\.torrentreel[0-9]+\.site\/ad\//
+/^https:\/\/tvchak[0-9]+\.com\/img\/bbnn/
+/^https:\/\/agit[0-9]+\.com\/upload\/[0-9]+\/[0-9]+\/[0-9]+\./
+! aglint-disable-next-line no-invalid-modifiers
+||hoohootv*.*/static/bnner/$domain=/hoohootv[0-9]+\.xyz/
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/tv[0-9]+\.avsee\.[a-z]+\/imgs\//$domain=/avsee.*/
+||tvhot.cc/b/
+/^https:\/\/sonagitv\.[a-z]+\/images\/banner\/(?!webtoon_)/$domain=sonagitv.*
+||i.imgur.com^$domain=sonagitv.*
+||xn--h10b90b998c.*/img/$domain=xn--h10b90b998c.*
+! aglint-disable-next-line no-invalid-modifiers
+||i.imgur.com^$domain=/^torrentqq[0-9]+.com/
+||cdn.jjun.live/BANNER/*.gif
+||tvmon.*/img/ba
+||tvmon.*/AD/
+! aglint-disable-next-line no-invalid-modifiers
+||filesbest.xyz/uploadfile/images/*.gif$domain=/^torrenttip[0-9]+\.com/
+/^https:\/\/(www\.)?bobaelink[0-9]+\.xyz\/images\/ad\//
+||i.uuoobe.com/images/250x250-6005.jpg
+/\/data\/zzapstream\/[0-9]+_[A-z0-9]+\.gif/$domain=zzzz.lol
+||i.uuoobe.com//ad/
+/^https:\/\/(www\.)?filetender\.com\/images\/(?!logo).+\.(jpg|png)$/$domain=filetender.com
+/^https:\/\/m[0-9]+\.kotbc\.com\/img\/[a-z0-9_\/]+\.gif$/
+! aglint-disable-next-line no-invalid-modifiers
+||i.imgur.com^$domain=/^torrentwhy[0-9]+\.xyz/
+! aglint-disable-next-line no-invalid-modifiers
+||imgbox.com^$domain=/^tvzota[0-9]+\.com/
+/^https:\/\/(www\.)?ruru\.tv\/uploads\/[0-9]+\/(?!16682220461360)[0-9]+/$domain=ruru.tv
+||ruru.tv/uploads/
+/^https:\/\/torrentsee[0-9]+\.com\/uploadfile\/up[a-z0-9]+\.gif/
+||kbutv.com/allimg/*/banner
+||zzweb.b-cdn.net/data/file/partnerevent/
+/^https:\/\/manatoon[0-9]+\.com\/data\/apms\/background\//
+/^https:\/\/av[0-9]+\.org\/banner\//
+||cdnbuzz.buzz/banner/
+/^https:\/\/(www\.)?todawa[0-9]+\.asia\/ad\//
+/^https:\/\/(www\.)?bngame[0-9]+\.com\/data\/files\/banner\//
+/^https:\/\/today-sports\.io\/img\/.*(?=(evolution|banner|\.gif))/$domain=today-sports.io
+/^https:\/\/tvmoa[0-9]+\.com\/data\/apms\/background\//
+||save-1.net/data/apms/background/
+||save-1.net/thema/Save1/widget/miso-top-banner/topbar.js
+/^https:\/\/img\.cdnfor\.me\/images\/[0-9]+\/[0-9]+\/[0-9]+\/[a-z0-9_-]+\./$domain=save-1.net
+/^https:\/\/cdn-nl-[0-9]+\.hasha\.in\/[A-z0-9_]+\.gif$/$domain=hasha.in
+||jusotop.com/b/$domain=yatv.net|yadongtube.net|yadongkorea.red|yadongwang.org|yako.red
+/^https:\/\/jgmoa[0-9]+\.com\/upload_files\/popup\//
+/^https:\/\/manatoki[0-9]+\.net\/tokinbtoki\//
+! aglint-disable-next-line no-invalid-modifiers
+||imgsuperpower.com^$domain=/^tkr[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+||blogger.googleusercontent.com/img/$domain=/^tkr[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+||static.springbuilder.site/fs/userFiles-v2/$domain=/^tkr[0-9]+\.com/
+/^https:\/\/static\.tzstatic\.top\/t\/[a-z0-9]+\.gif$/
+/^https:\/\/image\.yaburi[0-9]+\.com\/image-storage\/banners\//
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/w[0-9]+\.torrentnx[0-9]+\.com\/data\/file\/notice\//$domain=/^torrentnx[0-9]+\.com/
+||i.imgur.com^$domain=etorrentro.net
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/imgcloud[0-9]+\.net\//$domain=/^wftoon[0-9]+\.com/
+/^https:\/\/torrentten[0-9]+\.com\/thema\/Basic\/assets\/img\/.+\.gif$/
+/^https:\/\/linkrand[0-9]+\.com\/thema\/Miso-Basic\d\/assets\/img\/banne/
+/^https:\/\/linkrand[0-9]+\.com\/data\/file\/(left|right)_sero\//
+/^https:\/\/linkrand[0-9]+\.com\/data\/apms\/background\//
+/^https:\/\/linkrand[0-9]+\.com\/data\/file\/site_2\//
+/^https:\/\/tvbox[0-9]+\.xyz\/data\/apms\/background\/.+\.gif$/
+/^https:\/\/ydbox[0-9]+\.com\/data\/apms\/background\/.+\.gif$/
+/^https:\/\/nightyd[0-9]+\.com\/uploadfile\/up[a-z0-9]+\./
+/^https:\/\/linkeye[0-9]+\.com\/data\/file\/banner\//
+||hellven.net/data/apms/imgb/
+||toonthe.com/img/banner/
+/^https:\/\/hohotoon[0-9]+\.com\/data\/banner\//
+/^https?:\/\/(www\.)?spotv[0-9]+\.com\/theme\/basic\/img\/[a-z]+_ad_/
+/^https:\/\/torrenthaja\d*\.com\/data\/banner\//
+||anilife.*/imgs/banner/$domain=anilife.*
+||az-cdn.com/banners/
+/^https:\/\/xn--8-o68e16s35etqj\.com\/data\/editor\/[0-9]+\/[a-z0-9]+_[a-z0-9]+_[a-z0-9]+\./
+/^https:\/\/torrentmode[0-9]+\.com\/data\/zn_bimg\//
+/^https:\/\/toonkor[0-9]+\.com\/images\/[0-9a-z-]*\d{3,}(x|X)\d{2,}/
+/^https:\/\/toonkor[0-9]+\.com\/bann\//
+/^https:\/\/torrentlee[0-9]+\.com\/[A-z_0-9]+\.gif$/
+/^https:\/\/torrentwiz[0-9]+\.com\/[A-z0-9]+\.gif$/
+/^https:\/\/agit[0-9]+\.xyz\/data\/file\/novel\/banner\//
+/^https:\/\/jgmoa[0-9]+\.com\/upload_files\/banner\//
+/^https:\/\/www\.sexzoa[0-9]+\.me\/imgad\//
+/^https:\/\/yagong[0-9]+\.com\/storage\/upload\/banners\//
+/^https:\/\/yagong[0-9]+\.com\/images\/[A-z0-9-]+\.gif$/
+/^https:\/\/www\.xcity[0-9]+\.me\/imgad\//
+/^https:\/\/www\.jinyi[0-9]+\.me\/imgad\//
+/^https:\/\/www\.redsun[0-9]+\.me\/ad\//
+/^https:\/\/manamoa[0-9]+\.com\/data\/apms\/background\//
+/^https:\/\/namedtoon[0-9]+\.com\/Uploads\/images\/\d{4}-\d{2}-\d{2}\/[a-z0-9]{13}/
+/^https:\/\/(www\.)?race[0-9]+\.xyz\/images\/spon\//
+! aglint-disable-next-line no-invalid-modifiers
+/^https:\/\/imgcloud[0-9]+\.net\//$domain=/wtwt[0-9]+.com/
+! aglint-disable-next-line no-invalid-modifiers
+||i.imgur.com^$domain=/^torrentgram[0-9]+\.com/
+/^https:\/\/dc\.filesbest\.xyz\/uploadfile\/images\/[a-z0-9]+\.gif$/
+/^https:\/\/torrentwiz[0-9]+\.com\/data\/editor\/\d{4}\//
+/^https:\/\/torrentbot[0-9]+\.[a-z]+\/uploadfile\/up[a-z0-9]+\.gif$/
+! aglint-disable-next-line no-invalid-modifiers
+||imgbox.com^$domain=/^ktxtorrent[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+||static.filesbest.xyz^$domain=/^ktxtorrent[0-9]+\.com/
+! aglint-disable-next-line no-invalid-modifiers
+||i.imgur.com^$domain=/^bobaelink[0-9]+\.xyz/
+||filetender.com/mobon.html|
+/^https:\/\/(www\.)?filetender\.com\/images\/\d{3,}(X|x)\d{3,}-\d{4}/
+||filetender.com/images/*.gif
+/^https:\/\/booktoki[0-9]+\.com\/tokinbtoki\/[0-9]+/
+||hcdn1.maxsocdn.net^$domain=sogirl.so
+||1.bp.blogspot.com^$domain=sogirl.so
+||toonimg.com/data/files/banner/
+/^https:\/\/frtoon[0-9]+\.com\/data\/by_banner\//
+/^https?:\/\/[0-9]+image\.[0-9]+toon\.com\/Image\/Banposter\//
+/^https?:\/\/toon[0-9]+\.com\/bbs\/myiframe\.html$/
+/^https?:\/\/manaboza[0-9]+\.com\/static\/picture\/\d{4}_[0-9]{10}\.\d{4}\./
+/^https?:\/\/manaboza[0-9]+\.com\/static\/image\/header\//
+/^https:\/\/newtoon[0-9]+\.com\/banner\//
+/^https:\/\/bam[0-9]+co\.com\/_book\/_Contents\/banner\//
+! aglint-disable-next-line no-invalid-modifiers
+||imgsuperpower.com^$domain=/^hdhd[0-9]+\.net/
+! aglint-disable-next-line no-invalid-modifiers
+||blogger.googleusercontent.com^$domain=/^hdhd[0-9]+\.net/
+/^https:\/\/blacktoon[0-9]+\.com\/poster_js\/[0-9]+\.js/
+||toonkor*.com/images/*.gif
+||wwwimageup.angle777899.com/other/atoona/
+!
+! DOMAIN-REFRESHER: END
+
+! ##div[id^="ad_"]
+m.stock.naver.com,donga.com,ildaro.com,pann.nate.com,sportsseoul.com,seoulwire.com,r114.com,zdnet.co.kr,fpn119.co.kr,serieamania.com,news.nate.com,m.nate.com,www.nate.com,m.edaily.co.kr,m.sedaily.com,m.thisisgame.com,planet-times.com,mobile.newsis.com,fnnews.com,mania.kr,mosen.mt.co.kr,ruliweb.com##div[id^="ad_"]
+! ##div[class$="_ad"]
+economist.co.kr,itcm.co.kr,news.jtbc.co.kr,m.ytn.co.kr,isplus.com,munhwa.com,sportalkorea.com,imaeil.com,ichannela.com,happycampus.com,kwnews.co.kr,yes24.com,theqoo.net,ent.sbs.co.kr,ddengle.com,jjan.kr,kick-off.co.kr,dnews.co.kr,auction.co.kr,m.gamemeca.com,bemil.chosun.com,aladin.co.kr,nesin.com,encar.com,fntimes.com,zdnet.co.kr,mbn.co.kr,goodgag.net,v.daum.net,ppomppu.co.kr,m.nocutnews.co.kr,news.naver.com,news.daum.net,asiae.co.kr,ohmynews.com,seoul.co.kr,dmitory.com,itcm.co.kr,clien.net##div[class$="_ad"]
+! ##div[class^="ad_"]
+biz.sbs.co.kr,investchosun.com,stoo.com,kyeongin.com,bemil.chosun.com,kjwwang.com,ggoorr.net,health.chosun.com,beautynury.com,donga.com,news.zum.com,m.heraldpop.com,m.jjang0u.com,compuzone.co.kr,dak.gg,osmanias.com,imnews.imbc.com,edaily.co.kr,mk.co.kr,v.daum.net,humoruniv.com,etoday.co.kr,kukinews.com,nesin.com,search.naver.com,encar.com,m.todayhumor.co.kr,zdnet.co.kr,m.search.daum.net,teamblind.com,unsin.co.kr,m.mk.co.kr,m.cafe.naver.com,nocutnews.co.kr,news.sbs.co.kr,mbiz.heraldcorp.com,m.starnewskorea.com,etnews.com,sedaily.com,m.danawa.com,sportalkorea.com,news.jtbc.co.kr,ohmynews.com,hankyung.com,news1.kr,asiae.co.kr,khan.co.kr,kmib.co.kr,prod.danawa.com,news.v.daum.net,joongang.co.kr##div[class^="ad_"]:not(.ad_lst)
+! ##div[class^="ad-"]
+zum.com,chuchu.gg,futurekorea.co.kr,nbiznews.net,itssa.co.kr,wikidocs.net,bosik.kr,khan.co.kr,fnnews.com,tenasia.co.kr,m.dcinside.com,osen.co.kr,url.kr,polinews.co.kr,teamblind.com,shinailbo.co.kr,pointe.co.kr,dealsite.co.kr,besteleven.com,getnews.co.kr,tgdaily.co.kr,eanews.kr,lifedesk.co.kr,newdailyhealth.co.kr,daejonilbo.com,chungnamilbo.co.kr,incheonilbo.com,ggilbo.com,bloter.net,sportsseoul.com,nbnbiz.co.kr,enetnews.co.kr,newsnjoy.or.kr,mediaus.co.kr,ziksir.com,daily.hankooki.com,ccdailynews.com,topstarnews.net,spotvnews.co.kr,foodnews.co.kr,hankooki.com,spochoo.com,digitaltoday.co.kr,orbi.kr,weekly.chosun.com,nzkoreapost.com,pinpointnews.co.kr,huffingtonpost.kr,eroun.net,cnet.co.kr,hogangnono.com,ppomppu.co.kr,interfootball.co.kr,police112.co.kr,dpg.danawa.com,m.danawa.com,kimpga.com,youthassembly.kr,algumon.com,dailysecu.com,hankyung.com,m.etnews.com,hankookilbo.com,newspim.com##div[class^="ad-"]
+! ##.banner
+newdaily.co.kr,land.naver.com,m.inven.co.kr,lolchess.gg,healtho.co.kr,economist.co.kr,m.comic.naver.com,sports.news.naver.com,ebn.co.kr,paxnet.co.kr,ajl.co.kr,yhinews.com,funshop.co.kr,m.sedaily.com,bloter.net,mosen.mt.co.kr,hinfomax.kr,hinfomax.co.kr,pressian.com,kukinews.com##.banner
+! ##div[class$="_banner"]
+osen.co.kr,dvdprime.com,10000recipe.com,www.daum.net,tokenpost.kr,mydaily.co.kr,section.cafe.naver.com,mlbpark.donga.com,forwarder.kr,kwnews.co.kr,ichannela.com,m.mail.daum.net,zum.com,health.chosun.com,thebell.co.kr,fomos.kr,styleup.gameangel.com,yakup.com,jjan.kr,mitem.auction.co.kr,knnews.co.kr,joseilbo.com,m.mt.co.kr,order.kyobobook.co.kr,newsen.com,toomics.com,m.ytn.co.kr,djtimes.co.kr,mdjournal.kr,windowsforum.kr,dcnewsj.joins.com,berryjam.co.kr##div[class$="_banner"]
+! ##div[class^="ad"]
+m.gamechosun.co.kr,hub.zum.com,news.heraldcorp.com,ujnews.co.kr,realty.chosun.com,koreadaily.com,it.chosun.com,m.fmkorea.com,ytn.co.kr,www.ebs.co.kr,newsis.com,m.newsen.com,jwmx.tistory.com,thespike.co.kr,hobbyen.co.kr,socialvalue.kr,basketkorea.com,m.ohmynews.com,heraldcorp.com,slrclub.com##div[class^="ad"]
+! ##div[class^="banner_"]
+m.cafe.daum.net,biz.sbs.co.kr,metroseoul.co.kr,m.hub.zum.com,gqkorea.co.kr,beyondpost.co.kr,m.fomos.kr,m.kin.naver.com,jjan.kr,m.sports.naver.com,newspic.kr,www.ebs.co.kr,prod.danawa.com,auth.danawa.com,socialvalue.kr,news.jtbc.co.kr,ajunews.com,mk.co.kr##div[class^="banner_"]
+! ##div[class$="Banner"]
+mimint.co.kr,economist.co.kr,dailian.co.kr,bigkinds.or.kr,hungryapp.co.kr,rhythmer.net##div[class$="Banner"]
+! ##div[class$="banner"]
+dcinside.com##div[class$="banner"]
+! ##div[class$="-banner"]
+m.megabox.co.kr,signin.gmarket.co.kr,eanews.kr,economist.co.kr,philgo.com,ondisk.co.kr,blockchainhub.kr,cineaste.co.kr,paxnet.co.kr,bigkinds.or.kr,toomics.com,ilbe.com##div[class$="-banner"]
+! ##div[class^="banner"]
+bgchang.co.kr,edit.incruit.com,m.hungryapp.co.kr,m.edaily.co.kr,m.news1.kr##div[class^="banner"]
+! ##div[class$="-ad"]
+yonhapnewstv.co.kr,kyeongin.com,youtu.co,dfast.kr,mememedia.co.kr,tvreport.co.kr,m.tenbizt.com,acmicpc.net,www.auction.co.kr,m.11st.co.kr,todaysppc.com,gmarket.co.kr,kpenews.com,m.diningcode.com,insight.co.kr,cgv.co.kr,m.inven.co.kr,tipsandtrickskorea.com,gamemeca.com,yeongnam.com##div[class$="-ad"]
+! ##div[id^="ad"]
+www.slrclub.com,app.dcinside.com,m.tf.co.kr,search.daum.net,search.zum.com,newdaily.co.kr,nzkoreapost.com,fmkorea.com,newstomato.com,gamemeca.com,m.khan.co.kr,m.dcinside.com##div[id^="ad"]
+! ##div[id^="AD"]
+mediatoday.co.kr,newsworker.co.kr##div[id^="AD"]
+! ##div[class^="Banner"]
+moyoplan.com##div[class^="Banner"]
+! ##div[class*="_ad"]
+biz.sbs.co.kr,kyeongin.com,www.daum.net,m.health.chosun.com,hani.co.kr,asiatime.co.kr,kizmom.hankyung.com,www.cgv.co.kr,zum.com,kyeonggi.com,medicaltimes.com,kpanews.co.kr,donga.com,busan.com,fnnews.com,m.munhwa.com,m.kmib.co.kr##div[class*="_ad"]
+! ##div[id*="Banner"]
+evape.kr,kin.naver.com##div[id*="Banner"]
+! ##div[class*="_AD"]
+0db.co.kr##div[class*="_AD"]
+! ##section[class$="-ads"]
+soccerline.kr##section[class$="-ads"]
+! ##div[class*="Banner"]
+m.cgv.co.kr,m.dailian.co.kr,digitalchosun.dizzo.com,edit.incruit.com##div[class*="Banner"]
+! ##section[class*="-ad"]
+m.inven.co.kr##section[class*="-ad"]
+! ##div[id*="-ad"]
+kookje.co.kr,dpg.danawa.com##div[id*="-ad"]
+! ##div[id*="Ad"]
+auto.danawa.com,sportschosun.com,m.wowtv.co.kr,m.eye.seoul.co.kr,news.nate.com,m.seoul.co.kr##div[id*="Ad"]
+! ##div[class*="ad_"]
+search.zum.com,philgo.com,vop.co.kr,paxnet.co.kr##div[class*="ad_"]
+! ##div[class*="ad-"]
+mt.co.kr,sportschosun.com,lol.ps##div[class*="ad-"]
+! ##div[id^="Banner"]
+jobkorea.co.kr##div[id^="Banner"]
+! ##section[id*="_ads_"]
+! ##div[id*="_AD"]
+sports.donga.com##div[id*="_AD"]
+! naver.com
+fin.land.naver.com###main_map .mapboxgl-canvas-container .marker-root:has(svg[data-sentry-component="BadgeAD"])
+pre.land.naver.com###SYmap .mapboxgl-canvas-container div[aria-label="suppProcStep"]:has(> div[class$="__adWrap"])
+pre.land.naver.com##.mapContainer > div[class^="home-module__"] > div[class$="__homeContentsWrap"] > div[class$="__shortClipWrap"]
+search.naver.com##.ban_whale_wrap
+search.naver.com###place-main-section-root ul[class] > li[data-laim-exp-id]:has(a[href^="https://ader.naver.com/"])
+search.naver.com###shp_dig_root ul[class] > li[data-slog-content]:has(a[href^="https://ader.naver.com/"])
+search.naver.com###rbp-main-section-root ul[class] > li:has(a[href^="https://ader.naver.com/"])
+m.sports.naver.com###sports_lnb_sub > ul > li[data-menu-id="fconline"]
+m.sports.naver.com###sports_placard_top
+land.naver.com###presale_news_list
+m.search.naver.com##ul > li[data-slog-content][data-slog-visible]:has(> div[class] > div[id^="view_type_"] a[href="https://m.help.pay.naver.com/faq/list.help?rootCategoryId=10503&faqId=10891"])
+chzzk.naver.com###layout-body > div[class^="_container_"] > div[class^="_section_"] > section[class^="_container_"] > div[class^="_list_"] > .flicking-viewport > .flicking-camera > div[class^="_item_"]:has(> a[href^="https://mkt.naver.com/"])
+section.blog.naver.com##.area_advertisement
+stock.naver.com##div[class^="AdvertisementArea_advertisement-"]
+! danawa.com
+prod.danawa.com###brandZoneArea + div[class]:has(> div.justify-between > div.items-center > a[href="https://ads.naver.com/sa"])
+prod.danawa.com###brandZoneArea
+prod.danawa.com###productListArea > div[aria-label="애드스타 광고"]
+search.danawa.com##.border.border-dnw-gray-250.bg-dnw-white.px-5.py-4.my-5
+danawa.com###danawa_main_container .main__grid__right:has(#eventNowPage)
+danawa.com###sectionLayer > .category__list__row > .category_hover_layer > .category__2depth__banner
+prod.danawa.com###DnwListContents aside div:not([class]):has(> .relative > .swiper):has(> div + ._flex-between > button[aria-label="이전 배너"])
+prod.danawa.com###DnwListContents > .list-main-content div.border:has(> div:not([class]) > ul[aria-label="파워쇼핑 광고 목록"])
+prod.danawa.com###DnwListContents > .list-main-content .dnw-list-top-content-width > a > img[alt="카테고리 상단 배너"]
+prod.danawa.com###productListArea > div > div[aria-label="애드리더 광고"]
+prod.danawa.com###auto_area2 > .auto_product_list
+m.danawa.com##.banner_ajungdang
+~m.danawa.com,danawa.com###main-rightbnr
+~m.danawa.com,danawa.com###main-rightbnr-btm
+m.danawa.com###productBlog-contents-summary > .banner-type-h > a[href^="https://white.contentsfeed.com/RealMedia/ads/"]
+search.danawa.com###powerShoppingAreaTop
+search.danawa.com###powerShoppingAreaBottom
+prod.danawa.com##.dnw-ad-slot
+dpg.danawa.com##.sponsor_pick
+dpg.danawa.com##div[id^="danawa-dpg-"][id*="-dable"]
+prod.danawa.com###powerShoppingContent
+search.danawa.com##.powershopping
+dpg.danawa.com###danawa-gnb-banner
+m.danawa.com##.goods-list__ad
+danawa.com###danawa_main_container > .main-top > .main-top__center > .main-middlebnr
+!
+ygosu.com##table tr:has(> td.tit > a[href*="_article/ad/"])
+ygosu.com##.ygosu_banner[data-yg-banner-position]
+m.slrclub.com###container-wrap > div.slrbbs > #section2 > #slrct > ul.list > li:has(> div[style="width: 340px; height: 250px; margin: 1rem auto;"])
+m.11st.co.kr##a.c-banner__link[href^="https://action.adoffice.11st.co.kr/"]
+m.11st.co.kr###vueWrapper[data-v-app] > div > div > div.l-grid:has( > div.l-grid__row[data-ui-type="LineBanner_Pagination_Product"])
+news.jtbc.co.kr##div.MuiBox-root:has( > div[id$="_AD"])
+news.jtbc.co.kr##div.MuiBox-root:has(> p.MuiTypography-body-md + div.MuiBox-root > div[id$="_AD"])
+news.jtbc.co.kr##div[data-sentry-source-file="ArticleTaboolaAdLoadingWrapper.tsx"]
+news.jtbc.co.kr##div[data-sentry-component="TextTopAd"]
+nate.com##.area_ranking .content li.commercial
+zum.com##.shopping_links
+zum.com##.favorite_site
+zum.com##.gnb li:has(.badge_ad)
+maple.gg###content-container > header[class] > div[class]:has(> #venatus-top-banner-desktop_takeover)
+coolenjoy.net##div[class$="-banner"] div[id^="carousel_"]
+tokenpost.kr##.v3_ad_slot
+search.11st.co.kr##div[data-ui-type="ProductScroll_BrandAd"]
+search.11st.co.kr##ul#arChipPaneldefault > li.c-card-item--ad
+search.11st.co.kr##ul[data-ui-type="Product_List_Search"]:has(> li[id^="topAdArea1-"])
+search.11st.co.kr##div[data-ui-type="Cap_Box_SearchTitle"]:has(button.c-ad__btn)
+search.11st.co.kr###section_officialSellerAd
+11st.co.kr##div[data-testid^="LineBanner_"]:has(.viewport-ad)
+11st.co.kr##ul.card > li.card__item:has(> .product > .viewport-ad)
+11st.co.kr##.l-grid:has(> div[data-ui-type="Contents_Product_Title"].l-grid__row button.c-guide-ad)
+11st.co.kr##div[data-ui-type="Contents_Slide_Ad"]
+11st.co.kr##[data-ui-type="Contents_Review_Rate"]
+11st.co.kr##div[data-ui-type="Contents_Review_Recommend"]
+11st.co.kr##div[data-ui-type="Banner_Text_Bring"]
+memic.at##app-ad-slot
+www.inven.co.kr##.hero-section__top-ad
+aniweek.com,ani.ohli24.com##.banner-area-main
+linkani.tv##.linktv-banners
+ssg.com##ul > li:has(> div[data-react-advert-yn="Y"])
+www.ssg.com##ul.cmmain_cmbrand_items > li.cmmain_cmbrand_item[data-advertyn="Y"]
+www.ssg.com###recom_product_div
+www.ssg.com###categoryRecomItem
+m.ssg.com##.template-grid > .template-grid-item:has(a[href*="&advertBidId="])
+m.ssg.com###item_advert_cpc_div
+m.lotteimall.com##.swiper_wrapper > .swiper_slide:has(> a[class] .txt_ad)
+m.lotteimall.com##.swiper-wrapper > .swiper-slide:has(> a[class] .ad_flag)
+m.lotteimall.com###randomPopup .swiper_wrap > .swiper_slide:has(> .ad)
+m.dcinside.com##.brick-wid .grid:has(> div[style^="min-height:"])
+jejuair.net###main > .reflash-pay-banner
+jejuair.net###partnerBanner
+stdpay.inicis.com###leftBnr
+stdpay.inicis.com###rightBnr
+stdpay.inicis.com###bannerBottomSection
+stdpay.inicis.com###noticeSection
+maple.gg##div[class*=" "][style]:has(> div[class^="ad-"])
+maple.gg##body > div[data-pam-popup="main-popup"]:has(> div[role="dialog"][aria-label="애니모"])
+lec.co.kr##aside.user-aside > div[style^="height:"]
+bananamall.co.kr###banner_header
+bananamall.co.kr##.banner_fan_meeting_review
+bananamall.co.kr##.banner_cntnt_right
+bananamall.co.kr##wrap_fixed_right_branches
+bananamall.co.kr###wrap_fixed_right_exhbt
+bananamall.co.kr##.srch_term
+bananamall.co.kr##.banner_evt
+bananamall.co.kr##.banner_cntnt_left
+bananamall.co.kr##.banner_evt_adult_day_2017
+bananamall.co.kr###wrap_banner_fixed_left
+bananamall.co.kr###wrap_fixed_left_review
+my.amazing.today##.relative.z-0.flex-1 #map ~ .absolute.z-10.flex.w-full
+gamechosun.co.kr##.top_event
+busan.com###container > div[style^="width:"]
+joinsmediacanada.com###popupNoticeWrap
+joinsmediacanada.com###aside.highChk
+graynews.co.kr##div[data-component="AdBanner"]
+graynews.co.kr##a[href^="/api/v2/ads/click?slot="]
+quasarzone.com##body > div[style^="min-height:"]
+kyobobook.co.kr##.z-notification.fixed
+kyobobook.co.kr##a[href^="http://imac.kyobobook.co.kr/click/"]
+kyobobook.co.kr##main > section:has(> a[href^="http://imac.kyobobook.co.kr/click/"])
+kyobobook.co.kr##main > section:has(> div[class] > div[class] > .swiper .swiper-slide a[href^="http://imac.kyobobook.co.kr/click/"])
+fmkorea.com##.fm_vote ~ div[style^="margin:"]
+iloa.gg##main[vaul-drawer-wrapper] .max-w-screen-lg.py-4.max-md\:hidden
+iloa.gg##main[vaul-drawer-wrapper] .bg-neutral-950\/90:has(.max-sm\:hidden)
+asiae.co.kr##.article-body__aside__wrap > .article-aside__section:has(i.ad)
+m.ohmynews.com##body > div[style^="margin:"][style*="height:"]
+infoloop.co.kr##.right-sticky-wrap
+mediapen.com##.article-side-right
+newdaily.co.kr##div[itemprop="articleBody"] div[style^="margin-top: "].display-md-block
+etoland.co.kr##section[class^="my-"] .divide-y .items-center.gap-1:has(img[alt="etoAD"])
+etoland.co.kr##section[class^="my-"] .divide-y .py-2.gap-3:has(> a[data-inouts-click="true"])
+bbs2.tunaground.net##div[class*="-content__Container-sc-"] div[style^="margin-"][class^="CustomHtml__Container"]
+beautywiki.net##.container > .fixed.rounded-md.w-\[260px\]
+redflame.co.kr##main > .w-full.rounded-lg:has(> ins.adsbygoogle)
+eomisae.co.kr##div[style^="float:"].rhymix_content
+eomisae.co.kr##div[class^="col-md-"] > div[style^="width:"]:not([class])
+osen.co.kr##div[itemprop="articleBody"] div[style^="width:"].center
+osen.co.kr##.part-line:has(+ div[class$="_banner"])
+osen.co.kr##div[id^="banner-"]
+aladin.co.kr###Ere_prod_allwrap > .Ere_prod_bannerwrap
+chimhaha.net##div[id^="slot-"][name]
+chimhaha.net##.powerLinkAdsCenter
+chimhaha.net###powerLink
+news.hada.io,loawa.com##div[data-ad-placement]
+inven.co.kr##div[style*="height:"]:has(> *[class^="ad-"])
+instiz.net##table[itemtype="http://schema.org/Article"] tr:has(> td[class^="view_"] ins.adsbygoogle)
+orbi.kr##div[style^="height:"]:has(ins[data-revive-zoneid])
+m.wikitree.co.kr##div[id^="wikitree_"][style^="min-height:"]
+m.etnews.com##ul[class^="ad-"]
+etnews.com##aside[class^="ad_"]
+bosik.kr##div[class*="padright-"]
+ohmynews.com##aside > div[style^="height:"]
+ohmynews.com##ul[class^="ad_"]
+fnnews.com##*[id^="html_"][style*="min-height:"]
+fnnews.com##*[id^="googleAd_"]
+cctimes.kr###adbay_floatingid
+newsen.com##td[style="margin-right:10px;"] p[style="padding-top:10px;"]
+sportschosun.com##.advertisement-area
+sportschosun.com##.d-none.d-lg-flex
+sportschosun.com##div[class*="-ad"]
+hankookilbo.com##.sm\:pt-80 .md\:min-h-\[290px\]
+hankookilbo.com##div[style^="bottom:"].duration-400.transition-discrete
+bntnews.co.kr##.googleBanner
+m.bunjang.co.kr##main > div[class^="_container_"] + section:has(> span[class*="_adTitle_"])
+m.bunjang.co.kr##div[data-grid-size] > div:has(> a[href^="https://link.coupang.com/"])
+m.bunjang.co.kr##div[data-grid-size] > div:has(> a[href^="https://ader.naver.com/"])
+m.bunjang.co.kr##div[data-grid-size] > div:has(> a[href^="/products/"][href*="&ref_source=sa&"])
+! lottecinema.co.kr desktop
+lottecinema.co.kr##.login_ad
+lottecinema.co.kr###main_top_of_top_banner
+lottecinema.co.kr###banner_section
+lottecinema.co.kr##.group_banner
+lottecinema.co.kr##.bx_banner
+! lottecinema.co.kr mobile
+lottecinema.co.kr##.swiper-wrapper > .swiper-slide:has(> a > .tit__ad)
+lottecinema.co.kr##.bx_list_scroll li:has(> .bx_thm > a > .thm > .tit__ad)
+lottecinema.co.kr###mainBottom
+lottecinema.co.kr##.section__mainbanner__mid
+lottecinema.co.kr##.movie_detail_btm_banner
+lottecinema.co.kr###quick_outline > .inner_top
+coucounews.com##div[class$="continue_coupang"] div.mb-4.text-center:has(> img.inline-block[loading="lazy"][alt^="_"][src^="https://cdn.zigcou.com/"])
+coucounews.com##div[class$="continue_coupang"] div.mb-4.text-center:has(> img.inline-block[loading="lazy"][alt^="_"][src^="https://cdn.zigcou.com/"]) + div.cursor-pointer
+coucounews.com##main > div.px-2 > div:not([class]):not([style]) > div.text-left > div.grid > div:has(a[href^="https://blog.naver.com/byolla/"])
+coucounews.com##.post-contents > div.text-left > p > div[style="display: flex; justify-content: center; overflow: hidden;"]
+coucounews.com##.aceplanet-coupang-banner
+m.11st.co.kr##div[data-log-actionid-area="brand_floating"]
+m.11st.co.kr##.c-tabbar-lottie:has(> button[aria-label="이벤트 보기"])
+m.11st.co.kr#@#div[class$="-ad"]
+m.11st.co.kr##.card__item > .product > div[class^="product-thumbnail_"] > button[aria-label="광고 안내"]
+m.11st.co.kr##div[data-testid="Cap_Box_Ad"]:has(> .l-grid__col > .c-headline > .c-headline__text > .c-ad__btn) + div[data-testid="ProductCard_Compact"]
+m.11st.co.kr##div[data-testid="Cap_Box_Ad"]:has(> .l-grid__col > .c-headline > .c-headline__text > .c-ad__btn) + div[data-testid="Tabs_NewRoundBtn_Fill_Sticky"] + div[data-testid="ProductCard_Compact"]
+m.11st.co.kr##div[data-testid="Cap_Box_Ad"]:has(> .l-grid__col > .c-headline > .c-headline__text > .c-ad__btn) + div[data-testid="Tabs_NewRoundBtn_Fill_Sticky"]
+m.11st.co.kr##div[data-testid="Cap_Box_Ad"]:has(> .l-grid__col > .c-headline > .c-headline__text > .c-ad__btn)
+m.humoruniv.com###comment #power_place
+starnewskorea.com##.ad-tag
+etoland.co.kr##[data-inouts-click="true"]
+etoland.co.kr##[data-pl-type]
+etoland.co.kr##body > .bg-black\/75.px-4.py-6
+coupang.com###product-list > li[class^="ProductUnit"]:has(.fw-opacity-50.fw-text-\[12px\].fw-text-bluegray-900)
+82cook.com###mainHeadline
+tvreport.co.kr###unse-banner
+sports.khan.co.kr##.pAd
+sports.khan.co.kr##.mAd
+weekly.khan.co.kr,sports.khan.co.kr###adBottom
+ichannela.com##.news_view_wrapper > div[class^="onair_"]:has(div[id^="dablewidget_"])
+ichannela.com##div[class^="news_right_ad"]
+mksports.co.kr###container_right > div[style^="position:relative;"][style*="height:"]
+mksports.co.kr###artText div[style^="width:"]:has(ins.adsbygoogle)
+richgo.ai##div[class^="UISet_RichgoMap_IntroAd__"]
+xn--v69ak0xskm.com##div[class$="-ad-anchor"]
+a-ha.io##.fixed.h-dvh:has(> div > img[alt="coffee"])
+a-ha.io##hr:has(+ div[aria-label="advertisement"])
+a-ha.io##div[aria-label="advertisement"]
+i-boss.co.kr##div[data-unit]
+m.ilbe.com##.cutin_banner_new
+aniwolf.com##.banner-area
+newautopost.co.kr###onesignal-slidedown-container
+newautopost.co.kr##.pc-post-ad-header
+newautopost.co.kr##.pc-post-ad-left-wrap
+newautopost.co.kr##.pc-post-ad-right-wrap
+newautopost.co.kr##.right-ad-event
+newautopost.co.kr##.weekly-best
+newautopost.co.kr##.rside-ad-01
+newautopost.co.kr##.newautopost-adsense-grid
+mlbpark.donga.com##.contents .naver_place:has(a[href*="ader.naver.com"])
+muko.kr###popupAdOverlay
+muko.kr##.muko-ad-impression
+damoang.net##div[data-dm-slot]
+damoang.net##div[style^="--ad-slot-min-height:"]
+damoang.net##.gap-4.flex-col > div:has(> div[data-position="side-image-text-banner"])
+ruliweb.com##.ti_reserved_slot[style^="min-height:"]
+tenasia.co.kr###article-body > div[style^="min-height:"]
+tenasia.co.kr##.article-view > div[style^="min-height:"]:has(> div[id^="dablewidget_"])
+munhwa.com,mbiz.heraldcorp.com##div[data-svcad]
+mbiz.heraldcorp.com##.view_editor_bg div[id^="da"][style^="min-height:"]
+mbiz.heraldcorp.com##.view_editor_bg div[style^="width:"][style*="min-height:"]
+vod.sooplive.com##.adballoon_icon
+jeongcheogi.edugamja.com##a[rel="noopener noreferrer sponsored"]
+instiz.net##body > div[style^="min-height:"]
+damoang.net##.damoang-banner
+damoang.net##div[data-position="side-image-text-banner"]
+damoang.net##.md\:rounded-lg.divide-y > div[style^="contain: "]
+damoang.net##.md\:rounded-lg.divide-y > .py-2
+www.algumon.com##.deal-content .deal-2col:is(:has(div[style^="display: flex; justify-content: center;"] p[class^="fb-desc svelte-"]), :has(> div[style^="display:flex;"] > .adsbygoogle))
+damoang.net##div[data-slot="board-list-promotion"]
+damoang.net##aside .gap-4 > div[data-slot="sidebar-banner"]
+bbs.ruliweb.com##.board_main ~ div[style^="width: 100%; height: "][style$="align-items: center;"]
+m.bustago.or.kr###safeconnectAddBox
+dundam.xyz##.instv-ad
+algumon.com##.bg-base-100:has(> div.adsense-container > ins.adsbygoogle)
+excellesports.com##.modal_contents .modal_wrap
+search.shopping.naver.com###content > div[class^="section_section__"] > div[class^="brandStoreBlock_brand_store_module__"] ul.flicking-camera > li[class^="brandStoreProductList_item__"]:has(> div > a[href^="https://ader.naver.com/"])
+m.search.naver.com##div[data-block-id^="review/prs_template_"] .sds-comps-header ~ div[data-template-type="vertical"] .sds-comps-vertical-layout.sds-comps-full-layout:has(> .sds-comps-vertical-layout a[href^="https://ader.naver.com/"])
+m.search.naver.com##div[data-block-id^="review/prs_template_"] .sds-comps-header ~ div[data-template-type="vertical"] .sds-comps-vertical-layout.sds-comps-full-layout:has(> .sds-comps-vertical-layout a[href^="https://ader.naver.com/"]) + span
+enjuso.com##.enjuso_exp > a[href^="https://"]
+m.cafe.daum.net##.nativead-placeholder
+w.nicesongtoyou.com##.post-content p ~ div:has(.chatgin-a)
+mapleland.gg##main.relative > .md\:px-0.z-\[999\]
+kyobobook.co.kr##main.min-h-\[calc\(100vh-80px\)\] > .h-\[180px\]
+kyobobook.co.kr##main.min-h-\[calc\(100vh-80px\)\] > .h-\[150px\]
+kyobobook.co.kr##.wpromo-banner
+kyobobook.co.kr##.fly_menu_banner
+mvod.jtbc.co.kr##div[class^="iframe_"][class$="_ad"]
+app.pizzaalvolo.co.kr##div[class^="css-"][style^="gap: "] > div[tabindex="0"]:has(div[style^="position: absolute; right:"])
+enuri.com###coupangCpcSection
+enuri.com##.lp-ad--naver
+gall.dcinside.com,m.dcinside.com##ul[class$="_ad"]
+start.klauncher.kr##.auxiliary-section
+asked.kr##div[class*="ad_"][style*=":"]
+asked.kr##div[class^="inner_"] > div[class^="banner_"]
+chzzkban.xyz##div[class*=" "]:is([style^="height:"], [style^="pointer-events:"], [style^="width:"]):has(div[id^="adv-"])
+cgv.co.kr##button[class^="mems01010_phoneLogin__"]
+asked.kr##div[class^="qnaBanner_"]
+asked.kr##div[class^="realclickInner_"]
+viewership.softc.one##.container.px-4 > .box-border.gap-8 > .rounded-md.min-h-\[140px\]:has(ins.adsbygoogle)
+m.inven.co.kr##div[class^="ad-bbs-view-"]
+bada.us##.google_sense
+bada.us##.ad-thumb
+bada.us##div:has(> div[id^="div-gpt-ad"]:only-child)
+web.humoruniv.com###naver_adpost_wrap
+maplescouter.com##div.items-center:empty
+yozm.wishket.com##.grid-in-advertisement > a[href]
+yozm.wishket.com##div.box-border:has(> a[href] > img[alt="advertisement"])
+search.naver.com##div[id^="fdr-"].sc_new .sds-comps-vertical-layout:has(> div[data-power-content-url])
+search.naver.com##div[id^="fdr-"].sc_new .sds-comps-vertical-layout:has(> div[data-power-content-url]) + span
+search.11st.co.kr###section_topAdArea
+m.ppomppu.co.kr##.ct > .category_box ~ .hot_tag ~ div[style^="text-align:center;width:"]
+search.naver.com##ul > li[data-slog-content][data-slog-visible]:has(div[id^="view_type_guide_"] button svg[width] path:is([d^="M13.596 10.988c0"], [d^="M13.096 10.988c0"]))
+maplescouter.com##.gap-2 > div[class="min-w-[440px]"]
+maplescouter.com##div[class=""] > .flex-col > .justify-center:has(> div[class$="h-[100px]"])
+search.naver.com##.book_list_wrap li[data-ad="true"]
+m.search.naver.com##.book_recommend_list .api_flicking_wrap > div[data-slog-content^="bok_ans:pmax-"]
+search.naver.com##.book_recommend_list .api_flicking_wrap > div[data-effective-adlog]
+search.naver.com##.book_correct .shop_area .item_sub:has(> .sub_inner > .tit_bx > a[href^="https://ader.naver.com/"])
+uwayapply.com##.recom_univ
+uwayapply.com##.media_area
+uwayapply.com##.power_univ
+uwayapply.com##.search_univ_bn
+uwayapply.com##div[class^="bn_area"]
+uwayapply.com##.foot_banners
+coupang.com##.sdp-ads
+coupang.com##div[class^="sdp-"][class*="-banner "]
+coupang.com###srpKeywordProductTopBanner
+coupang.com###srp-bottom-carousel-dco-container
+ilbe.com###container > .vote_list:has(> a[href="/member/poll?idx=11594093073"])
+ilbe.com###sponser_ad_new
+ilbe.com###g123_game_ad_container_wrapper
+m.ruliweb.com##.main_center .line_deco_bottom:has(div[class^="ad_"]:only-child)
+news.jtbc.co.kr##.set_contents_video_ad
+coupang.com###product-list > li:has(div[class^="AdMark_adMark__"][data-adsplatform])
+dogdrip.net##.ed.list > .webzine:not(.popular-item):has(.baseThumb ~ .overlay-text):has(.list-header a[target="_blank"].text-summary)
+m-sooriya.tistory.com##div[id^="fix_scroll_sidebar_DIV_"]
+m-sooriya.tistory.com##a[href^="https://soz.kr/"]
+m-sooriya.tistory.com##.script_add_ads
+m.daum.net##div[style*="/top/daum/op/chanel/"].imgdeco_below
+www.daum.net##div[aria-hidden="true"].imgdeco_below
+ppomppu.co.kr##div[align="center"] > #header_box ~ div[style*="min-height:100px;"]
+lol.ps##main[style^="cursor: default;"][class="desktop:min-w-[1280px]"] > div[class^="modal-"]
+lol.ps##.overflow-x-hidden > div[class*="inset-x-0 top-[80px]"]
+lol.ps###banner-container
+lol.ps###AnyMindAvs
+tv.nate.com##iframe[src^="/adv/"]
+thewordcracker.com##.entry-header .unique-container
+thewordcracker.com###right-sidebar
+issuetory.co.kr##.code-block-6
+issuetory.co.kr##.entry-content.read-details > .code-block
+qquing.net##.ad-actual
+pedia.watcha.com##a[href*="//cgv.kr/"][href*="?browser_open_type=external"]
+search.naver.com##div[data-slog-container*="_ad"]
+yna.co.kr##aside:has(> div > amp-ad)
+yna.co.kr##aside[class^="aside-box"]:has(yna-ad-script)
+coupang.com##.ads-line-banner-container
+eyejokerdb.com##div[class$="max-w-[1200px]"].w-full > .rounded-lg
+eyejokerdb.com##next-route-announcer + .flex > div[class$="z-[5]"].relative
+jogemoa.com###container > .banner_list
+jogemoa.com###container > .banner_list ~ div[style^="padding:"]
+jogemoa.com##.popup_wrap
+pizzaalvolo.co.kr##.btn-loginPhone
+instiz.net##.responsive_main > div[id][style*=";min-height:250px;"]
+instiz.net###topfixed ~ div[class]:has(> div[id^="sense"][style])
+instiz.net##div[id^="sense"][style]
+webtoonguide.com##.ticket-banner
+webtoonguide.com##.webtoonguide-pick-swiper-container:not(:has(a[href^="/ko/db/"]))
+m.search.naver.com##body .sp_brand
+shopping.naver.com##ul[class^="compositeCardList_product_list_"] > li:has(div[class*="_advertisement_area__"])
+shopping.naver.com##div[class^="brandCRMProductList_"] li[class^="brandCRMProductList_item_"]:has(svg[class^="advertisementTag_"])
+search.naver.com##div[data-foryou-append-target] > .box:has(.store_ad)
+www.daum.net##div[style^="min-height:"].box_g
+m.ppomppu.co.kr##li[id$="_ad"]
+dogdrip.net##div[id^="npl-content-"]
+web.joongna.com##.mx-auto.px-4.box-content:has(> .text-red-600)
+biz.chosun.com##.article-print-sty1:has(> .box--position-absolute-left > a[href^="https://biz.chosun.com/money"])
+biz.heraldcorp.com##.hbanner
+ohmynews.com##.aside > div[style^="height:"]
+dealsite.co.kr##a[class^="main-banner"]
+m.humoruniv.com###read > div[style*="z-index"]:not([class],[id],[style="clear:both;"])
+m.humoruniv.com###read > div[id]:has(> p[class=""]:first-child + div[id*="_div"])
+m.humoruniv.com##body > #read_ok_desc_div ~ div[id][style^="min-height:"]
+m.humoruniv.com##body #comment div[id]:has(> div[id] > img[src^="/images/zdr.gif"])
+m.humoruniv.com###pnut_ad_bottom
+m.humoruniv.com##div[id][style^="min-height"]:empty
+m.humoruniv.com##body > span[id]:has(> div[class]:first-child > div[class]:only-child > table img + div > span[onclick])
+m.cgv.co.kr##.payAd
+m.megabox.co.kr##.login-easy
+edaily.co.kr###manyview_info
+edaily.co.kr##div[style][class^="boxshow_"]
+edaily.co.kr##.weekend_news
+readersnews.com##.user-aside > div[style^="padding"]
+newdaily.co.kr##.header-banner
+kgnews.co.kr###news_body_area > div[style*="height:"]
+mlbpark.donga.com##div[id^="naver_cont"]
+namechart.kr##.container ~ .border-t:has(ins.adsbygoogle)
+dogdrip.net##.board-list .list > li:has(> #dogdripPowerLink, > #npl-list)
+m.search.naver.com##.square_tile_area .tile_area > .tile_list:has(._ad_icon)
+m.search.naver.com##.square_tile_area .tile_area > ._ad
+search.naver.com##li:is([data-slog-content*="shp_tre:pmax-"], [data-slog-content*="shs_lis:pmax-"], [data-nmb_hpl-doc-id*="_nad-"], [data-loc_plce-doc-id*="_nad-"], [data-slog-content*=":nad-"], [data-rbp_lpa-doc-id*="nad-"])
+search.naver.com###sub_pack > .brand_new_ui.searching_view
+url.kr##body > header ~ .py-4 ~ .container:has(~ .mt-5)
+url.kr##.alert-danger ~ .container
+m.search.naver.com##ul[data-adlog].shop_default_list > ._product:has(._ad_icon)
+m.search.naver.com##div[data-meta-area*="_ad"]
+dak.gg##div[id^="venatus-"][id*="-banner-"]
+teamblind.com##div[class^="adfit_"]
+maple.gg###content-container > div[class*=" "]:has(.VenatusAdContainer)
+m.search.naver.com##li[class^="productCard-mobile-module_"].undefined
+news1.kr##article div[style].mt-30
+news1.kr##.ads-article-warp
+heye.kr##.first.banner-wrap
+bbs.ruliweb.com###ti3
+yna.co.kr##.article > aside[class^="aside-article"]
+lottecinema.co.kr##.banner_box_login
+lottecinema.co.kr##.login260_btn
+m.celuvmedia.com##.main_bnr
+m.celuvmedia.com###container > div[style="margin-top:10px"]
+celuvmedia.com###CmAdContent > table[style]
+www.chosun.com##article.layout__article-main > .box--pad-bottom-lg
+www.chosun.com##article.layout__article-main > .box--pad-top-xl.box--hidden-sm:has(> .box--border-xs)
+chaoscube.co.kr##div[ad-size]
+chaoscube.co.kr##.venatus-container
+news.jtbc.co.kr##.MuiBox-root > .MuiBox-root > .swiper-initialized.swiper-backface-hidden:has([target="_blank"])
+news.jtbc.co.kr###ednp_wrap
+kimpga.com##.ad-slot-vertical
+theddari.com##div[class]:has(> a[aria-label="side-ads"])
+isplus.com##.rightEnd > .section_inner > div[style]
+boardlife.co.kr##.promote-box
+dcinside.com##.trend-rank
+dcinside.com##iframe[src^="https://tm.interworksmedia.co.kr"]
+gall.dcinside.com##tr[data-type="icon_fnews"]
+hansbiz.co.kr##div.ad-view
+gnu.kilho.net##div[id^="detect"]
+moneypin.biz##.flex > a[href][target="_blank"]
+kilho.net###coupangModal
+kilho.net##.modal-backdrop
+kilho.net##.adsense
+a-ha.io##div[class*=" "]:has(> .gliaplayer-container)
+lol.ps##div[class~="before:bg-psgr-disabled"]
+deeplol.gg,lol.ps##div[data-ad]
+a-ha.io##main div[class*=" "]:has(> div[id^="div-gpt-"] + div[height])
+naver.com##a[href^="https://siape.veta.naver.com/"]
+m.dt.co.kr##div[data-slot^="adforus_"]
+fnnews.com##.col-300 > div[style^="height:"]
+hankookilbo.com##div[class*="-ad-"]:not(data-el)
+mininote.co.kr##rs-fullwidth-wrap[style^="margin-top:"]
+mininote.co.kr##rs-module-wrap[id^="rev_slider_"]
+muko.kr##.xe-widget-wrapper > div[style]:has(a[href^="/ad"])
+banhub.xyz##div.fixed:has(> div.container)
+banhub.xyz##div.hidden[class*="xl:block"]
+m.gmarket.co.kr##.js-impressionable
+gmarket.co.kr###login-banner-box
+www.naver.com###shortcutArea .shortcut_item:has( > a[href*="veta.naver.com"] > i.ico_ad)
+cvsnet.co.kr##.reserEvent
+news.mtn.co.kr##div:not([class]) > a[href][target]
+news.mtn.co.kr##aside > div[class]:has(> div:not([class]) > div[id^="taboola-"])
+news.mtn.co.kr##aside > div[class]:has(> .adsbyadop)
+news.mtn.co.kr##aside > div[class]:has(> .swiper)
+news.mtn.co.kr##aside > div[class]:has(> div[id^="moneys_p_rs_"])
+kidd.co.kr##.act-banner-box-wrapper
+m.thebigdata.co.kr##.fdimmed ~ div[style^="max-width:"]
+ajunews.com###articleBody ~ div[class$="_banner"]
+ajunews.com###articleBody > div[style*="height:"]
+new-m.pay.naver.com###root > div[class*="PaymentLayout_article_"] div[class*="AdBanner_article_"]
+new-m.pay.naver.com##div[class^="SmartChannel_article__"]:has(> div[class*="SmartChannel_"])
+new-m.pay.naver.com##div[class*="Ads_article_"] > div[class^="BottomAds_area-panel_"]:has(> div[class*="Banner_article_"])
+new-m.pay.naver.com##div[class^="AdReward_list_"] > div[class^="ADRewardGladBanner_article_"]
+bbs.ruliweb.com##div[style*=" "] > div[id][style].relative
+bbs.ruliweb.com##div[class^="adrr_"]
+bbs.ruliweb.com##div[style].ti_wrapper
+vietnamguide.co.kr##.T4Tutorials
+m.ruliweb.com##.aaddr_m_reward
+lee-master.tistory.com##.contents_style > blockquote:has(img[src*="coupangcdn.com/image/affiliate/banner/"]) ~ p:has(~ blockquote)
+lee-master.tistory.com##.contents_style > blockquote:has(img[src*="coupangcdn.com/image/affiliate/banner/"])
+ggeal.com###body_read > div[style^="margin:"] > div[class=""][style*="width:"]
+sejonghub.com##div[id^="carousel_"].carousel.carousel-fade
+ssodam.com##div[class^="col-lg-offset-"] > div[style*="height:"].hidden-xs
+darakwon.co.kr##.main6.bottomto50
+stoo.com###content > div[style^="padding:"].module_box
+m.stoo.com###wrap > div[style*="height:"]
+nunting.kr###app > aside[style*="margin-top:"].v-navigation-drawer--right
+m.etoday.co.kr##.containerWrap > .boxContWrap ~ section > div[style*="margin:"][style*="text-align:"]
+time.navyism.com###navyismMainContainer > div[style^="width:"]
+op.skill.or.kr##a[href^="https://link.coupang.com/"]
+mail.naver.com##.mail_toolbar ~ .smart_channel
+brainbox.co.kr##section[class$="_banner"]
+comic.naver.com##.wt_viewer .preview_store:not(:has(> img[src*="image-comic.pstatic.net/webtoon/event/contentsBanner/"]))
+app.dcinside.com,m.dcinside.com##.brick-wid > .grid:has(> *[id*="_title"] ~ *[style] .power-tittxt)
+www.naver.com###newsstand ~ #feed.id_cargame .feed_box:has(span[class^="HighlightedColumnView-module__tag_ad_"])
+www.naver.com###root div[class^="Layout-module__content_"]:has(iframe[src^="https://shopsquare.naver.com/"])
+www.naver.com##div[class^="Layout-module__content_area_"]:has(> div[class*="_banner_"])
+tftps.gg###content-container > div[class*=" "]:has(> .vm-placement)
+tftps.gg###top-area + div[class*=" "] > div[class*=" "]:not([id]):has(> .vm-placement)
+tftps.gg###top-area div[class*=" "]:has(> .vm-placement)
+tftps.gg###summoner-history-header ~ div[class*=" "][class^="sc-"]:not([id]):not([style])
+fow.kr##div[style^="display:"] > .fvideo:has(> .vm-placement)
+talk-cargo.com##.basic-body-main > .margin-bottom-5:has(a[target="_blank"][tabindex])
+issuelink.co.kr##table.table-stripped tr:is(:has(.ad), :has(.adsbygoogle))
+www.instiz.net##body > div[style]:has(> div[class^="powerlink_"])
+www.instiz.net##body > .foot:has(> div[style*="margin:"][id^="d"])
+www.instiz.net###mboard tr:has(> td:not([class]) div[style^="margin:"][id^="d"])
+zum.com##div[class$="-banners"]
+search.daum.net##body.nate .screen_out ~ div[disp-attr]:has(> #bizDirtColl)
+search.daum.net##body.nate .screen_out ~ div[disp-attr]:has(> div[style*="height:"])
+search.daum.net##body.nate aside#mAside > div[disp-attr]:has(> .wing_nate)
+search.daum.net##.screen_out ~ div[disp-attr]:has(c-list-ad)
+search.daum.net##.screen_out ~ div[disp-attr]:has(> div:is(#splinkColl, .adLinkColl))
+www.daum.net##.inner_main > div[data-tiara-layer="shopping"]
+www.daum.net##.inner_side > div[style^="min-width:"]
+www.daum.net##.inner_side > .box_g:has(> #shoppingTitle)
+gall.dcinside.com##article#write_wrap > #write > div[style]:has(ins.kakao_ad_area)
+monitor.co.kr##div[class^="notice"] .notice td[bgcolor="white"]:has(ins.adsbygoogle)
+bbs.ruliweb.com###board_top .best_list ~ .border_box
+doctorjob.co.kr##.grand_banner
+doctorjob.co.kr##.grand_banner + .sectionc
+doctorjob.co.kr##.nurse_banner:has(a[href^="/business/recruit_write.php"])
+doctorjob.co.kr##.main_pay + .sectionc:has(a[href^="/business/recruit_write.php"])
+doctorjob.co.kr##.main_pay ~ .sectionc > .nurse_banner ~ *:is(.sectionc, .hire-list)
+m.fishingseasons.co.kr##.contents .table_cls > li
+newsnjoy.or.kr###article-view.mobile .wrapper > .clearfix
+newsnjoy.or.kr###leftFloat
+tenbizt.com##div[class*="-adsense-"]
+ohmynews.com,g-enews.*##div[id^="tdn_"][style*="height:"]
+search.naver.com##div[id^="power_link_together_"]
+maple.gg##.container-content div[class*=" "]:has(> div[id^="div-gpt-ad-"]):not(:has(*[class]:not([id])))
+m.10000recipe.com##.sp_pdt_wrap
+ygosu.com##div[id^="clickmon_"]
+m.health.chosun.com###content ~ .edit_bottom li:has(.li_ad)
+e-himart.co.kr##div[id*="Banner"]:not(:is(#mainNewBanner, .hm-main__slide-new))
+humorpick.com##.view-mobile div[class*="margin-"]:has(#main_bn)
+shopping.naver.com##div[class^="shoppingHomeResponsive_inner"] div[class^="shoppingHomeResponsive_module__"]:has(> .trend_pick)
+mksports.co.kr##.read_txt> div[id^="slot"]
+m.gmarket.co.kr##.ReactVirtualized__Grid__innerScrollContainer .box__banner-wrap > .box__banner--today
+m.gmarket.co.kr##.box__banner-single > .box__inner
+web.humoruniv.com##.noti_div ~ div[style*=" "] > div[style*="overflow:"][class]
+tokenpost.kr##.cmsBanner
+coupang.com##.ads-impression
+news.tvchosun.com##ul[class^="banner_"]
+news.tvchosun.com##span[class$="_banner"]
+news.tvchosun.com##iframe[src*="//img.tvchosun.com/upload_img/"][src*="/ad/"]
+news.tvchosun.com###banner_header
+game.naver.com##img[src^="https://nng-phinf.pstatic.net/"][src*="_naverads."]
+chimhaha.net###adsense
+hani.co.kr###content div[class^="ArticleDetail_section_"] > div[class^="MainNativeLab_wrap"]
+humorpick.com##.list-body > .list-item-ad
+betanews.net##iframe[src*="/banner.html"]
+m-i.kr###user-wrap.mobile ~ div[style^="height:"]
+search.11st.co.kr###section_plusPrd
+search.11st.co.kr##section[class*="-ad-"]
+zdnet.co.kr##div[id^="A1_"][style*="height:"]
+zdnet.co.kr##div[id$="AdCon"][style]
+ggoorr.net##div[data-docsrl] ~ div[style^="height:"][style*="text-align:"]
+soccerline.kr###container ~ div[style^="width:"][style*="height:"].mobile
+ssodam.com##.visible-ad
+www.edaily.co.kr###edailywrap > #headers ~ div[style*="height: "]
+inven.co.kr##article > div[style].banner
+m.comic.naver.com##.band_banner
+buly.kr##.modal > #pop_modal
+mobile.missyusa.com##.div_banner
+app.dcinside.com,m.dcinside.com##*[class^="adv-group"]
+app.dcinside.com,m.dcinside.com##li.adv-inner
+url.kr##form[method="post"] > #maskLayer
+m.tinnews.co.kr##.bn
+dnn.ne.kr##div:has(> ins.adsbygoogle)
+m.fmkorea.com##div[id^="fmad_"] + div[style^="height:"][class]
+fmkorea.com##div.fmad_wrapper
+newdaily.co.kr##div[itemprop="articleBody"] div[style^="margin:"].clearfix
+newdaily.co.kr##div[style*=";height:"][data-ad]
+newdaily.co.kr##iframe[src*="//nad.newdaily.co.kr/"]
+fmkorea.com##iframe[src^="https://loader.fmkorea.com/_loader/loader.php"]
+m.humoruniv.com##div[id$="_boom_boom_wrap"][class*=" "]
+ygosu.com##div:is(#board_search_result, .search_result) a[target="_blank"][href^="/board/ad/"]
+ygosu.com###rich-media-placement ~ div[style*="height:"][style*="padding-top:"][style*="padding-bottom:"]
+zdnet.co.kr##iframe[src^="/template_ad/?aid="]
+zdnet.co.kr##iframe[src^="https://adv.zdnet.co.kr/"]
+m.sports.naver.com##.main_grid_item> div[class*="_promotion__"]
+m.richgo.ai##div[class^="DanjiInfomation__"] > div[class^="Divider__SD_Layout-"] + div[class^="Divider__SD_Layout-"]
+m.clien.net##.board_recommended > a.list_item ~ div[class*=" "]
+mhnse.com,enterdiary.com,hotplacehunter.co.kr,mystylezip.com,carandmore.co.kr,maxmovieen.com,tenbizt.com,mobilitytv.co.kr,thehousemagazine.kr,tminews.co.kr,capress.kr,youtu.co,dfast.kr,mememedia.co.kr,newautopost.co.kr###main > div[class*="-ad-"]
+newautopost.co.kr###coupang-ad-wrapper
+www.dt.co.kr##.main_wrap > center > div[style*=" height:"]
+www.dt.co.kr##.article_view > div[style$="overflow:hidden"].img_center
+digitaltoday.co.kr,gukjenews.com,mnews.imaeil.com##body > #bottom-sticky
+bizhankook.com##footer ~ div[style^="position:"]
+m.ohmynews.com##iframe[src^="https://ojsfile.ohmynews.com/AD_FILE/"]
+zum.com##+js(set, _ads_zum_main_initbanner_750_zum_main_br_widget_336, true)
+watchfreejavonline.co##+js(acis, popMagic.init)
+m.humoruniv.com##+js(rmnt, script, /run[\s\S]*?data[\s\S]*?OnClick[\s\S]*?ad\d_/)
+m.humoruniv.com##+js(set, list_end_run_read_top_boom, noopFunc)
+m.humoruniv.com##+js(set, list_end_run_pds_notice_boom, noopFunc)
+m.humoruniv.com##+js(set, list_end_run_comment_bottom_boom, noopFunc)
+m.humoruniv.com##+js(set, list_end_run_center_boom, noopFunc)
+m.humoruniv.com##+js(set, list_end_run_list_bottom_boom, noopFunc)
+m.humoruniv.com##+js(nostif, height && 1 <= height && height <= 20)
+m.humoruniv.com##+js(set, list_end_run, noopFunc)
+m.humoruniv.com##+js(aost, $.prototype.html, _boom)
+m.humoruniv.com##+js(acis, $.prototype.html, /\/images\/[A-z0-9-_]+\.?(jpg|gif)/)
+m.fmkorea.com##+js(json-prune, tpl apply, tpl.[].c)
+m.fmkorea.com##+js(json-edit, '$..[?@.c=/YWRlci5uYXZlci5j|ZXIubmF2ZXIuY29t|ZGVyLm5hdmVyLmNv/];$./^(apply|tpl|bt)$/')
+chzzk.naver.com##+js(trusted-set-local-storage-item, homeSkinCollapsedUntil, 9999999999999)
+imbc.com##+js(json-prune-xhr-response, AdInfo, AdInfo.adtype, propsToMatch, url:/Player\/PlayerUtil|Player\/MbicPlayerUtil/)
+stdpay.inicis.com##+js(prevent-window-open, ds-cdn.inicis.com/ad/)
+chuchu.gg##+js(set-cookie, daily_ad_closed, true)
+loawa.com##+js(set-cookie, ad_popup_hide_36, 1)
+goodmorningcc.com##+js(no-window-open-if, bannerpop/popup.html)
+m.danawa.com##+js(set-cookie, hideMainBottomSheet, Y)
+www.naver.com##+js(set, EAGER-DATA.CAS-MINICONTENT-PC-WHALE-BANNER-BOTTOM, null)
+vod.sooplive.com##+js(json-prune-xhr-response, data.adballoon, , 'station/video/a/view')
+stock.naver.com##+js(set, MobileDetect, noopFunc)
+excellesports.com##+js(set-cookie, popup_view, disable)
+maple.gg##+js(set-cookie, hideFrontPagePopup, true)
+enuri.com##+js(set, getPowerLink, noopFunc)
+2798731938.zigcou.com##+js(trusted-replace-node-text, script, '"isClicked":false', '"isClicked":true', 'includes', '{"props":{"pageProps":{"initialState":{')
+heye.kr##+js(nowoif, pandalive.co.kr/evt/)
+newneek.co##+js(no-xhr-if, api-v2.adrop.io/request)
+map.naver.com##+js(json-prune-xhr-response, layers.[-].metadata.name.{=}.POI_Ads, ,propsToMatch, url:/PCWeb_Real.json)
+pcmap.place.naver.com,m.place.naver.com##+js(json-prune, [].data.poiRecommendations.recommendations.[].items.[-].adClickLog.clickUrl)
+platformgreat.kr##+js(set, commonTrailer, undefined)
+kilho.net##+js(acis, jQuery, .adsbygoogle)
+mplay.mk.co.kr##+js(no-xhr-if, ad.smartmediarep.com/NetInsight/video/smr, length:300)
+www.naver.com##+js(rc, type_ad, #shortcutArea)
+enjoyplan.tistory.com##+js(nostif, coupangAd)
+laftel.net##+js(nosiif, [native code], 1000)
+doctornow.co.kr##+js(json-prune, data, data.getBannerAdExchange)
+10000recipe.com##+js(nostif, popup_goods)
+search.11st.co.kr##+js(json-prune, powerLink, powerLink.ads)
+ssodam.com##+js(set-cookie, adv, 1)
+www.cultureland.co.kr##+js(aost, String.prototype.substring, /checkCookie.+main\.do/)
+hub.zum.com##+js(set, Math.uuid, '', '', asFunction)
+youtu.co,dfast.kr##+js(aeld, hashchange, #viewus-explore-more)
+mememedia.co.kr##+js(set, jQuery.fn.getUrlParameter, '', asFunction)
+msearch.shopping.naver.com##+js(json-prune, adRecommend.adUnits.[])
+humors.zigcou.com##+js(set, window.__NEXT_DATA__.props.pageProps.initialState.post.adhistory, {})
+moneytoring.co.kr,postincome.co.kr,itinformation.kr,digitstar77.com##+js(nostif, piBlock)
+shopping.interpark.com##+js(set, $is.powerLink.loadPowerLink, noopFunc)
+mlbpark.donga.com##+js(set-attr, #cmtFormTable textarea, cols, 50)
+sbs.co.kr##+js(set, SbsHtml5PlayerContainer.prototype.renderAdSequence, noopFunc)
+search.shopping.naver.com##+js(json-prune, data.BrandAd)
+smartinpress.com,newsn24.com##+js(acis, jQuery.prototype.load, is_coupang)
+whathappen.co.kr,momkim.co.kr##+js(aeld, DOMContentLoaded, link.coupang.com)
+yachuk.com##+js(acis, jQuery, link.coupang.com)
+aannm.cafe24.com,beomil09121.cafe24.com##+js(acis, jQuery, coupang_dont_show_prompty_interval)
+actingbaum.co.kr,picknpicker.com,moneyissues.co.kr,sotrychatter.com,skysky138.com,keela.co.kr,jiwootube.com,news.ssongyi.co.kr,xn--wh1b751afvcpsb.com##+js(acis, jQuery.prototype.on, is_coupang)
+fun-iyagi.co.kr,timecoffee.co.kr,333aaa.site##+js(set, pum_vars, undefined)
+inven.co.kr##+js(ra, placeholder, #webzineHeadmenuF1 input[placeholder][autocomplete="off"])
+hashnews.cafe24.com##+js(aopr, pum_popups)
+enuri.com##+js(json-prune, data.supertopADNos)
+sbs.co.kr##+js(set, player.renderAdSequence, undefined)
+domin.co.kr##+js(set, bannerpop.popup, noopFunc)
+nesin.com##+js(acis, open, /\/popup\//)
+kyobobook.co.kr##+js(ra, placeholder, input#searchMainKeyword)
+kyobobook.co.kr##+js(ra, placeholder, input#searchKeyword)
+mjmedi.com##+js(acis, bannerpop.popup)
+laftel.net##+js(no-xhr-if, api/avods/v1/advertisement)
+tvchosun.com##+js(set, player.advertisement_finished, true)
+cfnews.kr##+js(acis, window.open, /gears/popup/default.aspx)
+filetender.com##+js(nostif, , 15000)
+pping.kr##+js(ra, placeholder, input.search_input, asap stay)
+shoppinghow.kakao.com##+js(json-prune, ads)
+dpg.danawa.com##+js(acis, $, /danawa-dpg-common-sponsorBanner-/)
+dpg.danawa.com##+js(acis, $, myScript[myScript.length - 1 ])
+koreapas.com##+js(set, random_imglink, noopFunc)
+imbc.com##+js(set, vrixadsdk, undefined)
+kilho.net##+js(set, hahaha, noopFunc)
+watchfreejavonline.co##+js(prevent-window-open, !watchfreejavonline.co)
+cokcok.stream##+js(trusted-replace-node-text, script, '/const *_[a-z0-9]+ *= *{ *"media_file" *: *" *https:\\\/\\\/cdn[0-9]+\.cokcok\.[a-z0-9]+\\\/assets\\\/videos\\\/.+"click_through" *:.+};/', media_file, '')
+zzzz.lol##+js(nosiif, animationEffects[settings.animation.effect])
+! ##+js(acis, document.addEventListener, /adscale_slot_id/)
+asdn.kr,healthfeed.co.kr,bikesell.co.kr,remiz.co.kr,enjoytaiwan.co.kr,poketory.com,withukor.com,tistory.com,love.asdn.kr,untitle.org,seo-marketing.co.kr##+js(acis, document.addEventListener, /adscale_slot_id/)
+! ##+js(nostif, /\.displayMessage\(/)
+zuzunza.com,iphonedev.co.kr,tistory.com##+js(nostif, /\.displayMessage\(/)
+fafan.kr,blog.dalso.org,tistory.com##+js(nobab)
+tistory.com##+js(nobab2)
+te31.com,tistory.com##+js(nofab)
+x86.co.kr,1004lucifer.blogspot.com,te31.com,tistory.com##+js(aopr, adBlockDetected)
+plankim.com##+js(acis, ai_adb.init)
+jootc.com,ehpub.co.kr##+js(acis, ai_run_scripts)
+meeco.kr##+js(set, adsBlocked, noopFunc)
+spotvnow.co.kr##+js(no-xhr-if, imasdk.googleapis.com/js/sdkloader/ima3.js)
+spotvnow.co.kr##+js(no-fetch-if, imasdk.googleapis.com/js/sdkloader/ima3.js)
+spotvnow.co.kr##+js(no-xhr-if, pagead2.googlesyndication.com/pagead/js/adsbygoogle.js)
+spotvnow.co.kr##+js(no-fetch-if, pagead2.googlesyndication.com/pagead/js/adsbygoogle.js)
+dcinside.com##+js(remove-cookie, gaejuki_ad)
+m.dcinside.com##+js(remove-cookie, find_ab)
+m.dcinside.com##+js(nostif, addc.dcinside.com)
+m.dcinside.com##+js(set-local-storage-item, /adblock_detected/, $remove$)
+m.dcinside.com##+js(aeld, pageshow, /\.persisted *&& *interval_Ad *&& *clearInterval\( *interval_Ad *\)/)
+m.dcinside.com##+js(no-xhr-if, addc.dcinside.com, emptyStr)
+gall.dcinside.com##+js(set, blockedState, '')
+gall.dcinside.com##+js(remove-node-text, script, /background:[\s\S]+setTimeout\( *\( *\) *=> *[A-Za-z0-9]+\.remove\( *\)[\s\S]+Math\.random\( *\) *< *percent *\/ *100/)
+gall.dcinside.com##+js(remove-node-text, script, /finally *{\n* *document.documentElement.removeChild\( *[A-Za-z0-9]+ *\) *;\n* *}([ \n]|.)+_ad"]\);/)
+chzzkban.xyz##+js(no-fetch-if, pagead2.googlesyndication.com/pagead/js/adsbygoogle.js method:HEAD, emptyStr)
+chzzkban.xyz##+js(trusted-suppress-native-method, Node.prototype.contains, '{"className":"adsbygoogle"}', abort)
+litomi.in##+js(trusted-create-html, #juicy-ads-banner > div[data-juicy-ads-slot] > div, <iframe></iframe>)
+cpsp.kr##+js(no-fetch-if, pagead2.googlesyndication.com/pagead/js/adsbygoogle.js)
+0gichul.com##+js(nostif, loadGichulAdScripts)
+0gichul.com##+js(aeld, load, loadGichulAdScripts)
+thelabyrinth.co.kr##+js(no-fetch-if, pagead2.googlesyndication.com method:HEAD)
+windowsforum.kr##+js(aeld, load, 'banner.offsetHeight')
+etoland.co.kr##+js(no-fetch-if, /pagead2.googlesyndication.com|googleads.g.doubleclick.net|googletagservices.com|securepubads.g.doubleclick.net|googleads.g.doubleclick.net|google-analytics.com|googlesyndication.com|doubleclick.net/)
+cheatdot.com##+js(nostif, 'window.getComputedStyle(t).display')
+tv.jtbc.co.kr,mvod.jtbc.co.kr,onair.jtbc.co.kr##+js(nostif, 'getComputedStyle(t).getPropertyValue("visibility")')
+mylocation.co.kr##+js(nostif, detectAdBlockByStructure)
+remiz.co.kr##+js(spoof-css, .adsbygoogle, display, block)
+checkwhoiam.tistory.com##+js(set, adblockChecker, noopFunc)
+onair.jtbc.co.kr,news.jtbc.co.kr##+js(spoof-css, .ad-banner.adsbox.ad-unit.ad-zone, display, block)
+minipol.tistory.com##+js(set, checkAdBlock, undefined)
+namechart.kr,eftlibrary.com##+js(no-fetch-if, www3.doubleclick.net)
+dinfo.3dpchip.com##+js(set, linkPass, true)
+klauncher.kr##+js(aeld, load, _0x)
+hub.weirdhost.xyz##+js(no-fetch-if, adblockanalytics.com)
+hub.weirdhost.xyz##+js(no-fetch-if, adsbygoogle.js)
+luckyquiz3.blogspot.com##+js(no-xhr-if, adsbygoogle)
+deokhu.com,3dpchip.com##+js(acis, chp_ads_blocker_detector)
+3dpchip.com##+js(prevent-xhr, /compass.adop.cc|adsbygoogle|taboola/, emptyStr)
+3dpchip.com##+js(aopw, HTMLAnchorElement.prototype.onclick)
+sysnet.pe.kr##+js(nostif, banner_book)
+avdbs.com##+js(scis, ad_blk)
+genshin.gamedot.org##+js(nostif, blockCheck2022)
+errornight.com##+js(aost, alert, chk_adBlock)
+ssulwar.com##+js(acis, document.getElementById, adblock)
+detegice.github.io##+js(aopr, $.prototype.fadeIn)
+ilsangt.tistory.com##+js(acis, $, .adsense-area)
+sogirl.so##+js(set, DHAntiAdBlocker, true)
+noonnu.cc##+js(no-xhr-if, pagead2.googlesyndication.com/pagead/js/adsbygoogle.js)
+focuskr.tistory.com##+js(acis, addEventListener, fuckadblock.min.js)
+singingdalong.blogspot.com##+js(acis, $, #ad_center)
+stockinfo7.com##+js(nostif, ad.innerHTML.replace)
+blackkiwi.net##+js(no-fetch-if, www3.doubleclick.net)
+tistory.com,sajuplus.net##+js(set, checkAds, noopFunc)
+hasha.in##+js(no-fetch-if, adManager.js)
+auto.danawa.com##+js(set, NAVER_ADPOST_V2, noopFunc)
+a-bly.com##+js(remove-cookie, AMP_)
+a-bly.com##+js(remove-cookie, device-id)
+memic.at##+js(trusted-set-local-storage-item, hide-recommend-using-app, $now$)
+muko.kr##+js(set-cookie, muko_gs_modal_dismissed, 1)
+m.bunjang.co.kr##+js('trusted-click-element', '.bun-ui-bottom-sheet-portal:has(.bun-ui-bottom-sheet > section[class^="BottomSheet_bodyRecipe__"] > img[src^="/static/media/app-nudge."]) .bun-ui-bottom-sheet-dim')
+lottecinema.co.kr##+js('set-cookie', 'MainPopup', 'true')
+11st.co.kr##+js(set-cookie, web2AppPopupDisable, Y)
+tv.youtube.com##+js(trusted-replace-xhr-response, '"adPlacements"', '"no_ads"', /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?([A-Z]"\}|"\}{2\,4})\}\]\,/, , /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms, $1, /\/player(?:\?.+)?$/)
+www.youtube.com##+js(trusted-rpfr, '"adPlacements"', '"no_ads"', player?)
+www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', player?)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.playerAds, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adPlacements, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, ytInitialPlayerResponse.adSlots, undefined)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(set, playerResponse.adPlacements, undefined)
+m.youtube.com,music.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots important)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune-fetch-response, reelWatchSequenceResponse.entries.[-].command.reelWatchEndpoint.adClientParams.isAd entries.[-].command.reelWatchEndpoint.adClientParams.isAd, , propsToMatch, url:/reel_watch_sequence?)
+m.youtube.com,music.youtube.com,tv.youtube.com,www.youtube.com,youtubekids.com,youtube-nocookie.com##+js(json-prune, entries.[-].command.reelWatchEndpoint.adClientParams.isAd)
+m.youtube.com##+js(json-edit-fetch-response, ..itemSectionRenderer.contents.*[?.adSlotRenderer], propsToMatch, /get_watch)
+finance.yahoo.com##+js(rmnt, script, /loadRecoveryScripts|nowprocket/, excludes, self.__next)
+sites.google.com##+js(prevent-clipboard-write, /^ms(hta|iexec)(\.exe)? |^(bash <<<|curl -kfsSL) \$\(echo .+? base64 -d\b|^cmd(\.exe)? \/c .*?\bcurl(\.exe)? .+?\.(exe|bat|ps1)\b|^cmd .*?\bfor \/f .*?\bdelims .*?\bpow |(^|\\)powershell(\.exe)? .*?-w(indowStyle)? h(idden)?\b|(^|\\)powershell(\.exe)? .*?-w[a-z]* m[a-z]* |(^|\\)powershell(\.exe)? .*?-NoP\b|(^|\\)powershell(\.exe)? .*?-e(xecution)?p(olicy)? b(ypass)?\b|(^|\\)powershell(\.exe)? .*?-e(xecution)?p(olicy)? u(nrestricted)?\b|(^|\\)powershell(\.exe)? .*?\biex\(|(^|\\)powershell(\.exe)? .*?Invoke-Expression|(^|\\)powershell(\.exe)? .+?\bDownloadString\b|(^|\\)powershell.+?Invoke-WebRequest|(^|\\)powershell.+?-UseBasicParsing|^cmd .*?\/c .+? -nop .+? iex\b|^(cmd|powershell)\b.+?recaptcha|^(cmd|powershell)\b.+?#(Verification|     )|^(cmd|powershell)\b.+?     #|^osascript .+?\bcurl http|^curl -s\b.+?\| (bash|sh|zsh)\b|^\/bin\/(bash|sh|zsh) -c\b.+?\bcurl|^bash -c\b.+?\$\(curl|^python3? -c\b.+?\b(exec|urllib|subprocess)\b|^echo .+?base64 .+?\b(bash|osascript|z?sh)\b|openssl base64 -d|^curl\b .+?chmod \+x.+?&&|^(bash|sh|osascript)\b.+?recaptcha|^(bash|sh|osascript)\b.+?#(Verification|     )|^(bash|sh|osascript)\b.+?     #|^wget .+?\| (bash|sh)\b|^curl\b.+?-o\b.+?\/tmp\/.+?&&|^nc .+?-e \/bin\/(bash|sh)\b|^\/tmp\/.+?chmod \+x.+?&&|^wget -q.+?\.(sh|py|bin|elf)\b|^cmd .+?\bcertutil .+?\b(\.exe|\.bat)\b|(^|\\)powershell(\.exe)? .+?\birm .+?\.[a-z]+\/.+?powershell|\bpcalua(\.exe)? .*?\b(curl|powershell|saps|cmd)\b|^cmd .+?\bcmdkey .+?\bschtasks|^Invoke-Command .+?Base64String|^c(onhost|md) .*?--headless |^iex\(i(rm|wr) |^\(?irm .+?\biex\b|^%COMSPEC% .*?\bstart .*?\/min\b|^cmd .*?\/c .*?%TEMP%.*?\.bat\b|^cmd .*?\/c .*?\bCMDCMDLINE\b|^cmd \/(v:on|d) \/q \/c |^cmd .*?\/q \/c .*?\bfor |\bconvert\b.*?\$env:ComSpec\b|^<#Verification|^Invoke-WebRequest .+?\bwscript(\.exe)?\b|^\$url\b.+?\n\$filename\b.+?\.exe\b|^<html\b.+navigator\.clipboard/msi, domAlert, 'Beware. uBlock Origin blocked a potential ClickFix attack: ${text}', excludeMatches, /Maintainer|Contributor|^\{|^http|^(git|import|require|use) /i)
+www.msn.com##+js(json-prune-fetch-response, configs.*.properties.componentConfigs.slideshowConfigs.*.interstitialNativeAds, , propsToMatch, url:/config)
+www.msn.com##+js(json-prune-fetch-response, *, list.[].link.kicker, propsToMatch, /content/v1/cms/api/amp/Document)
+www.msn.com##+js(json-prune-fetch-response, properties.tiles.[-].isAd, , propsToMatch, /mestripewc/default/config)
+op.gg##+js(aopw, lifeOnwer)
+op.gg##+js(nostif, adblock, 2000)
+zone.msn.com##+js(no-fetch-if, googlesyndication, length:40000-60000)
+www.msn.com##+js(no-fetch-if, googlesyndication, method:HEAD mode:no-cors)
+youtube.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots legacyImportant)
+www.youtube.com##+js(rpnt, script, /(\(function serverContract\(\)|^if \(window\.ytcsi|^writeEmbed)/, (()=>{if("YOUTUBE_PREMIUM_LOGO"===window.ytInitialData?.topbar?.desktopTopbarRenderer?.logo?.topbarLogoRenderer?.iconImage?.iconType||"YOUTUBE_PREMIUM_LOGO"===document.getElementById("masthead")?.attributes?.["logo-type"]?.value||location.href.startsWith("https://www.youtube.com/tv#/"))return;const e=window.ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent;var t;t=location.href.startsWith("https://www.youtube.com/embed/")?["channel"\,"eafg"]:["channel"\,"yahi"\,"inline"\,"oaeb"];let r=!1\,n=t;const o=t=>{if(t){let r=e?.match?.(/Mozilla\/5\.0 \([^)]+/)?.[0];window.ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent=r?e.replace?.(r\,r+"; "+t):e}else window.ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent=e}\,a=()=>{let e=document.getElementById("movie_player");return{player:e\,response:e?.getPlayerResponse?.()\,stats:e?.getStatsForNerds?.()\,progress:e?.getProgressState?.()\,buffer:e?.getPlayerStateObject?.()?.isBuffering}}\,s=(e\,t\,r)=>e&&"0.00 s"===t?.buffer_health_seconds&&"0x0"===t?.resolution&&r.length>0\,i=()=>{let{player:e\,response:t\,stats:o\,buffer:i}=a();!r&&e&&s(i\,o\,n)&&(t?.playbackTracking?.videostatsPlaybackUrl?.baseUrl?.includes?.("reloadxhr")&&(n=n.slice(1))\,r=!0)};document.addEventListener("DOMContentLoaded"\,(function(){const e=()=>{let e\,i\,{player:l\,response:d\,stats:c\,progress:p\,buffer:y}=a();if(l&&(window.location.href.includes("/watch?")||window.location.href.includes("/embed/"))){if(p&&p.duration>0&&(p.loaded<p.duration||p.duration-p.current>1)||d?.videoDetails?.isLive){if(c&&!c?.debug_info?.startsWith?.("SSAP\, AD")){const t=new URLSearchParams(window.location.search)\,a=d.videoDetails?.videoId\,u=d.playerConfig?.playbackStartConfig?.startSeconds||parseInt(t.get("t")\,10)||0\,g=d.playabilityStatus?.errorScreen\,w=JSON.stringify(g?.playerErrorMessageRenderer?.subreason?.runs||g?.playerInterstitialRenderer?.content?.interstitialViewModel?.description?.commandRuns);return void("UNPLAYABLE"===d?.playabilityStatus?.status&&!g?.playerErrorMessageRenderer?.playerCaptchaViewModel&&w?.includes?.("WEB_PAGE_TYPE_UNKNOWN")&&w?.includes?.("https://support.google.com/youtube/answer/3037019")?(n=n.slice(1)\,n.length>0?o(n[0]):o("")\,r=!1\,l.loadVideoById(a\,u)):0===n.length?(r=!1\,o("")):s(y\,c\,n)&&r?(o(n[0])\,r=!1\,l.loadVideoById(a\,u)):!r&&p.current-u>.1&&p.current-u<5&&location.href.includes("&list=")&&null===l.getPlaylistId?.()&&(e=document.querySelector("yt-playlist-manager")\,i=e?.getPlaylistData?.()\,i&&(e.setPlaylistData?.(i)\,e.setPlayerPlaybackControlData?.({playlistPanelRenderer:i}))))}c&&p.duration>0&&l.seekTo?.(p.duration)}}else n=t};e()\,new MutationObserver((()=>{e()})).observe(document\,{childList:!0\,subtree:!0})}))\,window.Map.prototype.has=new Proxy(window.Map.prototype.has\,{apply:(e\,t\,n)=>("onSnackbarMessage"!==n?.[0]||r||i()\,Reflect.apply(e\,t\,n))})\,window.Array.prototype.push=new Proxy(window.Array.prototype.push\,{apply:(e\,t\,r)=>{let n=r?.[0];return!n||"object"!=typeof n||"Uint8Array"!==n.constructor.name||n.buffer?.byteLength!==n.length||105!==n.length&&104!==n.length||i()\,Reflect.apply(e\,t\,r)}});const l={apply:(e\,t\,r)=>{const n=r[0];return"function"==typeof n&&n.toString().includes("onAbnormalityDetected")&&(r[0]=function(){})\,Reflect.apply(e\,t\,r)}};window.Promise.prototype.then=new Proxy(window.Promise.prototype.then\,l)})();$1, sedCount, 1, excludes, MutationObserver, condition, /serverContract|js_ld|writeEmbed/)
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="channel"].context.client[?.clientName=="WEB"]+={"clientScreen":"CHANNEL"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="yahi"]+={"params":"YAHI"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="inline"].playbackContext.contentPlaybackContext+={"isInlinePlaybackNoAd":true})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="oaeb"]+={"params":"oAEBogYBLg"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent=/adunit|channel|inline|yahi|oaeb|eafg|yaf4/].playbackContext.contentPlaybackContext.referer=repl({"regex":"(?:#reloadxhr)?$"\,"replacement":"#reloadxhr"}))
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.createCommentParams].context.client.userAgent=repl({"regex":"/; (adunit|channel|inline|yahi|oaeb|eafg|yaf4)\b/"\,"replacement":""}))
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.serializedThirdPartyEmbedConfig][?.context.client.userAgent*="channel"].context.client[?.clientName=="WEB_EMBEDDED_PLAYER"]+={"clientScreen":"CHANNEL"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.serializedThirdPartyEmbedConfig][?.context.client.userAgent*="eafg"]+={"params":"eAFgAQ"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.context.thirdParty.embeddedPlayerContext][?.context.client.userAgent=/channel|eafg|yaf4/].playbackContext.contentPlaybackContext.referer=repl({"regex":"(?:#reloadxhr)?$"\,"replacement":"#reloadxhr"}))
+www.youtube.com##+js(nano-stb, [native code], 17000, 0.001)
+www.youtube.com##+js(json-prune-fetch-response, adPlacements adSlots playerResponse.adPlacements playerResponse.adSlots [].playerResponse.adPlacements [].playerResponse.adSlots, , propsToMatch, /\/player(\?|$)/)
+www.youtube.com##+js(json-prune-fetch-response, adPlacements adSlots playerResponse.adPlacements playerResponse.adSlots, , propsToMatch, /playlist?)
+m.youtube.com,www.youtube.com,www.youtube-nocookie.com##+js(json-prune-fetch-response, endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.playerAds endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.adPlacements endpoint.watchEndpoint.unserializedPrefetchData.playerResponse.adSlots, , propsToMatch, /resolve_url?)
+www.youtube.com##+js(json-prune-xhr-response, adPlacements adSlots playerResponse.adPlacements playerResponse.adSlots [].playerResponse.adPlacements [].playerResponse.adSlots, , propsToMatch, /\/player(?:\?.+)?$/)
+tv.youtube.com##+js(trusted-replace-xhr-response, '"adPlacements"', '"no_ads"', /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?([A-Z]"\}|"\}{2\,4})\}\]\,/, , /playlist\?list=|\/player(?:\?.+)?$|watch\?[tv]=/)
+www.youtube.com##+js(trusted-replace-xhr-response, /"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms, $1, /\/player(?:\?.+)?$/)
+www.youtube.com##+js(trusted-rpfr, '"adPlacements"', '"no_ads"', player?)
+www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', player?)
+www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', /^\W+$/)
+www.youtube.com##+js(rmnt, script, 'window,"fetch"')
+www.youtube.com##+js(trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch)

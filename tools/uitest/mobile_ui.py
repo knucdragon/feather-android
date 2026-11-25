@@ -6,7 +6,7 @@ A = pathlib.Path(__file__).resolve().parents[2] / 'app/src/main/assets'
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/fa-ui')
 OUT.mkdir(parents=True, exist_ok=True)
 MAP = {'/newtab': 'ui/pages/newtab.html', '/bookmarks': 'ui/pages/bookmarks.html', '/history': 'ui/pages/history.html',
-       '/settings': 'ui/android/settings.html', '/common.css': 'ui/common.css', '/pages.css': 'ui/pages/pages.css',
+       '/settings': 'ui/android/settings.html', '/reader': 'ui/android/reader.html', '/reading': 'ui/android/reading.html', '/common.css': 'ui/common.css', '/pages.css': 'ui/pages/pages.css',
        '/pages.js': 'ui/pages/pages.js', '/android.css': 'ui/android/android.css', '/android.js': 'ui/android/android.js',
        '/bridge.js': 'ui/android/bridge.js', '/feather.svg': 'ui/feather.svg'}
 
@@ -61,8 +61,10 @@ async def main():
             await pg.wait_for_timeout(150)
             sent = await pg.evaluate('window.__sent')
             assert {'t': 'ntp.get'} in sent, sent
-            await pg.evaluate(f'window.__host({json.dumps({"t": "ntp", "tiles": TILES, "bg": {"kind": "gradient"}, "max": 120, "engine": "네이버", "mailAccounts": [], "mailDefault": "", "canImport": False})})')
+            await pg.evaluate(f'window.__host({json.dumps({"t": "ntp", "tiles": TILES, "bg": {"kind": "gradient"}, "max": 120, "engine": "네이버", "mailAccounts": [], "mailDefault": "", "canImport": False, "stats": {"blocked": 4321, "ms": 216050, "bytes": 108025000}})})')
             await pg.wait_for_timeout(250)
+            stats = await pg.inner_text('#fbstats')
+            assert '4,321개' in stats and '4분' in stats and '108MB' in stats, stats
             # 폰: 한 줄 4칸, 가져오기·비밀번호·메일 ▾ 없음
             cols = await pg.evaluate("getComputedStyle(document.getElementById('tiles')).gridTemplateColumns.split(' ').length")
             assert cols == 4, cols
@@ -101,15 +103,54 @@ async def main():
             await pg.goto('https://feather.internal/settings')
             await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)
             assert {'t': 'settings.get'} in await pg.evaluate('window.__sent')
-            st = {"t": "settings", "s": {"engine": "naver", "startup": "restore", "shield": True, "sleep_min": 10, "text_zoom": 100, "web_dark": False, "gmail_app": True, "mail_url": "https://mail.google.com/"},
-                  "version": "0.1.0", "engine": "142.0.7444.0", "isDefault": False, "gmailInstalled": True, "blockedTotal": 12345, "shieldOff": []}
+            bools = ['bar_hide', 'annoy', 'social', 'strict', 'yt_shorts', 'yt_related', 'auto_update', 'link_clean', 'https_up', 'gpc', 'safe_browsing',
+                     'block_3p_cookies', 'prefetch', 'block_app_redirect', 'ask_app', 'secret_lock', 'clear_on_exit', 'pip', 'bg_play', 'video_gestures',
+                     'suggest', 'full_url', 'force_zoom', 'hide_status', 'pull_refresh', 'scroll_buttons']
+            sv = {"engine": "naver", "startup": "restore", "shield": True, "sleep_min": 10, "text_zoom": 100, "web_dark": False, "gmail_app": True, "mail_url": "https://mail.google.com/",
+                  "bar_pos": "bottom", "bar_button": "home", "auto_close_days": 0, "clear_what": ["history", "cache", "tabs"]}
+            sv.update({k: k in ('bar_hide', 'annoy', 'link_clean', 'https_up', 'gpc', 'safe_browsing', 'prefetch') for k in bools})
+            st = {"t": "settings", "s": sv, "version": "0.2.0", "engine": "142.0.7444.0", "isDefault": False, "gmailInstalled": True, "blockedTotal": 12345, "shieldOff": ["a.com"],
+                  "shieldStamp": 1795590000000, "shieldDevice": True, "engines": [{"name": "쿠팡", "kw": "c", "url": "https://www.coupang.com/np/search?q=%s"}],
+                  "lists": {"js_off": ["bad.com"], "desktop_sites": [], "forget": [], "http_ok": [], "site_zoom": [], "hidden": ["news.com (2)"]},
+                  "buttons": [{"id": "home", "label": "첫 화면"}, {"id": "share", "label": "공유"}, {"id": "none", "label": "없음"}], "can": {"secret": True, "scripts": True, "pip": True}}
             await pg.evaluate(f'window.__host({json.dumps(st)})'); await pg.wait_for_timeout(120)
             assert '12,345' in await pg.inner_text('#blocked')
             await pg.click('.seg[data-key=engine] button[data-v=google]')
             await pg.wait_for_timeout(80)
             _s = await pg.evaluate('window.__sent')
             assert {'t': 'settings.set', 'key': 'engine', 'value': 'google'} in _s, _s
+            assert await pg.locator('.seg[data-key=annoy] button.on').get_attribute('data-v') == 'true'
+            assert await pg.locator('.seg[data-key=strict] button.on').get_attribute('data-v') == 'false'
+            assert '쿠팡' in await pg.inner_text('#englist') and 'bad.com' in await pg.inner_text('#sitelists')
+            assert await pg.is_visible('#offrow')
+            await pg.select_option('#barbtn', 'share'); await pg.wait_for_timeout(60)
+            await pg.click('.seg[data-key=bar_pos] button[data-v=top]'); await pg.wait_for_timeout(60)
+            await pg.fill('#engname', '지도'); await pg.fill('#engkw', 'mp'); await pg.fill('#engurl', 'https://map.example.com/?q=%s'); await pg.click('#engadd')
+            await pg.wait_for_timeout(80)
+            _s = await pg.evaluate('window.__sent')
+            assert {'t': 'settings.set', 'key': 'bar_button', 'value': 'share'} in _s, _s
+            assert {'t': 'settings.set', 'key': 'bar_pos', 'value': 'top'} in _s
+            assert {'t': 'engine.add', 'name': '지도', 'kw': 'mp', 'url': 'https://map.example.com/?q=%s'} in _s
             await pg.screenshot(path=str(OUT / f'settings-{scheme}.png'), full_page=True)
+            # 읽기 모드: 받은 본문의 스크립트·http 그림은 지우고 보여 줌
+            await pg.goto('https://feather.internal/reader')
+            await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)
+            assert {'t': 'reader.get'} in await pg.evaluate('window.__sent')
+            art = {"t": "reader", "title": "깃털 브라우저 안드로이드판 나옴", "byline": "깃털 기자", "site": "news.example.com", "url": "https://news.example.com/1", "speak": False, "minutes": 3,
+                   "html": '<p>첫 문단입니다. <a href="javascript:alert(1)">나쁜 링크</a> <a href="https://a.com">좋은 링크</a></p><script>window.__x=1</script><img src="http://x/a.png"><p onclick="x()">둘째 문단</p>'}
+            await pg.evaluate(f'window.__host({json.dumps(art)})'); await pg.wait_for_timeout(100)
+            assert await pg.evaluate("!document.querySelector('#rd script') && !document.querySelector('#rd img') && !document.querySelector('[onclick]')")
+            assert await pg.evaluate("[...document.querySelectorAll('#rd a')].filter(a => a.href).length") == 1
+            assert '둘째 문단' in await pg.inner_text('#rd')
+            await pg.click('#rdsay'); await pg.wait_for_timeout(60)
+            assert {'t': 'reader.speak'} in await pg.evaluate('window.__sent')
+            await pg.screenshot(path=str(OUT / f'reader-{scheme}.png'))
+            # 읽기 목록
+            await pg.goto('https://feather.internal/reading')
+            await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)
+            await pg.evaluate(f'window.__host({json.dumps({"t": "rl.list", "items": [{"id": "r1", "title": "나중에 읽을 글", "url": "https://blog.example.com/a"}]})})'); await pg.wait_for_timeout(80)
+            await pg.click('#rllist .btn'); await pg.wait_for_timeout(60)
+            assert {'t': 'rl.remove', 'id': 'r1'} in await pg.evaluate('window.__sent')
             # 방문 기록·즐겨찾기
             await pg.goto('https://feather.internal/history')
             await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)

@@ -1,0 +1,1500 @@
+![Adblock Plus 2.0]
+! Checksum: cgAaIhbze+a1u3uOf194xg
+! Diff-Path: ../patches/20/20-s-1795587438-3600.patch
+! Title: AdGuard Mobile App Banners filter
+! Description: Blocks irritating banners that promote mobile apps of websites.
+! Version: 2.0.34.48
+! TimeUpdated: 2026-11-25T06:14:00+00:00
+! Expires: 5 days (update frequency)
+! Homepage: https://github.com/AdguardTeam/AdGuardFilters
+! License: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
+!
+!---------------------- MobileApp ----------------------------------!
+!-------------------------------------------------------------------!
+!
+! This section contains the list of generic rules are against banners that promote mobile apps.
+!
+! Good: ##amp-app-banner
+! Bad:  example.org###amp-app-banner (should be in mobile-app_specific.txt)
+!
+! SECTION: Mobile apps - generic rules
+!
+/wp-content/plugins/ioimedia-app-banner/*
+/js/jquery.smartbanner.js
+||br.app.link^$3p
+!
+##.duyuru_kutusu
+##.ldapp-article
+###xm_app_stickyHeader
+##.app-ad-container-desktop
+##.appBanner:not(body)
+###app-follow-banner
+##amp-app-banner
+##.smartbanner--ios
+##div[class^="smartbanner"][class*="-android"]
+###smartbanner.ios
+###smartbanner.windows
+##head[prefix~="medium-com:"] ~ body .js-openInAppButton
+##head[prefix~="medium-com:"] ~ body .js-postActionsBarContent > .js-readNextInteractions
+!
+jp,com##.header__banner[href^="https://play.google.com/store/apps/details?id=jp.co.ibg_m.daisy"]
+jp,com##.header__banner[href="https://apps.apple.com/jp/app/fanmily/id1485686155"]
+###SmBnLink
+! https://github.com/AdguardTeam/AdguardFilters/issues/212907
+! Used in many mirrors of the Chinese site like in the issue
+###appss
+##[onclick="goAppHtml();"]
+! https://developer.apple.com/documentation/webkit/promoting_apps_with_smart_app_banners
+!
+! NOTE: Generic rules end ⬆️
+! !SECTION: Mobile apps - Generic rules
+!
+!
+! This section contains the list of rules are against banners that promote mobile apps.
+! Note, that the file consists of multiple sections for different purposes. For instance, there is a section for exceptions and some platform-specific sections.
+!
+! Good: any type of the rules will be good
+! Bad: example.org#@##smartbanner.ios (should be in mobile-app_allowlist.txt)
+!
+! HINTS are at the end of Specific section
+!
+! SECTION: Mobile apps - Regular rules
+!
+! ##body .smartbanner
+rxgo.com,alfastrah.ru,turkishairlines.com,atmos-tokyo.com,radarbox.com,ciceksepeti.com,rabota.by,temp-mail.org,ortobom.com.br,dicionarioinformal.com.br,5-fifth.com,news.sky.com,chat.babel.com,getwordly.com,school-turnup.com,naked-science.ru,vod.tvp.pl,tvn24.pl,m.lamoda.ru,lkfl2.nalog.ru,kocailem.com,dartworld.shopgate.com,m.alles10euro.de,dodopizza.ru,allo.ua,tempo.co,beymen.com,tvnmeteo.tvn24.pl,outsidetv.com,golfchannel.com,sportsnet.ca,euronews.com,pkobp.pl,tesco.hu,prima.hu,immobilienscout24.de,lcwaikiki.com,m.sigrun-woehr.com,transfermarkt.de,fragfinn.de,hh.ru,eraffe24.de,infranken.de,m.computeruniverse.net,m.emp.de,meduza.io##body .smartbanner
+!
+! https://github.com/AdguardTeam/AdguardFilters/issues/137819#issuecomment-1364610357
+! notifications - part of the functionality
+! discord.com##div[class^="container"] > nav[class^="wrapper"] + div[class^="base"] > div[class^="notice-"]
+!
+!
+!
+vide-greniers.org###content > div.flex-col > div.flex-col > div.justify-center:has(dialog[aria-label="Fenêtre présentation Application"])
+||vide-greniers.org/v*/compo_app_dialog.
+mamari.jp##.p-web-to-app
+baby-calendar.jp##.l-footer-app-parts
+baby-calendar.jp##a[href^="https://baby-calendar.onelink.me/"] > img
+shop.com##aside[data-testid="download-app-prompt"]
+hb-nippon.com##.appPromo
+hb-nippon.com##.side_appBnr
+cdek.ru###root > div.flex:has(> a[href="market://details?id=com.logistic.sdek"])
+sheepesports.com##aside[aria-label="Mobile app"]
+kurashiru.com##.browsi_spaside_to_app_banner
+zeta-ai.io##.relative > div.flex:has(> a[data-sentry-component="AppDownloadBanner"])
+context.reverso.net##a[id^="home-"][id$="app-banner"]
+pornsack.com##.footer-community-button--app
+pn.ru##.Footer__banner
+||anime-go.org/theme/assets/js/app-banner.js
+antaranews.com##.footer-download-bg
+kayseriolay.com##div[id^="pwa-install-banner"]
+goodnews.eu###app-info-home
+thestandard.com.hk##.article-detail__footer
+shiftdelete.net##body > div.uys:has(> a[href^="https://play.google.com/store/apps/"])
+bibliatodo.com##.td-post-content > div[class^="code-block code-block-"][style="margin: 8px 0; clear: both;"]:has(a[href="https://play.google.com/store/apps/details?id=dfj.developer.bibliatodo"])
+r.gnavi.co.jp##.appFlowHeader
+maharashtratimes.com##.news-app
+opentable.com##div[data-test="apps-banner-container"]
+stockanalysis.com##body > div > div.items-center.flex:has(> div.min-w-0 + a[href^="https://play.google.com/store/apps/details?id=com.stockanalysis.app"])
+stockanalysis.com##body > div > div.inset-x-0.fixed:has(> button[aria-label="Close"])
+stockanalysis.com##div.mx-auto > div.flex-col:has(> div.flex > a[href^="https://apps.apple.com/us/app/stock-analysis-app"])
+prideofdetroit.com,bleedinggreennation.com##.duet--cta--breaking-news-banner
+delish.com##.recipe-body > div[class^="css-"]:has(> div[data-lazy-id] > div.no-print div[data-theme-key="app-download-banner-content"])
+inshorts.com##header + div[class^="_"] > div
+speedtest.ru##.container > div.mb-1:has(> div.store-wrapper)
+speedtest.ru##.app-console
+vevor.com###appDrainageWrap
+vevor.com##.footerAppDownload
+489.fm##.aid-plugin
+489.fm###top_sakura2
+489.fm##.tax5cp > a[href="https://www.489.fm/apphtml/"]
+kcci.com##div[data-button="/apps"]
+bibliatodo.com###bt-app-install-banner
+nap-camp.com##.hide-in-app
+emlakkatilimparaf.com.tr##section[id^="dynamic-zone.app-downloader"]
+polis.ua##section[class^="AppsModule_apps"]
+chat.qwen.ai##.qwen-auth-share-logo
+chat.qwen.ai##.head-container
+m.made-in-china.com##.J-journey-guide-slot
+imgur.com##div:has(> .PopUpMobile-backdrop:first-child + .PopUpDownloadApp:last-child)
+autonomic.care##.bl-ans[data-cta="article_answer_box"]
+11st.co.kr##.c-app
+autonomic.care##.bl-pcard[data-app-card]
+autonomic.care##.bl-rail-app
+idlixku.com##.announcement-bar__inner
+minkara.carview.co.jp##.dlbanner.cen
+minkara.carview.co.jp##.footer_app_banner
+tweetviewer.com##.app-promo
+fucknovelpia.com##.install-banner
+prothomalo.com##.null-wrapper > div[class]:has(> div[role="dialog"] a[href*="com.mcc.prothomalo"])
+wellrx.com##.cta-banner
+telekom.gr##div[class^="ODSContainer-basic-"] > div.ODSCardBasic:has(> div.ODSCardBasic-Content button[aria-label="Σκάναρε"])
+azal.az##div[class^="ToAppMarketBanner_"]
+parismatch.com##.hidden > .items-center:has(> div.flex + img[alt*="Paris Match"])
+privatbank.ua##.p24-app
+inyourarea.co.uk##a[href*="/app"]
+medtochka.ru##.footer-banner > div.v-img > div.v-responsive__content
+tatilsepeti.com##.footerAppButtonsContainer
+agoda.com##div[data-testid="white-banner-promo"]
+otelz.com###OZBanner
+hotels.com##.page-header > div.customer-notification-container:has(> section a[href^="https://hotelsapp.onelink.me/"])
+jollytur.com##.mobilapp-banner-container
+onefootball.com##div[class*="_bannercontainer"]:has(a[href*="adj.st"])
+proverkacheka.com##.b-pwa-install-desire
+bellona.com.tr###ch-banner-studio-318
+bellona.com.tr##.app-area
+suno.com##.h-full > div.flex:has(> img[alt="Suno app"])
+thuisarts.nl##main > div.layout-wrapper:has(> div.layout-wrapper__inner > div.promotion-block)
+halara.*,thehalara.*##a[id^="observerImg"][href^="https://halara.onelink.me/"]
+flatfy.ua##.native-app-banner-spacer
+follow.yahoo.co.jp##div[class*="_AppPromotion"]
+tedi.com.tr##.mobil-app-bar:style(visibility: hidden !important;)
+sheepesports.com##+js(set-session-storage-item, sheepesports:mobile-app-launch:popup-session-dismissed, true)
+tokenpost.kr##.app_qr_widget_wrap
+m.teescanner.com###appinfo-wrap
+m.fredit.co.kr##.app-down-layer
+m-emart.ssg.com,m.ssg.com##.gnb-banner
+mfront.homeplus.co.kr##.appInstallBanner
+dobro.ru##div.footer-column > div.tw\:v-stack:has(> div.tw\:v-stack > div.tw\:flex a[href^="https://www.rustore.ru/catalog/app"])
+rsv.ru##.mobile-advise
+atlantic.st###root > div[role="presentation"]:has(> div[aria-labelledby="android-beta-title"])
+abc27.com##.site-footer__site-social-container--social-apps-container
+promminer.ru##.pm-footer__btn-container
+duckduckgo.com##.site-wrapper div[data-testid="serp-atb-btn"]:has(> a[href^="https://play.google.com/store/apps/"])
+ether.fi##section.footer-closing-cta
+ether.fi###hero > div[class$="heroSurface"] > div[class$="heroDownloadLinks"]:has(> a[href^="https://etherfi.onelink.me/"])
+ether.fi##div.navigation-actions > div.navigation-download-menu
+m.mapianist.com##+js(set-session-storage-item, web2app_strip_dismissed, true)
+x.com##button.bg-modal:has(> span.text-secondary + img[width="160"][height="160"])
+wired.com##div[data-testid="promotion-banner"]
+votebeat.org##.newsletter-composer
+ouedkniss.dz##.o-app-bar:has(> .v-toolbar__content > button):style(display: none !important;)
+ouedkniss.dz##.o-app-bar:style(top: 0px !important;)
+aiaplus.aia.co.kr###mwAppDownload
+m.bzpp.co.kr###moblieAppNudge
+decover.co.kr##.bottom-\[calc\(3\.75rem\+env\(safe-area-inset-bottom\)\)\]
+m.enuri.com###installApp
+m.enuri.com##+js(set-cookie-reload, installBanner_dismiss, 1)
+iamhereshop.com###mobile-wrap
+paypal.com###PPAppDownloadBanner_Desktop:style(display: none !important;)
+paypal.com##.PP__DesktopBanner__Top_Margin:style(top: 0 !important;)
+paypal.com##.PP__DesktopBanner .vx_foreground-container:style(top: 0 !important;)
+easyonmail.com###intro_before_app
+easyonmail.com###headroom[style="height:50px"]:has(img[src="/images/icon/icon_download.png"]):style(display: none !important;)
+easyonmail.com###wrap #header[style="margin: 50px auto 0px;"]:style(margin-top: 0px !important;)
+koco.com##section > article:has(> div[data-button="/apps"])
+7msport.com##.v-pop-wrap
+ktmyr.com###popupAppDownload
+ykdaldabang.com###app-popup
+ykdaldabang.com##button[class^="host_common_popup_bg__"]
+costco.com##div[data-testid^="AdSet-all-"][data-testid$="_app_warehouse_row"]
+hyundailivart.co.kr###layer-app-popup
+m.liivm.com###popup_appdown_id
+bworld.co.kr##+js(set-cookie, popupToastShown, true)
+reformparty.kr##.app-dl-ov
+convertcase.net##main > .cta-card:has(> .content > .links > a[href^="https://apps.apple.com/app/"])
+bavku.shop##.hero-in > div.hero-rail:has(> div.badges > a[href^="https://apps.apple.com/kr/app/"])
+playmods.net###thirdparty_share
+junkcall.org##.c_bnr
+cheatingporn.net###watchly-sheet
+mapy.cz,mapy.com##.web2app
+mapy.cz,mapy.com##.promo-2026-04
+bankadunyasi.com###bd-app-bar
+tvp.info##.module-banner-ad
+tvp.info##.footer__app-banner
+oschadbank.ua##.get-app-buttons
+balkantelevizija.net##.superpwa-sticky-banner
+banki.ru##a[data-test="currency-subscription-banner"]
+qeeq.com###download-app-banner-slot
+vake.io###vingle-app [data-scroll-lock-scrollable] div[class^="Wrapper-sc-"]:has(button[aria-label="close app download banner"])
+allpick.kr##+js(set-cookie, app_banner, Y)
+m.dongwonmall.com###topAppDownLinkDiv
+godnatt.kr,treemingbird.com,lcdv.kr###mCafe24DirectToApp
+cleanlabelproject.org##header > div.elementor-element > div.e-con-inner:has(> div.elementor-widget > a[href="https://cleanlabelproject.org/app/"])
+cleanlabelproject.org##div.elementor > div.elementor-element:has(> div.e-con-inner > div.elementor-element a[href^="https://apps.apple.com/us/app/clean-label-project-mobile/"])
+buyhatke.com##.w-full:has(> div[class] > div.grid > div.bg-white > a[href="https://a.buyhatke.com/homePageBBd"])
+buyhatke.com##.relative:has(> div[class] > a[href="https://a.buyhatke.com/crossPlatformInstallproduct"])
+proje724.com##section[data-mobile-app-promo]
+op.gg##.pokemon-champions-app-banner
+spiele123.com##.pwa__popup
+panel.freemcserver.net###main-wrapper > .topbar > .platform-top-alert
+wear.jp##div[role="dialog"]:has(> div[class] > a[href^="https://app.adjust.com/"])
+wear.jp##.sticky:has(> div[class]:only-child > div[class] > .box-content > a[href^="https://app.adjust.com/"])
+wear.jp##.sticky:has(> div[class]:only-child > div[class] > .box-content > a[href^="https://app.adjust.com/"]) + .sticky:style(top: 0px !important;)
+cookpad.com##div[class]:has(> p:first-child + div:last-child > a[href*="play.google.com"])
+cookpad.com##a[href*="/download"]
+cookpad.com##a[data-click-log*="download_app_button.click"]
+cookpad.com###floating-open-in-app-button
+koat.com##section[class^="css-"] > article[class^="css-"]:has(> div[data-button="/apps"])
+silverandblackpride.com,bleedinggreennation.com,bigblueview.com,boltsfromtheblue.com,turfshowtimes.com,acmepackingcompany.com,fieldgulls.com,sbnation.com##section[aria-labelledby="sbn-app-promo-title"]
+8kporner.com,avporner.com,4k69.com##.sr-apromo
+top1.money##div.instagram-modal:style(display: none !important;)
+top1.money##.backdrop:style(display: none !important;)
+top1.money##.overflow-hidden:style(overflow: auto !important;)
+top1.money##.qr-code
+hdqwalls.com###android_panel
+hdqwalls.com###related_wallpapers > .panel:has(> .panel-body > .hdq-app-widget-wrapper)
+anisuge.tv###installPwaPopup
+open.proptech.ru##footer > div.bg-banner
+trip.com##+js(set-cookie, ibu-h5-pop-hotel, 0)
+heydealer.com##button[style^="position:relative;"]:has(> svg[viewBox="0 0 61 61"][role="img"] > path[shape-rendering="crispEdges"])
+smule.com##div[class]:has(> div[class] > a[href^="https://app.adjust.com"])
+mobile.a-bly.com##div:has(> div > div[data-testid="앱에서 더 많은 상품을 볼 수 있어요!"])
+cmjornal.pt##.widget--bar
+ubiz.ua##.pwa-install-promt
+zigzag.kr##script[type="application/ld+json"] + button:has(> img[alt="landing-banner"])
+zigzag.kr##main > button:has(> img[alt="landing-banner"])
+zigzag.kr##main > div[bottomoffset]:has(> div[class] > svg[data-zds-icon="IconLongArrowRightBold"])
+furusato-tax.jp##.app-promotion-modal
+furusato-tax.jp##.top-app-download
+netkeiba.com##.banner320
+igeeksblog.com##.section-below-fold.section-ebooks
+web.joongna.com##.min-h-screen .hidden.sm\:block.bottom-\[88px\]:has(img[alt="app-download-qr-code"])
+web.joongna.com##body > .min-h-screen > button.bg-\[\#F1F4F6\].z-20.w-full
+white-pages.gr##.info:has(> div#ci-play-container)
+1024teradl.com##.uppercase.tracking-wider
+prideofdetroit.com,bluebirdbanter.com##section[aria-labelledby="sbn-app-promo-title"]
+cinecat.eu##div[class^="pointer-events-none fixed inset-x-0 top-\[calc("]
+white-pages.gr###news-line
+white-pages.gr##.android-wrapper
+white-pages.gr###sidebar > h2[style^="margin-bottom:"]:contains(Android)
+oripa.ex-toreca.com##.fixed:has(> img[src^="/img/app_store_nav_qr_code_"])
+missav.fans,missav.*###b-a-b
+69pedia.com###sr-apromo
+whatflytime.jp##div[module-name="downloadApp"]
+hmall.com##img[alt="앱다운로드배너"]
+chelseafc.com##.app-download-module
+chelseafc.com##.app-promo
+rxless.com,lemurrr.ru,chelseafc.com,foreks.com,kahoot.com,halktv.com.tr,motorsportsuniverse.com,kigili.com,atomtickets.com,bulten.mserdark.com,latent.space,ciw.news,infranken.de,babelli.de,kidsna.com,live.leisu.com,rausgegangen.de,flowwow.com,theolognion.com,recipe-blog.jp,retty.me,haber.doviz.com,nuum.ru,vinmec.com,coinmarketcap.com,pass.auone.jp,makuake.com,low-ya.com,ticketjam.jp,douglas.de,substack.com,mapion.co.jp,amebaownd.com,prospektangebote.de,montecarlo.ru,autoscout24.de,stackoverflow.com,77onlineshop.de,nicovideo.jp,inpost.pl,vivre.eu,thequestion.ru,mysterycircus.jp,globo.com,delishkitchen.tv,sondakika.com,esarj.com,tsurihack.com,teremok.ru,prioritypass.com,domainanalysis.io,finance.yahoo.com,bookmate.ru##.app-banner
+mein-schoener-garten.de##div[data-testid="ParagraphAdSlotAppNative"]
+chollometro.com###customBannerList-id-77
+food.ru##div[class^="AppDownloadBanner_"]
+reisebank.de##.main > div[data-video-play-only-visible="true"][data-video-lazy-load="true"]:has(.pagebuilder-button-primary:contains(Jetzt zum Newsletter anmelden))
+suumo.jp##.js-app_introduction_imp_log_trigger
+catalog.onliner.by##.raffle-banner
+mamba.ru##div[data-name="install-pwa-banner"]
+baby-calendar.jp##.l-footer-app-parts
+baby-calendar.jp##.gtm-impression[href^="https://baby-calendar.onelink.me/"]
+||static.baby-calendar.jp/assets/layout/banner_side_app.png
+helsi.me##div[class*="BannerHelsiAppPromo_container"]
+cantata.ru###__next > div[class^="sc-"]:has(> div[class^="sc-"] > a[href="https://play.google.com/store/apps/details?id=ru.cantata"])
+cantata.ru###__next > div[class^="sc-"]:has(> div[class^="sc-"] > a[href^="https://itunes.apple.com/ru/app/"])
+jetstream.blog###pwa-install-banner
+rostics.ru###links-menu + div[class]:has(> div[class] a[href="/legal/loyalty_program"])
+gipfel.ru##.main-mobile-app
+newspicks.com##div[class^="css-"]:has(> div > img[src="/resources/images/banner-app-download.png"])
+newspicks.com##div[role="dialog"]:has(> div > button > div > span:contains(/解説をアプリで見る|無料でアプリをダウンロード/))
+crushnovels.net###cn-appdl
+plusizle.org##.v110-app-promo
+shop.lashinbang.com##+js(set-cookie-reload, is_app_install, 0)
+sp.beforward.jp##.pwa-banner-area
+camp-fire.jp##.footer > section > div.content-sp:has(> a[href^="https://app.adjust.com/"])
+renins.ru##.download-app
+univision.com##footer > div.grid > a[data-tracking-event="vix_footer_banner"]
+delish.com##a[href="#main-content"] + nav > div[class] div[class*=" "]:has(img[alt="Delish App Banner Logo"])
+nefisyemektarifleri.com##.app-top-bar
+nefisyemektarifleri.com##.open-in-app-bar
+intersport.gr##img[alt="download app"]
+dictionary.langeek.co###__next > a[href="https://langeek.co/en-TR/mobile-app"]
+guazimanhua.com##.reader-app-card
+detmir.ru##div[data-testid="mobileAppPromo"]
+transferfeed.com###transferfeed-app-card
+transferfeed.com###android-app-banner
+transferfeed.com##+js(addEventListener-defuser, DOMContentLoaded, app-modal)
+computerbase.de##.js-app-install
+insider-gaming.com##.wp-block-igha-ad-spot
+line-miniapp-weather.yahoo.co.jp##.footerInner
+jrepoint.jp##.c-mainContent_cnt > div[class="c-area"]:has(> section.c-area_inr a[href^="https://itunes.apple.com/jp/app/jre-point-apuri-jr-dong-ri/id1081293054?"])
+qeeq.pl##.J-seo-app-guide
+qeeq.pl###download-app-banner-slot
+wirleben.de##.custom-vue-modal--app
+banki.ru###download-app-banner
+banki.ru##div[class^="layout-footer_AdsMobileApp"]
+vkusnoitochka.ru##+js(set-cookie, smart_banner_closed_17307, true)
+ahaber.com.tr,aspor.com.tr##.tmd-articleDownloadApps
+poro.gg##div.container > div.overflow-hidden:has(> div[class] > div.bg-color-ow-banner)
+gidadedektifi.com##div[class^="XAppDownload_type_footer"]
+minfin.com.ua##.aside-mobile-app
+minfin.com.ua##.footer__apps
+carsales.com.au##div[data-updatable-partial-id="smart-banner"]
+zstream.mov##+js(set-local-storage-item, zstream::apps-notice-dismissed, 1)
+finance.eastmoney.com##div[id^="ad_context"]:has(> a[href^="javascript:"], > div[class^="ad"] > img)
+manhuaren.com##.info-top-banner-card
+manhuaren.com###tc-cover-wrap
+manhuaren.com##div.guide >img[src][onclick^="$('.guide')"]
+7fon.org###cbox > div#tmbox:has(> div > iframe[src^="https://7fon.org/goapp.php"])
+7fon.org###rgform
+sports.yahoo.co.jp##main > section.sn-modList:has(> ul.sn-articleList img[src*="/promotion/follow/"])
+9xbuddy.in,9xbuddy.*##+js(set-session-storage-item, promo_popup_dismissed, 1)
+scamadviser.com##main > section.section-with-card:has(> div.container-lg > div.link-container > a[href="https://app-download.scamadviser.com/"])
+allestoringen.be,allestoringen.nl,xn--allestrungen-9ib.at,xn--allestrungen-9ib.ch,xn--allestrungen-9ib.de,downdetector.ae,downdetector.ca,downdetector.co.nz,downdetector.co.uk,downdetector.co.za,downdetector.com.ar,downdetector.com.au,downdetector.com.br,downdetector.com.co,downdetector.com,downdetector.cz,downdetector.dk,downdetector.ec,downdetector.es,downdetector.fi,downdetector.fr,downdetector.gr,downdetector.hk,downdetector.hr,downdetector.hu,downdetector.id,downdetector.ie,downdetector.in,downdetector.it,downdetector.jp,downdetector.mx,downdetector.my,downdetector.no,downdetector.pe,downdetector.pk,downdetector.pl,downdetector.pt,downdetector.ro,downdetector.ru,downdetector.se,downdetector.sg,downdetector.sk,downdetector.web.tr##.grid > div[data-testid="card"] > div.flex:has(> div[class] > div[class] > a[href="https://www.facebook.com/downdetector"]) ~ div[class]
+tvbanywherena.com##div[class^="AppInstallModal-module"]
+emailondeck.com###email_rows a[href^="https://apps.apple.com/app/"]
+emailondeck.com###eod-desktop-app
+temp-mail.africa###appPromoModal:style(display: none !important;)
+temp-mail.africa##.modal-backdrop:style(display: none !important;)
+temp-mail.africa##body.modal-open:style(overflow: auto !important; padding-right: 0 !important;)
+openinbox.io##div.min-h-screen > div.bg-gradient-to-r:has(> button[aria-label="Dismiss"])
+||assets.retty.me/v-*/images/macaron/web-to-app-fv-mobile.png
+x.com##body > button.fixed:has(> img[src^="https://abs.twimg.com/x-web/x-web/assets/scan-to-get-app-qr-"])
+retty.me##.web-to-app-fv
+sarah30.com##.sp-map-banner-bottom
+sarah30.com##.sp-app-install-banner-wrapper
+just4anime.online##.fixed.inset-x-0.bottom-0:has(> div[data-slot="card"] > div[data-slot="card-header"] > button[aria-label="Dismiss install prompt"])
+ostrovok.ru##+js(set-cookie, isMobilePromocodeBannerHidden, 1)
+321movies.xyz##.flex > section.border:has(> div.flex a[href$="/veryepic.apk"])
+petersenshunting.com##.buy-issue
+m.bunjang.co.kr##header div[class^="_top-banner-large_"]:has(> button[class^="_top-banner-large-content_"] > img[src="https://static.bunjang.co.kr/web/ui/logo-icon.svg"])
+vinted.*##div[class^="AppBanner-module-scss-module__"]
+lottecinema.co.kr##.appbannermain_wrap
+journaldemontreal.com###appbanner:style(display: none !important;)
+journaldemontreal.com##.banner-overlay:style(display: none !important;)
+journaldemontreal.com##+js(remove-class, no-scroll, body)
+tbs.com##.footer-app-widget
+filmix.gg,filmix.*##.android-link
+speedtest.ru##.rustore-button
+velikiy-novgorod.beeline.ru##div[data-t-id="components-AppBlock"]
+m.a-bly.com###stack\#-1 div[class]:has(> button.button__fill.button__xsmall.button__outline__gray.typography__subtitle4:contains(앱))
+ohou.se##+js(set-cookie, ohsAppDownloadPopupClosed, yes)
+ohou.se##+js(set-cookie, ohsTopBannerClosed, yes)
+m.megabox.co.kr###mainAppInsPop:style(display: none !important)
+m.megabox.co.kr##.induceBanner:style(display: none !important;)
+m.megabox.co.kr##.modal-open:style(overflow: auto !important;)
+weareiowa.com##li[aria-label="App promo"]
+streamo.st,streamo.*##a[aria-label="Download Android app"]
+firefox.com##.fl-qr-code-floating-snippet
+shopping.naver.com##div[class^="_appStarterBanner_app_starter_banner_"]
+t-j.ru##div[class^="_commonNavItems_"] > a[href^="https://journal.onelink.me/"]
+sutochno.ru##.bookin-app
+cricinfo.com##.ds-flex > div.ds-cursor-pointer:has(> span:contains(Get the App))
+nius.de##div[class]:has(> div[class] > img[alt="NIUS App"])
+nius.de##div[class] > a[href*="apps"]
+app.watchduty.org##div[data-testid="download-app-banner"]
+quince.com##div[class^="app-push-banner"]
+pizzahut.ru###__next > div > div > div[class]:has(a[href^="https://pizzan-ru.toppen.dev/app/"])
+suwen.com.tr###suwen-download-bar
+foreks.com##.main-app-banner-2
+kmanga.kodansha.com##.c-free-download-banner
+citynews.ca##.promo-module
+m.sporx.com##a[href="https://bit.ly/43pl32E"]
+startpage.com##.middle-promo-row
+yapikredi.com.tr###customSmartBanner
+drogariasaopaulo.com.br##.rnk-comp-barra-fixa-baixe-app
+townwork.net##+js(set-cookie, isAppDLModalClosed, true)
+townwork.net##a[href^="https://townwork.go.link?adj_t"]
+flightradar24.com###open-in-app-banner
+thecode.media##.footer__qr-code
+tengrinews.kz##.banner-app-install
+sbs.com.au##div[data-testid="promo-block"]
+tengrinews.kz##body > div.button-install
+eapp.emart.com##.ern-appdown-check
+domainnamewire.com##.ml-smartBanner
+duck.ai##[aria-label="Duck.ai works best in our private and free DuckDuckGo app!"]
+unipolmove.it##.header-banner-app
+dailymail.com##.mol-app-btn
+gorod.mos.ru##+js(set-local-storage-item, downloadAppComplete, 1)
+orbitz.com##.has-uitk-sheet:style(overflow: auto !important;)
+orbitz.com##.CustomerNotificationsWrapper:style(display: none !important;)
+kcra.com,wlwt.com##div.two-cols > div[class^="css-"]:has(> a[href="/apps"])
+kcra.com,wlwt.com,wisn.com,wjcl.com##div[aria-label=" App Promo"] > div[class^="css-"] > div[class^="css-"]:has(a[href="/apps"])
+meduza.io##.GeneralMaterial-module-article > p:has(> a[href^="https://onelink.to/appication"])
+trf1.net##.kan-banner
+xprimehub.bond,rogmovies.cv,vegamovies.latino,xprimehub.*,rogmovies.*,vegamovies.*##a[class="btn-pill"]
+pluang.com##div[class^="BottomDownloadWidget_toast-chip"]
+anidb.app##div[x-init*="anilab_promo"]
+livescore.com##div.bottom:is(.android, .ios)
+animotvslash.org##.atv-banner
+open.spotify.com##div[data-tippy-root] > div#context-menu:has(> div > div > div > button[class*="overflow-wrap-anywhere"])
+wgal.com,4029tv.com,wbaltv.com,wdsu.com,wcvb.com,wesh.com##.grid-content-app-promo
+streamfree.top##.app-notice
+ya.ru,yandex.*##div[id^="search-"] > div[class*="Organic"]:has(> div.Root div[class*="-Ad"] > span)
+missav365.*##body > div[style]:has(> span[style]:contains(防失联,请点击这里安装APP))
+savvytime.com###sidebar > aside.widget:has(> div.mobile-links)
+weeronline.nl##a[href="https://www.weeronline.nl/app/download"] > img
+ab-in-den-urlaub.de##.aidu-app-cta
+ab-in-den-urlaub.de##.pum-overlay[data-popmake*="app-popup"]:style(display: none !important;)
+ab-in-den-urlaub.de##html.pum-open.pum-open-overlay:style(overflow: auto !important;)
+ab-in-den-urlaub.de##html.pum-open.pum-open-overlay.pum-open-scrollable body > .page-wrapper:style(padding-right: 0 !important;)
+claude.ai##nav[aria-label="Sidebar"] div.relative:has(> div.relative.group > a[aria-label="Get apps and extensions"])
+claude.ai##button[data-testid="download-desktop-app"]
+energetycznykompas.pl##.download-stores
+planefinder.net###flight-advert
+kupibilet.ru##div[class^="ApplicationBanner_surferContainer"]
+ua.tribuna.com##+js(set-session-storage-item, webToAppShown, true)
+cmoney.tw##.forum__downloadAppForTarget:style(display: none !important)
+cmoney.tw##body:style(overflow: auto !important;)
+onetwotrip.com##img[alt="qr-banner"]
+||static.onetwotrip.com/images/banners/avia/$~3p
+gib.gov.tr##body > div.MuiBox-root:has(> button.MuiButton-root > [data-testid="ArrowDownwardIcon"]):style(display: none !important)
+gib.gov.tr##header:style(position: initial !important;)
+aviakassa.com##div[itemid="MobileApplication"]
+ricardocuisine.com##.c-installation-banner
+farmaciasdesimilares.com##.farmaciassimilaresmx-app-store-components-1-x-topbar_wrapper
+newscentermaine.com##.grid > div.grid__section:has(> div.grid__content a[href="https://tv.newscentermaine.com/"])
+m-emart.ssg.com##+js(set-cookie, gnb_banner_appdown_ssg, N)
+m.allfootballapp.com###download-popup
+m.allfootballapp.com###headwrap
+kompas.com##.wBox--qr
+otelz.com###OZBanner
+otelz.com##.redirect-to-mobileapp
+gadgets360.com##._tappdwn
+tsite.jp###newt-ghedaer-sp-bnr > a[class^="link"]
+gazeteoksijen.com###open-in-app-btn
+ionio.gr###app-wrap
+haokan.baidu.com###art-player-wrapper > div[class^="invoke-app_invoke-app-"]
+ua.news##.store-mobile-app-block
+radio.yandex.ru##div[class^="DownloadAppBanner_"]
+tabletki.ua##.home-app-load
+tabletki.ua##.petition-preview
+telefonnyjdovidnyk.com.ua###ci-play-container
+telefonnyjdovidnyk.com.ua###news-line
+telefonnyjdovidnyk.com.ua##.android-wrapper
+telefonnyjdovidnyk.com.ua###sidebar > h2[style]:contains(Новинка – мобільний додаток для Android)
+ussoccer.com##main > div.w-screen:has(> div[class^="HeroHeader"] h2:contains(Soccer App))
+vbr.ru##article > div[class*="Paper_root"]:has(> div[class^="news-custom-banner_info"] > div[class^="news-custom-banner_subtitle"] > span:contains(Скачать приложение))
+rugbypass.com##.camp-spot
+ntv.com.tr##.inread-photo-area > div.flex:has(a[href^="https://play.google.com/store/apps/details?id=com.dogus.ntv"])
+spectrumlocalnews.com##.article-app-prompt
+mail.yandex.*##div[class^="MobileAppPromo_"]
+mail.yandex.*##div[class*="MobileAppPromo-"]
+gold.de###p-overlay
+qwant.com##main > section > div > div + div:has(div > img[src^="/phone-"])
+paradoxscans.com##+js(addEventListener-defuser, , redirectUser)
+||imgz.star.com.tr/folders/star-app.png
+muko.kr##.lp-install-chip
+idhubs.app##.pwa-overlay
+idhubs.app##.pwa-banner
+321movies.xyz##main > div[class] > section.relative:has(> div[class] > div[class] > a[href="https://apkpure.com/p/com.mova321"])
+apteka-april.ru,girlschannel.net##.footer-banner
+metatft.com##.AppAdContainer
+online.gdu.com.tr##html:style(overflow: auto !important;)
+online.gdu.com.tr##.mfp-close-btn-in:style(display: none !important;)
+online.gdu.com.tr##.mfp-bg:has(+ .mfp-close-btn-in):style(display: none !important;)
+insider-gaming.com##a#ig-video-ad-cta:is([data-ios-url], [data-android-url])
+||insider-gaming.com/wp-content/uploads/2026/03/IG_WebAD_v2_compressed.mp4
+robota.ua##alliance-app-download-block
+cmcmotorsports.com###shopify-section-sign-up_banner
+track.ukrposhta.ua##.track-banner-wrapper
+servisplan.com.tr##.dvMobilAppBanner
+lookup.robokiller.com##+js(set-session-storage-item, dontShowMobileBanner, 1)
+truecaller.com##+js(set-cookie, tc:dismissexitintentpopup, true)
+kleiner-kalender.de###AppMsg
+gdh.digital##body > div.overflow-hidden.fixed
+bitrefill.com##div[class^="_wrapper_"] > section[class]:has(> div[class^="_inner_11mgk"] a[href="https://apps.apple.com/in/app/bitrefill/id1378102623"])
+uatv.ua##.first-rotation-banner
+asics.com.hk##.layout-header > div[class^="sc-"]:has(> div > div > [alt^="ASICS HK banner"])
+en.as.com##.a_c > p:has(> a[href="https://en.as.com/app-as/"])
+esculab.com###__next > div[class^="jss"]:has(img[alt="google_play_baner"])
+yf.com.tr##div[class^="StockMarketLiveAnalysisBanner_"]
+10haber.net###apphave
+aspor.com.tr,ahaber.com.tr##.download-apps-section
+sabah.com.tr##.app-widget
+mangaplus.shueisha.co.jp##.styles-module_container_kWnuS
+meduza.io##.GeneralMaterial-module-article > p[class^="SimpleBlock"]:has(> a[href^="https://onelink.to/"] + a[href="https://bit.ly/meduzamirror"])
+meduza.io##.GeneralMaterial-module-article > hr
+sushico.com.tr###singular-banner
+hayatpay.com.tr##a[href^="https://hayatpay.go.link/"]
+ziraatbank.com.tr##+js(set-cookie, mobile-app-modal, 1)
+ianos.gr,yenicaggazetesi.com###app-download-popup
+ianos.gr##a[href="https://static.app.ianos.gr/smart-redirect.html"]
+delish.com##.recipe-body > section[data-lazy-id]:not([class]):has(div[data-theme-key="app-download-banner-content"])
+openrec.tv##div[style^="transform:"] > div:has(> div > div > img[src*="openrec_logo"])
+nefisyemektarifleri.com###app-presentation-modal
+xn--pckua2a7gp15o89zb.com##.p-appMiddleBnr
+lp.p.pia.jp##+js(set-session-storage-item, closeAppBanner, true)
+shop-apotheke.com##.base-Modal-root:has(> div[class^="ErxModal"]):style(display: none !important;)
+shop-apotheke.com##body:style(overflow: auto !important;)
+m.glassesusa.com##.aHF3La
+m.glassesusa.com##.hHF3La
+goal.com##.fco-app-promo-modal
+||buy-eu.piano.io/checkout/template/cacheableShow.html*&offerId=fakeOfferId&experienceId=$subdocument,domain=kathimerini.gr
+kathimerini.gr##.app-holder
+myacgmall.com.tw,olhelmets.com###root > .container-component .slide-push-menu ~ div[class^="sc-"]:contains(Try the App)
+vamprivet.ru##section[class^="styles-module__download_"]
+people.com##.promo-unit
+joysound.com##.jp-cmp-topics-ad-001
+joysound.com##.flex > div.w-full:has(> ul > li > a[data-app-id="karaoke"])
+jobs.meinestadt.de##.ms-promos-teaser
+fangraphs.com##div[class^="sidebar-mobile-app_"]
+google.com###js-qr-popup
+bandsintown.com##header > div > div:has(> svg > path[d^="M19.5 12.5V"])
+espncricinfo.com##div.ds-text-tight-m:has(> a[href^="https://play.google.com/store/"])
+pw.live##div[class^="appBanner_"]
+downdetector.com##div[data-testid="card"] > div > div.mx-auto:has(> div > div > a[href^="https://play.google.com/store/apps/details?id="])
+wallpics.app##body > div.fixed:has(> div.w-full a[href^="https://play.google.com/store/apps/"])
+m.soundcloud.com##div[class^="Header_RightContainer"] > button:not([data-testid="sign-in-button"])
+m.soundcloud.com##div[class^="FooterStoreSection"]
+quicksigorta.com##body > header > div.MuiBox-root:has(> div > div > img[src^="https://quicksigorta.com/img/logos"])
+korusigorta.com.tr##.mobile-popup:style(display: none !important;)
+korusigorta.com.tr##.Header:style(top: 0 !important;)
+raysigorta.com.tr##.mobileapp-rayconnect
+online.anadolusigorta.com.tr##div[data-testid*="main-content"] > div[class]:has(> div[class] > img[alt="download_banner_logo"])
+trhaber.com.tr,trhaber.com##+js(set-session-storage-item, trhaber_app_banner_dismissed, true)
+jkanime.net##.appGlobalMsj
+stremio.com##section[id^="stremio-on-tv"]
+mail.rambler.ru##div[class^="Promo-root-"]
+metallinvestbank.ru##.index-apps
+crediteurope.ru##main > section.mobile-app:has(> div.container > div.mobile-app-entities_blue > picture > source[srcset^="/upload/iblock/"][srcset$="/mobile_app_shadow.webp"])
+my.modulbank.ru##.auth__promo:has(.auth-promo--mobile-app):style(display: none !important;)
+my.modulbank.ru##.auth__login:style(max-width: 100% !important;)
+ib.online.gpb.ru##section > div[class^="gpb_internet_bank__"]:has(> div[class^="gpb_internet_bank__"] > p:contains(мобильное приложение))
+online.sovcombank.ru##.auth-page__qr-holder
+gazprombank.ru##div[data-code="mobile_app"]
+bestbuy.com##body.upper-slim-smart-banner-sticky > .align-items-center:has(> a[href^="https://promos.bestbuy.com/"])
+bestbuy.com##body.upper-slim-smart-banner-sticky:style(margin-top: 0px !important;)
+bestbuy.com##.small-header:style(position: initial !important;)
+operationsports.com###os-app-widget
+aptekanevis.ru##.header__main:style(top: 0 !important;)
+aptekanevis.ru##.get_mobile_app:style(display: none !important;)
+sofascore.com##a[href="https://app.sofascore.com/"]
+sofascore.com##+js(set-session-storage-item, priority-modal-dismissed, true)
+tokyo-city.ru##.LoginModal__qr
+job.rikunabi.com###bannerDLApp
+next.rikunabi.com##aside[class^="styles_headerBanner__"]
+next.rikunabi.com##div[class^="styles_modalWrapper__"]:has(img[src^="/_next/static/media/app_store."])
+deepl.com##div[aria-labelledby="app-stores-banner-description"]:has(> a[href^="https://play.google.com/store/apps/details?id=com.deepl.mobiletranslator"])
+money.com.tr##div.smart-banner > div.content:has(> div > a[href^="https://money.go.link/"])
+bip.ru###osago-mobile-app
+ficbook.net##.open-in-reader
+giga.chat##button[data-da_name="AppStoreModalButton"]
+sofascore.com##.z_floatingCTA
+m.stock.naver.com##.naverapp-noti
+finuslugi.ru##div[class^="GlossaryDetailBannerSection_content__"]
+drugs.com##.ddc-footer-promo-wrap
+scan.com.ru###rec511505684
+delish.com###__next > nav[data-tracking-id="topNav"] > div[class^="css-0"] > div[class^="css-"]:has(> div > div img[alt^="Delish App"])
+2gis.checkscan.ru##main > section[class]:has(> div.flex > div.flex-none > div[class] > a[href="https://redirect.appmetrica.yandex.com/serve/390020250596303745"])
+meczyki.pl##.native-app-spacer:style(display: none !important;)
+meczyki.pl##.header-menu > .menu:style(top: 0 !important;)
+cargurus.com##div[class^="_appDownloadBanner_"]
+goal.com##.fco-app-promo-modal:style(display: none !important;)
+goal.com##html:style(overflow: auto !important;)
+perplexity.ai##.relative.gap-x-sm > div.animate-in:has(> button.text-inverse > div.flex > div.-mb-px)
+usaa.com##.app-section-wrapper
+pullandbear.com##.download-app-banner-home
+pullandbear.com##.download-app-banner-grids
+qiandao.com##.download-float
+bankiros.ru##.xxx-app-banner-desc
+bankiros.ru##.xxx-app-banner-large
+merriam-webster.com##.home-general-promo-container > div.home-general-promo-item:has(> div.d-flex div.more-from-mw-app-links-list)
+myhentaigallery.com##center:has(> a[href="/page/17"])
+trip.com##.booking-linkindexZvyz
+m.vitaminler.com,m.supplementler.com###NativeAppBannerArea
+binance.com##.DownloadBarMobile
+binance.tr##.has-tip.home-m-download
+zarahome.com##+js(set-local-storage-item, native-app, true)
+super.com##.AtlasPromoBanner-root
+finuslugi.ru###headerMobileBanner
+bikemap.net##div[class^="app-qr-code-module"]
+xn--90aijkdmaud0d.xn--p1ai##.application-link
+citycost.org##+js(set-cookie, banner-hidden, true)
+elpais.com.co##.prose > div:not([class]):has(> div.not-prose > div.flex > div.flex > a[href^="https://play.google.com/store/apps/"])
+lazada.sg###J_CampaignBanner
+lazada.sg###J_Banner
+grok.com##.group\/sidebar-wrapper .fixed.top-0:has(> button > div> svg > path#mark)
+eda.yandex.ru##div[style^="z-index:"]:has(> div > div:contains(Открыть в приложении))
+moviebox.ac,themoviebox.org,movieboxapp.in,123movienow.cc##.justify-center.flex.inset-0.fixed
+movieboxhd.net,movie-box.tv,moviebox.ac,themoviebox.org,movieboxapp.in,123movienow.cc##.pc-download-cot
+moviebox.ac,themoviebox.org,movieboxapp.in,123movienow.cc##.pc-download-banner
+moviebox.ac,themoviebox.org,movieboxapp.in,123movienow.cc##.flx-ce-ce.pc-get-img
+world.kbs.co.kr##.comp_right_application
+smt.docomo.ne.jp###Hed_iosAppBanner
+realty.yandex.ru##footer > div[class^="container-"]:has(> div[class^="container-"] > div[class^="mainContainer-"] > a[href^="/app-download/"])
+grok.com##.w-full > div.fixed.top-0:has(> div.flex > button[aria-label="Close"])
+word.tips##body[data-sveltekit-preload-data="hover"] .py-3.pl-3.pr-5.text-cp-black-700.lg\:hidden
+diyanet.gov.tr###ediyanetTanitim
+diyanet.gov.tr##.modal-backdrop
+expero.ru##.profile-footer__common-banner-wrapp
+tapas.io##.wff-banner-wrap
+expero.ru##phrm-promotion-app-mobile
+trip.com##.body-wrapper > div[style]:has(> div.flt-ol-adc)
+downdetector.com##.grid > div[data-testid="card"]:has(> div.flex > div[class] > div[class] > a[aria-label="Facebook"])
+hurriyet.com.tr##.deeplink-banner-container
+instreet.com.tr##.mm-page > div[role="dialog"]:has(> div.fancybox-inner div.redirect-app)
+wear.jp##+js(set-session-storage-item, showed_app_redirect_half_modal_on_item_detail, true)
+shufoo.net##.appdl_modal_overlay:style(display: none !important;)
+shufoo.net##+js(remove-class, is-hidden, body)
+palcy.jp##aside > .flex-col:has(> a[href^="https://palcy.onelink.me/"])
+ripley.cl##section[data-testid="marketing--popup"]
+pw.live##div[class^="deepLinks_getAppWrapper"]
+books.yandex.ru##div[class^="AppPromoDesktopBanner_"]
+papara.com###smart:has(> div.flex > [class^="styles_button"])
+mrowl.com###shwdwnldap
+igs.net.tr,tahtakalespot.com###anasayfaPopup:style(display: none !important;)
+igs.net.tr,tahtakalespot.com##body:style(overflow: auto !important;)
+nashemisto.dp.ua##.custom_html-80
+coinstats.app##div[class^="MobileSwitchPopup_mobileSwitchWrapper"]
+boyner.com.tr##.app_pop_container
+toyzzshop.com###root > div.items-center:has(> div.max-w-mobile-container-toyz > div.flex > div > button)
+ecrou.com##.homescreen-banner
+trivago.com.tr##div[data-testid="app-install-section"]
+damattween.com##+js(set-local-storage-item, mobileAppInstall, true)
+jackjones.com.tr##div[class*="appbannerflyout"]
+kap.org.tr###mobile-smartbanner
+tchibo.com.tr###app-install-banner
+tiklagelsin.com##.flex > div.items-center:has(> div > div > a[data-adjust-download="playstore"])
+altinyildizclassics.com##.app-smart-banner
+dsdamat.com##.hide-on-app
+coinglass.com##.MuiBox-root.appd
+blog.csdn.net##.csdn-side-toolbar a.option-box[data-type="app"]
+duhuliye.com###detail-text > p > a[href^="https://www.haber1903.com/"]
+duhuliye.com###detail-text > p > strong > a[target="_blank"]
+fxempire.com###app-smartbanner
+thevagwhisperer.com##.blog-app-promo-container
+idefix.com###__next > div.bg-neutral-0:has(> div.cursor-pointer img[alt="QR Code"])
+idefix.com###__next > div.bg-neutral-0.\!z-\[99\]
+parkwhiz.com##.deep-link-banner:style(display: none !important;)
+parkwhiz.com##+js(remove-class, with-deep-link-banner, #root > #site-wrap)
+thetrainline.com##main > div[class]:has(> div[class] > section > div[class] > div[class] > div[class] > div.scoped-app-store-icons)
+sabah.com.tr##.application-widget
+consultant.net.ua##+js(addEventListener-defuser, DOMContentLoaded, appReminder)
+dzen.ru##div[class^="news-site--web2app-"]
+podbean.com##.cc-phone-app-download
+ikus.pesc.ru##mobile-apps-view
+lynkco.com##section[class^="ZigZagBlock_mediaBlockItems"] > article[class^="ZigZagBlockItem_"]:has(> section[class^="ZigZagBlockItem_articleDescriptionContainer"] div[class^="appbadges_container"] > a[href="https://apps.apple.com/us/app/lynk-co/id1541599159"])
+piraeusbank.gr##app-banner-tabs
+polis.ua##section[class^="AppsModule_contentWrapper"]
+megapteka.ru##ma-grid-list-item > ma-card-qr-code
+gate.com###downloadAppSpecial
+manhuarmtl.com###app-download-overlay
+trendyol.com###smartbanner-wrapper
+megapteka.ru##.banner-podcast
+blog.espaces.com.br##a[href^="https://espaces.com.br/app"]
+coincodex.com##.get-app-wrapper
+cooking.nytimes.com##div[class^="css-"]:has(> div[data-testid="onsite-messaging-unit-cookingDock"])
+jiotv.com##.bannerContainer
+jiotv.com##div[class^="CtaBanner_"]
+op.gg##.w-full > div.items-center:has(> a[href^="https://itunes.apple.com/"])
+mega.nz##.application
+google.*##:matches-path(/maps) div[role="main"] > div.pL6he
+google.*##:matches-path(/maps) ul[role="list"] > li.bzdiDe
+nicegram.app##div[class^="app_hub_sc__sc_styles_position_"]:has(> a[href^="https://play.google.com/store/apps/details?id=app.nicegram"])
+jp.moony.com##header .CMP-CM05-block > .CMP-CM28-reference.parbase:has(a[href^="https://app.moony.com/"])
+mdcalc.com##+js(set-cookie, mobile_cta_banner_dismissed, true)
+us.smartprix.com##sm-bottom-popup:style(display: none !important;)
+us.smartprix.com##sm-overlay:style(display: none !important;)
+us.smartprix.com##body:style(overflow: auto !important;)
+trial-net.co.jp##.app-remind:style(display: none !important;)
+trial-net.co.jp##+js(remove-class, header-app-remind, header)
+bundeswehr.de##.SmartBanner
+web3.okx.com###okx-global-download-banner
+m.avito.ru##.js-apps-banner
+caretobeauty.com##.pwa-download-footer__content
+caretobeauty.com##+js(set-local-storage-item, downloadPopupDisplayed, true)
+liveradious.com##+js(set-local-storage-item, stickyLineRemoved, true)
+satariz.com##+js(set-local-storage-item, satariz_mobile_app_banner_dismissed, true)
+radio.de,radio.at,radio.net##div:has(> div:first-child + div:last-child > .app-banner-btn)
+radio.de,radio.at,radio.net##a[data-testid="open-app-button"]
+wzzy.cc###qrCodeWidget
+calendar.yandex.ru##div[role="main"] > div[class^="MainBanner__wrap--"]:has(> div > a[href^="https://360.yandex.ru/calendar/#calendar-block"])
+nihaojewelry.com##.container > div.flex:has(> div.flex img[src$="/wholesale_jewelry_app.png"])
+vrisko.gr##.sectionAppGray
+yesstyle.com###smartbanner-button
+cjdropshipping.com##.src-components-CjHeader-components-DownloadApp-index__downloadApp--ca5JH
+s7.ru##div[class^="ds-Modal-root ds-Popup-root ds-Dialog-root "]
+calendar.yandex.ru##div[class^="TouchApp__wrap--"] > div[class^="TouchBanner__wrap--"]:has(> div[class*="TouchBanner__popup--"] a[href^="https://redirect.appmetrica.yandex.com/serve/"])
+trip.com##.m-flightlist__chromepop
+rottentomatoes.com##overlay-base[data-rtappmanager]:style(display: none !important;)
+rottentomatoes.com##rt-app-manager:style(display: none !important;)
+rottentomatoes.com##.scroll-lock:style(overflow: auto !important;)
+1024teradl.com,samsclub.com##.bottom-0.fixed
+theoutnet.com##div[class^="adjust-sb_wrapper__"]
+tinyhouselistings.com##+js(set-local-storage-item, mobile-app-promotion, true)
+avtodor-tr.ru##.ios-smart-banner
+instagram.com##.x1t2pt76 > div.html-div:has(> div[tabindex="-1"] > div.x1iyjqo2 div.xjbqb8w > a[href^="https://applink.instagram.com/"])
+instagram.com##.x1t2pt76 > div.html-div:has(> div[tabindex="-1"] > div.x1iyjqo2 div.xjbqb8w > a[href*="play.google.com"])
+airpaz.com##.app-promotion-banner
+wear.jp##div:not([class]) > div.fixed.bottom-0:has(> div.flex a[href^="https://app.adjust.com/"])
+vikatan.com##.appinstall-banner-wrapper
+vikatan.com##.hidden-desktop:has(> a[href^="https://onelink.to/"])
+tinybeans.com##.block-download-app
+eaglerider.com##.showTABLET > .hidden-in-print:has(a[href^="https://play.google.com/store/apps/details"])
+sudokutable.com,onlineradiobox.com##.playmarket
+bestbuy.com##div[data-pkg-name="@bestbuy/smart-banner"]
+pay.yandex.ru##div[class^="WrapperSdk_block"] > div[class^="MainLanding_generalBackground"]:has(> div[class^="AdaptiveBackground_block"] a[href="#downloadApp"])
+pay.yandex.ru##div[class*="QrCode_fixed"]
+kontostand.at###appBadgeContainer
+avia.tutu.ru##.topBannerSection
+trip.com##div[module-name="flightPopup"]
+livehindustan.com###parentSidestickyopenapp
+lycamobile.de###download-app-component
+nzpost.co.nz###block-applaunchbanner
+nicegram.app##+js(set-cookie, SAW_POPUP_WITH_PROMO_SESSION, true)
+nicegram.app##div[class^="nicegram_hub_sc_styles_header"] > div[class^="nicegram_hub_sc_styles_position_"]
+morele.net##.get-app-side-section
+letgo.com##.marketing-popup-modal
+lemon8-app.com##+js(set-local-storage-item, seo_page_first_open_cta_2026-1-9, 1)
+lemon8-app.com##:is(aside, footer) > div[class$="-reflow"]:is(:has(> p:contains(Open)), :has(> .qrcode > img[alt="Scan to get the app"]))
+pttavm.com##+js(set-session-storage-item, pttavm_mobile_app_bar_closed, 1)
+check.lenta.com##a[href^="https://lentaapp.go.link/"]
+nytimes.com##div[class^="CONV_NON_SUB_DOWNLOAD_DISRUPTER_"]
+nytimes.com##div[class^="CONV_NON_SUB_DOWNLOAD_DISRUPTER_"] + div[class^="css-"]
+delish.com##section[data-lazy-id] > div[class^="css-"]:has(> div[class^="css-"] > div[class^="css-"] >img[src^="/_assets/design-tokens/"])
+dijital.gib.gov.tr###storeDirector
+seznam.cz##div[class^="app-promo"]
+||7themes.su/js/wc_app_promo.js
+vikacg.com##a[href="/app"]
+vikacg.com##.right-column-box > div:has(> a[href="/app"])
+piccoma.com###js_transitionToAppBtn
+indiaglitz.com##.header a[href="#"].btn-primary:contains(App)
+poupatempo.sp.gov.br###evaluateDownloadApp
+signin.att.com##app-smart-banner
+people.com##.people-sc-block-featuredlink--people-app-promo
+people.com##.puzzler-promo-unit--homepage
+people.com##.get-the-app-link
+vodafone.com.tr##div[data-widget="StickyAlert"]
+roundtable.io###appsflyer-banner-placeholder
+rover.com##div[edge-id="app-install-banner"]
+books.yandex.ru##div[class^="ShowcaseAppOfferBanner_container"]
+books.yandex.ru##button[class*="DesktopHeaderPromoOrPlusButton"]
+paribucineverse.com###app-qr-modal
+hoff.ru##.suggest-wrapper
+mirrativ.com##button[style^="cursor: pointer;"][style$="margin-bottom: 2px;"]
+doordash.com##header[data-testid="Header"] > div[class*=" "]:has(div[class^="StyledStackChildren-sc-"] ~ div[class] a[href^="https://doordash.sng.link"]):style(display: none !important;)
+doordash.com##header[data-testid="Header"] > div[class*=" "]:has(div[class^="StyledStackChildren-sc-"] ~ div[class] a[href^="https://doordash.sng.link"]) ~ div[class]:style(top: 0px !important;)
+doordash.com##header[data-testid="Header"]:style(padding-top: 0px !important;)
+stabfish2.io##.main-menu-app-link
+openrec.tv##header ~ div[class] div[style^="transform:translate3d"] > div[class*=" "]:has(img[src*="openrec_logo_144_144.png"])
+myheritage.com.tr##.promotional_banner_wrapper
+nikkeibp.co.jp##pwa-install-prompt
+eigaland.com###download_banner
+speedtest.ru,qms.ru###pwa-prompt
+reddit.com##span[data-part="get-app-btn"]
+bmwc.marv.jp###footer_badge-fixed
+agoda.com##div[class]:has(> div[data-element-test="prominent-app-download-popover"])
+shopltk.com##.v-main__wrap > .v-banner
+litres.ru##+js(set-cookie, appsTopBannerClosed, 1)
+redfin.com###AppInstallBanner
+goodnovel.com##.qrcode
+byu.id###best-deal > div[class^="styles_section__wrapper"]
+kabum.com.br###banner-apps-container
+newt.net##article > a[class$="__appBanner"]
+newt.net##aside div[class$="__areaOrAppBanner"]
+newt.net##aside > section[class^="AppDownload"]
+newt.net##div[class^="FixedAppBannerForPc"]
+marcoderhy.medium.com##.cp.bi.gq.gr.gs.gt > .ul.um.sx.sy.sz.m:has(a[href^="https://rsci.app.link/?"])
+producthunt.com##.theme-mirror:has(> .fixed > .flex > a[href^="https://producthunt.app.link"])
+crimeradar.us##a[href^="https://app.adjust.com/1q711p7o"]
+offerup.com##button[aria-label="Get the app"]
+offerup.com##.MuiGrid-direction-xs-column > div.MuiGrid-item:has(img[alt="Offerup application QR code"])
+burgerking.co.jp###ionApp > .modalWrap:has(> .appuse_pop)
+kolesa.kz##.kolesa-app-promo
+lastminute.com.au##.CustomerNotificationsWrapper
+lastminute.com.au##.customer-notification-container
+skyticket.jp###__next > div[class^="Header__StHeaderArea"]:has(skyticket-header[show-app-promotion="true"])
+airtrip.jp###app_banner_top
+m.olx.ua##div[class^="css-"]:has(> button[data-testid="app-install-banner-open"])
+chirashiplus.jp##.contents > a[href="https://app.chirashiplus.jp/"]
+poshmark.com##.btn--open-in-app
+hotokami.jp##a[onclick*="app"]
+suzuri.jp,zarahome.com,flipp.com##.download-app-banner
+vkusnoitochka.ru##a[href="https://trk.mail.ru/c/jpair2"]
+noz.de##.appB_page_box:style(display: none !important;)
+noz.de##.overlay-active:style(overflow: auto !important;)
+hongkongfp.com###block-114
+iask.ai##.fixed.right-3.w-\[140px\]
+iask.ai##.flex > a[href="https://apps.apple.com/us/app/iask-ai-unlimited/id6449653022"]
+iask.ai##section > div.flex:has(> div.text-center > div[class] > a[href="https://apple.co/48EbgtC"])
+turkcell.com.tr##.ant-row[class*="wrapper_trkclAppMegaMenuWrapper"]
+soundstream.media##.hooper
+kuper.ru##div[class*="HomeLanding_app"]
+levelup.gitconnected.com##a[href^="https://itunes.apple.com/app/medium-everyones-stories/"][href*="source=post_page---post_responses"]:upward(2)
+insider-gaming.com###ig-app-cta
+vkusnoitochka.ru##.app-banner-main
+maksavit.ru##.header-banner-wrapper
+invisioncommunity.com,unraid.net###ipsPwaInstall
+textnow.com##.js-overlay
+textnow.com##.global-banner
+textnow.com##.js-globalPopup[data-max-dismiss-count]
+hotokami.jp##div[class^="app_banner_"]
+nintendo.com##a#Header_HeaderTop_HeaderBanner[href*="/app/"]
+enuygun.com##div[data-testid^="mobile-app-banner"]
+nbg.gr##app-slider-fancy-tabs
+news18.com##.opnapp
+bushikaku.net##+js(set-cookie, hide_fixed_bottom_app_banner, true)
+tour.bushikaku.net##.headerAppBanner
+m.yelp.com##div[class^="overlay-wrapper__"]:has(> a[aria-label="Download the Yelp app"] ~ div[data-testid="review-feed-pitch"])
+bootbarn.com##div[content-asset-id^="mobile-app-banner-"]
+grainger.com##.gcom__header-mobile
+shopcider.com##.web2app-banner-container:style(display: none !important;)
+shopcider.com##+js(remove-class, show-branch, .header > .header-container)
+hh.ru##div[class^="footer-app-banner-"]
+callie.com##.vi-app:style(display: none !important;)
+callie.com##+js(remove-class, app-tips, .wrapper > div[class])
+m.made-in-china.com##a[href^="https://made-in-china.onelink.me/"]
+stylewe.com##.layout-header__download-app-tips
+lebensmittelwarnung.de##.lmw-teaser
+lrb.co.uk##.app-cta-block
+player.fm##+js(set-cookie, qrPopupShown, true)
+pacificparadiseindian.com.au##div[data-class="app_download_banner"]
+dazeddigital.com##.article-main-content > .grid:has(a[href^="https://play.google.com/store/apps/details"])
+dazeddigital.com##.club-promo-strip
+bietigheimerzeitung.de##div[data-b-title="BHZ-R ePaper"]
+e-shop.gr##.sidebar-apps
+ozdilekteyim.com##ozd-mobile-app-download
+moviebox.*##.pc-guide-mask
+mobiletrans.wondershare.com##.footer-float-block
+mobiletrans.wondershare.com##+js(addEventListener-defuser, , /modalLeave|mobileEnterApp/)
+customer.licard.ru##+js(set-session-storage-item, modalClosed, true)
+hokify.*##.bg-color-banner-to-mobile
+happymod.*##.righthm
+medikamente-per-klick.de##.erx-top
+eurovisionsport.com##div[class^="layout_bottomBannerContainer__"]
+xn--pckua2a7gp15o89zb.com##.p-appImgBnr
+xn--pckua2a7gp15o89zb.com##+js(set-cookie, hideuab, 1)
+xn--pckua2a7gp15o89zb.com##.p-resultArea_sideWrap--appbnr
+follow.yahoo.co.jp##div[class^="AppPromotion_AppPromotion__"]
+pachikuri.jp###js-add-to-home-screen
+baitoru.com##li:has(> a[href*="adj.st"]:only-child)
+baitoru.com##li:has(> a[href^="https://spot-baitoru.go.link"]:only-child > img[src*="appdl"])
+baitoru.com##a[href^="https://spot-baitoru.go.link"] > img[src*="appdl"]
+baitoru.com##a[href*="adj.st"]
+milliyet.com.tr##.redirectPopup
+bikemap.net##div[class^="app-qr-code_container"]
+news.web.nhk##a[style^="--"][style$=":0.4fr 1fr"][href="https://news.web.nhk/news/html/20250801/k10014881751000.html"]
+stay.rakuten.co.jp##.css-eg1at3
+stay.rakuten.co.jp##a[href^="/app/?l-id="]
+news.yahoo.co.jp##li:has(> a[href*="/app.adjust.com"]:only-child)
+animelatinohd.com##div[class^="messageApp_modal_"]
+picrew.me##.sitetop-appDL
+litv.tv##a[title="下載APP"]
+auto.ru##div[data-testid="ListingItemPromoGoToApp"]
+linkedin.com##.upsell-bottom > .upsell-content:has(> a[href^="https://www.linkedinmobileapp.com/?appType="])
+smartnews.com##section:has(> picture:first-child + div:last-child > h1:first-child + div:last-child > div:only-child > a[class^="header_download_"])
+sportsinjuryclinic.net##a[href="https://www.sportsinjuryclinic.net/sports-injury-rehabilitation-app"] > img
+vatanbilgisayar.com##.open-app-top
+idealo.de##.push-to-app-banner-wrapper
+idealo.de##section[class^="android-app-banner"]
+mi.com##.top-drainage
+||amazonaws.com/mobligo_smart_banner.js
+tri247.com##.nav--mobile > .gb-container > .progressier-install-button
+tri247.com##.gb-container > .gb-container:has(> .progressier-install-button:only-child)
+tver.jp##div[class^="Episode_companionAd__"]
+examine.com##body > section.z-1000.sm\:hidden
+nearme.jp##+js(set-cookie-reload, DISPLAY_DOWNLOAD_APP_BANNER, false)
+sparkasse-hochfranken.de##.s_app_info
+turkcell.com.tr##div[class^="SmartBanner_container"]
+turkcell.com.tr##section[class^="AppsWorld_apps-world"]
+siirthaberci.com##.grid-stack-item > .Reklam_001.numodul
+bcs-express.ru##div[data-id="footer-banner"]
+memurlar.net##.detail > p:has(> b > a[href^="https://play.google.com/store/apps/"])
+pizzaroni.ru##.fpsmart
+tipranks.com##.h12 > a.mobile_fontSize6small.mobile_px7
+alihelper.net##.mobile-modal__wrapper
+anglers.jp###about-app
+anglers.jp##.app-download-fixed-pc
+||anglers.jp/assets/download_banner-$image
+allmovieland.*##.fs__btn-block:has(> .fs__btn_watch[href="https://allmovielandapp.com/allmovieland.apk"])
+wink.ru##div[data-type="promo"]
+bing.com##div[id^="bnp.nid."][data-viewname="VerticalHeaderFlyout"] > div[id^="b_vfly_"] > div[id^="b_vfly_"]:has(> a[href^="https://bingapp.microsoft.com/bing"])
+bookwalker.jp##.t-c-detail-app-induction
+trip.com##div[class^="tcp-h5-install-pop__"]
+eskisehir.net##.widget-advert
+eskisehir.net##.bik-iframe-box
+jagran.com##div[class^="AdFreeBottomLoginModal_"]
+gidadedektifi.net##div[class^="XAppDownload_type_sidebar"]
+amarujala.com##.__main_listing_content:has(> .app_dwn_card)
+||raysee.jp/_next/image?url=%2Fpc-bg%2Fapp-banner.png
+msn.com##.showDialog[data-t*="WeatherPwaPopup"]
+movilhentai.com##.alerta-adblock
+724dinle.com##+js(set-cookie, ShowAppButton, true)
+gl.ali213.net##.share-container
+biquuge.com##.layui-row > div:has(> a[href*=".apk"])
+eksisozluk.com##html.scroll-lock:style(overflow-y: auto !important;)
+eksisozluk.com###app-suggestion-container:style(display: none !important;)
+borsadirekt.com##.sticky-header-app:style(display: none !important;)
+borsadirekt.com###header:style(margin-top: 0px !important;)
+sedas.com##+js(remove-node-text, script, duyuruModal)
+typhoon.yahoo.co.jp##.appLinkTyphoon
+kitaaa.net##table > tbody > tr:has(> td > a[href="https://x.gd/GNUPh"])
+tv.minkei.net##body > div#overlay
+tv.minkei.net##.bnr_02
+clickpetroleoegas.com.br##a[href="https://clickpetroleoegas.com.br/aplicativo"]
+redecanaistv.*,redecanais.*##.pm-video-heading > div[style]:has(> a[href="./android/"])
+gamersky.com##.pc-downLoad
+||cdn.ekoltv.com.tr/news/44102.jpg
+energogarant.ru##+js(set-cookie, show_apps, true)
+sberhealth.ru###mobileAppBanner
+reso.ru##.main-mobileApps-bunner
+focustaiwan.tw###jsAppInfo
+aftership.com###InstallAppBar
+avito.ru##div[data-marker="top-notification/warning/landing-entrypoint-ios"]
+shtrafy-gibdd.ru##div[data-sidebar-app-links]
+tutu.ru##div[data-ti="offersList"] a[href^="https://tutu.onelink.me/"]
+machbaito.jp,auto.ria.com,tatilsepeti.com##.app-banner-wrapper
+faceit.com##div[class^="style__AdPlacementWrapper-sc-"]
+gazetki.pl###mobile-app-popup
+m.daum.net##+js(set-cookie, daumappbannerV2, 1)
+telekom.de##:matches-path(/mein-magenta-kundencenter) div[id]:has(> .ODSDialog-Dim:first-child):style(display: none !important;)
+telekom.de##:matches-path(/mein-magenta-kundencenter) body:style(overflow: auto !important;)
+telekom.de##:matches-path(/mein-magenta-kundencenter) html:style(overflow: auto !important;)
+is.fi##.ab-test-app-download-banner
+creditkarma.com##.overlay-popup
+m.mobile.de##+js(set-cookie, w2a, 1)
+fashionnova.com##footer > .fixed.bottom-0:has(> .flex > a:is([href^="https://play.google.com/store/apps/"], [href^="https://apps.apple.com/"]))
+onfy.de##main > div[class^="sc-"] > section[class^="sc-"]:has(> div[class^="sc-"] > div[class^="sc-"] > ul > li > a[href^="https://app.adjust.com/"][href*="?deep_link=onfy"])
+haberaktuel.com###android-install-banner
+haberaktuel.com###windows-install-banner
+vikacg.com##.openapp-footer
+analyticsindiamag.com##section[data-id="3abecc39"]
+youdo.com##div[class^="MobileApp_wrapper"]
+msdmanuals.com##div[data-testid="marketing-block-container"]
+yomiraw.com,mangaraw.*##pwa-install
+yomiraw.com##button[aria-label*="App"]
+/^(www\.)?dizibay\d+\.net$/##div[class*="mobile-app-"]
+finance.sina.com.cn##.zc-app-btn
+finance.sina.com.cn##.tool-audio:has(> .fapp)
+disk.yandex.*##.DownloadMobileQR
+makemytrip.com###appDownloadWrapper
+gdh.digital##img[alt="Download GDH App"]
+masrawy.com##.masrawyApp
+wg-gesucht.de###homepage_center > div.wgg_panel:has(> div.row a[href^="https://play.google.com/store/"])
+asiaflix.*##app-mobile-banner
+embibe.com##+js(set-cookie, smartbanner-popup, hide)
+profi.ru##div[data-shmid="getAppLink"]
+stratege.ru##.alelt_el_social_box .alelt_el_social_title:has(+ .alelt_el_social_badge)
+stratege.ru##.alelt_el_social_badge
+chigua69.com##.addbox
+honor.com##.open-my-honor
+music.yandex.*##section[aria-label^="Скачать приложение"]
+faceit.com##div[id^="content-grid-element"] > div[class^="styles__Holder-"]:has(> div[class^="styles__InnerHolder-"] > div[class^="styles__QRCodeAndTextHolder-"] span:contains(Scan the QR code to download app))
+iscihaber.net##.theiaStickySidebar a[href="http://iscihaber.site/app.php"]
+m.yelp.com##div[class^="overlay-color-"]:has(> div[class^="overlay-wrapper"] > a[href*="app"])
+vk.com###react_rootAnonymShortVideoStub
+patreon.com###main-app-navigation button:has(svg[data-tag="IconPhone"])
+budgey.de##t3-top-bar:has(> a[href="https://www.budgey.de/app"])
+noon.com##div[class^="AppInstallBanner_container"]
+visualcapitalist.com##div[style^="margin-bottom:"]:has(> p > a[href="https://www.voronoiapp.com/"])
+rzd.ru##rzd-mobile-application-banner
+m.modlily.com###down-app-box
+cloud.mail.ru##div[class^="ErrorPage__downloadAppContainer--"]
+nur.kz##.js-branding-top
+holidaycheck.de##.hc-footer__app-promo
+goodrx.com##div[data-qa="smart-banner"]
+substack.com##.pencraft > button:contains(/^Get (the )?app$/)
+op.gg##.items-center > div.flex:has(> div.text-center > a[href^="https://itunes.apple.com/"])
+shoebacca.com##div[id^="smsbump-form"]:has(div[aria-label="Shoebacca subscribe offer"])
+golove.ai##section[aria-label^="Notifications"] + .inset-0:has(> .w-full > .w-full #react-qrcode-logo)
+bilibili.tv##.play-page-banner
+bilibili.tv##.bstar-header__actions > div.bstar-header__dropdown:has(> div > a.bstar-header__download-btn)
+korona.ru###__next > div[data-testid="Banner"]:has(> div > a[data-testid="Download"])
+kimbino.*##.affix
+op.gg##.items-center.gap-3.px-4:has(> .overflow-hidden ~ div a[href^="https://play.google.com/store/apps/details"])
+gidadedektifi.com##div[class^="XAppDownload_type_sidebar__"]
+cargurus.com###app-download-banner
+noz.de###piano_footer_layer
+noz.de##.smartbanner--holder
+saveonfoods.com##div[class^="SmartBanner"]
+apkdone.com###landing-notification-bar
+vinted.com##+js(set-cookie, app_banner, hidden)
+uxdesign.cc##a[href^="https://rsci.app.link/?%"]
+pillarcatholic.com##.get-the-app
+zeta-ai.io###portal-container > div.items-center:has(> div[style*="opacity: 1"] > div[class] > button:contains(앱에서 대화하기))
+video.tv-tokyo.co.jp##.cta-around
+tickpick.com###appinstall
+wibes.ru##div[class^="DownloadAppBanner"]
+wibes.ru##div[class^="FooterBanner_container"]
+treccani.it###__next > div.MuiBox-root:has(> div.MuiBox-root > a > span[class*="DownloadAppHeader"])
+speedtest.cn##.speed-app
+10minutesemail.net##main.tm-drax-content > div[style^="display:"]
+temporary-mail.net###mobile-app-banner
+terabox.com##.video-btn-download
+scheels.com##.font-bold:contains(Download Our App)
+scheels.com##a[href*="/app"]
+scheels.com###pdp-items-list > li:has(> div[class]:only-child > a[href*="/app"]:only-child)
+cars.com##.global-footer-mobile-apps
+cars.com##.global-footer-heading:contains(Mobile App)
+cars.com##cars-app-banner
+insurancekhabar.com,eskisehir.net##a[href^="https://onelink.to"]
+thehalara.com###smart_banner_dom
+startpage.com##.privacy-extension-and-app-widget
+yandex.*##:matches-path(/metro) .metro-sidebar-view__mobile-share-container
+tokopedia.com##body > div:has(> div[data-unify="Overlay"] + div > article[data-unify="Modal"] img[src^="https://p16-assets-sg.tokopedia-static.net/"][src$="/zeus/kratos/a79a26a0.png"]):style(display: none !important;)
+books.yandex.ru##div[class^="app-offer-banner_container"]
+autotrader.com##.smartBannerPlaceholder
+autotrader.com###hpSmartBanner
+autotrader.com##.app-store-bar
+vivo.com##.vep-head-download
+instagram.com##main + div:not([class]) > div[data-visualcompletion="ignore"] > div._abpk
+auchan.ru##a[class^="styles_smartBanner"]
+mega.lol###download-app-area
+||duhuliyecom.teimg.com/duhuliye-com/uploads/2024/12/hbr1903.jpg
+elipshaber.com##.mb-3.p-3.bg-white:has(> #msk-mobil-app)
+donanimhaber.com##.uygulamayi-indir:style(visibility: hidden !important; height: 0 !important;)
+scoopzapp.com##.fixed:has(> div[class]:only-child > a[href*="adjust.com"])
+scoopzapp.com##.flex:has(> button:only-child > img[src*="app"])
+scoopzapp.com##.fixed:has(> div[class]:only-child > div[class] > div:only-child > span:only-child:contains(Open app))
+bristol.ru##.first-order-modal
+raycast.com##div[class^="GlobalBanner"]
+imdb.com##.imdb-header__app-button
+doordash.com##div[class^="StyledStackChildren-"]:has(> div[data-testid="appDownload"]:first-child + button[data-testid="appDownloadButton"]:last-child)
+t.shuqi.com##.ReaderFreeFixedGuideBtn
+enerjisa.com.tr,easy.co.il##.qr-container
+easy.co.il##.open-app-button
+ntv.com.tr##.article-app-widget
+x.com##article[data-testid="tweet"] div[data-testid="card.wrapper"]:has(> div[data-testid="card.layoutLarge.media"] > a[href="https://itunes.apple.com/app/id6670324846"])
+tv9telugu.com##.tv9_banner
+dhgate.com###J_appBanner
+espncricinfo.com##.ds-bottom-14.ds-right-0
+espncricinfo.com##button:has(> span:contains(Get App))
+gigabaito.com##.app_bottom_banner
+gigabaito.com##.app_cv_footer
+comss.ru##a[href="https://www.rustore.ru/catalog/app/ru.comss.dns.app"]
+ivoox.com##.attached-app-qr
+jetpacglobal.com##.css-jj463j
+search.brave.com##.download-cta
+search.brave.com##.download-button
+search.brave.com##.mobile-promo-content-wrapper
+wear.jp##section[class]:has(> div[class*="image_links"] > div.contents a[href^="https://app.adjust.com/"])
+chrono24.cn,chrono24.co.uk,chrono24.com,chrono24.de,chrono24.es,chrono24.fr,chrono24.it,chrono24.jp,chrono24.nl##header > section.js-pre-header:has(a[href="/info/apps.htm"])
+nyuka-now.com##.content.postCta
+treccani.it##.css-uwijew
+media.wear.jp##main > .flex > section:has(> ul > li > a[href^="https://app.adjust.com"])
+alfafile.net##a[href="https://play.google.com/store/apps/details?id=net.alfafile"]
+||alfafile.net/img/buttons/googleplay.png
+downdetector.com###indicator-modal .phone-only.relative-flex-center
+nytimes.com###story > div[class^="css-"]:has(> div > div > div > a[href^="https://www.nytimes.com/audio/app?"])
+my-best.com##a[href^="https://mybest.go.link/"]:has(> div > img)
+z-library.*##.android-announce-container:has(> .a-btn > a > img[alt="Download APK"])
+z-library.*##.desktop-banner-container:has(> .a-message > div[data-name="desktopApp"])
+yelp.*##div[data-testid="open-app-button"]
+yelp.*##div[data-testid="smart-banner-pitch"]
+tvtropes.org##+js(set-cookie, app-announcement-banner-guest, 1)
+maziyabacity.com##.jss151
+mynet.com##.app-link-container
+ososedki.com###installContainer
+dailymotion.com##div[class^="HomeRightColumn__promoContainer"] > div[class^="AppPromotion_"]
+royalroad.com###mobile-callout
+qlover.jp###root > div[class^="jss"][style=""]:has(> a.MuiButton-colorPrimary[href^="https://qlover.page.link/?"])
+moviewalker.jp##.footerBnr
+posylka.net##.plugin-banner:style(display: none !important;)
+posylka.net##+js(remove-class, has-plugin-banner, body)
+gamersky.com##.gs_ccs_appdown
+op.gg##main > .text-center > a[href^="https://op.gg/desktop/download"][target="_blank"]
+op.gg##section + div[class]:has(> a[href^="https://op.gg/"] > img[alt="Download"])
+livemint.com##.ECH_LM_MWEB_ALL_BUT_ATF5
+op.gg##.flex > div.text-center:has(> a[href^="https://itunes.apple.com/"])
+faz.net##a[track-label*="App"]
+bestbuy.com###smartbannerContainer
+education.yandex.ru##body > section[class*="styles_prompt__"]:has(> div[class] > div[class] + button)
+newsmax.com###dtnmapp
+calendar.yandex.ru###CalendarBanner
+rohlik.cz##section[data-test="app-promo-wrapper"]
+m.dcinside.com##.app-info-ban
+m.dcinside.com##.layer-bottom-popup
+wetransfer.com##div[class^="AppInstallBanner"]
+novapost.com###app-header div.app-container.flex:has(> a[href="https://npost.page.link/app"])
+apsiyon.com###mobile-redirect-banner:style(display: none !important;)
+apsiyon.com##+js(remove-class, with-sb, #header)
+sports.sina.com.cn###sinaadsbox
+fashion.sina.com.cn##.top-ad-box
+finance.sina.com.cn###SFA_NV_POP_ZW
+photo.sina.com.cn##.side-btns-2wm
+news.sina.com.cn##.side-btns-2w
+sports.sina.com.cn##.sports__toTop
+ent.sina.com.cn##.float-bar-right
+mealty.ru##+js(set-cookie-reload, no_mobile_popup, 1)
+asianetnews.com##.socialbtm > div.followright
+offerbox.jp##.offerbox_app
+hobbyhall.fi##.c-footer__download-app
+||static.fanatik.com.tr/scripts/*deeplink/*deeplink.app.min.js
+skich.app##section + div[class^="sc-"]:has(> div[class] > div[class] > div[class] > a[href="https://apps.apple.com/app/skich-find-new-games/id1510335956"])
+today.com##div[data-testid="full-width"].fullBleed:has(img[alt="Promo Banner Logo"])
+arzamas.academy##.course-banner
+banki.ru##div[class^="DownloadMobileAppstyled__DownloadAppWrapStyled"]
+gigs.op.gg###__next > div[class]:has(> button:first-child ~ button[aria-label="Download"]:last-child)
+kateinoigaku.jp##div[class^="styled__ContentAppBanner"]
+msn.com##.article-cont-read-button-on-app
+msn.com##+js(set-local-storage-item, continuousReadingOnAppState, $remove$)
+shopback.com##div[data-type="banner-set"]:has(> div.d_flex > div.MuiBox-root > div[data-ui-element-name="extension & app"])
+walmart.com##div[data-automation-id="sb-div-bottom-module"]:has(button[data-automation-id="sb-btn-get-the-app"])
+navitime.co.jp###bicycle_app_dl_link
+navitime.co.jp##.sales-area > img[src*="sp/bicycle/bicycle-"]
+navitime.co.jp##.sales-btn-area > a[href*="app"]
+meqqe.jp##main > div[class] > div[class][style*="opacity"]
+microsoft.com##.rail-cta-prefix-container
+mobalytics.gg##main > div > div:has(> div > img[alt="Mobalytics"])
+sportsinjuryclinic.net###media_image-10
+zexy.net###kikaku_tklp_banner_generalTop
+scribd.com##div[style] > a[href^="https://www.scribd.com/oauth/signup"]:has(> span[style^="position:absolute;"])
+shufoo.net##.__sp_floatingBanner
+shufoo.net##.__sp_footerBanner
+uagna.it##.progressier-install-banner
+przegladsportowy.onet.pl###__bottomBanner
+foxford.ru##div[class*="ContentContainer"] > div > div:has( > div > div > .slick-slider > .slick-list > .slick-track > .slick-slide > div > div > div[class*="QrWrapper"])
+foxford.ru##div[class^="styled__Root-"]:has(> div > a[href^="https://foxford.page.link/"][href*="ru.foxford.foxfordtextbook"])
+forklog.com##.post_content > p:has(> a[href="https://play.google.com/store/apps/details?id=com.forklog.app"])
+b.glamov.com##.appList
+sportsbull.jp##.haruko_promotion-banner
+evroopt.by##a[href="/app-eplus/"]:style(visibility: hidden !important;)
+navitime.co.jp##a[href^="https://lp.koteihyo-cloud.navitime.co.jp"]
+navitime.co.jp##a[onclick*="app.adjust.com"]
+navitime.co.jp##.button:has(> a[onclick*="app.adjust.com"]:only-child)
+livedoor.com##.bg-mobile_app
+asahi.com##img[src^="/plasma/assets/Newsbnr_SP"]
+evroopt.by##div[id^="block-allWidthBanner-"]
+etsy.com##.chrome-footer__app-link
+etsy.com##div[data-web2app-prompt]:style(display: none !important;)
+etsy.com##.wt-body-no-scroll:style(overflow: auto !important; position: unset !important;)
+11st.co.kr###banner-gnb:style(display: none !important;)
+11st.co.kr##+js(remove-class, header-fixed--banner, #wrap)
+m.map.kakao.com###daumWrap > div.comm_layer
+search.yahoo.co.jp##div[class^="AddHome_"]#addhome
+kitco.com##img[alt*="AppStore"]
+kitco.com##img[alt*="GooglePlay"]
+kitco.com##img[alt*="QR Code"]
+republicworld.com##a[href^="https://republicworld.page.link/"]
+1024terabox.com,terabox.com,terabox.app##.action-bar > div.action-bar-view:has(> div.btn-text:contains(View on Mobile))
+1024terabox.com,terabox.com,terabox.app##.share-base > div.btns-box:has(> div.operation-block > div#openNaBtn)
+1024terabox.com,terabox.com,terabox.app###openNaMessageBar > div.right > div.btn
+1024terabox.com,terabox.com,terabox.app##.to-app-container
+apkfab.com##.tip-extension
+domclick.ru##div[class*="MobileBanner-mobileBanner"]
+lesfrontaliers.lu###side-column > div.col-sm-12:has(> div.content > div#iosApp)
+furunavi.jp##.footer-applink
+22.do##.detail-wrap > div.page-banner:has(> div.row a > img[src="/assets/images/mail/googleplay.png"])
+netkeiba.com##.DirmainArea01 > div.banner320:has(> a[href^="https://netkeiba.onelink.me/"])
+zolla.com##.isDownloadApp
+eurosport.com##div[data-testid="organism-smart-banner"]
+europe1.fr##.section-app
+digitalocean.com##div[class^="SocialSidebarStyles__StyledCTA-"]
+appbrain.com###pwa-install
+desport.ru##div[class^="PopupAppDesktop_"]
+iko-yo.net##.card--icon-text--app-link
+oferty.praca.gov.pl##+js(set-local-storage-item, mobileAppDialogVisited, true)
+health.harvard.edu##div[x-show="mobilePopupShow"]
+cantata.ru###__next > div[class^="sc-"]:has(> div[class^="sc-"] > a[href*="app"] + div[color="green"])
+univision.com###smartAppBanner
+tandem.net##div[class^="styles_getAppBanner"]
+giphy.com##a[href="https://giphy.page.link/home"]
+business-standard.com##+js(set-cookie, popupShown, true)
+kitaaa.net###submenu > ul.mb-4.font-weight-bold
+mybook.ru##div[class] + div[class]:has(> div[class] + p[class]:contains(мобильного приложения))
+zillow.com###local-app-upsell
+citilink.ru##div[class*="app-catalog-"] > div[class*="app-catalog-"]:has(> div[class*="app-catalog-"] > div[class*="app-catalog-"] > span:contains(Скачайте приложение))
+yourchannel.blog.jp###app-follow-banner > .app-button
+noticiasaominuto.com##.mb-8 > div.flex:has(> div.flex > a[href^="https://play.google.com/store/apps/"])
+autodoc.de##.app-block-wrap
+aliexpress.ru##div[class^="PseudoSmartBanner_"]
+informer.rs##.apps-box
+copilot.microsoft.com###app > .relative[style*="opacity"]:has( .flex > button[title][aria-label])
+foxford.ru##.fox-Paper + div[class^="Spacer__Root-"]:has(> div[class^="styled__Root-"] div.fox-Text:contains(мобильное приложение))
+animego.ong##.b-dwnapp
+smartlog.jp###post-foot-pr
+dns-shop.ru##+js(set-cookie, app_suggest-opened, 1)
+kinarino.jp##.p-press-banner-app
+chitai-gorod.ru##.chg-app-smart
+m.hoysport.tv##.van-floating-bubble
+regio-guide.de##.android-banner
+doktortakvimi.com,doctoralia.es,miodottore.it,znamylekar.cz,doctoralia.com.pt,doctoralia.com.mx,doctoralia.cl,doctoralia.com.br,doctoraliar.com,doctoralia.pe,doctoralia.co,znanylekarz.pl##.patient-app-banner-index
+money.udn.com##.open-on-app__link
+money.udn.com##.aside-btn-wrapper .aside-actvity
+m.inven.co.kr###invenAppSuggestion
+yaplakal.com###android-app
+tractorsupply.com###tsc-app-banner
+darkreader.org##darkreader-backers-side
+darkreader.org##darkreader-ios-static
+wionews.com##.gh-post-page__share > button[style*="background-color:"]
+pokemongo-get.com##.mt-40.mb-10
+books.yandex.ru##div[class^="YearResultBanner_container"]
+books.yandex.ru##div[class^="ContentLeftColumn_appContainer"]
+op.gg###__next > div[class^="mobile--"]:has(> div.banner-container)
+yatirimnedir.com##.container > div.row:has(> div.col-lg-12 > div.card-shadow > div.text-center > a[href^="https://play.google.com/store/apps/"])
+g-mh.org,godamh.com,manhuafree.com###PwaBarButton
+wzstats.gg##app-download-app-banner
+bing.com###id_mobpoppos
+dyxs.sbs##.popup-ts
+etstur.com###appStoreContentForm
+lavka.yandex.ru###root > button[style*="avatars.mds.yandex.net/get-bunker/"]
+||animatebookstore.com/js/smartbanner/smart-app-banner.js
+m365.cloud.microsoft##.hero-section--mobile-banner
+tenbin.ai##.p-WorkspacePWAInstallBanner
+studysmarter.*##.va-welcome
+studysmarter.*##.va-footer-sticky-banner
+studysmarter.*##.va-intent-banner
+studysmarter.*##.va-flashcards-list:has(> div[class] > div[class] > a[href*="app.studysmarter.de/signup"])
+studysmarter.*##.bottom-blue-gradient
+studysmarter.*##img[alt*="Download"]
+studysmarter.*##div[data-ai-flashcard]
+studysmarter.*##.va-intent-premium
+thesportstak.com##aside > div.flex:has(> a[href^="https://onelink.to/"])
+thesportstak.com##.block > div.my-4:has(> div.flex > img[title="Sportstak"])
+live.vkvideo.ru##div[class^="NativeAppBannerBase_root_"]
+newsbreak.com##+js(set-local-storage-item, readMoreButtonShow, true)
+comfy.ua##.footer-download-app__wrapper
+media.wear.jp##.wear-app-download
+podcastaddict.com##.aspect-ratio-box-foo
+upscale.media##a[class^="HeaderRight__AppLink"]
+mundolucha.com##a[href="https://play.google.com/store/apps/details?id=com.mlw.app"] > img
+sporx.com##.pgContainer > a[title*="uygulamamızı"]
+sporx.com##.pgContainer > img[alt="Sporx Mobil uygulamaları"]
+||reddit.com^$removeparam=recap_redirect
+radio.de,radio.net,radio.at###always-visible-banner-desktop-banner
+radio.de,radio.net,radio.at##section[data-testid="home-app-dl-section"]
+store.onstove.com##.inds-gnb-banner
+eda.yandex.ru##.DesktopTrackingPageIndex_appLinks
+otto.de###sp_smartAppBanner
+sportler.com##div[id="arealayoutrowarea-row-4"]
+sportler.com##div[id="arealayoutrowarea-row-5"]
+pokemontcgpocket.com##div[class*="lang__card_frame"]:has(> div[class*="lang__card_inner"] > div[class^="downloads_wrapper"])
+9db.jp##data_body > table.wiki_t_blue:has(> tbody a[href^="https://play.google.com/"])
+nperf.com##+js(set-session-storage-item, modalDownloadAppShown, true)
+nperf.com##.row > div.justify-content-center:has(> div.card > div.mobile-app)
+teradownloader.com##+js(set-local-storage-item, showDownloadDialog, false)
+teradownloader.com##section > section:has(> div > a[href*="?id=com.parrot.downloader"])
+||lk21static.buzz/assets/dlapps.png
+getir.com##+js(set-cookie, hideSmartBanner, true)
+kijiji.ca##div[data-testid="MarketingBanner"]
+rentio.jp##.footer > div[class="border-top border-secondary"][style="background-color:#edf6fa;"]
+etsy.com##+js(set-cookie, web_signals_prompt_dismissed, true)
+fastdl.app##.apk-promo
+bbcgoodfood.com##div[class^="tp-modal"][style="z-index: 300050; display: block;"]:style(display: none !important;)
+bbcgoodfood.com##div[class^="tp-modal"][style="z-index: 300050; display: block;"] ~ div.tp-backdrop:style(display: none !important;)
+bbcgoodfood.com##html > body.tp-modal-open:style(overflow: auto !important;)
+trip.com##.h5-install-banner
+mail.proton.me##.content-container > div[aria-label="Notification"]:has(> a[href*="webapp-mail-topbanner"])
+s.shufoo.net##a[id][rel^="app_appeal_btn"]
+ljsilvers.com##.site-popup
+wallpaperscraft.ru,nytimes.com##.promo
+coingecko.com##div[data-controller="navbar"] a[href^="https://coingecko.app.link/"]
+coingecko.com##div[data-controller="app-flyer"]
+pochta.ru##div[class*="BannerForPhonesstyles"]
+sber-bank.by##.BPSSite_Mobile_Apps
+sportpari.by##.cms-modules > div.page__item:has(a[href="https://sportpari.by/application/android"])
+vitaexpress.ru###installAppBanner
+366.ru,gorzdrav.org##.b-apps-flyer
+haystack.tv##.banner-bg.sticky
+haystack.tv###about-us-panel > section:has(> h1:first-child + div:last-child > a[href*="haystackapp.page.link"])
+haystack.tv##button:has(> p:contains(Get the App))
+girlsreport.net##.self_ad
+myvi.in##header a[href="https://vi.app.link/viappinst"]
+proton.me##div[aria-labelledby="mobile-banner-title"]
+chatgpt.com##div[class^="lg"]:has(> div.mx-auto > div.block > div.relative > div.mb-2 > div.flex > div.flex-row > svg[height="62"][width="62"])
+meteoprog.com###app-popup
+dzen.ru##.news-advert-column
+hinative.com##.mod_banner_app_download_footer
+web.whatsapp.com##.landing-main > aside:has(> div div > button > div > div:contains(pp))
+web.whatsapp.com###app > .app-wrapper-web > div[tabindex] > header ~ div[class]:has(> div[class]:only-child div > button:only-child > div:only-child > div:only-child:contains(Store))
+web.whatsapp.com###side > div[role="button"]:has(> div:only-child div[class] > span[data-icon="wa-square-icon"] + span)
+dietplus.jp##aside > a[href="/s/service_dietplus"]
+hindustantimes.com##div[class^="OpenAppCTA_openAppButton_"]
+patreon.com##nav div[class^="sc-"]:has(> button[type="button"] div[class^="sc-"] > span[class^="sc-"] > svg[data-tag="IconPhone"])
+duckduckgo.com##.footer section > div[class]:has(> a[href^="https://duckduckgo.com/windows"])
+embed-player.newsoveraudio.com###embed-audio-player-listen-on-noa:style(display: none !important;)
+xhamster.com##body > #svadilfari-content-root ~ div[class^="popup-"]:has(div[class^="contentInner-"] p:contains(app))
+arbeit.nifty.com##.listAppBanner
+i879.com###app-footerbnr
+millipiyangoonline.com##.freetext:has( > .tab-container a[href="/uygulamayi-indir"])
+patreon.com##+js(set-local-storage-item, desktopAppBannerDismissed, true)
+sodapdf.com###mac-popup
+m.twitch.tv###root > div[class] > div[class]:not(.consent-banner) > div[class]:has( div[class] > a[href*="app"])
+benzinga.com###__next > div[class^="sc-"]:has(> a[href^="https://play.google.com/store/apps/details?id=com.benzinga.app"])
+gidadedektifi.com##div[class^="_slug__mobileAppAds__"]
+voicy.jp##v-sp-download
+voicy.jp##v-footer-introduction
+voicy.jp##body > div.cdk-overlay-container:has(> div.cdk-global-overlay-wrapper > div#cdk-overlay-0 > mat-dialog-container#mat-dialog-0):style(display: none !important;)
+voicy.jp##html:style(position: static !important; overflow: auto !important;)
+nius.de##div[class^="mobile-campaign-overlay"]
+savefrom.net##.smart-app-br-body
+savefrom.net##.sf-apk-promo
+||xn--pckua2a7gp15o89zb.com/bundles/kyujinboxweb/pc/img/top/banner_app.jpg
+xn--pckua2a7gp15o89zb.com##div[class^="p-home_"][class$="p-top_special"]
+sp.manga.nicovideo.jp##div.fixed.bottom-2
+hinatazaka46.com,businessinsider.com,sakurazaka46.com##.app-button
+hangikredi.com##div[class*="bg-bannerLeftGradient"]
+theportugalnews.com##header > .p-3 > .mx-auto > .row:has(> .col-8 > a.btn-download)
+level.travel##div[class^="DesktopAppBanner__Container"]
+level.travel##div[class^="dynamicDataWrapper-module__appBannersWrapper"]
+arabam.com,m.sonyunara.jp,magnit.ru##.install-app-banner
+lenta.com##.fl-embedded-wrapper
+navitime.co.jp###body-left > div.section:has(> a[href="https://www.navitime.co.jp/pcstorage/html/japan_travel/english/"])
+megamarket.ru##.header-entry-point__app > a
+kids-doctor.jp##.detail_footer_app_dl_container
+sketch.pixiv.net##.stores > a > img
+msn.com##div[class^="weatherMobileUpsellContainer-"]
+digitimes.com.tw##+js(abort-current-script, $, apppromo)
+cultura.uol.com.br###homecampanha
+moises.ai##.relative > div.flex-col:has(> div[role="group"] > a[title="App Store"])
+moises.ai##footer + div.fixed
+codenames.game##a[href="https://cge.as/cnapp-store-download-cno"]
+v.daum.net##.box_floating:has(button[data-tiara-action-name="다음앱배너_클릭"])
+member.kms.kuronekoyamato.co.jp##.common-header ~ div > .overlay:has(> .open-app-area)
+wear.jp###app_info
+camp-fire.jp###main ~ section > div[class]:has(> img[src*="_app"])
+appli.jorudan.co.jp##.dl_bnr
+hromadske.radio##div[class^="ModalBanner_modalBanner"]
+yamap.com##.Posts__Download__Section
+colorblindnesstest.org##.rightcol > div.text16:has(> a[href^="https://chrome.google.com/"])
+navitime.co.jp##.inview-m8iDqk1XV9
+tribune.net.ph###sw-wrapper
+jeans-fritz.de###maincontent a[href="/fashion-app"]
+cloud.boosteroid.com##app-load-app-notification
+revolut.com###__next > div[class^="Box-rui__sc"]:has(> span[class^="Box-rui__sc"] > a[href^="https://get.revolut.com/"])
+finance.yahoo.co.jp##div[class^="AppBanner"]
+socket.dev##header + div[class^="css-"] > div[data-theme="dark"]:has(> div[data-theme="dark"] > div.chakra-stack > a[href="/github-app"])
+downdetector.*##.app-promo-card:not(#style_important)
+op.gg##header a[href^="https://itunes.apple.com/"]
+tbank.ru###lkmobile-base-banner-id
+developer.baidu.com##a[class^="articel_detail_block-item__"][data-track-value$="banner"]
+economia.uol.com.br##.campaign-container
+deccanherald.com##.story-cards > div:has(a[href="https://play.google.com/store/apps/details?id=com.tpml.dh"])
+ctvnews.ca##.c-text > ul:has(> li > a[href="https://www.ctvnews.ca/app"])
+medal.tv##div[class^="sc-"]:has(> div[class^="sc-"] > div[class^="sc-"] > span:contains(Also available on Android and Windows))
+co-trip.jp##header + div + div.bg-background-bright-brown
+||cdn.mobalytics.gg/assets/tft/images/banners/*/*/*Campaign.jpg
+mobalytics.gg###container > div[class^="m-"] > main[class^="m-"] > div[class^="m-"] + div > div[class^="m-"] + div[class^="m-"]:style(padding-top: 0px !important;)
+mobalytics.gg##div[class^="m-"]:has(> div[class^="m-"] > div[class^="m-"] > button[class^="m-"][style^="background-color:"] > span[class^="m-"])
+g2a.com##main > div[class^="PageBlock_page-block"]:has(> section a[href^="https://www.g2a.com/mobile-app"] > img.bqci-image)
+g2a.com##main > div.trust_banner
+porofessor.gg##.featuresGamesAd
+fedex.com##trk-shared-smart-app-banner
+blogmura.com##.outbound
+blitz.gg###main-content + div[data-anim-init="true"]:has(> div[class] > div[class] > a[href="/download"])
+overwolf.com##.big-banner
+carrefoursa.com##.container > div.simple-banner-component:has(> a[href^="https://app.adjust.com/"])
+teller.jp###footer_banner > div.item:has(> a[href^="https://tellernovel.onelink.me/"])
+bundle.app##.fixed-bottom:has(> div.popup button.download)
+zukan.com##.topbar__news:has(> p > a[href="https://mikke.zukan.com"])
+homerun.co.uk###appstore-desktop
+guidetoiceland.is##h2 ~ div[class^="x-"]:has(> aside[class^="x-"] > div[class^="x-"] > a[href^="https://apps.apple.com/ua/app/"])
+guidetoiceland.is###attractionContainer + div[style]:has(> div[class^="Container_container"] > div[class*="Section_notFirstSection__"])
+peakvisor.com##+js(addEventListener-defuser, DOMContentLoaded, installAppDialog)
+ngs.ru,63.ru,msk1.ru##article > div[class^="wrapper"]:has(> a[href^="https://redirect.appmetrica.yandex.com/"])
+copilot.microsoft.com##.cib-serp-main + #sac3p_popup_window
+moscowtimes.eu,moscowtimes.news,moscowtimes.ru##.button--app
+comic-walker.com##div[class^="AppPromotionSection_"]
+mynet.com##.mynet-kesfet-banner-box
+mynet.com##.cart-list div.app-news-item
+teller.jp##div[style*="/install-app-pc-banner/"]
+vaughn.live##.vs_mobileapp_promo
+medyascope.tv##.elementor-element-5bded82f
+thehindu.com##.read-in-app-floating-btn
+2gis.ru##div[style="position:relative;z-index:0;height:100%"] div[tabindex]  div[style="width:100%"] > div > div > div > div > div:has(> div > div:has(svg) > div > div:contains(Мобильное))
+potreningu.pl##.mobile-popup-window
+donanimhaber.com##.open-with-app-popup
+testbook.com##.continue-app-btn
+retrip.jp##footer-induction:has( > div[class]:only-child > section:only-child > ul > li:only-child > a[href*="redirect_app"])
+olympics.com##div[data-cy="section-viewed-tracking-wrapper"]:has(> section[data-cy="call-to-action"] a[href^="https://olympics.app.link/"])
+startpage.com##.serp-sidebar-app-promo-widget
+startpage.com##.serp-toast-container > div[class^="css-"] > .serp-toast:has(> a[href^="https://app.startpage.com/"])
+lemanapro.ru##div[data-qa-header-mobile-app]
+clubd.co.jp##.app-dl-banner
+kkb.co.jp##a[href="http://www.kkb.co.jp/kapli/"]
+voyce.me##div[id^="adnewappbanner_"]
+bestmovie.it###bestmovie-store-apps
+just-eat.*##section[data-qa="download-app-section"]
+club.autodoc.*##.section.section-apps
+74.ru##article > div[class^="wrapper"]:has(> a[href^="https://redirect.appmetrica.yandex.com/serve/"])
+foodistnote.recipe-blog.jp##.block-app-side-banner
+m.facebook.com##div[data-status-bar-color]:not(.vscroller) > div[data-is-pull-to-refresh-allowed="true"] + .fixed-container.bottom
+tagesspiegel.de##a[href*="tagesspiegel-app"]
+homes.co.jp##.mod-smartAppBanner
+jp.investing.com###__next > div > div.fixed:has(> div.flex > div.shadow-button:contains(アプリへ切り替える))
+jp.investing.com##.flex-col > div.flex:has(> div.flex-1 > div > nav > ul[data-test="footer-mobile-links"])
+news18.com##div[class*="install_app"]
+suumo.jp###js-app-banner
+||myhome.nifty.com/cms_image/myhome/rent-banner/*/banner_rent_left_sidemenu_pc.png
+hotpepper.jp##.hatena-module.hatena-module-html:has(a[href^="https://app.adjust.com/"])
+||insightsonindia.com/wp-content/uploads/*/App_Banner_
+2gis.ru##div[data-rack="true"] > div[class^="_"]:has(> div > div[class^="_"] > div[class^="_"] > a[href^="https://2gis.onelink.me/"])
+2gis.ru###root div[class^="_"]:has(> div[class^="_"] > a[href^="https://2gis.onelink.me/"])
+cepteteb.com.tr##html #smartbanner:style(display: none !important;)
+cepteteb.com.tr##html:style(margin-top: 0px !important;)
+duckduckgo.com##.footer section[class]:has(> div[class] > a[href^="https://duckduckgo.com"][href$="funnel_serp___footercard"])
+duckduckgo.com##.footer section[class]:has(> div[class] > a[href$="serp-footer_card"])
+ctvnews.ca##.polopoly_embed
+wealthadvisor.co.jp##.apuri
+weathernews.jp###appdl_banner
+joyland.ai,new.qq.com##.download-banner
+offsite.com.cy##.download-the-app
+cloudtempmail.com##.emailAdSize310
+livemint.com##body #openInApp
+mobiletvshows.site##+js(abort-current-script, localStorage, Download the Official Android App)
+newspicks.com##section + div[class^="css-"]:has(> div > img[src="/resources/images/banner-app-download.png"])
+medicalnote-qa.jp###header-app-banner
+news.ntv.co.jp##.introduction
+cdek.ru##.mobile-applications
+||hab.co.jp/news/img/sidebar_app.png
+cat.benesse.ne.jp,dog.benesse.ne.jp##.l-aside > section.inner:has(> div > a[href^="https://app.adjust.com/"] > img)
+weathernews.jp##a[href^="https://weathernews.jp/app/"]
+kurumaerabi.com##.btn_deeplink_bg
+kurumaerabi.com##.deeplink_dl_app_modal
+kurumaerabi.com##.header_deeplink
+trip.com###new-app-download-component
+teb.com.tr###lblBanner2819
+e.mail.ru,octavius.mail.ru##.octopus__icon_qr-code
+e.mail.ru,octavius.mail.ru##.octopus__icon_qr-code + div.octopus__text > span.octopus__line:has(> span.octopus__subtitle > div:contains(/^Скачайте Почту на телефон/))
+akakce.com##+js(set-constant, initAppBanner, noopFunc)
+akakce.com##+js(set-constant, callScrollForAppPromt, noopFunc)
+hongxiu.com###j-guidePopup
+hongxiu.com###readRb
+hongxiu.com##.read-chapter-download
+jaya9.win##.download-bar:style(display: none !important;)
+jaya9.win##+js(remove-class, download-bar-height, header)
+jaya9.win##+js(remove-class, download-bar-height-body, div.body)
+news.sky.com##.ui-app-promo
+finance.sina.com.cn###pv_tag
+typhoon.yahoo.co.jp##img[alt="Yahoo!天気アプリ"]
+weathernews.jp##.adApp__img
+carsensor.net##.fixedAppBanner
+getir.com##div[data-testid="mainLayout"] > div[class] > div[class]:has(a[href^="https://getir.onelink.me/"])
+litnet.com###pwa-banner
+chirashi.delishkitchen.tv##div[class^="delish-chirashi-"][class$="-install-banner"]
+chirashi.kurashiru.com##.FooterWebToAppBanner
+manga.nicovideo.jp##a[href^="https://nicomanga.onelink.me/"]
+m.economictimes.com##+js(set-session-storage-item, nudgeStickyBannerHide, true)
+m.economictimes.com##a[href*="app.goo.gl/?link="]
+bbs.wps.cn##.topic_download_top
+wrtn.jp##.css-zw50as
+promobil.de##div[class*="bannerImage_background__"] > a[href="https://promobil.de/stellplatz/instastores"]
+kasioda.com###custom_html-9
+zutool.jp##.column_app_box01
+zutool.jp##[class^="cmn_app_link"]
+mpj-portal.jp##.mHoldem-app
+vstat.info##.blockscr > div.install
+afrikalyrics.com##.flex:has(> div > a[href^="https://play.google.com/store/apps/details?id=com.wetellafrica.afrikalyrics"])
+bundesliga.com##app-banner-wrapper
+realtor.com##div[class^="MobileBannerstyles"]
+gingersoftware.com##.gc-home-page > gc-new-banner-carousel:has(.icon-chrome-colored)
+banki.ru##div[class^="appsWidgetstyled__StyledAppsWidget"]
+subito.it##div[class^="AppWidget_download-box-wrapper"]
+analyticsindiamag.com##main[data-elementor-type="single-post"] > section.elementor-section:has(> div.elementor-container > div.elementor-column > div.elementor-widget-wrap > section > div.elementor-container > div.elementor-column > div.elementor-widget-wrap > div.elementor-element > div.elementor-widget-container > a[href="https://apps.apple.com/in/app/analytics-india-magazine/id1502685162"])
+routinehub.co##.actions div.qr-code
+jianshu.com##body:style(overflow: auto !important;)
+jianshu.com##body[style*="width: calc(100% - 15px)"]:style(width: 100% !important;)
+jianshu.com##body > #__next ~ div:not([class]):has(img[src="//upload.jianshu.io/images/js-qrc.png"]):style(display: none !important;)
+cara.app###js_smartbanner
+cars.av.by##.promo-app
+flowgpt.com##+js(set-local-storage-item, appDownloadModal.Dismissed.p, true)
+flowgpt.com##+js(set-local-storage-item, appDownloadModal.Dismissed.home, true)
+flowgpt.com##+js(set-local-storage-item, appDownloadBannerDismissed.chat, true)
+flip.gr##.needsclick
+totaljobs.com##article[data-testid="hp-app-banner-holder"]
+kproxy.com###kproxy_float_extension_ad
+||erli.pl/static/media/mobile_go_footer_desktop.
+jobsite.co.uk##div[data-testid="appBanner"]
+yce.perfectcorp.com##div[class^="app-buttons_appButtonBlock__"]
+atptour.com##.atp_apps
+atptour.com##.atp_article > p:has(> a[href^="https://www.atptour.com/"][href*="/apps?"][href*="app_banner"])
+huya.com##.player-app-qrcode
+sou.com##.trial-mobile
+info.nicomanga.jp##.wp-block-post-content > div.wp-block-group:has(> p > a[href="https://site.nicovideo.jp/nicomanga/?appstore"])
+live.nicovideo.jp##a[class*="app-download-banner"]
+store.steampowered.com##.banner_open_in_steam
+reelgood.com###app_mountpoint > div[class^="css-"]:has(> a[href^="https://applink.reelgood.com/services?"])
+bushikaku.net##.index__app
+||img.taishurx.jp/static/qr.jpg
+substack.com##.container > .pencraft:has(> .pencraft + button:contains(Install the app))
+substack.com##div[class*="_signInAppUpsell_"]
+boosty.to##+js(set-session-storage-item, preventShowAppBanner, true)
+krymr.com##.col-xs-12 > div.slide-in-wg:has(> div.wg-hiding-area a[href="/mobilnoye-prilozheniye"])
+krymr.com##.wsw > div.wsw__embed:has(> div.infgraphicsAttach a[href*="/mobilnoye-prilozheniye"])
+highwaybus.com###sp-appbanner
+bangumi.org###section_download_link
+my.telkomsel.com##div[class^="BannerDownload"]
+ofix.com,kariyerbankasi.net##.mobile-app-popup
+receive-sms.cc##.pt-3 .bg-banner
+quillbot.com##.MuiGrid-root > div.MuiGrid-item:has(> div.MuiCollapse-root div[style*="/chrome-ext-"])
+testbook.com##.app-footer-view
+testbook.com###appContinue
+||testbook.com/js/truecaller-client-sdk-amp.js
+testbook.com##amp-script[src*="truecaller-client-sdk-amp"]

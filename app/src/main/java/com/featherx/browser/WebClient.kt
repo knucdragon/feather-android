@@ -3,6 +3,7 @@ package com.featherx.browser
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
+import android.os.SystemClock
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebMessage
@@ -27,7 +28,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         }
         if (request.isForMainFrame || !t.shieldOn) return null
         val s = a.shield ?: return null
-        if (s.shouldBlock(host, t.pageHost)) {
+        if (s.shouldBlock(host, t.pageHost, a.shieldOpts)) {
             t.blocked.incrementAndGet()
             return BLOCKED
         }
@@ -42,9 +43,36 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
             else External.openScheme(a, url, request.hasGesture()) { }
         }
         if (Urls.isInternal(url)) return !t.internal // 다른 사이트가 내부 화면으로 보내는 것은 막음
-        if (!Urls.isHttp(url)) return External.openScheme(a, url, request.hasGesture() || request.isRedirect) { fb -> view.loadUrl(fb) }
+        if (!Urls.isHttp(url)) return External.openScheme(a, url, request.hasGesture() || request.isRedirect, ask = !request.hasGesture()) { fb -> view.loadUrl(fb) }
+        val host = Urls.hostOf(url) ?: return false
+        // 원치 않는 페이지 막기: 뒤로·앞으로 간 직후 사용자가 누르지 않은 다른 사이트로 보내면 막음
+        if (SystemClock.uptimeMillis() < t.guardUntil && !request.hasGesture() && !request.isRedirect) {
+            val here = Urls.hostOf(t.url)
+            if (here != null && Urls.site(here) != Urls.site(host)) {
+                t.guardUntil = 0
+                a.toast("뒤로 가기를 막는 페이지 이동을 건너뜀")
+                return true
+            }
+        }
+        val get = request.method.equals("GET", ignoreCase = true)
+        // 추적 꼬리표·바운스·AMP 정리
+        if (get && a.prefs.linkClean) {
+            val c = LinkClean.clean(url)
+            if (c != url) { view.loadUrl(a.upgrade(t, c)); return true }
+        }
+        // HTTPS로 올리기 (사이트가 http로 되돌려 보내면 http를 허용하고 기억)
+        if (get && url.startsWith("http://")) {
+            if (request.isRedirect && t.upgradedHost == host && SystemClock.uptimeMillis() - t.upgradedAt < 10_000) {
+                a.prefs.httpOk = a.prefs.httpOk + host
+                t.upgradedHost = null
+            } else {
+                val up = a.upgrade(t, url)
+                if (up != url) { view.loadUrl(up); return true }
+            }
+        }
         if (GoogleRoute.classify(url) == GoogleNav.SERVICE && a.routeGoogle(t, url)) return true
         trackGoogle(url)
+        a.siteSettings(t, url)
         return false
     }
 
@@ -70,6 +98,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         val n = t.blocked.getAndSet(0)
         if (n > 0) a.prefs.blockedTotal = a.prefs.blockedTotal + n
         val internal = Urls.isInternal(url)
+        if (Urls.hostOf(url) != Urls.hostOf(t.url)) t.icon = null
         // 새 문서마다 통로를 새로 (다시 불러오기 포함)
         a.closePort(t)
         trackGoogle(url) // t.url이 바뀌기 전에 — 어디서 왔는지 기억
@@ -81,6 +110,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         t.pageHost = host
         val s = a.shield
         t.shieldOn = !internal && a.prefs.shield && host != null && host !in a.prefs.shieldOff && (s == null || !s.pageAllowed(host))
+        if (!internal && t.rate != 1f) t.rate = 1f
         if (GoogleRoute.isBlockedPage(url)) a.ui.post { a.googleBlocked(t) }
         if (t === a.active) {
             a.updateUi()
@@ -90,8 +120,9 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     /** 새 화면이 그려지기 직전 — 광고 자리 숨김 CSS를 넣음 */
     override fun onPageCommitVisible(view: WebView, url: String) {
         val host = t.pageHost ?: return
-        if (!t.shieldOn) return
-        val css = a.shield?.css(host) ?: return
+        val mine = a.hidden[Urls.site(host)] ?: emptyList()
+        val css = (if (t.shieldOn) a.shield?.css(host, a.shieldOpts, mine) else null)
+            ?: mine.takeIf { it.isNotEmpty() }?.joinToString("") { "$it{display:none!important}\n" } ?: return
         view.evaluateJavascript(
             "(function(){if(document.getElementById('fb-shield'))return;var s=document.createElement('style');s.id='fb-shield';s.textContent=" +
                 JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})()",
@@ -111,7 +142,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
 
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
         t.url = url
-        if (!isReload && HistoryDb.recordable(url)) {
+        if (!isReload && !t.secret && HistoryDb.recordable(url)) {
             val typed = t.typedNext
             t.typedNext = false
             val title = view.title ?: ""
@@ -146,6 +177,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     }
 
     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+        if (request.isForMainFrame && a.httpsFailed(t, request.url.toString())) return
         if (request.isForMainFrame) {
             t.loading = false
             if (t === a.active) a.updateUi()
@@ -155,6 +187,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     /** 인증서 문제는 열지 않음 (넘어가기 없음 — 개인정보 보호) */
     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
         handler.cancel()
+        if (a.httpsFailed(t, error.url)) return
         if (error.url == view.url || error.url == t.url) a.toast("보안 인증서 문제로 이 사이트를 열지 않음")
     }
 

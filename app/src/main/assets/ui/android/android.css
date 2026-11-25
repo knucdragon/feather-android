@@ -24,3 +24,28 @@ h1 { font-size: 24px; }
 .card h2 { font-size: 17px; }
 #clearbox .row { gap: 10px; }
 #clearbox input { width: 18px; height: 18px; accent-color: var(--accent); }
+/* 새 탭: 아낀 시간·데이터 */
+.fb-stats { margin: 6px auto 0; padding: 0 16px; text-align: center; font-size: 12.5px; color: var(--text-3); max-width: 520px; }
+.fb-stats:empty { display: none; }
+/* 비밀 탭 새 탭 */
+.fb-secret { --page: #221D33; --card: #2B2540; --text: #F2F4F6; --text-2: #D5D0E5; --text-3: #A79FC0; --omni: #3D3558; --line: #3D3558; }
+.fb-secret .ntp-bg { opacity: .25; }
+/* 설정 */
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 8px 4px 0; }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.mono { font-family: ui-monospace, monospace; font-size: 12.5px; word-break: break-all; }
+.toolbar-row .input + .input { margin-left: 0; }
+#barbtn { height: 36px; }
+/* 읽기 모드 */
+html:has(body[data-page="reader"]), body[data-page="reader"] { background: var(--card); min-height: 100vh; }
+.rd-bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--line); }
+.rd-bar .grow { flex: 1; }
+.rd { max-width: 680px; margin: 0 auto; padding: 18px 20px 90px; font-size: 18px; line-height: 1.75; color: var(--text); word-break: keep-all; overflow-wrap: anywhere; }
+.rd h1 { font-family: var(--title-font); font-size: 1.45em; line-height: 1.35; margin: 4px 0 10px; }
+.rd h2, .rd h3 { line-height: 1.4; margin: 1.4em 0 .5em; }
+.rd .rd-site, .rd .rd-by { color: var(--text-3); font-size: 13px; margin: 0; }
+.rd img, .rd figure { max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0; }
+.rd a[href] { color: var(--accent); }
+.rd pre, .rd code { white-space: pre-wrap; font-size: .85em; }
+.rd table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9em; }
+.rd blockquote { margin: 1em 0; padding-left: 14px; border-left: 3px solid var(--line); color: var(--text-2); }

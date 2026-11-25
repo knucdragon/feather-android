@@ -170,20 +170,21 @@ object Omnibox {
         Triple("w", "위키백과", "https://ko.wikipedia.org/w/index.php?search="),
     )
 
-    /** 검색 키워드 → (이름, 검색어, 이동 주소) */
-    fun keyword(input: String): Triple<String, String, String>? {
+    /** 검색 키워드 → (이름, 검색어, 이동 주소) — 사용자가 더한 엔진의 키워드도 */
+    fun keyword(input: String, customs: List<CustomEngine> = emptyList()): Triple<String, String, String>? {
         val t = input.trimStart()
         val sp = t.indexOf(' ')
         if (sp <= 0) return null
         val q = t.substring(sp + 1).trim()
         if (q.isEmpty()) return null
         val k = t.substring(0, sp).lowercase()
+        customs.firstOrNull { it.keyword.isNotEmpty() && it.keyword == k }?.let { return Triple(it.name, q, it.url(q)) }
         val kw = KEYWORDS.firstOrNull { it.first == k } ?: return null
         val enc = Urls.encode(q).replace("/", "%2F")
         return Triple(kw.second, q, kw.third + enc)
     }
 
-    fun resolve(input: String, engine: Engine): String? {
+    fun resolve(input: String, engine: Engine, customs: List<CustomEngine> = emptyList()): String? {
         val t = input.trim()
         if (t.isEmpty()) return null
         val lower = t.lowercase()
@@ -195,7 +196,7 @@ object Omnibox {
         // javascript: 는 주소창에서 실행하지 않음 (붙여넣기 사기 방지) → 검색어로
         if (lower.startsWith("javascript:")) return engine.searchUrl(t)
         if (SCHEMES.any { lower.startsWith(it) }) return t
-        keyword(t)?.let { return it.third }
+        keyword(t, customs)?.let { return it.third }
         if (t.any { it.isWhitespace() }) return engine.searchUrl(t)
         asHostUrl(t)?.let { return it }
         return engine.searchUrl(t)
@@ -231,5 +232,57 @@ object Omnibox {
     private fun isIpv4(h: String): Boolean {
         val p = h.split('.')
         return p.size == 4 && p.all { it.isNotEmpty() && it.length <= 3 && it.all(Char::isDigit) && it.toInt() <= 255 }
+    }
+}
+
+/** 사용자가 더한 검색 엔진 — 주소의 %s 자리에 검색어 */
+class CustomEngine(val name: String, val keyword: String, val template: String) {
+    fun url(q: String) = template.replace("%s", Urls.encode(q))
+
+    companion object {
+        /** 이름·주소 확인 (https 주소, %s 하나 이상, 키워드는 영문·숫자 1~8자) */
+        fun valid(name: String, kw: String, template: String) = name.isNotBlank() && name.length <= 20 &&
+            template.startsWith("https://") && template.contains("%s") && template.length <= 500 &&
+            (kw.isEmpty() || (kw.length <= 8 && kw.all { it.isLetterOrDigit() && it.code < 128 } && Omnibox.KEYWORDS.none { it.first == kw }))
+    }
+}
+
+/** 빠른 검색 엔진 목록 (주소창 칩) */
+object Engines {
+    /** 기본 칩 (이름, 주소 틀) */
+    val QUICK = listOf(
+        "네이버" to "https://search.naver.com/search.naver?query=%s",
+        "구글" to "https://www.google.com/search?q=%s",
+        "유튜브" to "https://www.youtube.com/results?search_query=%s",
+        "나무위키" to "https://namu.wiki/Search?q=%s",
+        "다음" to "https://search.daum.net/search?q=%s",
+        "Bing" to "https://www.bing.com/search?q=%s",
+    )
+
+    fun parse(json: String): List<CustomEngine> = try {
+        val a = org.json.JSONArray(json)
+        (0 until a.length()).mapNotNull { i ->
+            val o = a.optJSONObject(i) ?: return@mapNotNull null
+            val e = CustomEngine(o.optString("name"), o.optString("kw").lowercase(), o.optString("url"))
+            if (CustomEngine.valid(e.name, e.keyword, e.template)) e else null
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    fun toJson(list: List<CustomEngine>): String = org.json.JSONArray().apply {
+        list.forEach { put(org.json.JSONObject().put("name", it.name).put("kw", it.keyword).put("url", it.template)) }
+    }.toString()
+}
+
+/** HTTPS로 올려도 되는 사이트인지 (IP·localhost·내부망 이름은 건드리지 않음) */
+object Https {
+    private val LOCAL_TLD = setOf("local", "lan", "home", "internal", "intranet", "corp", "localdomain", "test", "invalid", "arpa")
+
+    fun upgradable(host: String): Boolean {
+        val h = host.lowercase().trimEnd('.')
+        if (h.isEmpty() || !h.contains('.') || h.startsWith("[") || h == "localhost" || h.endsWith(".localhost")) return false
+        if (h.split('.').all { p -> p.isNotEmpty() && p.all(Char::isDigit) }) return false
+        return h.substringAfterLast('.') !in LOCAL_TLD
     }
 }

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 막대 하나: 뒤로 · [사이트 아이콘 · 주소 · 새로 고침] · 고른 버튼 · 탭 · 메뉴 (높이 48dp) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/bar"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/bar_line_top"
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="@color/line" />
+
+    <LinearLayout
+        android:id="@+id/bar_row"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="뒤로 (길게 누르면 방문 목록)"
+            android:src="@drawable/ic_back" />
+
+        <FrameLayout
+            android:id="@+id/omni"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/omni_bg">
+
+            <EditText
+                android:id="@+id/url"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:hint="검색어 또는 주소"
+                android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:paddingStart="36dp"
+                android:paddingEnd="38dp"
+                android:selectAllOnFocus="true"
+                android:singleLine="true"
+                android:textColor="@color/text"
+                android:textColorHint="@color/text3"
+                android:textSize="14.5sp" />
+
+            <ImageButton
+                android:id="@+id/btn_site"
+                android:layout_width="34dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="사이트 정보"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_search" />
+
+            <ImageButton
+                android:id="@+id/btn_reload"
+                android:layout_width="36dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end|center_vertical"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="새로 고침"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_refresh" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/btn_custom"
+            android:layout_width="40dp"
+            android:layout_height="42dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="첫 화면"
+            android:src="@drawable/ic_home" />
+
+        <FrameLayout
+            android:id="@+id/btn_tabs"
+            android:layout_width="40dp"
+            android:layout_height="42dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="탭 목록 (길게 누르면 탭 메뉴)">
+
+            <TextView
+                android:id="@+id/tab_count"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:background="@drawable/tab_box"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/icon"
+                android:textSize="11.5sp" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/btn_menu"
+            android:layout_width="40dp"
+            android:layout_height="42dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="메뉴"
+            android:src="@drawable/ic_more" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/bar_line_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="@color/line"
+        android:visibility="gone" />
+</LinearLayout>
