@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>새 탭</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="newtab" class="ntp-body bg-gradient">
+  <div class="ntp-bg" id="bg" aria-hidden="true"></div>
+  <main class="ntp2">
+    <form id="f" class="ntp-search" autocomplete="off" role="search">
+      <span class="eng" id="eng" aria-hidden="true">N</span>
+      <input id="q" placeholder="검색어 또는 주소 입력" aria-label="검색어 또는 주소">
+    </form>
+    <div class="ntp-chips">
+      <span class="chip-split" id="mailwrap">
+        <button class="chip2 main" id="mail" title="회사 메일 열기 (★ 계정, 없으면 계정 고르기 화면)"><span class="emoji">📮</span>회사 메일</button><button class="chip2 more" id="mailmore" title="다른 아이디로 열기" aria-label="다른 아이디로 열기" aria-haspopup="menu" aria-expanded="false">▾</button>
+      </span>
+      <button class="chip2" id="bmk"><span class="emoji">⭐</span>즐겨찾기</button>
+      <button class="chip2" id="hist"><span class="emoji">🕘</span>방문 기록</button>
+      <button class="chip2" id="pw"><span class="emoji">🔑</span>비밀번호</button>
+      <button class="chip2" id="set"><span class="emoji">⚙️</span>설정</button>
+    </div>
+    <section class="tiles-wrap" aria-label="바로 가기">
+      <div class="tiles" id="tiles" role="list"></div>
+      <div class="dots" id="dots" role="tablist" aria-label="바로 가기 쪽"></div>
+    </section>
+  </main>
+  <button class="ntp-custom" id="custom" title="첫 화면 꾸미기"><span class="emoji">🎨</span>꾸미기</button>
+  <div class="ntp-pop hidden" id="pop" role="dialog" aria-label="첫 화면 꾸미기">
+    <div class="pop-h">배경</div>
+    <div class="pop-row">
+      <button class="pop-btn" data-bg="gradient">기본</button>
+      <button class="pop-btn" data-bg="pick">내 그림…</button>
+      <button class="pop-btn" data-bg="none">없음</button>
+    </div>
+    <div class="pop-h">바로 가기</div>
+    <button class="pop-item" id="addtile">바로 가기 추가…</button>
+    <button class="pop-item" id="import">웨일·크롬에서 가져오기…</button>
+    <button class="pop-item" id="fill">자주 가는 사이트로 채우기</button>
+    <p class="pop-note">바로 가기를 끌어서 순서를 바꾸고, 오른쪽 단추로 편집·삭제</p>
+  </div>
+  <div class="ntp-menu mail-menu hidden" id="mailmenu" role="menu" aria-label="회사 메일 아이디">
+    <div class="mm-h">어느 아이디로 열지</div>
+    <div id="mailaccs"></div>
+    <p class="mm-tip">★ 표시: '회사 메일' 단추로 바로 열 계정</p>
+    <form class="mm-add" id="mailadd" autocomplete="off">
+      <input id="mailid" class="input" placeholder="다른 아이디 (예: name@gmail.com)" spellcheck="false" aria-label="다른 아이디">
+      <button type="submit" class="btn primary sm">열기</button>
+    </form>
+    <p class="mm-err hidden" id="mailerr">아이디 형식이 맞지 않음 (예: name@gmail.com)</p>
+    <p class="mm-note">처음 여는 아이디는 구글 로그인 화면이 뜸 → 로그인하면 그 아이디 메일함으로 이어짐</p>
+  </div>
+  <div class="ntp-menu hidden" id="menu" role="menu">
+    <button role="menuitem" data-act="newtab">새 탭에서 열기</button>
+    <button role="menuitem" data-act="edit">편집</button>
+    <button role="menuitem" data-act="remove" class="danger">삭제</button>
+  </div>
+  <div class="ntp-dlg-back hidden" id="dlgback">
+    <form class="ntp-dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+      <h2 id="dlgt">바로 가기 추가</h2>
+      <label>이름<input id="dname" class="input" maxlength="60" placeholder="비워 두면 주소에서 만듦"></label>
+      <label>주소<input id="durl" class="input mono" maxlength="2048" placeholder="예: naver.com" required></label>
+      <p class="err hidden" id="derr"></p>
+      <div class="btns end">
+        <button type="button" class="btn" id="dcancel">취소</button>
+        <button type="submit" class="btn primary" id="dsave">저장</button>
+      </div>
+    </form>
+  </div>
+  <div class="ntp-dlg-back hidden" id="impback">
+    <div class="ntp-dlg imp" role="dialog" aria-modal="true" aria-labelledby="impt">
+      <h2 id="impt">바로 가기 가져오기</h2>
+      <p class="imp-sub">웨일·크롬 새 탭에 등록한 바로 가기를 순서·아이콘 그대로 가져옴 · 여러 곳을 골라 한 번에 가져올 수 있음 (겹치는 사이트는 한 번만)</p>
+      <div class="imp-list" id="implist" role="list"></div>
+      <label class="imp-opt hidden" id="imprepl"><input type="checkbox" id="imprep"><span id="imprept">지금 바로 가기를 비우고 가져오기</span></label>
+      <div class="btns end"><button type="button" class="btn" id="impclose">닫기</button><button type="button" class="btn primary" id="impgo" disabled>가져오기</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

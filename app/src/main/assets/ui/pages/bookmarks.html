@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>즐겨찾기 관리</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="bookmarks">
+  <div class="wrap">
+    <h1><img src="/feather.svg" alt="">즐겨찾기 관리</h1>
+    <p class="lead">즐겨찾기 바·폴더 정리 · Ctrl+Shift+O</p>
+
+    <section class="card">
+      <h2><span class="emoji">📥</span>다른 브라우저에서 가져오기</h2>
+      <div class="btns" id="imports"></div>
+      <div class="row" style="margin-top:8px"><div class="grow">즐겨찾기 바 표시<div class="muted">Ctrl+Shift+B</div></div>
+        <div class="seg" id="bar"><button data-v="1">켜기</button><button data-v="0">끄기</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">⭐</span>즐겨찾기 <span class="muted" id="count"></span></h2>
+      <div class="toolbar-row">
+        <input id="q" class="input" placeholder="제목 또는 주소 검색" aria-label="즐겨찾기 검색">
+        <button class="btn primary" id="add">추가</button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

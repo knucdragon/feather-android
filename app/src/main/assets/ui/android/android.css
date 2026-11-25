@@ -1,0 +1,26 @@
+/* 깃털 안드로이드 — PC 화면을 폰에 맞게 (PC 파일은 그대로 두고 여기서만 손봄) */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* PC 전용: 비밀번호 관리·웨일/크롬 가져오기·메일 아이디 고르기(Gmail 앱이 계정을 고름) */
+#pw, #import, #mailmore, #imports, .card:has(#imports) { display: none !important; }
+.chip-split .main { border-radius: 16px !important; padding-right: 12px !important; }
+.ntp-chips { gap: 6px; padding: 0 12px; }
+.chip2 { height: 34px; }
+.ntp-custom { bottom: 14px; right: 14px; }
+.ntp-pop { right: 12px; bottom: 58px; width: min(268px, calc(100vw - 24px)); }
+.ntp-dlg .input, .input { font-size: 16px; } /* 16px 미만이면 입력할 때 화면이 확대됨 */
+/* 목록 페이지 */
+.wrap { padding: 20px 14px 60px; }
+h1 { font-size: 24px; }
+.item .acts { opacity: 1; }
+.item .acts .btn.sm { padding: 0 8px; }
+.toolbar-row { flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .item { flex-wrap: wrap; }
+  .item .acts { width: 100%; justify-content: flex-end; }
+  .item .time { width: 40px; }
+}
+.card .row { flex-wrap: wrap; row-gap: 6px; padding: 6px 0; }
+.card .row .grow { min-width: 150px; }
+.card h2 { font-size: 17px; }
+#clearbox .row { gap: 10px; }
+#clearbox input { width: 18px; height: 18px; accent-color: var(--accent); }

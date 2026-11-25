@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: 서명 키 (저장소 비밀값에 있을 때만)
+        env:
+          KS: ${{ secrets.FB_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/feather.jks"
+            echo "FB_KEYSTORE=$RUNNER_TEMP/feather.jks" >> "$GITHUB_ENV"
+            echo "서명: 깃털 키"
+          else
+            echo "::warning::서명 키가 없어 디버그 키로 서명함 (업데이트 설치가 안 될 수 있음)"
+          fi
+
+      - name: 검사·빌드
+        env:
+          FB_KEYSTORE_PASS: ${{ secrets.FB_KEYSTORE_PASS }}
+          FB_KEY_PASS: ${{ secrets.FB_KEY_PASS }}
+          FB_KEY_ALIAS: feather
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+
+      - name: 결과 정리
+        if: always()
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
+          ls -la out
+          for f in out/*.apk; do [ -f "$f" ] && echo "$(basename "$f") $(stat -c %s "$f") bytes" >> "$GITHUB_STEP_SUMMARY"; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feather-android
+          path: |
+            out/*.apk
+            app/build/reports/tests/
+          if-no-files-found: warn
+          retention-days: 14

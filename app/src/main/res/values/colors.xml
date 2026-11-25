@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PC 깃털과 같은 색 (토스 계열) -->
+<resources>
+    <color name="bar">#FFFFFF</color>
+    <color name="omni">#F2F4F6</color>
+    <color name="page">#F7F8FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="line">#E5E8EB</color>
+    <color name="press">#E5E8EB</color>
+    <color name="text">#191F28</color>
+    <color name="text2">#4E5968</color>
+    <color name="text3">#8B95A1</color>
+    <color name="icon">#4E5968</color>
+    <color name="accent">#3182F6</color>
+    <color name="accent_soft">#E8F3FF</color>
+    <color name="danger">#F04452</color>
+    <color name="ok">#03B26C</color>
+    <color name="warn">#FE9800</color>
+    <color name="launcher_bg">#FFFFFF</color>
+</resources>

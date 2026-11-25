@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>설정</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="asettings">
+  <div class="wrap">
+    <h1><img src="/feather.svg" alt="">설정</h1>
+    <p class="lead" id="ver">깃털</p>
+
+    <section class="card">
+      <h2><span class="emoji">🔍</span>검색·시작</h2>
+      <div class="row"><div class="grow">검색 엔진</div>
+        <div class="seg" data-key="engine"><button data-v="naver">네이버</button><button data-v="google">구글</button><button data-v="daum">다음</button><button data-v="bing">Bing</button></div></div>
+      <div class="row"><div class="grow">앱을 열면</div>
+        <div class="seg" data-key="startup"><button data-v="restore">지난 탭 그대로</button><button data-v="newtab">새 탭</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🛡️</span>광고·추적 차단</h2>
+      <div class="row"><div class="grow">깃털 방패<div class="muted" id="blocked"></div></div>
+        <div class="seg" data-key="shield"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow muted" id="offlist"></div><button class="btn sm" id="offclear">모두 다시 켜기</button></div>
+      <p class="muted">PC 깃털과 같은 목록(uBlock Origin·EasyList·AdGuard·한국 사이트 목록)으로 광고·추적 서버를 막고, 광고 자리를 숨김. 사이트별로 끄려면 그 사이트에서 메뉴 ⋮ › 방패</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">⚡</span>속도·메모리</h2>
+      <div class="row"><div class="grow">안 보는 탭 잠재우기<div class="muted">잠든 탭은 메모리를 비우고, 다시 열면 그 자리부터 불러옴</div></div>
+        <div class="seg" data-key="sleep_min"><button data-v="5">5분</button><button data-v="10">10분</button><button data-v="30">30분</button><button data-v="0">안 함</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🎨</span>화면</h2>
+      <div class="row"><div class="grow">글자 크기</div>
+        <div class="seg" data-key="text_zoom"><button data-v="85">작게</button><button data-v="100">보통</button><button data-v="115">크게</button><button data-v="130">아주 크게</button></div></div>
+      <div class="row"><div class="grow">웹 페이지도 어둡게<div class="muted">폰이 어두운 모드일 때, 어두운 화면이 없는 사이트도 어둡게 바꿈</div></div>
+        <div class="seg" data-key="web_dark"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">📮</span>회사 메일</h2>
+      <div class="row hidden" id="gmailrow"><div class="grow">Gmail 앱으로 열기<div class="muted">구글이 앱 안 웹 화면(WebView)에서는 로그인을 막아 Gmail 앱이 가장 빠르고 확실함</div></div>
+        <div class="seg" data-key="gmail_app"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">메일 주소 (Gmail 앱이 없거나 끈 경우)</div></div>
+      <div class="toolbar-row"><input id="mailurl" class="input mono" spellcheck="false" placeholder="https://mail.google.com/"><button class="btn primary" id="mailsave">저장</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🧭</span>기본 브라우저</h2>
+      <div class="row"><div class="grow" id="defstate"></div><button class="btn primary sm" id="setdef">기본으로 설정</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🗑️</span>인터넷 사용 기록 삭제</h2>
+      <div id="clearbox">
+        <label class="row"><input type="checkbox" value="history" checked> 방문 기록</label>
+        <label class="row"><input type="checkbox" value="cache" checked> 임시 파일(캐시)</label>
+        <label class="row"><input type="checkbox" value="cookies"> 쿠키·사이트 데이터 (로그인이 풀림)</label>
+      </div>
+      <div class="btns"><button class="btn danger" id="clear">삭제</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">ℹ️</span>정보</h2>
+      <p class="muted" id="engine"></p>
+      <p class="muted">글꼴: 프리텐다드(SIL OFL 1.1) · 차단 목록: uBlock Origin·EasyList·AdGuard·filterslists-KO(GPLv3 등) · Peter Lowe 목록</p>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

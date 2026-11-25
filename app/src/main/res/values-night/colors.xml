@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bar">#1E1E24</color>
+    <color name="omni">#2A2A32</color>
+    <color name="page">#141418</color>
+    <color name="card">#1E1E24</color>
+    <color name="line">#2C2C35</color>
+    <color name="press">#34343E</color>
+    <color name="text">#F2F4F6</color>
+    <color name="text2">#C3C9D0</color>
+    <color name="text3">#8B95A1</color>
+    <color name="icon">#C3C9D0</color>
+    <color name="accent">#4D9AFF</color>
+    <color name="accent_soft">#1C2B42</color>
+    <color name="danger">#FF5C69</color>
+    <color name="ok">#2BC48A</color>
+    <color name="warn">#FFAE33</color>
+</resources>

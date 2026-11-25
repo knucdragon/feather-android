@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>방문 기록</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="history">
+  <div class="wrap">
+    <h1><img src="/feather.svg" alt="">방문 기록</h1>
+    <p class="lead">최근 90일 기록을 이 PC에만 보관함 · Ctrl+H</p>
+    <div class="toolbar-row">
+      <input id="q" class="input" placeholder="제목 또는 주소 검색" aria-label="방문 기록 검색" autofocus>
+      <button class="btn danger" id="clear">전체 삭제</button>
+    </div>
+    <div id="list"></div>
+    <div class="center"><button class="btn hidden" id="more">더 보기</button></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* 깃털 브라우저 공통 디자인 토큰 — 우리 스타일: 프리텐다드(본문) · 페이퍼로지(제목) · 토스페이스(아이콘) */
+@font-face { font-family: 'FB Pretendard'; font-weight: 400; font-display: swap;
+  src: local('Pretendard Regular'), local('Pretendard-Regular'), url(/fonts/Pretendard-Regular.woff2) format('woff2'); }
+@font-face { font-family: 'FB Pretendard'; font-weight: 500 600; font-display: swap;
+  src: local('Pretendard SemiBold'), local('Pretendard-SemiBold'), url(/fonts/Pretendard-SemiBold.woff2) format('woff2'); }
+@font-face { font-family: 'FB Pretendard'; font-weight: 700 900; font-display: swap;
+  src: local('Pretendard Bold'), local('Pretendard-Bold'), url(/fonts/Pretendard-Bold.woff2) format('woff2'); }
+
+:root {
+  --font: 'FB Pretendard', 'Pretendard', 'Pretendard Variable', 'Malgun Gothic', system-ui, sans-serif;
+  --title-font: 'Paperlogy', 'Paperlogy 7 Bold', 'Paperlogy 8 ExtraBold', 'FB Pretendard', 'Malgun Gothic', sans-serif;
+  --emoji: 'Tossface', 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
+
+  --accent: #3182F6;
+  --accent-press: #1B64DA;
+  --accent-soft: #E8F3FF;
+  --danger: #F04452;
+  --warn: #FE9800;
+  --ok: #03B26C;
+
+  --strip: #EEF1F4;
+  --bar: #FFFFFF;
+  --tab-hover: #E3E7EB;
+  --omni: #F2F4F6;
+  --hover: #F2F4F6;
+  --press: #E5E8EB;
+  --line: #E5E8EB;
+  --text: #191F28;
+  --text-2: #4E5968;
+  --text-3: #8B95A1;
+  --icon: #4E5968;
+  --card: #FFFFFF;
+  --page: #F7F8FA;
+  --info-bg: #F5F9FF;
+  --shadow: 0 6px 24px rgba(0, 27, 55, .08);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #4D9AFF;
+    --accent-press: #3182F6;
+    --accent-soft: #1C2B42;
+    --strip: #101014;
+    --bar: #1E1E24;
+    --tab-hover: #1A1A20;
+    --omni: #2A2A32;
+    --hover: #2A2A32;
+    --press: #34343E;
+    --line: #2C2C35;
+    --text: #F2F4F6;
+    --text-2: #C3C9D0;
+    --text-3: #8B95A1;
+    --icon: #C3C9D0;
+    --card: #1E1E24;
+    --page: #141418;
+    --info-bg: #1A2232;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+
+.emoji { font-family: var(--emoji); font-style: normal; line-height: 1; }
+.hidden { display: none !important; }

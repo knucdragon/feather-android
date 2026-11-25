@@ -1,0 +1,180 @@
+package com.featherx.browser
+
+import android.graphics.Bitmap
+import android.net.Uri
+import android.net.http.SslError
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
+import android.webkit.WebMessage
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+
+/** 탭 하나의 페이지 불러오기 처리 — 방패(차단), 내부 화면, 구글 로그인, 다른 앱 열기 */
+class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient() {
+
+    /** 요청 가로채기 (다른 스레드) — 판정은 해시 표 이진 탐색이라 수 마이크로초 */
+    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+        val u = request.url
+        val host = u.host?.lowercase() ?: return null
+        if (host == Urls.INTERNAL_HOST) {
+            // 내부 화면은 깃털이 직접 연 탭에서만 (다른 사이트가 틀(iframe)로 끼워 넣지 못하게)
+            return if (request.isForMainFrame || t.internal) a.pages.serve(u) else BLOCKED
+        }
+        if (request.isForMainFrame || !t.shieldOn) return null
+        val s = a.shield ?: return null
+        if (s.shouldBlock(host, t.pageHost)) {
+            t.blocked.incrementAndGet()
+            return BLOCKED
+        }
+        return null
+    }
+
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        val url = request.url.toString()
+        if (!request.isForMainFrame) {
+            // 틀 안의 앱 실행 주소는 사용자가 누른 경우만
+            return if (Urls.isHttp(url) || url.startsWith("about:") || url.startsWith("data:") || url.startsWith("blob:")) false
+            else External.openScheme(a, url, request.hasGesture()) { }
+        }
+        if (Urls.isInternal(url)) return !t.internal // 다른 사이트가 내부 화면으로 보내는 것은 막음
+        if (!Urls.isHttp(url)) return External.openScheme(a, url, request.hasGesture() || request.isRedirect) { fb -> view.loadUrl(fb) }
+        if (GoogleRoute.classify(url) == GoogleNav.SERVICE && a.routeGoogle(t, url)) return true
+        trackGoogle(url)
+        return false
+    }
+
+    /** 구글 계정 화면에 들어서면 어디서 왔는지 기억 (막히면 크롬 화면에서 이어서 열려고) */
+    private fun trackGoogle(url: String) {
+        val kind = GoogleRoute.classify(url)
+        val host = Urls.hostOf(url) ?: ""
+        if (kind != GoogleNav.NONE) {
+            if (t.googleUrl == null) {
+                t.googleUrl = url
+                t.googleKind = kind
+                t.googleFrom = t.url
+                t.googleWarned = false
+            }
+        } else if (host != "google.com" && !host.endsWith(".google.com")) {
+            t.googleUrl = null
+            t.googleKind = GoogleNav.NONE
+        }
+    }
+
+    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+        // 앞 페이지에서 막은 수는 누적에 더하고 새로 셈
+        val n = t.blocked.getAndSet(0)
+        if (n > 0) a.prefs.blockedTotal = a.prefs.blockedTotal + n
+        val internal = Urls.isInternal(url)
+        if (!internal || Urls.internalPage(url) != Urls.internalPage(t.url)) a.closePort(t)
+        t.internal = internal
+        t.url = url
+        t.loading = true
+        t.progress = 10
+        val host = if (internal) null else Urls.hostOf(url)
+        t.pageHost = host
+        val s = a.shield
+        t.shieldOn = !internal && a.prefs.shield && host != null && host !in a.prefs.shieldOff && (s == null || !s.pageAllowed(host))
+        trackGoogle(url)
+        if (GoogleRoute.isBlockedPage(url)) a.ui.post { a.googleBlocked(t) }
+        if (t === a.active) {
+            a.updateUi()
+        }
+    }
+
+    /** 새 화면이 그려지기 직전 — 광고 자리 숨김 CSS를 넣음 */
+    override fun onPageCommitVisible(view: WebView, url: String) {
+        val host = t.pageHost ?: return
+        if (!t.shieldOn) return
+        val css = a.shield?.css(host) ?: return
+        view.evaluateJavascript(
+            "(function(){if(document.getElementById('fb-shield'))return;var s=document.createElement('style');s.id='fb-shield';s.textContent=" +
+                JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})()",
+            null,
+        )
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        t.loading = false
+        t.progress = 100
+        if (Urls.isInternal(url)) connectPort(view)
+        else if (Urls.hostOf(url) == "accounts.google.com" && !t.googleWarned) {
+            view.evaluateJavascript(GoogleRoute.BLOCKED_TEXT_JS) { r -> if (r == "true") a.googleBlocked(t) }
+        }
+        if (t === a.active) a.updateUi()
+    }
+
+    override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+        t.url = url
+        if (!isReload && HistoryDb.recordable(url)) {
+            val typed = t.typedNext
+            t.typedNext = false
+            val title = view.title ?: ""
+            a.io.execute { try { a.history.visit(url, if (title.startsWith("http")) "" else title, typed) } catch (_: Exception) {} }
+        }
+        if (GoogleRoute.isBlockedPage(url)) a.googleBlocked(t)
+        if (t === a.active) {
+            a.updateUrlBar()
+            a.updateNav()
+        }
+    }
+
+    /** 내부 화면에만 메시지 통로를 넘김 (보내는 곳을 https://feather.internal로 못 박음) */
+    private fun connectPort(view: WebView) {
+        if (t.port != null) return
+        val ports = view.createWebMessageChannel()
+        t.port = ports[0]
+        ports[0].setWebMessageCallback(object : android.webkit.WebMessagePort.WebMessageCallback() {
+            override fun onMessage(port: android.webkit.WebMessagePort, message: WebMessage) {
+                val d = message.data ?: return
+                a.ui.post { if (t.port === port) PageHost.onMessage(a, t, d) }
+            }
+        })
+        view.postWebMessage(WebMessage("feather:port", arrayOf(ports[1])), Uri.parse(Urls.INTERNAL))
+    }
+
+    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+        if (request.isForMainFrame && request.url.host == "accounts.google.com" && errorResponse.statusCode in intArrayOf(401, 403)) {
+            a.googleBlocked(t)
+        }
+    }
+
+    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+        if (request.isForMainFrame) {
+            t.loading = false
+            if (t === a.active) a.updateUi()
+        }
+    }
+
+    /** 인증서 문제는 열지 않음 (넘어가기 없음 — 개인정보 보호) */
+    override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+        handler.cancel()
+        if (error.url == view.url || error.url == t.url) a.toast("보안 인증서 문제로 이 사이트를 열지 않음")
+    }
+
+    /** 웹 엔진이 멈추면 그 탭만 다시 불러옴 (앱 전체가 꺼지지 않게) */
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        if (t.view === view) {
+            a.closePort(t)
+            (view.parent as? android.view.ViewGroup)?.removeView(view)
+            t.view = null
+            t.state = null
+            if (t === a.active) {
+                a.toast("페이지가 멈춰 다시 불러옴")
+                a.active = null
+                a.activate(t)
+            }
+        }
+        view.destroy()
+        return true
+    }
+
+    companion object {
+        private val BLOCKED: WebResourceResponse
+            get() = WebResourceResponse("text/plain", "utf-8", 403, "Blocked", mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(ByteArray(0)))
+    }
+}
