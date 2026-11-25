@@ -45,6 +45,12 @@
 - Mozilla Readability 0.6.0 (Apache-2.0)
 - 데이터 다시 만들기: `tools/build_shield.py <목록 폴더> app/src/main/assets/shield app/src/main/assets/shield/scriptlets.json` · `tools/build_consent.py <autoconsent 패키지> app/src/main/assets/consent`
 
+## 앱 안 업데이트 (0.3.1부터)
+- 앱을 열면 '새 버전이 있어요' 창 → [업데이트하기] 한 번으로 설치 (우리아이 앨범과 같은 방식)
+- main에 올리면 GitHub 빌드가 GitHub 신원(Workload Identity, 열쇠 파일 없음)으로 구글 클라우드에 로그인해 깃털 전용 보관함 `gs://feather-updates-b6447`(우리아이 앨범 프로젝트 안, 앨범 자료와 분리)의 `feather/`에 APK·update.json을 올림 — `tools/publish_update.py`
+- 받는 주소는 추측할 수 없는 열쇠가 붙은 주소뿐 (앱 안에만), 최근 3개만 남김
+- 버전 번호에 빌드 번호를 붙임 (0.3.1 + 빌드 N → 0.3.1.N)
+
 ## 빌드
 - GitHub Actions(`.github/workflows/build.yml`)가 테스트 후 APK를 만듦 → Actions 실행 결과의 `feather-android` 파일
 - 서명 키는 암호화해서 `signing/release.enc`에 둠 — 푸는 암호는 저장소 비밀값 `FB_SIGN_PASS`에만 (`signing/README.md`)

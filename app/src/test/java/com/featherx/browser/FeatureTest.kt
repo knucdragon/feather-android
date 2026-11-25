@@ -102,7 +102,7 @@ class FeatureTest {
 
     @Test
     fun updateInfo() {
-        val base = "https://firebasestorage.googleapis.com/v0/b/baby-album-b6447.firebasestorage.app/o/feather%2Ffeather-0.3.1.5.apk?alt=media&token=x"
+        val base = "https://firebasestorage.googleapis.com/v0/b/feather-updates-b6447/o/feather%2Ffeather-0.3.1.5.apk?alt=media&token=x"
         val j = "{\"versionCode\":301005,\"versionName\":\"0.3.1.5\",\"url\":\"$base\",\"size\":10,\"sha256\":\"ab\",\"notes\":\"고침\"}"
         val u = Updater.parse(j, 300)!!
         assertEquals("0.3.1.5", u.name)

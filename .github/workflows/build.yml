@@ -105,7 +105,7 @@ jobs:
         if: success() && github.ref == 'refs/heads/main' && steps.gauth.outcome == 'success'
         env:
           TOKEN: ${{ steps.gauth.outputs.access_token }}
-          BUCKET: baby-album-b6447.firebasestorage.app
+          BUCKET: feather-updates-b6447
           INFO_TOKEN: 09d1a0af-4de9-4079-ae8f-2f2fb455cf30
         run: |
           B=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts)

@@ -39,7 +39,7 @@ class UpdateInfo(val code: Long, val name: String, val url: String, val size: Lo
  * 설치 파일·버전 정보는 추측할 수 없는 열쇠가 붙은 주소에만 있음 (주소는 이 앱 안에만)
  */
 object Updater {
-    private const val BUCKET = "baby-album-b6447.firebasestorage.app"
+    private const val BUCKET = "feather-updates-b6447"
     /** 버전 정보 주소의 고정 열쇠 — CI(tools/publish_update.py)와 같은 값 */
     private const val INFO_TOKEN = "09d1a0af-4de9-4079-ae8f-2f2fb455cf30"
     const val INFO_URL = "https://firebasestorage.googleapis.com/v0/b/$BUCKET/o/feather%2Fupdate.json?alt=media&token=$INFO_TOKEN"
