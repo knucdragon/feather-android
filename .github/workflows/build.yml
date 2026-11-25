@@ -62,6 +62,7 @@ jobs:
           echo "인증서 SHA-256: $FP"
           if [ "$FP" = "55d98746abc73d63adff50dcb6a7014f717633d49bdbe0e9aa99d607c3194449" ]; then K="깃털 키"; else K="디버그 키(임시)"; fi
           echo "서명: $K · $FP" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=서명::$K $FP"
 
       - name: 키 파일 지우기
         if: always()
