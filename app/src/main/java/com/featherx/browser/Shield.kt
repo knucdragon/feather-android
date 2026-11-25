@@ -38,18 +38,36 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
     /** 이 페이지(사이트)에서는 차단하지 않음 (목록의 페이지 예외) */
     fun pageAllowed(pageHost: String?): Boolean = pageHost != null && suffixes(pageHost).any { has(pageAllow, hash(it)) }
 
+    /**
+     * 요청 하나에 대한 계산 (주소 쪼개기·해시·같은 사이트인지)을 한 번만 — 묶음 5개가 같은 일을 되풀이하지 않게
+     * 웹 엔진의 요청 스레드에서 요청마다 불리므로 가볍게
+     */
+    class Query(val reqHost: String, val pageHost: String?) {
+        val sx: List<String> = suffixes(reqHost)
+        val hs = LongArray(sx.size) { hash(sx[it]) }
+        private var thirdV = -1
+        /** 다른 사이트에서 온 요청인지 (필요할 때만 계산) */
+        val third: Boolean
+            get() {
+                if (thirdV < 0) thirdV = if (pageHost != null && Urls.site(reqHost) != Urls.site(pageHost)) 1 else 0
+                return thirdV == 1
+            }
+        private var psV: List<String>? = null
+        val ps: List<String> get() = psV ?: suffixes(pageHost ?: "").also { psV = it }
+    }
+
     /** 요청을 막을지 — 본 문서(주 프레임)는 부르지 않음 */
-    fun shouldBlock(reqHost: String, pageHost: String?, strict: Boolean = false): Boolean {
+    fun shouldBlock(reqHost: String, pageHost: String?, strict: Boolean = false): Boolean = shouldBlock(Query(reqHost, pageHost), strict)
+
+    fun shouldBlock(q: Query, strict: Boolean = false): Boolean {
         if (block == null) return false
-        val sx = suffixes(reqHost)
-        var hit = sx.any { has(block, hash(it)) }
+        var hit = anyHas(block, q.hs)
         // 강력 차단: '다른 사이트에서만' 규칙을 같은 사이트 요청에도
-        if (!hit && pageHost != null && (strict || Urls.site(reqHost) != Urls.site(pageHost))) hit = sx.any { has(block3p, hash(it)) }
+        if (!hit && q.pageHost != null && (strict || q.third)) hit = anyHas(block3p, q.hs)
         if (!hit) return false
-        if (sx.any { has(allow, hash(it)) }) return false
-        if (pageHost != null) {
-            val ps = suffixes(pageHost)
-            for (s in sx) for (p in ps) if (has(allowOn, hash("$s|$p"))) return false
+        if (anyHas(allow, q.hs)) return false
+        if (q.pageHost != null && allowOn != null && allowOn.limit() > 0) {
+            for (s in q.sx) for (p in q.ps) if (has(allowOn, hash("$s|$p"))) return false
         }
         return true
     }
@@ -113,12 +131,29 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
     }
 
     companion object {
+        /** FNV-1a 64 (UTF-8 바이트) — 주소는 거의 다 영문(퓨니코드)이라 바이트 배열을 만들지 않고 바로 셈 */
         fun hash(s: String): Long {
             var h = -0x340d631b7bdddcdbL // 0xcbf29ce484222325
+            for (i in s.indices) {
+                val c = s[i].code
+                if (c >= 0x80) return hashUtf8(s)
+                h = (h xor c.toLong()) * 0x100000001b3L
+            }
+            return h
+        }
+
+        private fun hashUtf8(s: String): Long {
+            var h = -0x340d631b7bdddcdbL
             for (b in s.toByteArray(Charsets.UTF_8)) {
                 h = (h xor (b.toLong() and 0xFF)) * 0x100000001b3L
             }
             return h
+        }
+
+        private fun anyHas(buf: LongBuffer?, hs: LongArray): Boolean {
+            if (buf == null) return false
+            for (h in hs) if (has(buf, h)) return true
+            return false
         }
 
         private fun has(buf: LongBuffer?, v: Long): Boolean {
@@ -183,8 +218,8 @@ class ShieldSet(
     private val strict: Shield?,
     /** 내 차단 목록 (사용자가 더한 목록 주소, 기기에서만) */
     private val custom: Shield?,
-    /** 주요 사이트용 스크립트릿 (없으면 null) */
-    val script: String?,
+    /** 주요 사이트용 스크립트릿 읽기 (150KB — 처음 쓸 때 한 번, 시작 화면을 늦추지 않게) */
+    private val scriptSrc: () -> String?,
     /** 위험 사이트(피싱·악성) 표 */
     private val bad: Shield?,
     /** 링크 정리 규칙 (ads + annoy) */
@@ -194,6 +229,9 @@ class ShieldSet(
 ) {
     class Opts(val annoy: Boolean, val social: Boolean, val strict: Boolean)
 
+    /** 주요 사이트용 스크립트릿 (없으면 null) */
+    val script: String? by lazy { try { scriptSrc() } catch (_: Exception) { null }?.takeIf { it.isNotEmpty() } }
+
     fun pageAllowed(pageHost: String?) = ads.pageAllowed(pageHost)
 
     /** 피싱·악성 사이트 목록에 있는지 */
@@ -201,12 +239,14 @@ class ShieldSet(
 
     val badReady get() = bad?.ready == true
 
-    fun shouldBlock(reqHost: String, pageHost: String?, o: Opts): Boolean =
-        ads.shouldBlock(reqHost, pageHost, o.strict) ||
-            (o.strict && strict?.shouldBlock(reqHost, pageHost, true) == true) ||
-            (o.annoy && annoy?.shouldBlock(reqHost, pageHost) == true) ||
-            (o.social && social?.shouldBlock(reqHost, pageHost) == true) ||
-            custom?.shouldBlock(reqHost, pageHost) == true
+    fun shouldBlock(reqHost: String, pageHost: String?, o: Opts): Boolean {
+        val q = Shield.Query(reqHost, pageHost)
+        return ads.shouldBlock(q, o.strict) ||
+            (o.strict && strict?.shouldBlock(q, true) == true) ||
+            (o.annoy && annoy?.shouldBlock(q) == true) ||
+            (o.social && social?.shouldBlock(q) == true) ||
+            custom?.shouldBlock(q) == true
+    }
 
     fun css(pageHost: String, o: Opts, extra: List<String>): String? {
         val sb = StringBuilder()
@@ -247,12 +287,10 @@ class ShieldSet(
                 val c = part(g, "cosm")
                 return if (n == null && c == null) null else Shield(n, c)
             }
-            val script = try {
+            val script = {
                 val f = java.io.File(dir, "sl.js")
                 if (useDev && f.isFile) f.readText() else assets.open("shield/sl.js").use { String(it.readBytes(), Charsets.UTF_8) }
-            } catch (_: Exception) {
-                null
-            }?.takeIf { it.isNotEmpty() }
+            }
             fun text(name: String): String? = try {
                 val f = java.io.File(dir, name)
                 if (useDev && f.isFile) f.readText() else assets.open("shield/$name").use { String(it.readBytes(), Charsets.UTF_8) }

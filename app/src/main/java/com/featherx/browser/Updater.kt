@@ -35,7 +35,9 @@ class UpdateInfo(val code: Long, val name: String, val url: String, val size: Lo
  * 앱 안 업데이트 (우리아이 앨범과 같은 방식, 플레이 스토어 대신)
  * - 와이파이에서 6시간마다 새 버전을 확인해 미리 받아 둠 (따로 떨어진 프로세스)
  * - 앱을 열면 '새 버전이 있어요' 창 → [업데이트하기]를 누르면 앱이 직접 설치
- *   (안드로이드 12 이상은 두 번째 업데이트부터 확인 창 없이, 휴대폰이 확인을 요구하면 '업데이트' 한 번 더)
+ *   (안드로이드 12 이상은 깃털이 직접 깐 뒤부터 확인 창 없이, 휴대폰이 확인을 요구하면 '업데이트' 한 번 더)
+ * - 처음 브라우저·파일 앱으로 깔았거나 앱이 직접 설치하다 막히면 휴대폰 기본 설치 화면으로 (우리아이 앨범과 같은 대안)
+ * - 삼성 '자동 차단기'처럼 휴대폰이 막으면 무엇을 끄면 되는지 알려 줌
  * 설치 파일·버전 정보는 추측할 수 없는 열쇠가 붙은 주소에만 있음 (주소는 이 앱 안에만)
  */
 object Updater {
@@ -53,7 +55,11 @@ object Updater {
 
     /** 설치 단계 오류 (창에 표시) */
     @Volatile var installError: String? = null
-    @Volatile var onError: ((String) -> Unit)? = null
+    /** 창에 오류 알리기 — system: 다음엔 휴대폰 설치 화면으로 */
+    @Volatile var onError: ((String, Boolean) -> Unit)? = null
+
+    /** 확인·받기 전용 스레드 (검색어 추천·아이콘 받기를 막지 않게) */
+    private val pool = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "feather-update").apply { priority = Thread.NORM_PRIORITY - 1 } }
 
     fun currentCode(ctx: Context): Long = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode } catch (_: Exception) { 0L }
     fun currentName(ctx: Context): String = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
@@ -189,6 +195,52 @@ object Updater {
         }
     }
 
+    /** 지금 깔린 깃털을 깃털이 직접 설치했는지 (그래야 확인 창 없이 바로 바뀜 — 처음 브라우저·파일 앱으로 깔았으면 아님) */
+    fun installedByMe(ctx: Context): Boolean = try {
+        val src = if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
+        else @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)
+        src == ctx.packageName
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * 휴대폰 기본 설치 화면으로 업데이트 (브라우저에서 받아 설치할 때와 같은 화면 → [업데이트])
+     * 한 번 이렇게 깔면 설치한 앱이 깃털로 바뀌어, 다음부터는 확인 없이 바로 바뀔 수 있음
+     */
+    fun installWithSystem(a: MainActivity, f: File) {
+        installError = null
+        val i = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(UpdateFiles.uri(a, f), UpdateFiles.MIME)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .putExtra(Intent.EXTRA_RETURN_RESULT, true)
+        // 결과를 받으려면 새 작업(NEW_TASK)으로 띄우지 않음
+        a.startActivityForResult(i, MainActivity.REQ_INSTALL)
+    }
+
+    /** 휴대폰 설치 화면에서 돌아옴 — 여기까지 왔으면 설치가 끝나지 않은 것 (끝나면 앱이 새로 뜸) */
+    fun onSystemResult(a: MainActivity, code: Int) {
+        val text = when (code) {
+            android.app.Activity.RESULT_FIRST_USER -> "휴대폰이 설치를 막음"
+            else -> "설치를 끝내지 않음 — 다시 누르면 설치 화면이 다시 뜸"
+        } + blockHint()
+        installError = text
+        onError?.invoke(text, true) ?: a.toast(text)
+    }
+
+    /** 삼성 휴대폰: '자동 차단기'가 켜져 있으면 공식 스토어 밖 앱은 업데이트도 막힘 */
+    val samsung get() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+
+    fun blockHint() = if (samsung) "\n\n삼성 휴대폰은 '자동 차단기'가 켜져 있으면 막힘. [보안 설정] › 자동 차단기를 잠시 끄고 다시 누름 (업데이트 뒤 다시 켜도 됨)" else ""
+
+    fun openSecurity(ctx: Context) {
+        try {
+            ctx.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
     fun channel(ctx: Context) {
         ctx.getSystemService(NotificationManager::class.java)
             ?.createNotificationChannel(NotificationChannel(CHANNEL, "업데이트", NotificationManager.IMPORTANCE_DEFAULT).apply { setShowBadge(false) })
@@ -225,7 +277,7 @@ object Updater {
         }
         if (now - lastCheck < 30 * 60_000L) return
         lastCheck = now
-        a.net.execute {
+        pool.execute {
             val u = check(a) ?: return@execute
             a.ui.post { if (u.code != shownFor && !a.isFinishing) showDialog(a, u) }
         }
@@ -233,7 +285,7 @@ object Updater {
 
     /** 설정 › 업데이트 확인 */
     fun checkNow(a: MainActivity) {
-        a.net.execute {
+        pool.execute {
             val u = check(a)
             a.ui.post {
                 if (u == null) a.toast("지금이 최신 버전임 (${currentName(a)})")
@@ -275,26 +327,37 @@ object Updater {
         msg.gravity = Gravity.START
         msg.setPadding(0, a.dp(8), 0, 0)
         val size = if (u.size > 0) " (%.1fMB)".format(u.size / 1_048_576.0) else ""
-        msg.text = "[업데이트하기]를 누르면 앱이 잠깐 닫혔다가 새 버전으로 바뀜$size. 열린 탭은 그대로 남음"
+        // 깃털이 직접 깐 적이 없으면(처음 브라우저·파일 앱으로 설치) 휴대폰 설치 화면을 거침
+        var useSystem = !installedByMe(a)
+        msg.text = if (useSystem) "[업데이트하기] → 휴대폰 설치 화면에서 [업데이트]를 누름$size. 앱이 잠깐 닫혔다가 새 버전으로 바뀌고, 열린 탭은 그대로 남음"
+        else "[업데이트하기]를 누르면 앱이 잠깐 닫혔다가 새 버전으로 바뀜$size. 열린 탭은 그대로 남음"
         box.addView(msg)
 
         val d = AlertDialog.Builder(a).setTitle("🎁 새 버전이 있어요").setView(box)
             .setPositiveButton("업데이트하기", null)
             .setNegativeButton("나중에", null)
+            .setNeutralButton("보안 설정", null)
             .create()
         d.setOnShowListener {
             val ok = d.getButton(AlertDialog.BUTTON_POSITIVE)
             val later = d.getButton(AlertDialog.BUTTON_NEGATIVE)
-            fun fail(text: String) = a.ui.post {
+            val sec = d.getButton(AlertDialog.BUTTON_NEUTRAL)
+            sec.visibility = android.view.View.GONE
+            sec.setOnClickListener { openSecurity(a) }
+            var step = 0 // 설치를 누를 때마다 하나씩 — 늦게 온 '멈춤 확인'이 새 시도를 건드리지 않게
+            fun fail(text: String, system: Boolean) = a.ui.post {
+                step++
                 bar.visibility = android.view.View.GONE
                 msg.setTextColor(a.getColor(R.color.danger))
                 msg.text = text
+                if (system) useSystem = true
                 ok.isEnabled = true
-                ok.text = "다시 하기"
+                ok.text = if (useSystem) "📦 휴대폰 설치 화면으로" else "다시 하기"
                 later.isEnabled = true
+                if (system && samsung) sec.visibility = android.view.View.VISIBLE
                 d.setCancelable(true)
             }
-            onError = { e -> fail(e) }
+            onError = { e, system -> fail(e, system) }
             fun run() {
                 if (!canInstall(a)) {
                     waitingPermission = u
@@ -303,6 +366,8 @@ object Updater {
                     d.dismiss()
                     return
                 }
+                val my = ++step
+                val system = useSystem
                 ok.isEnabled = false
                 later.isEnabled = false
                 d.setCancelable(false)
@@ -311,20 +376,33 @@ object Updater {
                 msg.setTextColor(a.getColor(R.color.text3))
                 msg.text = "받는 중 0%"
                 a.saveSessionNow() // 설치하면 앱이 닫히므로 탭을 먼저 저장
-                a.net.execute {
+                pool.execute {
                     try {
                         val f = download(a.applicationContext, u) { p -> a.ui.post { bar.progress = p; msg.text = "받는 중 $p%" } }
-                        a.ui.post { bar.progress = 100; msg.text = "설치하는 중… 앱이 잠깐 닫혔다가 새 버전으로 바뀜"; ok.text = "설치하는 중…" }
-                        install(a.applicationContext, f)
+                        if (system) {
+                            a.ui.post {
+                                bar.progress = 100
+                                msg.text = "휴대폰 설치 화면에서 [업데이트]를 누름 (Play 프로텍트 확인 창이 뜨면 안내대로 검사한 뒤 설치)"
+                                ok.text = "설치하는 중…"
+                                try { installWithSystem(a, f) } catch (e: Exception) { fail("휴대폰 설치 화면을 열지 못함" + blockHint(), true) }
+                            }
+                        } else {
+                            a.ui.post { bar.progress = 100; msg.text = "설치하는 중… 앱이 잠깐 닫혔다가 새 버전으로 바뀜"; ok.text = "설치하는 중…" }
+                            install(a.applicationContext, f)
+                            // 휴대폰이 아무 답도 없이 멈추면(일부 기종·보안 앱) 설치 화면으로 이어서
+                            a.ui.postDelayed({
+                                if (step == my && dialog === d && d.isShowing) fail("업데이트가 멈춘 것 같음 — 아래 [휴대폰 설치 화면으로]를 누름" + blockHint(), true)
+                            }, 30_000)
+                        }
                     } catch (e: Exception) {
-                        fail(e.message ?: "업데이트하지 못함")
+                        fail(e.message ?: "업데이트하지 못함", false)
                     }
                 }
             }
             ok.setOnClickListener { run() }
             if (start) run()
         }
-        d.setOnDismissListener { if (dialog === d) dialog = null }
+        d.setOnDismissListener { if (dialog === d) { dialog = null; onError = null } }
         dialog = d
         d.show()
     }
@@ -365,17 +443,19 @@ class UpdateStatus : BroadcastReceiver() {
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
-            PackageInstaller.STATUS_FAILURE_ABORTED -> report("업데이트를 취소함")
+            // 어떤 실패든 휴대폰 설치 화면으로 이어서 할 수 있게 (앱이 직접 설치하다 막히는 기종이 있음)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> report("업데이트가 중간에 멈춤 — 아래 [휴대폰 설치 화면으로]를 누름")
+            PackageInstaller.STATUS_FAILURE_BLOCKED -> report("휴대폰 보안 기능이 설치를 막음" + Updater.blockHint())
             else -> {
-                val m = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                report("업데이트하지 못함 ($st${m?.let { ": $it" } ?: ""})")
+                val m = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)?.take(120)
+                report("업데이트하지 못함 — 아래 [휴대폰 설치 화면으로]를 누름 (코드 $st${m?.let { ": $it" } ?: ""})" + Updater.blockHint())
             }
         }
     }
 
     private fun report(text: String) {
         Updater.installError = text
-        Updater.onError?.invoke(text)
+        Updater.onError?.invoke(text, true)
     }
 }
 

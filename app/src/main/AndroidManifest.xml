@@ -109,6 +109,12 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- 앱이 직접 설치하지 못할 때 새 버전 APK를 휴대폰 설치 화면에 넘김 (읽기만, 밖에 공개 안 함) -->
+        <provider
+            android:name=".UpdateFiles"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service
             android:name=".MediaService"

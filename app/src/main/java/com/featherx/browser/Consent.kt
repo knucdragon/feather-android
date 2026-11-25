@@ -26,6 +26,10 @@ object Consent {
     @Volatile private var specLoaded = false
     private var bundle: SoftReference<String>? = null
     private var generic: SoftReference<String>? = null
+    private var strings: SoftReference<String>? = null
+    private var grules: SoftReference<String>? = null
+    /** 본체 읽기는 규칙 해석과 다른 잠금 (UI가 규칙 해석을 기다리지 않게) */
+    private val bundleLock = Any()
 
     fun init(a: AssetManager) { assets = a }
 
@@ -33,7 +37,11 @@ object Consent {
 
     val detector: String by lazy { try { text("detect.js") } catch (_: Exception) { "" } }
 
-    @Synchronized private fun bundleJs(): String = bundle?.get() ?: text("ac.js").also { bundle = SoftReference(it) }
+    /** autoconsent 본체 (200KB) — 뒤 스레드에서 읽음 */
+    fun bundleJs(): String = synchronized(bundleLock) { bundle?.get() ?: text("ac.js").also { bundle = SoftReference(it) } }
+
+    private fun cached(ref: SoftReference<String>?, name: String, keep: (SoftReference<String>) -> Unit): String =
+        ref?.get() ?: text(name).also { keep(SoftReference(it)) }
 
     @Synchronized private fun loadSpecs() {
         if (specLoaded) return
@@ -63,19 +71,27 @@ object Consent {
             "\"enableGeneratedRules\":true,\"detectRetries\":20,\"isMainWorld\":$mainWorld,\"prehideTimeout\":2000,\"enableHeuristicDetection\":false," +
             "\"enablePopupMutationObserver\":false,\"visualTest\":false,\"performanceLoggingEnabled\":false,\"logs\":{\"lifecycle\":false," +
             "\"rulesteps\":false,\"detectionsteps\":false,\"evals\":false,\"errors\":false,\"messages\":false,\"waits\":false}}"
+        val gr = cached(grules, "grules.txt") { grules = it }
         if (spec.isEmpty()) {
-            val g = generic?.get() ?: ("{\"v\":1,\"s\":" + text("gstrings.json") + ",\"r\":[" + text("grules.txt") + "]}").also { generic = SoftReference(it) }
+            val g = generic?.get() ?: ("{\"v\":1,\"s\":" + text("gstrings.json") + ",\"r\":[" + gr + "]}").also { generic = SoftReference(it) }
             return "{\"type\":\"initResp\",\"config\":$cfg,\"rules\":{\"compact\":$g}}"
         }
-        return "{\"type\":\"initResp\",\"config\":$cfg,\"rules\":{\"compact\":{\"v\":1,\"s\":" + text("strings.json") + ",\"r\":[" +
-            text("grules.txt") + "," + spec.joinToString(",") + "]}}}"
+        return "{\"type\":\"initResp\",\"config\":$cfg,\"rules\":{\"compact\":{\"v\":1,\"s\":" + cached(strings, "strings.json") { strings = it } + ",\"r\":[" +
+            gr + "," + spec.joinToString(",") + "]}}}"
     }
 
     /** 본체 넣기 — 감지기가 있는 공간(틀·실행 공간)에, 안 되면 주 프레임 페이지 공간에 */
-    private fun inject(v: WebView, reply: JavaScriptReplyProxy, iso: Boolean) {
-        val js = bundleJs()
+    private fun inject(v: WebView, reply: JavaScriptReplyProxy, iso: Boolean, js: String) {
         if (js.isEmpty()) return
         if (!(iso && Wk.runIn(reply, js))) v.evaluateJavascript(js, null)
+    }
+
+    /** 본체는 뒤 스레드에서 읽고(처음 한 번 200KB) 화면 스레드에서는 넣기만 */
+    private fun injectLater(a: MainActivity, t: Tab, v: WebView, reply: JavaScriptReplyProxy, iso: Boolean) {
+        a.io.execute {
+            val js = try { bundleJs() } catch (_: Exception) { "" }
+            a.ui.post { if (t.view === v) inject(v, reply, iso, js) }
+        }
     }
 
     /**
@@ -87,12 +103,15 @@ object Consent {
         val host = origin.host ?: return
         if (host in a.prefs.shieldOff) return
         when {
-            data == "cmp" -> inject(v, reply, iso)
+            data == "cmp" -> injectLater(a, t, v, reply, iso)
             data.startsWith("dcl ") -> {
                 val url = data.substring(4)
                 a.io.execute {
                     val hit = try { specific(url).isNotEmpty() } catch (_: Exception) { false }
-                    if (hit) a.ui.post { if (t.view === v) inject(v, reply, iso) }
+                    if (hit) {
+                        val js = try { bundleJs() } catch (_: Exception) { "" }
+                        a.ui.post { if (t.view === v) inject(v, reply, iso, js) }
+                    }
                 }
             }
             data.startsWith("{") -> {
@@ -114,7 +133,7 @@ object Consent {
                         }
                     }
                     "optOutResult" -> if (m.optBoolean("result") && !t.consentDone) {
-                        a.prefs.consentTotal = a.prefs.consentTotal + 1
+                        a.prefs.addConsent()
                         t.consentDone = true
                     }
                 }

@@ -125,12 +125,15 @@ object Urls {
 
     /** 같은 사이트인지 대략 판단할 때 쓰는 등록 도메인 ("news.naver.com" → "naver.com", "a.co.kr" 계열 처리) */
     fun site(host: String): String {
-        val p = host.split('.')
-        val n = p.size
-        if (n <= 2) return host
-        val sld = p[n - 2]
-        val keep = if (p[n - 1].length == 2 && sld in TWO_LEVEL) 3 else 2
-        return p.subList(maxOf(0, n - keep), n).joinToString(".")
+        // 요청마다 불리므로 쪼개지 않고 끝에서부터 점 위치만 찾음 (결과는 split 방식과 같음)
+        val last = host.lastIndexOf('.')
+        if (last < 0) return host
+        val second = if (last > 0) host.lastIndexOf('.', last - 1) else -1
+        if (second < 0) return host
+        val twoLevel = host.length - last - 1 == 2 && host.substring(second + 1, last) in TWO_LEVEL
+        if (!twoLevel) return host.substring(second + 1)
+        val third = if (second > 0) host.lastIndexOf('.', second - 1) else -1
+        return if (third < 0) host else host.substring(third + 1)
     }
 
     /** 사이트 이름 기본값 ("www.naver.com" → "naver", "korea.go.kr" → "korea") — PC ntp.rs default_title */

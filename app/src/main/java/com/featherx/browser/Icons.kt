@@ -36,7 +36,7 @@ object Icons {
         val host = tileHost(a, pageUrl) ?: return
         if (!iconUrl.startsWith("https://")) return
         val f = file(a, host)
-        a.net.execute {
+        a.bg.execute {
             try {
                 if (f.exists()) {
                     val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }

@@ -28,7 +28,7 @@ object Suggest {
         if (warmed.size > 40) warmed.remove(warmed.keys.first())
         val origin = (if (url.startsWith("http://")) "http://" else "https://") + host
         if (Wk.preconnect(origin, a.active?.secret == true)) return
-        a.net.execute { try { InetAddress.getByName(host) } catch (_: Exception) {} }
+        a.bg.execute { try { InetAddress.getByName(host) } catch (_: Exception) {} }
     }
 
     private val fetched = LinkedHashMap<String, Long>()

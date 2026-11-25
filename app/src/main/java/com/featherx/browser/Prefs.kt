@@ -40,9 +40,8 @@ class Prefs(ctx: Context) {
     var mailUrl by str("mail_url", DEFAULT_MAIL)
     /** 회사 메일을 Gmail 앱으로 (설치돼 있을 때) */
     var gmailApp by bool("gmail_app", true)
-    var blockedTotal: Long
-        get() = p.getLong("blocked_total", 0)
-        set(v) = p.edit().putLong("blocked_total", v).apply()
+    /** 지금까지 막은 수 (아직 쓰지 않은 몫 포함) */
+    val blockedTotal: Long get() = p.getLong("blocked_total", 0) + pBlocked.get()
     /** 차단을 끈 사이트 */
     var shieldOff by set("shield_off")
 
@@ -79,14 +78,29 @@ class Prefs(ctx: Context) {
     var oneTap by bool("one_tap", true)
     /** 사용자가 더한 차단 목록 주소 (줄마다 하나) */
     var customLists by str("custom_lists", "")
-    var consentTotal: Long
-        get() = p.getLong("consent_total", 0)
-        set(v) = p.edit().putLong("consent_total", v).apply()
+    val consentTotal: Long get() = p.getLong("consent_total", 0) + pConsent.get()
     /** 가장 큰 내용이 그려지기까지 걸린 시간 합·횟수 (평균 표시 시간) */
-    var lcpSum: Long
-        get() = p.getLong("lcp_sum", 0)
-        set(v) = p.edit().putLong("lcp_sum", v).apply()
-    var lcpN by int("lcp_n", 0)
+    val lcpSum: Long get() = p.getLong("lcp_sum", 0) + pLcpSum.get()
+    val lcpN: Int get() = p.getInt("lcp_n", 0) + pLcpN.get()
+
+    // ── 통계: 페이지마다 설정 파일 전체를 다시 쓰지 않게 메모리에 모았다가 화면을 떠날 때 한 번에 씀 ──
+    fun addBlocked(n: Long) { if (n > 0) pBlocked.addAndGet(n) }
+    fun addConsent() { pConsent.incrementAndGet() }
+    fun addLcp(ms: Long) { pLcpSum.addAndGet(ms); pLcpN.incrementAndGet() }
+
+    fun flushStats() {
+        val b = pBlocked.getAndSet(0)
+        val c = pConsent.getAndSet(0)
+        val s = pLcpSum.getAndSet(0)
+        val n = pLcpN.getAndSet(0)
+        if (b == 0L && c == 0L && n == 0) return
+        p.edit()
+            .putLong("blocked_total", p.getLong("blocked_total", 0) + b)
+            .putLong("consent_total", p.getLong("consent_total", 0) + c)
+            .putLong("lcp_sum", p.getLong("lcp_sum", 0) + s)
+            .putInt("lcp_n", p.getInt("lcp_n", 0) + n)
+            .apply()
+    }
     var prefetch by bool("prefetch", true)
     /** 스크립트(자바스크립트)를 끈 사이트 */
     var jsOff by set("js_off")
@@ -154,6 +168,10 @@ class Prefs(ctx: Context) {
     fun shieldOpts() = ShieldSet.Opts(annoy, social, strict)
 
     companion object {
+        private val pBlocked = java.util.concurrent.atomic.AtomicLong()
+        private val pConsent = java.util.concurrent.atomic.AtomicLong()
+        private val pLcpSum = java.util.concurrent.atomic.AtomicLong()
+        private val pLcpN = java.util.concurrent.atomic.AtomicInteger()
         const val DEFAULT_MAIL = "https://mail.google.com/"
     }
 }

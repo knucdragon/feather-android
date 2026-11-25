@@ -63,8 +63,10 @@ class MainActivity : Activity() {
     /** 요청마다 읽으므로 설정을 바꿀 때만 새로 만듦 */
     @Volatile internal var shieldOpts = ShieldSet.Opts(true, false, false)
     internal val io = Executors.newSingleThreadExecutor()
-    /** 인터넷에서 받는 일(아이콘·검색어 추천)은 따로 — 기록 찾기가 기다리지 않게 */
+    /** 검색어 추천만 — 사람이 기다리는 일이라 느린 받기(아이콘·DNS·업데이트) 뒤에 줄 서지 않게 */
     internal val net = Executors.newSingleThreadExecutor()
+    /** 기다리지 않아도 되는 인터넷 일 (큰 아이콘 받기·DNS 미리 찾기) */
+    internal val bg = Executors.newSingleThreadExecutor { r -> Thread(r, "feather-bg").apply { priority = Thread.NORM_PRIORITY - 1 } }
     internal val ui = Handler(Looper.getMainLooper())
     internal lateinit var ntp: Ntp
     internal lateinit var bookmarks: Bookmarks
@@ -136,7 +138,9 @@ class MainActivity : Activity() {
         // 방패 표는 파일을 메모리 매핑만 하므로 바로 (첫 페이지부터 막음)
         shieldSeen = ShieldJob.changedAt(this)
         shield = ShieldSet.load(assets, filesDir).also { shieldStamp = it.stamp; LinkClean.rules = it.links }
-        io.execute { history.prune() }
+        // 첫 탭에 넣을 스크립트(스크립트릿 150KB·동의창 감지기)는 웹 엔진이 뜨는 동안 뒤에서 미리 읽음
+        val first = shield
+        io.execute { first?.script; Consent.detector; history.prune() }
         ShieldJob.schedule(this, prefs.autoUpdate)
         ShieldJob.scheduleDaily(this, prefs.autoUpdate)
         Updater.schedule(this)
@@ -305,6 +309,7 @@ class MainActivity : Activity() {
         shield = s
         shieldStamp = s.stamp
         LinkClean.rules = s.links
+        s.script // 뒤 스레드에서 미리 읽어 둠
         ui.post { tabs.forEach { Inject.apply(this, it) } }
     }
 
@@ -569,7 +574,7 @@ class MainActivity : Activity() {
             t.world = null // 깃털 공간에 통로를 못 열면 페이지 공간에서
             Wk.addListenerIn(v, Consent.NAME, setOf("*"), null) { d, o, main, reply -> Consent.onMessage(this, t, v, d, o, main, reply, false) }
         }
-        Wk.onPaint(v) { ms -> if (ms in 1..60_000 && !t.internal) { prefs.lcpSum = prefs.lcpSum + ms; prefs.lcpN = prefs.lcpN + 1 } }
+        Wk.onPaint(v) { ms -> if (ms in 1..60_000 && !t.internal) prefs.addLcp(ms) }
         v.setWebViewRenderProcessClient(mainExecutor, Hang(this, t))
         Inject.apply(this, t)
         return v
@@ -792,17 +797,21 @@ class MainActivity : Activity() {
 
     internal fun updateUrlBar() {
         val t = active ?: return
-        if (!urlBar.hasFocus()) urlBar.setText(if (prefs.fullUrl && Urls.isHttp(t.url)) t.url else Urls.display(t.url))
+        if (!urlBar.hasFocus()) {
+            // 같은 글자를 다시 넣으면 주소창을 매번 다시 재고 그림 (페이지를 여는 동안 여러 번 불림)
+            val text = if (prefs.fullUrl && Urls.isHttp(t.url)) t.url else Urls.display(t.url)
+            if (!android.text.TextUtils.equals(urlBar.text, text)) urlBar.setText(text)
+        }
         val icon = when {
             t.secret && (Urls.isInternal(t.url) || t.url.isEmpty()) -> R.drawable.ic_secret
             Urls.isInternal(t.url) || t.url.isEmpty() -> R.drawable.ic_search
             t.url.startsWith("https://") -> R.drawable.ic_lock
             else -> R.drawable.ic_info
         }
-        bar.site.setImageResource(icon)
+        setIcon(bar.site, icon)
         bar.site.contentDescription = if (t.blocked.get() > 0) "사이트 정보 · ${t.blocked.get()}개 막음" else "사이트 정보"
         bar.showBlocked(t)
-        bar.reload.setImageResource(if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
+        setIcon(bar.reload, if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
         bar.reload.contentDescription = if (t.loading) "멈춤" else "새로 고침"
         if (prefs.barButton == "bookmark") bar.custom.setImageResource(if (bookmarks.find(t.url) != null) R.drawable.ic_star_on else R.drawable.ic_star)
     }
@@ -818,7 +827,14 @@ class MainActivity : Activity() {
         progress.visibility = if (t.loading && t.progress < 100) View.VISIBLE else View.GONE
         progress.progress = t.progress
         bar.showBlocked(t)
-        bar.reload.setImageResource(if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
+        setIcon(bar.reload, if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
+    }
+
+    /** 아이콘이 바뀔 때만 넣음 — 진행률이 오를 때마다 같은 벡터 그림을 다시 만들고 그리지 않게 */
+    private fun setIcon(v: android.widget.ImageView, res: Int) {
+        if (v.tag == res) return
+        v.tag = res
+        v.setImageResource(res)
     }
 
     internal fun updateTabCount() {
@@ -1148,6 +1164,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        prefs.flushStats()
         saveSession()
         leftAt = SystemClock.uptimeMillis()
         prefs.leftAt = System.currentTimeMillis()
@@ -1237,6 +1254,7 @@ class MainActivity : Activity() {
             REQ_ROLE -> sendToPages("settings", PageHost.settingsJson(this))
             REQ_EXPORT -> if (resultCode == RESULT_OK) data?.data?.let { BookmarkIo.export(this, it) }
             REQ_IMPORT -> if (resultCode == RESULT_OK) data?.data?.let { BookmarkIo.import(this, it) }
+            REQ_INSTALL -> Updater.onSystemResult(this, resultCode)
         }
     }
 
@@ -1456,6 +1474,7 @@ class MainActivity : Activity() {
         const val REQ_EXPORT = 15
         const val REQ_IMPORT = 16
         const val REQ_NOTIFY = 17
+        const val REQ_INSTALL = 18
         const val EXTRA_SECRET = "com.featherx.browser.SECRET"
         const val EXTRA_FOCUS = "com.featherx.browser.FOCUS"
         const val EXTRA_SHORTCUT = "com.featherx.browser.SHORTCUT"

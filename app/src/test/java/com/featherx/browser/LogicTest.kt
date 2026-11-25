@@ -167,6 +167,39 @@ class ShieldTest {
         assertEquals(listOf("a.b.example.co.kr", "b.example.co.kr", "example.co.kr", "co.kr"), Shield.suffixes("a.b.example.co.kr"))
     }
 
+    /** 빨라진 site()·hash()가 예전 방식(split·UTF-8 바이트)과 같은 답인지 */
+    @Test
+    fun fastPathsSameAsBefore() {
+        val two = setOf("co", "or", "go", "ac", "ne", "re", "pe", "com", "net", "org", "edu", "gov", "mil", "kg", "es", "hs", "ms", "sc")
+        fun oldSite(host: String): String {
+            val p = host.split('.')
+            val n = p.size
+            if (n <= 2) return host
+            val keep = if (p[n - 1].length == 2 && p[n - 2] in two) 3 else 2
+            return p.subList(maxOf(0, n - keep), n).joinToString(".")
+        }
+        fun oldHash(s: String): Long {
+            var h = -0x340d631b7bdddcdbL
+            for (b in s.toByteArray(Charsets.UTF_8)) h = (h xor (b.toLong() and 0xFF)) * 0x100000001b3L
+            return h
+        }
+        val hosts = listOf(
+            "", ".", "..", "com", ".com", "a.b", "a.b.c", "news.naver.com", "a.b.example.co.kr", "example.co.kr", "co.kr", "x.co.kr",
+            "a.go.kr", "www.korea.go.kr", "a..b", "a.b.c.", ".b.c", "abc.com.au", "x.y.z.net.uk", "1.2.3.4", "a.co", "b.ac.kr.", "localhost",
+            "한글.한국", "www.네이버.com", "ab.c.d.e.f.g.h", "co.co.co", "ac.ac.ac.ac",
+        )
+        for (h in hosts) assertEquals("site($h)", oldSite(h), Urls.site(h))
+        for (h in hosts + listOf("a|b", "pub.ads.example.com|news.example.org", "é", "日本.jp")) assertEquals("hash($h)", oldHash(h), Shield.hash(h))
+        // 요청 하나 계산을 묶음끼리 나눠 써도 같은 결과
+        val s = Shield(net(listOf("doubleclick.net"), listOf("tracker.example"), emptyList(), listOf("ad.doubleclick.net|news.example.org"), emptyList()), null)
+        val q = Shield.Query("ad.doubleclick.net", "www.news.example.org")
+        assertFalse(s.shouldBlock(q))
+        assertFalse(s.shouldBlock(q, true))
+        val q2 = Shield.Query("cdn.tracker.example", "www.tracker.example")
+        assertFalse(s.shouldBlock(q2))
+        assertTrue(s.shouldBlock(q2, true)) // 강력 차단은 같은 사이트에도
+    }
+
     @Test
     fun cosmetic() {
         val s = Shield(null, cosm(mapOf("news.example.com" to listOf(".ad", "#banner"), "google.*" to listOf(".g-ad"), "*" to listOf(".ad_area"))))

@@ -7,7 +7,7 @@ plugins {
 
 // 판 번호는 한 곳에서: featherVersion만 바꾸면 됨
 // 앱 안 업데이트가 빌드마다 새 버전을 알아보게 GitHub 빌드 번호를 붙임 (0.3.1 + 빌드 31 → 0.3.1.31, 번호 301031)
-val featherVersion = "0.3.1"
+val featherVersion = "0.3.2"
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0).coerceIn(0, 999)
 val featherCode = featherVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val featherName = if (buildNo > 0) "$featherVersion.$buildNo" else featherVersion

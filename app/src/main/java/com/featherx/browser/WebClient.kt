@@ -118,7 +118,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         // 앞 페이지에서 막은 수는 누적에 더하고 새로 셈
         val n = t.blocked.getAndSet(0)
-        if (n > 0) a.prefs.blockedTotal = a.prefs.blockedTotal + n
+        a.prefs.addBlocked(n.toLong())
         val internal = Urls.isInternal(url)
         if (Urls.hostOf(url) != Urls.hostOf(t.url)) t.icon = null
         // 새 문서마다 통로를 새로 (다시 불러오기 포함)
