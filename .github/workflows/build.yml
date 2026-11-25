@@ -28,24 +28,44 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      - name: 서명 키 (저장소 비밀값에 있을 때만)
+      - name: 서명 키 (저장소의 암호화된 키 + 비밀값 FB_SIGN_PASS)
         env:
-          KS: ${{ secrets.FB_KEYSTORE_B64 }}
+          PASS: ${{ secrets.FB_SIGN_PASS }}
         run: |
-          if [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/feather.jks"
-            echo "FB_KEYSTORE=$RUNNER_TEMP/feather.jks" >> "$GITHUB_ENV"
+          if [ -n "$PASS" ] && [ -f signing/release.enc ]; then
+            D="$RUNNER_TEMP/sign"; mkdir -p "$D"; chmod 700 "$D"
+            printf '%s' "$PASS" > "$D/p"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass "file:$D/p" -in signing/release.enc | tar -xz -C "$D"
+            rm -f "$D/p"
+            set -a; . "$D/sign.env"; set +a
+            echo "::add-mask::$FB_KEYSTORE_PASS"
+            echo "::add-mask::$FB_KEY_PASS"
+            {
+              echo "FB_KEYSTORE=$D/feather.jks"
+              echo "FB_KEYSTORE_PASS=$FB_KEYSTORE_PASS"
+              echo "FB_KEY_PASS=$FB_KEY_PASS"
+              echo "FB_KEY_ALIAS=$FB_KEY_ALIAS"
+            } >> "$GITHUB_ENV"
             echo "서명: 깃털 키"
           else
-            echo "::warning::서명 키가 없어 디버그 키로 서명함 (업데이트 설치가 안 될 수 있음)"
+            echo "::warning::비밀값 FB_SIGN_PASS가 없어 디버그 키로 서명함 (업데이트 설치가 안 될 수 있음)"
           fi
 
       - name: 검사·빌드
-        env:
-          FB_KEYSTORE_PASS: ${{ secrets.FB_KEYSTORE_PASS }}
-          FB_KEY_PASS: ${{ secrets.FB_KEY_PASS }}
-          FB_KEY_ALIAS: feather
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+
+      - name: 서명 확인 (인증서 지문)
+        if: success()
+        run: |
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          FP=$("$AS" verify --print-certs app/build/outputs/apk/release/*.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          echo "인증서 SHA-256: $FP"
+          if [ "$FP" = "55d98746abc73d63adff50dcb6a7014f717633d49bdbe0e9aa99d607c3194449" ]; then K="깃털 키"; else K="디버그 키(임시)"; fi
+          echo "서명: $K · $FP" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 키 파일 지우기
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/sign"
 
       - name: 결과 정리
         if: always()

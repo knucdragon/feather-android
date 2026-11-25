@@ -27,5 +27,5 @@
 
 ## 빌드
 - GitHub Actions(`.github/workflows/build.yml`)가 테스트 후 APK를 만듦 → Actions 실행 결과의 `feather-android` 파일
-- 서명 키는 저장소 비밀값(`FB_KEYSTORE_B64`, `FB_KEYSTORE_PASS`, `FB_KEY_PASS`)에만 둠 — 저장소에 키 파일을 넣지 않음
+- 서명 키는 암호화해서 `signing/release.enc`에 둠 — 푸는 암호는 저장소 비밀값 `FB_SIGN_PASS`에만 (`signing/README.md`)
 - 최소 안드로이드 10 (API 29)
