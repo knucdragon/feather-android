@@ -70,7 +70,9 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         val n = t.blocked.getAndSet(0)
         if (n > 0) a.prefs.blockedTotal = a.prefs.blockedTotal + n
         val internal = Urls.isInternal(url)
-        if (!internal || Urls.internalPage(url) != Urls.internalPage(t.url)) a.closePort(t)
+        // 새 문서마다 통로를 새로 (다시 불러오기 포함)
+        a.closePort(t)
+        trackGoogle(url) // t.url이 바뀌기 전에 — 어디서 왔는지 기억
         t.internal = internal
         t.url = url
         t.loading = true
@@ -79,7 +81,6 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         t.pageHost = host
         val s = a.shield
         t.shieldOn = !internal && a.prefs.shield && host != null && host !in a.prefs.shieldOff && (s == null || !s.pageAllowed(host))
-        trackGoogle(url)
         if (GoogleRoute.isBlockedPage(url)) a.ui.post { a.googleBlocked(t) }
         if (t === a.active) {
             a.updateUi()
@@ -127,11 +128,12 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     private fun connectPort(view: WebView) {
         if (t.port != null) return
         val ports = view.createWebMessageChannel()
-        t.port = ports[0]
-        ports[0].setWebMessageCallback(object : android.webkit.WebMessagePort.WebMessageCallback() {
+        val mine = ports[0]
+        t.port = mine
+        mine.setWebMessageCallback(object : android.webkit.WebMessagePort.WebMessageCallback() {
             override fun onMessage(port: android.webkit.WebMessagePort, message: WebMessage) {
                 val d = message.data ?: return
-                a.ui.post { if (t.port === port) PageHost.onMessage(a, t, d) }
+                a.ui.post { if (t.port === mine) PageHost.onMessage(a, t, d) }
             }
         })
         view.postWebMessage(WebMessage("feather:port", arrayOf(ports[1])), Uri.parse(Urls.INTERNAL))

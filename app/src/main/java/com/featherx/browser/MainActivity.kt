@@ -546,12 +546,13 @@ class MainActivity : Activity() {
     }
 
     private fun showSuggest(q: String) {
-        suggestBox.visibility = View.VISIBLE
         val text = q.trim()
         if (text.isEmpty()) {
             suggestList.removeAllViews()
+            suggestBox.visibility = View.GONE
             return
         }
+        suggestBox.visibility = View.VISIBLE
         val engine = prefs.engine
         val bm = bookmarks.items.filter { it.title.contains(text, true) || it.url.contains(text, true) }.take(3)
         io.execute {

@@ -170,6 +170,7 @@
       el.addEventListener('pointerleave', () => { clearTimeout(hoverT); hovered = false; });
       el.addEventListener('pointerdown', (e) => {
         el._touch = e.pointerType === 'touch';
+        el._dragged = false; // 길게 누른 뒤에는 클릭이 오지 않으므로 누를 때마다 새로
         if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) hover();
         if (e.button === 0) dragStart(e, el, t);
       });

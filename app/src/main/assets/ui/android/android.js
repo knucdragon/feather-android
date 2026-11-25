@@ -32,6 +32,7 @@
     $('gmailrow').classList.toggle('hidden', !st.gmailInstalled);
     const off = st.shieldOff || [];
     $('offlist').textContent = off.length ? `차단을 끈 사이트: ${off.join(', ')}` : '';
+    $('offlist').parentElement.classList.toggle('hidden', !off.length);
   }
   document.querySelectorAll('.seg[data-key]').forEach((seg) => seg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
