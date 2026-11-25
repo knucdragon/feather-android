@@ -54,6 +54,10 @@
         <div class="seg" data-key="shield"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">쿠키 동의창·'앱으로 보기' 띠 숨기기<div class="muted">uBlock Origin·AdGuard 성가심 목록</div></div>
         <div class="seg" data-key="annoy"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">쿠키 동의창 자동 거절<div class="muted" id="consent">동의창이 보이면 '거부'를 대신 눌러 줌 (DuckDuckGo autoconsent)</div></div>
+        <div class="seg" data-key="cookie_auto"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">구글 로그인 팝업 숨기기<div class="muted">다른 사이트에서 저절로 뜨는 'Google 계정으로 로그인' 창 (로그인 버튼은 그대로)</div></div>
+        <div class="seg" data-key="one_tap"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">SNS 버튼·위젯 숨기기<div class="muted">페이스북·X 공유 버튼, 댓글 위젯 등 (켜면 목록을 받아 만듦)</div></div>
         <div class="seg" data-key="social"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">강력 차단<div class="muted">같은 사이트 광고 서버까지 막고 AdGuard 추적 목록 추가 — 드물게 사이트가 깨질 수 있음</div></div>
@@ -65,6 +69,9 @@
       <div class="row"><div class="grow">목록 자동 갱신<div class="muted" id="stamp"></div><div class="muted">일주일에 한 번, 와이파이·충전 중일 때 따로 떨어진 프로세스에서</div></div>
         <div class="seg" data-key="auto_update"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="btns"><button class="btn sm" id="shupdate">지금 갱신</button></div>
+      <div class="row col"><div class="grow">내 차단 목록<div class="muted">uBlock Origin·AdGuard 형식 목록 주소를 줄마다 하나씩 (https만, 갱신할 때 받음)</div></div>
+        <textarea class="input" id="customlists" rows="3" spellcheck="false" placeholder="https://example.com/filters.txt"></textarea>
+        <div class="btns"><button class="btn sm" id="customsave">저장하고 갱신</button></div></div>
       <div class="row hidden" id="offrow"><div class="grow muted" id="offlist"></div><button class="btn sm" id="offclear">모두 다시 켜기</button></div>
       <p class="muted">PC 깃털과 같은 목록(uBlock Origin·EasyList·AdGuard·한국 사이트 목록)으로 광고·추적 서버를 막고, 광고 자리를 숨김. 유튜브·네이버 등 주요 사이트는 광고 차단 감지 우회 스크립트도 씀. 사이트별로 끄려면 그 사이트에서 메뉴 › 사이트 설정</p>
     </section>
@@ -77,9 +84,11 @@
         <div class="seg" data-key="https_up"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">추적하지 마세요(GPC) 알리기</div>
         <div class="seg" data-key="gpc"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
-      <div class="row"><div class="grow">제3자 쿠키 막기<div class="muted">다른 사이트에 낀 쿠키를 막음 — 일부 로그인·결제가 안 될 수 있음</div></div>
+      <div class="row"><div class="grow">제3자 쿠키 막기<div class="muted">다른 사이트에 낀 쿠키를 막음 — 로그인·결제 창은 예외, 안 되는 사이트는 사이트 설정에서 허용</div></div>
         <div class="seg" data-key="block_3p_cookies"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
-      <div class="row"><div class="grow">위험 사이트 경고<div class="muted">구글 세이프 브라우징</div></div>
+      <div class="row"><div class="grow">피싱·악성 사이트 경고<div class="muted">이 폰 안의 목록(uBlock Origin 악성 사이트·HaGeZi 위협 정보)으로 판단 — 주소를 밖으로 보내지 않음, 매일 갱신</div></div>
+        <div class="seg" data-key="bad_sites"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">구글 세이프 브라우징<div class="muted">웹 엔진에 든 구글 위험 사이트 확인</div></div>
         <div class="seg" data-key="safe_browsing"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">앱·스토어로 몰래 넘기기 막기<div class="muted">누르지 않았는데 플레이 스토어로 보내는 것을 막음</div></div>
         <div class="seg" data-key="block_app_redirect"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
@@ -87,6 +96,15 @@
         <div class="seg" data-key="ask_app"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
       <div class="row"><div class="grow">누르는 순간 미리 불러오기<div class="muted">링크에 손가락이 닿으면 미리 받아 더 빨리 열림</div></div>
         <div class="seg" data-key="prefetch"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="emoji">🔐</span>앱 잠금·자동 지우기</h2>
+      <div class="row"><div class="grow">앱 잠금<div class="muted">앱을 떠났다가 30초 뒤에 돌아오면 지문·얼굴·화면 잠금으로 풀기</div></div>
+        <div class="seg" data-key="app_lock"><button data-v="true">켜기</button><button data-v="false">끄기</button></div></div>
+      <div class="row"><div class="grow">떠나 있으면 모두 지우기<div class="muted">앱을 떠나고 이 시간이 지나 돌아오면 '종료할 때 지우기'에서 고른 것을 지움</div></div>
+        <div class="seg" data-key="fire_after"><button data-v="0">끔</button><button data-v="5">5분</button><button data-v="15">15분</button><button data-v="60">1시간</button></div></div>
+      <p class="muted">메뉴 › 🔥 모두 지우기로 바로 지울 수도 있음</p>
     </section>
 
     <section class="card">

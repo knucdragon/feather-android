@@ -15,7 +15,7 @@ class ShieldBuildTest {
 
     private fun build(out: File): ShieldBuild.Scriptlets {
         val sl = ShieldBuild.Scriptlets(JSONObject(File("src/main/assets/shield/scriptlets.json").readText()))
-        for (g in listOf("ads", "annoy")) {
+        for (g in listOf("ads", "annoy", "bad")) {
             val ids = ShieldBuild.GROUPS[g]!!.filter { File(res, "lists/$it.txt").isFile }
             ShieldBuild.buildGroup(out, g, ids, if (g == "ads") sl else null) { id, sink ->
                 File(res, "lists/$id.txt").readLines().forEach(sink)
@@ -29,9 +29,10 @@ class ShieldBuildTest {
     fun sameAsPython() {
         val out = File.createTempFile("shield", "").apply { delete(); mkdirs() }
         val sl = build(out)
-        for (f in listOf("ads.net.fbs", "ads.cosm.fbs", "annoy.net.fbs", "annoy.cosm.fbs")) {
+        for (f in listOf("ads.net.fbs", "ads.cosm.fbs", "annoy.net.fbs", "annoy.cosm.fbs", "bad.net.fbs", "ads.links.txt", "annoy.links.txt")) {
             assertArrayEquals(f, File(res, "expected/$f").readBytes(), File(out, f).readBytes())
         }
+        assertFalse(File(out, "bad.cosm.fbs").exists())
         assertEquals(File(res, "expected/sl.js").readText(), sl.code())
     }
 
@@ -49,6 +50,48 @@ class ShieldBuildTest {
         // "~사이트"가 붙은 숨김 규칙은 통째로 건너뜀 (보수적으로)
         assertFalse((s.css("www.example.com") ?: "").contains(".ad{"))
         assertTrue((s.css("www.google.co.kr") ?: "").contains(".ads{display:none"))
+    }
+
+    @Test
+    fun badSitesAndLinks() {
+        val out = File.createTempFile("shield", "").apply { delete(); mkdirs() }
+        build(out)
+        val bad = Shield(ByteBuffer.wrap(File(out, "bad.net.fbs").readBytes()), null)
+        assertTrue(bad.listed("phish.example.com"))
+        assertTrue(bad.listed("login.phish.example.com")) // 하위 도메인도
+        assertFalse(bad.listed("safe.phish.example.com")) // 예외
+        assertTrue(bad.listed("malware.example.org"))
+        assertTrue(bad.listed("evil.example.net"))
+        assertTrue(bad.listed("scam.example.biz")) // HaGeZi
+        assertFalse(bad.listed("cond.example.com")) // 조건 붙은 규칙은 건너뜀
+        assertFalse(bad.listed("script.example.com")) // 본 문서를 막지 않는 규칙
+        assertFalse(bad.listed("example.com"))
+
+        val r = LinkRules(File(out, "ads.links.txt").readText())
+        LinkClean.rules = r
+        try {
+            assertEquals("https://a.com/p?x=1", LinkClean.strip("https://a.com/p?x=1&ref_tk=9"))
+            assertEquals("https://keep.example.com/p?ref_tk=9", LinkClean.strip("https://keep.example.com/p?ref_tk=9")) // 예외 사이트
+            assertEquals("https://shop.example.com/i", LinkClean.strip("https://shop.example.com/i?aff=3"))
+            assertEquals("https://other.com/i?aff=3", LinkClean.strip("https://other.com/i?aff=3"))
+            assertEquals("https://a.example.com/", LinkClean.strip("https://a.example.com/?campid=1"))
+            assertEquals("https://www.example.org/?fbclid=1", LinkClean.strip("https://www.example.org/?fbclid=1")) // 값 없는 예외 = 모두
+            assertEquals("https://dest.com/x", LinkClean.clean("https://go.example.net/out?to=https%3A%2F%2Fdest.com%2Fx"))
+            val b64 = java.util.Base64.getEncoder().encodeToString("https://dest.com/y".toByteArray())
+            assertEquals("https://dest.com/y", LinkClean.clean("https://jump.example.net/abc/r?u=$b64"))
+            assertEquals("https://jump.example.net/abc/q?u=$b64", LinkClean.clean("https://jump.example.net/abc/q?u=$b64")) // 패턴이 안 맞음
+        } finally {
+            LinkClean.rules = null
+        }
+    }
+
+    @Test
+    fun skipPattern() {
+        val re = LinkRules.toRegex("jump.example.net/*/r^")
+        assertTrue(re.containsMatchIn("https://jump.example.net/a/b/r?u=1"))
+        assertTrue(re.containsMatchIn("https://x.jump.example.net/a/r"))
+        assertFalse(re.containsMatchIn("https://notjump.example.net/a/r?u=1"))
+        assertFalse(re.containsMatchIn("https://jump.example.net/a/rx?u=1"))
     }
 
     @Test

@@ -3104,3 +3104,17 @@ example.org##+js(set, x, 1)
 ##.generic-ad2
 #@#.generic-ad2
    ##.spaced   
+! 링크 정리 규칙 (테스트)
+$removeparam=fbclid
+$removeparam=ref_tk
+||shop.example.com^$removeparam=aff
+$removeparam=campid,domain=a.example.com|b.example.com
+$removeparam=/^utm_/
+$removeparam=x,domain=~c.example.com
+@@||keep.example.com^$removeparam=ref_tk
+@@||www.example.org^$removeparam
+$xhr,removeparam=nope
+||go.example.net/out?$doc,urlskip=?to
+||jump.example.net/*/r^$doc,urlskip=?u -base64
+||bad.example.net/x$doc,urlskip=/x(.+)/ -base64
+||y.example.net/go$doc,urlskip=?u -blocked

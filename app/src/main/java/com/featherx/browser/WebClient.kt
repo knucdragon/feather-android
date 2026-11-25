@@ -26,8 +26,25 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
             // 내부 화면은 깃털이 직접 연 탭에서만 (다른 사이트가 틀(iframe)로 끼워 넣지 못하게)
             return if (request.isForMainFrame || t.internal) a.pages.serve(u) else BLOCKED
         }
-        if (request.isForMainFrame || !t.shieldOn) return null
+        if (request.isForMainFrame) {
+            // 위험 사이트: 링크·주소 입력에서 못 거른 경우(뒤로 가기·복원 등) — 빈 페이지로 막고 경고 화면으로
+            if (a.prefs.badSites && host !in t.badOk && a.shield?.dangerous(host) == true) {
+                val url = u.toString()
+                a.ui.post { if (t.view === view) view.loadUrl(Urls.warnUrl(url)) }
+                return BLOCKED
+            }
+            return null
+        }
+        if (!t.shieldOn) return null
         val s = a.shield ?: return null
+        // 구글 로그인 팝업(One Tap) — 구글이 아닌 사이트에서 저절로 뜨는 창만
+        if (host == "accounts.google.com" && a.prefs.oneTap && u.path?.startsWith("/gsi/iframe/select") == true) {
+            val ph = t.pageHost
+            if (ph != null && !Urls.site(ph).startsWith("google.") && !ph.endsWith("youtube.com")) {
+                t.blocked.incrementAndGet()
+                return BLOCKED
+            }
+        }
         if (s.shouldBlock(host, t.pageHost, a.shieldOpts)) {
             t.blocked.incrementAndGet()
             return BLOCKED
@@ -45,6 +62,11 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         if (Urls.isInternal(url)) return !t.internal // 다른 사이트가 내부 화면으로 보내는 것은 막음
         if (!Urls.isHttp(url)) return External.openScheme(a, url, request.hasGesture() || request.isRedirect, ask = !request.hasGesture()) { fb -> view.loadUrl(fb) }
         val host = Urls.hostOf(url) ?: return false
+        // 피싱·악성 사이트 → 경고 화면 (위험한 주소는 기록에 남기지 않음)
+        if (a.dangerous(t, url)) {
+            view.loadUrl(Urls.warnUrl(url))
+            return true
+        }
         // 원치 않는 페이지 막기: 뒤로·앞으로 간 직후 사용자가 누르지 않은 다른 사이트로 보내면 막음
         if (SystemClock.uptimeMillis() < t.guardUntil && !request.hasGesture() && !request.isRedirect) {
             val here = Urls.hostOf(t.url)
@@ -106,6 +128,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         t.url = url
         t.loading = true
         t.progress = 10
+        t.consentDone = false
         val host = if (internal) null else Urls.hostOf(url)
         t.pageHost = host
         val s = a.shield
@@ -195,9 +218,11 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         if (t.view === view) {
             a.closePort(t)
+            // 뒤로 가기 기록은 앱 쪽에 있어 렌더러가 죽어도 저장됨 → 깨어날 때 그 자리부터 (뒤 탭도)
+            t.state = Wk.saveState(view)
+            t.hangDialog?.dismiss()
             (view.parent as? android.view.ViewGroup)?.removeView(view)
             t.view = null
-            t.state = null
             if (t === a.active) {
                 a.toast("페이지가 멈춰 다시 불러옴")
                 a.active = null

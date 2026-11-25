@@ -54,6 +54,13 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
         return true
     }
 
+    /** 목록에 오른 호스트인지 (위험 사이트 표: 자신·상위 도메인이 차단에 있고 예외가 아님) */
+    fun listed(host: String): Boolean {
+        if (block == null) return false
+        val sx = suffixes(host)
+        return sx.any { has(block, hash(it)) } && sx.none { has(allow, hash(it)) }
+    }
+
     /** 이 사이트에 넣을 숨김 CSS (없으면 null) */
     fun css(pageHost: String, sb: StringBuilder = StringBuilder()): String? {
         val c = cosm ?: return null
@@ -174,8 +181,14 @@ class ShieldSet(
     private val annoy: Shield?,
     private val social: Shield?,
     private val strict: Shield?,
+    /** 내 차단 목록 (사용자가 더한 목록 주소, 기기에서만) */
+    private val custom: Shield?,
     /** 주요 사이트용 스크립트릿 (없으면 null) */
     val script: String?,
+    /** 위험 사이트(피싱·악성) 표 */
+    private val bad: Shield?,
+    /** 링크 정리 규칙 (ads + annoy) */
+    val links: LinkRules?,
     val stamp: Long,
     val fromDevice: Boolean,
 ) {
@@ -183,23 +196,30 @@ class ShieldSet(
 
     fun pageAllowed(pageHost: String?) = ads.pageAllowed(pageHost)
 
+    /** 피싱·악성 사이트 목록에 있는지 */
+    fun dangerous(host: String): Boolean = bad?.listed(host) == true
+
+    val badReady get() = bad?.ready == true
+
     fun shouldBlock(reqHost: String, pageHost: String?, o: Opts): Boolean =
         ads.shouldBlock(reqHost, pageHost, o.strict) ||
             (o.strict && strict?.shouldBlock(reqHost, pageHost, true) == true) ||
             (o.annoy && annoy?.shouldBlock(reqHost, pageHost) == true) ||
-            (o.social && social?.shouldBlock(reqHost, pageHost) == true)
+            (o.social && social?.shouldBlock(reqHost, pageHost) == true) ||
+            custom?.shouldBlock(reqHost, pageHost) == true
 
     fun css(pageHost: String, o: Opts, extra: List<String>): String? {
         val sb = StringBuilder()
         ads.css(pageHost, sb)
         if (o.annoy) annoy?.css(pageHost, sb)
         if (o.social) social?.css(pageHost, sb)
+        custom?.css(pageHost, sb)
         for (sel in extra) sb.append(sel).append("{display:none!important}\n")
         return if (sb.isEmpty()) null else sb.toString()
     }
 
     companion object {
-        val GROUPS = listOf("ads", "annoy", "social", "strict")
+        val GROUPS = listOf("ads", "annoy", "social", "strict", "bad", "custom")
 
         fun load(assets: android.content.res.AssetManager, files: java.io.File): ShieldSet {
             val dir = java.io.File(files, ShieldJob.DIR)
@@ -233,7 +253,21 @@ class ShieldSet(
             } catch (_: Exception) {
                 null
             }?.takeIf { it.isNotEmpty() }
-            return ShieldSet(group("ads") ?: Shield(null, null), group("annoy"), group("social"), group("strict"), script, maxOf(apkStamp, devStamp), useDev)
+            fun text(name: String): String? = try {
+                val f = java.io.File(dir, name)
+                if (useDev && f.isFile) f.readText() else assets.open("shield/$name").use { String(it.readBytes(), Charsets.UTF_8) }
+            } catch (_: Exception) {
+                null
+            }
+            val customLinks = try { java.io.File(dir, "custom.links.txt").takeIf { it.isFile }?.readText() } catch (_: Exception) { null }
+            val links = listOfNotNull(text("ads.links.txt"), text("annoy.links.txt"), customLinks).joinToString("\n").takeIf { it.isNotBlank() }?.let { LinkRules(it) }
+            // 위험 사이트 표는 매일 따로 갱신 → 기기 파일이 APK보다 새것이면 그것을
+            val badDev = java.io.File(dir, "bad.net.fbs")
+            val bad = (if (badDev.isFile && badDev.lastModified() > apkStamp) mapFile(badDev) else null) ?: mapAsset("shield/bad.net.fbs")
+            return ShieldSet(
+                group("ads") ?: Shield(null, null), group("annoy"), group("social"), group("strict"), group("custom"), script,
+                bad?.let { Shield(it, null) }, links, maxOf(apkStamp, devStamp), useDev,
+            )
         }
     }
 }

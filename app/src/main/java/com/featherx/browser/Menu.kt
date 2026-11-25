@@ -91,6 +91,7 @@ object Menu {
             item("🧭 다른 브라우저로 열기") { External.openCustomTab(a, t.url, a.getColor(R.color.bar)) }
             if (Features.torInstalled(a)) item("🧅 Tor 브라우저로 열기") { Features.openTor(a, t.url) }
         }
+        item("🔥 모두 지우기") { a.fire() }
         item("⚙️ 설정") { a.go(t, "${Urls.INTERNAL}/settings") }
         item("⏻ 종료") { a.exitApp() }
 

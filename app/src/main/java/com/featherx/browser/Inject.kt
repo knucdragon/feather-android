@@ -6,6 +6,8 @@ import org.json.JSONObject
  * 웹 페이지가 시작될 때 넣는 작은 스크립트들 (androidx.webkit 문서 시작 스크립트)
  * - 주요 사이트 광고 차단 우회 막기(스크립트릿) · 유튜브 쇼츠·추천 숨김
  * - GPC(추적하지 마세요) · AMP 대신 원래 페이지 · 누르는 순간 미리 불러오기 · 확대 허용 · 뒤에서 재생
+ * - 쿠키 동의창 감지기 · 구글 로그인 팝업(One Tap) 숨김
+ * 페이지의 값을 바꿔야 하는 것(GPC·뒤에서 재생·스크립트릿)은 페이지 공간에, 나머지는 깃털 공간(t.world)에
  */
 object Inject {
     private val YT = setOf("https://youtube.com", "https://*.youtube.com", "https://youtube-nocookie.com", "https://*.youtube-nocookie.com")
@@ -18,15 +20,21 @@ object Inject {
         t.scripts.clear()
         val p = a.prefs
         fun add(js: String, origins: Set<String>) { Wk.addScript(v, js, origins)?.let { t.scripts.add(it) } }
+        fun iso(js: String, origins: Set<String>) { Wk.addScriptIn(v, js, origins, t.world)?.let { t.scripts.add(it) } }
         if (p.shield) a.shield?.script?.let { add(offGuard(p.shieldOff) + it, ShieldBuild.scriptOrigins()) }
         val yt = ytCss(p.ytShorts, p.ytRelated)
-        if (yt.isNotEmpty()) add(style("fb-yt", yt), YT)
+        if (yt.isNotEmpty()) iso(style("fb-yt", yt), YT)
+        if (p.shield && p.oneTap) iso(style("fb-onetap", ONE_TAP_CSS), ALL)
+        if (p.shield && p.cookieAuto) Consent.detector.takeIf { it.isNotEmpty() }?.let { iso(it, ALL) }
         if (p.gpc) add(GPC, ALL)
-        if (p.linkClean) add(DEAMP, ALL)
-        if (p.prefetch) add(PREFETCH, ALL)
-        if (p.forceZoom) add(ZOOM, ALL)
+        if (p.linkClean) iso(DEAMP, ALL)
+        if (p.prefetch) iso(PREFETCH, ALL)
+        if (p.forceZoom) iso(ZOOM, ALL)
         if (p.bgPlay) add(BG_PLAY, ALL)
     }
+
+    /** 구글 로그인 팝업(One Tap) — 구글이 아닌 사이트에서 저절로 뜨는 창 (로그인 버튼은 그대로) */
+    private const val ONE_TAP_CSS = "#credential_picker_container,#credential_picker_iframe,iframe[src*=\"accounts.google.com/gsi/iframe/select\"]{display:none!important}"
 
     /** 방패를 끈 사이트에서는 스크립트릿을 돌리지 않음 */
     private fun offGuard(off: Set<String>): String {

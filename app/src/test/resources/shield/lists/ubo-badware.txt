@@ -1,0 +1,7 @@
+! 위험 사이트 (테스트)
+||phish.example.com^$doc
+||malware.example.org^$all
+||evil.example.net^
+||cond.example.com^$doc,domain=a.com
+||script.example.com^$script,3p
+@@||safe.phish.example.com^$doc

@@ -6,7 +6,9 @@
 - <묶음>.net.fbs : 요청 차단용 호스트 해시 표 (정렬된 64비트 FNV-1a, 앱에서 메모리 매핑)
 - <묶음>.cosm.fbs: 사이트별 화면 숨김 선택자 (키 정렬, 이진 탐색)
 묶음: ads(광고·추적) · annoy(쿠키 동의창·앱으로 보기 띠) · social(SNS 버튼) · strict(강력 차단, 기기에서만)
+      bad(위험 사이트 경고: 피싱·악성 사이트, net만)
 + sl.js / sl.txt : 주요 사이트용 스크립트릿(uBO +js) 코드와 적용 사이트
++ <묶음>.links.txt: 링크 정리 규칙 ($removeparam 꼬리표 지우기 · $urlskip 중간 거쳐 가기 건너뛰기)
 
 원칙: 사이트를 깨뜨리지 않는 쪽으로 보수적으로
 - 호스트 단위 규칙(||host^)만 씀 · 경로·자원 종류·$domain 조건이 붙은 차단 규칙은 건너뜀
@@ -26,7 +28,8 @@ GROUPS = {
     'ads': ['ubo-filters', 'ubo-quick-fixes', 'ubo-unbreak', 'easylist', 'adguard-base', 'ko', 'ubo-privacy', 'easyprivacy', 'ubo-badware', 'pgl'],
     'annoy': ['ubo-cookies', 'ubo-annoyances', 'adguard-cookies', 'adguard-appbanners'],
     'social': ['adguard-social'],
-    'strict': ['adguard-tracking'],
+    'strict': ['adguard-tracking', 'hagezi-pro-mini'],
+    'bad': ['ubo-badware', 'hagezi-tif'],
 }
 TRUSTED = {'ubo-filters', 'ubo-quick-fixes', 'ubo-unbreak', 'ubo-privacy', 'ubo-badware', 'ubo-cookies', 'ubo-annoyances'}
 GENERIC_FROM = {'ko', 'ubo-cookies', 'ubo-annoyances', 'adguard-cookies', 'adguard-appbanners', 'adguard-social'}
@@ -50,6 +53,12 @@ OK_OPTS = {'third-party', '3p', 'important', 'all', 'doc', 'document'}
 PROC = (':has-text(', ':upward(', ':xpath(', ':matches-css', ':min-text-length(', ':watch-attr(', ':remove(',
         ':style(', ':matches-path(', ':matches-attr(', ':matches-prop(', ':others(', ':remove-attr(', ':remove-class(',
         ':-abp-', ':contains(', ':if(', ':if-not(', ':matches-media(', ':shadow', ':nth-ancestor(', ':matches-css-')
+PARAM_RE = re.compile(r'^[A-Za-z0-9_.\-\[\]]+$')
+SKIP_PAT_RE = re.compile(r'^[A-Za-z0-9.\-_/*^?=&%~:]+$')
+RP_OPTS = {'removeparam', 'domain', 'from', 'doc', 'document', 'important', '1p', 'first-party', '3p', 'third-party'}
+SKIP_OPTS = {'urlskip', 'doc', 'document', 'important'}
+SKIP_STEPS = {'-base64', '-safebase64', '-uricomponent', '+https'}
+BAD_OPTS = {'doc', 'document', 'all', 'important'}
 HIDE_ONLY = {'generichide', 'ghide', 'elemhide', 'ehide', 'specifichide', 'shide'}
 
 def good_host(h):
@@ -116,14 +125,92 @@ def script_site(d):
     return any(d == s or d.endswith('.' + s) for s in SCRIPT_SITES)
 
 class Group:
-    def __init__(self):
+    def __init__(self, bad=False):
         self.block, self.block3p, self.allow, self.page_allow, self.allow_on = set(), set(), set(), set(), set()
         self.cosm, self.cosm_exc = defaultdict(set), defaultdict(set)
         self.generic, self.generic_exc = set(), set()
+        self.links = set()  # 링크 정리 규칙 줄
+        self.bad = bad
+
+    def link_rule(self, line):
+        """$removeparam / $urlskip 규칙 → links 줄 (쓸 수 없는 것은 건너뜀)"""
+        exc = line.startswith('@@')
+        body = line[2:] if exc else line
+        d = body.find('$')
+        pat, opts = body[:d], [o.strip() for o in body[d + 1:].split(',') if o.strip()]
+        names = {o.split('=')[0].lower() for o in opts}
+        rp = [o for o in opts if o.lower().startswith('removeparam=')]
+        if rp:
+            val = rp[0][12:]
+            if not PARAM_RE.match(val) or not names <= RP_OPTS:
+                return
+            host = ''
+            if pat not in ('', '*'):
+                if not pat.startswith('||'):
+                    return
+                host = pat[2:].lower()
+                if host.endswith('^'):
+                    host = host[:-1]
+                if not good_host(host):
+                    return
+            dom = next((o.split('=', 1)[1] for o in opts if o.lower().startswith('domain=') or o.lower().startswith('from=')), None)
+            targets = [host] if host else []
+            if dom is not None:
+                ds = [x.strip().lower() for x in dom.split('|') if x.strip()]
+                if host or not ds or any(x.startswith('~') for x in ds):
+                    return
+                targets = [x for x in ds if good_host(x)]
+                if not targets:
+                    return
+            p = val.lower()
+            if exc:
+                for t in targets or ['*']:
+                    self.links.add('x\t' + t + '\t' + p)
+            elif not targets:
+                self.links.add('p\t' + p)
+            else:
+                for t in targets:
+                    self.links.add('s\t' + t + '\t' + p)
+            return
+        if 'removeparam' in names:
+            # 값 없는 예외(@@||host^$removeparam) = 그 사이트에서는 꼬리표를 지우지 않음
+            if exc and pat.startswith('||') and names <= RP_OPTS:
+                host = pat[2:].lower()
+                if host.endswith('^'):
+                    host = host[:-1]
+                if good_host(host):
+                    self.links.add('x\t' + host + '\t*')
+            return
+        us = [o for o in opts if o.lower().startswith('urlskip=')]
+        if not us or exc or not names <= SKIP_OPTS or not pat.startswith('||'):
+            return
+        steps = us[0][8:].split()
+        if not steps or not steps[0].startswith('?') or not PARAM_RE.match(steps[0][1:]) or any(x not in SKIP_STEPS for x in steps[1:]):
+            return
+        p = pat[2:]
+        m = re.match(r'^[a-z0-9.-]+', p)
+        if not SKIP_PAT_RE.match(p) or not m or not good_host(m.group(0)):
+            return
+        self.links.add('u\t' + p + '\t' + ' '.join(steps))
 
     def feed(self, lid, raw, sl):
         line = raw.strip()
         if not line or line.startswith('!') or (line.startswith('[') and line.endswith(']')):
+            return
+        if self.bad:
+            # 위험 사이트: 본 문서까지 막는 호스트 규칙만 (조건이 붙은 것은 건너뜀)
+            exc = line.startswith('@@')
+            r = parse_net(line[2:] if exc else line)
+            if r is None:
+                return
+            host, opts = r
+            if not {o.split('=')[0] for o in opts} <= BAD_OPTS:
+                return
+            (self.allow if exc else self.block).add(host)
+            return
+        d = line.find('$')
+        if d >= 0 and ('removeparam' in line[d:] or 'urlskip=' in line[d:]):
+            self.link_rule(line)
             return
         if lid == 'pgl' and (line.startswith('127.0.0.1 ') or line.startswith('0.0.0.0 ')):
             p = line.split()
@@ -227,13 +314,17 @@ class Group:
             offs.append(pos)
             pos += len(b)
         offs.append(pos)
-        with open(f'{out}/{name}.cosm.fbs', 'wb') as f:
-            f.write(b'FBC1')
-            f.write(struct.pack('<I', len(blobs)))
-            f.write(struct.pack(f'<{len(offs)}I', *offs))
-            for b in blobs:
-                f.write(b)
-        return f'{name}: 차단 {len(secs[0])} · 제3자만 {len(secs[1])} · 예외 {len(secs[2])}/{len(secs[3])}/{len(secs[4])} · 숨김 사이트 {len(keys)} · 일반 {len(generic)}'
+        if not self.bad:
+            with open(f'{out}/{name}.cosm.fbs', 'wb') as f:
+                f.write(b'FBC1')
+                f.write(struct.pack('<I', len(blobs)))
+                f.write(struct.pack(f'<{len(offs)}I', *offs))
+                for b in blobs:
+                    f.write(b)
+        if self.links:
+            with open(f'{out}/{name}.links.txt', 'w', encoding='utf-8', newline='\n') as f:
+                f.write('\n'.join(sorted(self.links, key=lambda x: x.encode('utf-8'))) + '\n')
+        return f'{name}: 링크 규칙 {len(self.links)} · 차단 {len(secs[0])} · 제3자만 {len(secs[1])} · 예외 {len(secs[2])}/{len(secs[3])}/{len(secs[4])} · 숨김 사이트 {len(keys)} · 일반 {len(generic)}'
 
 RUNNER = r"""let hn=location.hostname;
 if(!hn&&location.ancestorOrigins&&location.ancestorOrigins.length){try{hn=new URL(location.ancestorOrigins[0]).hostname;}catch(e){}}
@@ -323,14 +414,14 @@ class Scriptlets:
 def main(lists_dir, out, scriptlets=None):
     os.makedirs(out, exist_ok=True)
     sl = Scriptlets(json.load(open(scriptlets, encoding='utf-8'))) if scriptlets else None
-    only = os.environ.get('FB_GROUPS', 'ads,annoy').split(',')  # APK에는 기본으로 켜진 묶음만
+    only = os.environ.get('FB_GROUPS', 'ads,annoy,bad').split(',')  # APK에는 기본으로 켜진 묶음만
     for g, ids in GROUPS.items():
         if g not in only:
             continue
         present = [i for i in ids if os.path.isfile(f'{lists_dir}/{i}.txt')]
         if not present:
             continue
-        grp = Group()
+        grp = Group(bad=g == 'bad')
         for lid in present:
             with open(f'{lists_dir}/{lid}.txt', encoding='utf-8', errors='replace') as f:
                 for raw in f:

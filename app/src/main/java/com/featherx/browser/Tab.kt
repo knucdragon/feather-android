@@ -59,6 +59,14 @@ class Tab(val id: Int) {
     var icon: android.graphics.Bitmap? = null
     /** 읽기 모드 글 */
     var reader: JSONObject? = null
+    /** 깃털 전용 실행 공간 (페이지 스크립트와 떨어진 곳, 지원 안 하면 null) */
+    var world: androidx.webkit.JavaScriptExecutionWorld? = null
+    /** 이 페이지의 쿠키 동의창을 거절함 */
+    var consentDone = false
+    /** 위험 사이트 경고를 보고도 열기로 한 호스트 (이 탭에서만) */
+    val badOk: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    /** 렌더러가 응답하지 않음 알림 창 */
+    var hangDialog: android.app.AlertDialog? = null
 
     val live get() = view != null
 }

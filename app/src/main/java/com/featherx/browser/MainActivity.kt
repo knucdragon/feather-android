@@ -95,7 +95,7 @@ class MainActivity : Activity() {
     private lateinit var findBar: View
     private lateinit var findText: EditText
     private lateinit var findCount: TextView
-    private val urlBar get() = bar.url
+    internal val urlBar get() = bar.url
 
     internal var fontRegular: Typeface? = null
     internal var fontSemi: Typeface? = null
@@ -106,8 +106,15 @@ class MainActivity : Activity() {
     internal var defaultUa = ""
     private var suggestRun: Runnable? = null
     private var shieldStamp = 0L
+    /** 마지막으로 읽은 기기 표의 도장 (매주·매일 중 늦은 것) */
+    private var shieldSeen = 0L
     internal var locked = false
+    /** 앱 전체 잠금 중 */
+    internal var appLocked = false
     private var leftAt = 0L
+    /** 웹 엔진이 준비됨 (그 전에는 탭·세션을 건드리지 않음) */
+    private var webReady = false
+    private var pendingIntent: Intent? = null
     private var inPip = false
     internal val speaker by lazy { Speaker(this) }
 
@@ -125,18 +132,31 @@ class MainActivity : Activity() {
         bindViews()
         loadFonts()
         setupInsets()
-        defaultUa = WebSettings.getDefaultUserAgent(this)
+        Consent.init(assets)
         // 방패 표는 파일을 메모리 매핑만 하므로 바로 (첫 페이지부터 막음)
-        shield = ShieldSet.load(assets, filesDir).also { shieldStamp = it.stamp }
+        shieldSeen = ShieldJob.changedAt(this)
+        shield = ShieldSet.load(assets, filesDir).also { shieldStamp = it.stamp; LinkClean.rules = it.links }
         io.execute { history.prune() }
         ShieldJob.schedule(this, prefs.autoUpdate)
-        if (savedInstanceState == null) Wk.dropSecret() // 지난번 비밀 탭의 흔적
-        Wk.gpcHeader(prefs.gpc)
-
-        restoreSession(savedInstanceState)
-        handleIntent(intent, cold = true)
-        if (tabs.isEmpty()) openTab(Urls.NEWTAB)
-        autoCloseOld()
+        ShieldJob.scheduleDaily(this, prefs.autoUpdate)
+        if (prefs.appLock && savedInstanceState == null) appLocked = true
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!prefs.appLock)
+        // 오래 떠나 있었으면 지난 탭을 열기 전에 지움
+        val fired = savedInstanceState == null && fireDue()
+        if (fired) fireNow(prefs.clearWhat, quiet = true)
+        // 웹 엔진은 화면을 멈추지 않고 뒤에서 띄움 → 준비되면 탭을 엶 (첫 화면이 빨리 뜸)
+        Wk.startUp(this) {
+            webReady = true
+            defaultUa = try { WebSettings.getDefaultUserAgent(this) } catch (_: Exception) { "" }
+            if (savedInstanceState == null) Wk.dropSecret() // 지난번 비밀 탭의 흔적
+            Wk.gpcHeader(prefs.gpc)
+            if (!(fired && "tabs" in prefs.clearWhat)) restoreSession(savedInstanceState)
+            handleIntent(pendingIntent ?: intent, cold = true)
+            pendingIntent = null
+            if (tabs.isEmpty()) openTab(Urls.NEWTAB)
+            autoCloseOld()
+            if (appLocked) Secret.lockApp(this)
+        }
         ui.postDelayed(sleeper, 60_000)
     }
 
@@ -243,6 +263,7 @@ class MainActivity : Activity() {
         urlBar.typeface = fontRegular
         findText.typeface = fontRegular
         bar.tabCount.typeface = fontSemi
+        bar.siteCount.typeface = fontSemi
         findViewById<TextView>(R.id.tabs_title).typeface = fontSemi
         findViewById<TextView>(R.id.tabs_new).typeface = fontSemi
         findViewById<TextView>(R.id.tabs_close_all).typeface = fontRegular
@@ -282,15 +303,15 @@ class MainActivity : Activity() {
         val s = ShieldSet.load(assets, filesDir)
         shield = s
         shieldStamp = s.stamp
+        LinkClean.rules = s.links
         ui.post { tabs.forEach { Inject.apply(this, it) } }
     }
 
     /** 기기에서 목록을 새로 만들었으면 다시 불러옴 */
     internal fun checkShieldUpdate() {
-        val f = ShieldJob.stampFile(this)
         io.execute {
-            val st = try { f.readText().trim().toLong() } catch (_: Exception) { 0L }
-            if (st > shieldStamp) loadShield()
+            val st = ShieldJob.changedAt(this)
+            if (st > shieldSeen) { shieldSeen = st; loadShield() }
         }
     }
 
@@ -384,13 +405,7 @@ class MainActivity : Activity() {
         val v = t.view ?: return
         if (t === active) return
         if (t.mediaPlaying && prefs.bgPlay) return
-        val b = Bundle()
-        try {
-            v.saveState(b)
-            t.state = b
-        } catch (_: Exception) {
-            t.state = null
-        }
+        t.state = Wk.saveState(v)
         destroyView(t)
         t.loading = false
     }
@@ -440,7 +455,7 @@ class MainActivity : Activity() {
         if (i < 0) return
         tabs.removeAt(i)
         if (!t.secret && (Urls.isHttp(t.url) || Urls.internalPage(t.url) !in setOf("", "newtab"))) {
-            val st = t.view?.let { v -> Bundle().also { b -> try { v.saveState(b) } catch (_: Exception) {} } } ?: t.state
+            val st = t.view?.let { Wk.saveState(it) } ?: t.state
             closed.add(0, ClosedTab(t.url, t.title, st, i))
             while (closed.size > 10) closed.removeAt(closed.size - 1)
         }
@@ -532,8 +547,10 @@ class MainActivity : Activity() {
         s.userAgentString = if (t.desktop) desktopUa() else null
         if (t.secret) s.cacheMode = WebSettings.LOAD_DEFAULT
         Wk.backForwardCache(s)
+        Wk.passkeys(s)
         applyDark(v)
         CookieManager.getInstance().setAcceptThirdPartyCookies(v, !prefs.block3pCookies)
+        t.world = Wk.world(v)
         v.webViewClient = WebClient(this, t)
         v.webChromeClient = ChromeClient(this, t)
         v.setDownloadListener { url, ua, cd, mime, _ -> Downloads.start(this, url, ua, cd, mime) }
@@ -546,6 +563,13 @@ class MainActivity : Activity() {
         }
         Pull.attach(this, t, v, pull)
         if (prefs.bgPlay) Wk.addListener(v, "fbMedia", setOf("*")) { d, _, _ -> t.mediaPlaying = d == "1" }
+        val iso = t.world != null
+        if (!Wk.addListenerIn(v, Consent.NAME, setOf("*"), t.world) { d, o, main, reply -> Consent.onMessage(this, t, v, d, o, main, reply, iso) } && iso) {
+            t.world = null // 깃털 공간에 통로를 못 열면 페이지 공간에서
+            Wk.addListenerIn(v, Consent.NAME, setOf("*"), null) { d, o, main, reply -> Consent.onMessage(this, t, v, d, o, main, reply, false) }
+        }
+        Wk.onPaint(v) { ms -> if (ms in 1..60_000 && !t.internal) { prefs.lcpSum = prefs.lcpSum + ms; prefs.lcpN = prefs.lcpN + 1 } }
+        v.setWebViewRenderProcessClient(mainExecutor, Hang(this, t))
         Inject.apply(this, t)
         return v
     }
@@ -591,6 +615,19 @@ class MainActivity : Activity() {
         if (v.settings.userAgentString != (ua ?: defaultUa)) v.settings.userAgentString = ua
         val z = prefs.zoomFor(host)
         if (v.settings.textZoom != z) v.settings.textZoom = z
+        thirdPartyCookies(t, url)
+    }
+
+    /** 제3자 쿠키 — 막기가 켜져 있어도 로그인·결제 창과 허용한 사이트에서는 받음 */
+    internal fun thirdPartyCookies(t: Tab, url: String) {
+        val v = t.view ?: return
+        val host = Urls.hostOf(url)
+        val allow = !prefs.block3pCookies || (host != null && (Sites.ssoHost(host) || Urls.site(host) in prefs.cookieOk))
+        try {
+            val cm = CookieManager.getInstance()
+            if (cm.acceptThirdPartyCookies(v) != allow) cm.setAcceptThirdPartyCookies(v, allow)
+        } catch (_: Exception) {
+        }
     }
 
     /** 주소 열기 — 추적 꼬리표 지우기, HTTPS로 올리기, 구글 메일·캘린더는 앱으로, 나머지는 이 탭에서 */
@@ -602,11 +639,32 @@ class MainActivity : Activity() {
             External.openScheme(this, url, true) { fb -> go(t, fb) }
             return
         }
+        if (dangerous(t, url)) url = Urls.warnUrl(url)
         t.typedNext = typed
         if (t.view == null) {
             t.url = url
             if (t === active) wake(t) else return
         } else load(t, url)
+    }
+
+    /** 피싱·악성 사이트 목록에 있고, 이 탭에서 열기로 하지 않은 곳 */
+    internal fun dangerous(t: Tab, url: String): Boolean {
+        if (!prefs.badSites || !Urls.isHttp(url)) return false
+        val host = Urls.hostOf(url) ?: return false
+        return host !in t.badOk && shield?.dangerous(host) == true
+    }
+
+    /** 경고 화면에서 '돌아가기' — 위험한 주소의 기록은 건너뜀 */
+    internal fun leaveWarn(t: Tab) {
+        val v = t.view ?: return
+        val list = v.copyBackForwardList()
+        for (i in list.currentIndex - 1 downTo 0) {
+            val u = list.getItemAtIndex(i)?.url ?: continue
+            if (Urls.internalPage(u) == "warn" || dangerous(t, u)) continue
+            v.goBackOrForward(i - list.currentIndex)
+            return
+        }
+        if (t.fromApp) closeTab(t, backToApp = true) else load(t, Urls.NEWTAB)
     }
 
     /** http:// 주소를 https://로 (안 되는 사이트는 기억해 두고 http로) */
@@ -728,6 +786,7 @@ class MainActivity : Activity() {
         val t = active ?: return
         progress.visibility = if (t.loading && t.progress < 100) View.VISIBLE else View.GONE
         progress.progress = t.progress
+        bar.showBlocked(t)
     }
 
     internal fun updateUrlBar() {
@@ -740,6 +799,8 @@ class MainActivity : Activity() {
             else -> R.drawable.ic_info
         }
         bar.site.setImageResource(icon)
+        bar.site.contentDescription = if (t.blocked.get() > 0) "사이트 정보 · ${t.blocked.get()}개 막음" else "사이트 정보"
+        bar.showBlocked(t)
         bar.reload.setImageResource(if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
         bar.reload.contentDescription = if (t.loading) "멈춤" else "새로 고침"
         if (prefs.barButton == "bookmark") bar.custom.setImageResource(if (bookmarks.find(t.url) != null) R.drawable.ic_star_on else R.drawable.ic_star)
@@ -755,6 +816,7 @@ class MainActivity : Activity() {
         if (t !== active) return
         progress.visibility = if (t.loading && t.progress < 100) View.VISIBLE else View.GONE
         progress.progress = t.progress
+        bar.showBlocked(t)
         bar.reload.setImageResource(if (t.loading) R.drawable.ic_close else R.drawable.ic_refresh)
     }
 
@@ -803,6 +865,10 @@ class MainActivity : Activity() {
                 addSuggest("🔍", first, "", target)
                 Suggest.engineChips(this, text)
                 Suggest.preconnect(this, target)
+                hist.firstOrNull()?.url?.let { top ->
+                    val h = Urls.hostOf(top)?.removePrefix("www.") ?: return@let
+                    if (!secret && text.length >= 2 && h.startsWith(text.lowercase())) Suggest.prefetchLater(this, top, text)
+                }
                 val seen = HashSet<String>()
                 for (b in bm) if (seen.add(b.url)) addSuggest("⭐", b.title, b.url, b.url)
                 for (h in hist) if (seen.add(h.url) && seen.size <= 9) addSuggest("🕘", h.title.ifEmpty { h.url }, h.url, h.url)
@@ -946,6 +1012,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!webReady) { pendingIntent = intent; return }
         handleIntent(intent, cold = false)
     }
 
@@ -1011,6 +1078,7 @@ class MainActivity : Activity() {
 
     /** 비밀 탭은 저장하지 않음 */
     private fun saveSession() {
+        if (!webReady) return
         val a = JSONArray()
         val keep = tabs.filter { !it.secret }
         for (t in keep) a.put(JSONObject().put("url", t.url).put("title", t.title).put("desktop", t.desktop).put("seen", t.seenAt))
@@ -1038,11 +1106,21 @@ class MainActivity : Activity() {
         tabs.forEach { it.view?.resumeTimers() }
         MediaService.stop(this)
         checkShieldUpdate()
+        if (leftAt > 0 && fireDue()) {
+            fireNow(prefs.clearWhat, quiet = true)
+            toast("오래 떠나 있어서 기록을 지움")
+        }
+        val away = leftAt > 0 && SystemClock.uptimeMillis() - leftAt > 30_000
         // 비밀 탭이 있으면 돌아올 때 잠금 (30초 안에 돌아오면 그대로)
-        if (prefs.secretLock && tabs.any { it.secret } && leftAt > 0 && SystemClock.uptimeMillis() - leftAt > 30_000) {
+        if (prefs.secretLock && tabs.any { it.secret } && away) {
             locked = true
             if (active?.secret == true) Secret.cover(this)
         }
+        if (prefs.appLock && away) {
+            appLocked = true
+            Secret.lockApp(this)
+        }
+        if (webReady && tabs.none { it.live }) Wk.warmUp()
     }
 
     override fun onResume() {
@@ -1068,6 +1146,7 @@ class MainActivity : Activity() {
         super.onStop()
         saveSession()
         leftAt = SystemClock.uptimeMillis()
+        prefs.leftAt = System.currentTimeMillis()
         speaker.pauseIfHidden()
         // 화면을 떠나면 웹 페이지 타이머를 멈춰 배터리·CPU를 아낌 (뒤에서 재생·작은 화면 중이면 그대로)
         if (!playingBehind && !isInPictureInPictureMode) active?.view?.pauseTimers()
@@ -1121,6 +1200,8 @@ class MainActivity : Activity() {
 
     internal fun onBack(fromButton: Boolean) {
         val t = active
+        if (appLocked) { moveTaskToBack(true); return }
+        if (t != null && Urls.internalPage(t.url) == "warn") { leaveWarn(t); return }
         when {
             !fromButton && customView != null -> ChromeClient.hideCustom(this)
             !fromButton && Menu.close(this) -> {}
@@ -1191,7 +1272,9 @@ class MainActivity : Activity() {
         if ("history" in what) io.execute { history.clear() }
         if ("cache" in what) {
             val v = active?.view
-            if (v != null) v.clearCache(true) else WebView(this).let { it.clearCache(true); it.destroy() }
+            if (v != null) v.clearCache(true)
+            else if (webReady) WebView(this).let { it.clearCache(true); it.destroy() }
+            else io.execute { File(cacheDir, "WebView").deleteRecursively(); File(dataDir, "app_webview/Default/HTTP Cache").deleteRecursively() }
         }
         if ("cookies" in what) {
             CookieManager.getInstance().removeAllCookies(null)
@@ -1202,6 +1285,38 @@ class MainActivity : Activity() {
             closed.clear()
             File(filesDir, "session.json").delete()
         }
+    }
+
+    /** 떠난 지 '떠나 있으면 지우기' 시간이 지났는지 */
+    private fun fireDue(): Boolean {
+        val m = prefs.fireAfter
+        val at = prefs.leftAt
+        return m > 0 && at > 0 && System.currentTimeMillis() - at > m * 60_000L
+    }
+
+    /** 🔥 모두 지우기 — 확인 후 탭·방문 기록·쿠키·캐시를 지움 */
+    internal fun fire() {
+        AlertDialog.Builder(this).setTitle("🔥 모두 지우기")
+            .setMessage("열린 탭 ${tabs.size}개와 방문 기록·쿠키·사이트 데이터·캐시를 모두 지움 (즐겨찾기·설정은 남음). 로그인도 풀림")
+            .setPositiveButton("모두 지우기") { _, _ -> fireNow(setOf("history", "cache", "cookies", "tabs"), quiet = false) }
+            .setNegativeButton("취소", null).show()
+    }
+
+    internal fun fireNow(what: Set<String>, quiet: Boolean) {
+        prefs.leftAt = 0
+        if ("tabs" in what) {
+            tabs.toList().forEach { destroyView(it) }
+            val hadSecret = tabs.any { it.secret }
+            tabs.clear()
+            active = null
+            closed.clear()
+            if (hadSecret) { locked = false; Wk.dropSecret() }
+        }
+        clearData(what)
+        if (!webReady) return
+        if (tabs.isEmpty()) openTab(Urls.NEWTAB)
+        updateTabCount()
+        if (!quiet) toast("🔥 모두 지움")
     }
 
     /** 종료 — 설정에 따라 기록을 지우고 앱을 닫음 */

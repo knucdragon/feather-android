@@ -98,9 +98,24 @@ object Urls {
         internalPage(url)?.let { p -> return if (p.isEmpty() || p == "newtab") "" else "feather://$p" }
         if (url.isEmpty() || url == "about:blank") return ""
         val h = hostOf(url) ?: return url
-        val shown = h.removePrefix("www.")
+        val shown = unicodeHost(h).removePrefix("www.")
         return if (url.startsWith("http://", ignoreCase = true)) "http://$shown" else shown
     }
+
+    /**
+     * 국제 도메인(xn--)을 읽을 수 있는 글자로 — 한글·영문·숫자로만 된 마디만 (비슷한 글자로 속이는 주소를 막으려고 나머지는 그대로)
+     */
+    fun unicodeHost(h: String): String {
+        if (!h.contains("xn--")) return h
+        return h.split('.').joinToString(".") { label ->
+            if (!label.startsWith("xn--")) return@joinToString label
+            val u = try { java.net.IDN.toUnicode(label, java.net.IDN.ALLOW_UNASSIGNED) } catch (_: Exception) { return@joinToString label }
+            if (u.isNotEmpty() && u.all { it in 'a'..'z' || it in '0'..'9' || it == '-' || it in '\uAC00'..'\uD7A3' }) u else label
+        }
+    }
+
+    /** 위험 사이트 경고 화면 주소 */
+    fun warnUrl(url: String) = "${INTERNAL}/warn?u=" + encode(url)
 
     /** 주소창을 눌렀을 때 보여 줄 전체 주소 */
     fun editable(url: String): String {

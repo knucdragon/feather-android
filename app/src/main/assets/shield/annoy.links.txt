@@ -1,0 +1,5 @@
+s	reddit.com	recap_redirect
+s	tiktok.com	_r
+s	tiktok.com	_t
+u	l.facebook.com/l.php?u=	?u
+u	l.instagram.com/?u=	?u

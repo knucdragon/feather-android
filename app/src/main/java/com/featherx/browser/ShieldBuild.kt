@@ -32,13 +32,16 @@ object ShieldBuild {
         ListDef("adguard-appbanners", listOf("https://filters.adtidy.org/extension/ublock/filters/20.txt", "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/extension/ublock/filters/20.txt")),
         ListDef("adguard-social", listOf("https://filters.adtidy.org/extension/ublock/filters/4.txt", "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/extension/ublock/filters/4.txt")),
         ListDef("adguard-tracking", listOf("https://filters.adtidy.org/extension/ublock/filters/3.txt", "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/extension/ublock/filters/3.txt")),
+        ListDef("hagezi-pro-mini", listOf("https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.mini.txt", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.mini.txt")),
+        ListDef("hagezi-tif", listOf("https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/tif.mini.txt", "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.mini.txt")),
     ).associateBy { it.id }
 
     val GROUPS: Map<String, List<String>> = linkedMapOf(
         "ads" to listOf("ubo-filters", "ubo-quick-fixes", "ubo-unbreak", "easylist", "adguard-base", "ko", "ubo-privacy", "easyprivacy", "ubo-badware", "pgl"),
         "annoy" to listOf("ubo-cookies", "ubo-annoyances", "adguard-cookies", "adguard-appbanners"),
         "social" to listOf("adguard-social"),
-        "strict" to listOf("adguard-tracking"),
+        "strict" to listOf("adguard-tracking", "hagezi-pro-mini"),
+        "bad" to listOf("ubo-badware", "hagezi-tif"),
     )
     private val TRUSTED = setOf("ubo-filters", "ubo-quick-fixes", "ubo-unbreak", "ubo-privacy", "ubo-badware", "ubo-cookies", "ubo-annoyances")
     private val GENERIC_FROM = setOf("ko", "ubo-cookies", "ubo-annoyances", "adguard-cookies", "adguard-appbanners", "adguard-social")
@@ -62,6 +65,13 @@ object ShieldBuild {
     private val COSM_RE = Regex("^([^#$@]*)#(@?)#([^#].*)$")
     private val EXC_RE = Regex("^@@\\|\\|([a-z0-9.-]+)[/^:?]")
     private val OK_OPTS = setOf("third-party", "3p", "important", "all", "doc", "document")
+    private val PARAM_RE = Regex("^[A-Za-z0-9_.\\-\\[\\]]+$")
+    private val SKIP_PAT_RE = Regex("^[A-Za-z0-9.\\-_/*^?=&%~:]+$")
+    private val SKIP_HOST_RE = Regex("^[a-z0-9.-]+")
+    private val RP_OPTS = setOf("removeparam", "domain", "from", "doc", "document", "important", "1p", "first-party", "3p", "third-party")
+    private val SKIP_OPTS = setOf("urlskip", "doc", "document", "important")
+    private val SKIP_STEPS = setOf("-base64", "-safebase64", "-uricomponent", "+https")
+    private val BAD_OPTS = setOf("doc", "document", "all", "important")
     private val HIDE_ONLY = setOf("generichide", "ghide", "elemhide", "ehide", "specifichide", "shide")
     private val PROC = listOf(
         ":has-text(", ":upward(", ":xpath(", ":matches-css", ":min-text-length(", ":watch-attr(", ":remove(",
@@ -96,8 +106,8 @@ object ShieldBuild {
         return SCRIPT_SITES.any { d == it || d.endsWith(".$it") }
     }
 
-    /** 묶음 하나 (ads·annoy·social·strict) */
-    class Group {
+    /** 묶음 하나 (ads·annoy·social·strict·bad) — bad는 본 문서까지 막는 위험 사이트 호스트만 */
+    class Group(private val bad: Boolean = false) {
         val block = HashSet<String>()
         val block3p = HashSet<String>()
         val allow = HashSet<String>()
@@ -107,10 +117,75 @@ object ShieldBuild {
         val cosmExc = HashMap<String, HashSet<String>>()
         val generic = HashSet<String>()
         val genericExc = HashSet<String>()
+        /** 링크 정리 규칙 줄 (p 꼬리표 · s 사이트 꼬리표 · x 예외 · u 건너뛰기) */
+        val links = HashSet<String>()
+
+        /** \$removeparam / \$urlskip 규칙 → links 줄 (쓸 수 없는 것은 건너뜀) */
+        private fun linkRule(line: String) {
+            val exc = line.startsWith("@@")
+            val body = if (exc) line.substring(2) else line
+            val d = body.indexOf('$')
+            val pat = body.substring(0, d)
+            val opts = body.substring(d + 1).split(',').map { pyStrip(it) }.filter { it.isNotEmpty() }
+            val names = opts.map { it.substringBefore('=').lowercase() }.toSet()
+            val rp = opts.firstOrNull { it.lowercase().startsWith("removeparam=") }
+            if (rp != null) {
+                val v = rp.substring(12)
+                if (!PARAM_RE.matches(v) || !RP_OPTS.containsAll(names)) return
+                var host = ""
+                if (pat != "" && pat != "*") {
+                    if (!pat.startsWith("||")) return
+                    host = pat.substring(2).lowercase().removeSuffix("^")
+                    if (!goodHost(host)) return
+                }
+                val dom = opts.firstOrNull { it.lowercase().startsWith("domain=") || it.lowercase().startsWith("from=") }?.substringAfter('=')
+                var targets = if (host.isNotEmpty()) listOf(host) else emptyList()
+                if (dom != null) {
+                    val ds = dom.split('|').map { pyStrip(it).lowercase() }.filter { it.isNotEmpty() }
+                    if (host.isNotEmpty() || ds.isEmpty() || ds.any { it.startsWith("~") }) return
+                    targets = ds.filter { goodHost(it) }
+                    if (targets.isEmpty()) return
+                }
+                val p = v.lowercase()
+                if (exc) for (t in targets.ifEmpty { listOf("*") }) links.add("x\t$t\t$p")
+                else if (targets.isEmpty()) links.add("p\t$p")
+                else for (t in targets) links.add("s\t$t\t$p")
+                return
+            }
+            if ("removeparam" in names) {
+                // 값 없는 예외(@@||host^\$removeparam) = 그 사이트에서는 꼬리표를 지우지 않음
+                if (exc && pat.startsWith("||") && RP_OPTS.containsAll(names)) {
+                    val host = pat.substring(2).lowercase().removeSuffix("^")
+                    if (goodHost(host)) links.add("x\t$host\t*")
+                }
+                return
+            }
+            val us = opts.firstOrNull { it.lowercase().startsWith("urlskip=") }
+            if (us == null || exc || !SKIP_OPTS.containsAll(names) || !pat.startsWith("||")) return
+            val st = pyStrip(us.substring(8))
+            val steps = if (st.isEmpty()) emptyList() else st.split(Regex("\\s+"))
+            if (steps.isEmpty() || !steps[0].startsWith("?") || !PARAM_RE.matches(steps[0].substring(1)) || steps.drop(1).any { it !in SKIP_STEPS }) return
+            val p = pat.substring(2)
+            val m = SKIP_HOST_RE.find(p)
+            if (!SKIP_PAT_RE.matches(p) || m == null || !goodHost(m.value)) return
+            links.add("u\t$p\t" + steps.joinToString(" "))
+        }
 
         fun feed(lid: String, raw: String, sl: Scriptlets?) {
             val line = pyStrip(raw)
             if (line.isEmpty() || line.startsWith("!") || (line.startsWith("[") && line.endsWith("]"))) return
+            if (bad) {
+                val exc = line.startsWith("@@")
+                val r = parseNet(if (exc) line.substring(2) else line) ?: return
+                if (!BAD_OPTS.containsAll(r.second.map { it.substringBefore('=') }.toSet())) return
+                (if (exc) allow else block).add(r.first)
+                return
+            }
+            val dl = line.indexOf('$')
+            if (dl >= 0 && (line.indexOf("removeparam", dl) >= 0 || line.indexOf("urlskip=", dl) >= 0)) {
+                linkRule(line)
+                return
+            }
             if (lid == "pgl" && (line.startsWith("127.0.0.1 ") || line.startsWith("0.0.0.0 "))) {
                 val p = line.split(Regex("\\s+"))
                 if (p.size > 1 && goodHost(p[1].lowercase())) block.add(p[1].lowercase())
@@ -198,6 +273,8 @@ object ShieldBuild {
             secs.forEach { nb.putInt(it.size) }
             secs.forEach { a -> a.forEach { nb.putLong(it) } }
             FileOutputStream(File(dir, "$name.net.fbs")).use { it.write(nb.array()) }
+            if (links.isNotEmpty()) File(dir, "$name.links.txt").writeText(links.sortedWith(BYTES).joinToString("\n") + "\n")
+            if (bad) return
 
             val keys = c.keys.sortedWith(BYTES)
             val blobs = keys.map { k ->
@@ -396,7 +473,7 @@ object ShieldBuild {
      * sl은 ads 묶음에서만 (스크립트릿)
      */
     fun buildGroup(dir: File, name: String, ids: List<String>, sl: Scriptlets?, lines: (String, (String) -> Unit) -> Boolean): Boolean {
-        val g = Group()
+        val g = Group(bad = name == "bad")
         for (id in ids) {
             if (!lines(id) { g.feed(id, it, sl) }) return false
         }

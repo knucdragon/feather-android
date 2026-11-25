@@ -69,6 +69,24 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_search" />
 
+            <!-- 이 페이지에서 막은 수 (방패 배지) -->
+            <TextView
+                android:id="@+id/site_count"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_gravity="start|top"
+                android:layout_marginStart="21dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/pill_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="14dp"
+                android:paddingStart="3dp"
+                android:paddingEnd="3dp"
+                android:textColor="#FFFFFF"
+                android:textSize="9sp"
+                android:visibility="gone" />
+
             <ImageButton
                 android:id="@+id/btn_reload"
                 android:layout_width="36dp"

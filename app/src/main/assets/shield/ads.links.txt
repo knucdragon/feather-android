@@ -1,0 +1,355 @@
+p	__hsfp
+p	__hssc
+p	__hstc
+p	_bhlid
+p	_branch_match_id
+p	_branch_referrer
+p	_gl
+p	_hsenc
+p	_openstat
+p	adjust_adgroup
+p	adjust_campaign
+p	adjust_creative
+p	adjust_tracker
+p	adjust_tracker_limit
+p	adsterra_clid
+p	adsterra_placement_id
+p	at_campaign
+p	at_campaign_type
+p	at_creation
+p	at_emailtype
+p	at_link
+p	at_link_id
+p	at_link_origin
+p	at_link_type
+p	at_medium
+p	at_ptr_name
+p	at_recipient_id
+p	at_recipient_list
+p	at_send_date
+p	bbeml
+p	bsft_aaid
+p	bsft_clkid
+p	bsft_eid
+p	bsft_ek
+p	bsft_mid
+p	bsft_uid
+p	clckid
+p	cx_click
+p	cx_recsorder
+p	cx_recswidget
+p	dclid
+p	et_rid
+p	fb_action_ids
+p	fb_action_types
+p	fb_comment_id
+p	fb_ref
+p	fb_source
+p	fbadid
+p	fbclid
+p	gad_campaignid
+p	gad_source
+p	gbraid
+p	gclid
+p	gclsrc
+p	gps_adid
+p	guce_referrer
+p	guce_referrer_sig
+p	hsa_acc
+p	hsa_ad
+p	hsa_cam
+p	hsa_grp
+p	hsa_kw
+p	hsa_la
+p	hsa_mt
+p	hsa_net
+p	hsa_ol
+p	hsa_src
+p	hsa_tgt
+p	hsa_ver
+p	hsctatracking
+p	hss_channel
+p	igsh
+p	ir_adid
+p	ir_campaignid
+p	ir_partnerid
+p	mc_eid
+p	ml_subscriber
+p	ml_subscriber_hash
+p	msclkid
+p	mtm_campaign
+p	mtm_cid
+p	mtm_content
+p	mtm_group
+p	mtm_keyword
+p	mtm_medium
+p	mtm_placement
+p	mtm_source
+p	oft_c
+p	oft_ck
+p	oft_d
+p	oft_id
+p	oft_ids
+p	oft_k
+p	oft_lk
+p	oft_sk
+p	oly_anon_id
+p	pk_campaign
+p	pk_cid
+p	pk_medium
+p	pk_source
+p	rb_clickid
+p	s_cid
+p	sc_customer
+p	sc_eh
+p	sc_uid
+p	sfmc_activityid
+p	sfmc_id
+p	sms_click
+p	sms_source
+p	sms_uph
+p	srsltid
+p	ss_email_id
+p	ttclid
+p	twclid
+p	unicorn_click_id
+p	vero_conv
+p	vero_id
+p	vgo_ee
+p	wbraid
+p	wickedid
+p	yclid
+p	ym_tracking_id
+p	ymclid
+p	ysclid
+s	adsninja.ca	url
+s	adultswim-vodlive.cdn.turner.com	caid
+s	adultswim-vodlive.cdn.turner.com	yo.ap
+s	adultswim-vodlive.cdn.turner.com	yo.asd
+s	adultswim-vodlive.cdn.turner.com	yo.po
+s	adweek.com	traffic_source
+s	bing.com	cvid
+s	connatix.com	cid
+s	connatix.com	pid
+s	control.kochava.com	_rt
+s	control.kochava.com	device_id
+s	control.kochava.com	ftag
+s	control.kochava.com	ko_exchange
+s	control.kochava.com	network_id
+s	control.kochava.com	site_id
+s	facebook.com	mibextid
+s	facebook.com	rdid
+s	facebook.com	share_url
+s	finya.de	visitorgating
+s	genteelflair.com	c
+s	instagram.com	ig_rid
+s	instagram.com	igshid
+s	microsoft.com	cvid
+s	msn.com	cvid
+s	msn.com	ei
+s	msn.com	ocid
+s	msn.com	pc
+s	msn.com	vid
+s	myaccount.google.com	source
+s	newspic.kr	cp
+s	open.spotify.com	referral
+s	open.spotify.com	si
+s	play.google.com	pcampaignid
+s	reddit.com	correlation_id
+s	reddit.com	entry_point
+s	reddit.com	post_fullname
+s	reddit.com	post_index
+s	reddit.com	rdt
+s	reddit.com	ref
+s	reddit.com	ref_campaign
+s	reddit.com	ref_source
+s	reddit.com	share_id
+s	reddit.com	target_user
+s	reddit.com	utm_content
+s	ridibooks.com	_rdt_arg
+s	ridibooks.com	_rdt_idx
+s	ridibooks.com	_rdt_sid
+s	sextgem.com	id
+s	sonar.viously.com	c
+s	sonar.viously.com	r
+s	threads.net	igshid
+s	wuzhuiso.com	src
+s	youtu.be	is
+s	youtu.be	si
+s	youtube-nocookie.com	embeds_referring_euri
+s	youtube-nocookie.com	embeds_referring_origin
+s	youtube-nocookie.com	source_ve_path
+s	youtube.com	embeds_referring_euri
+s	youtube.com	embeds_referring_origin
+s	youtube.com	pp
+s	youtube.com	source_ve_path
+s	youtubekids.com	embeds_referring_euri
+s	youtubekids.com	embeds_referring_origin
+s	youtubekids.com	source_ve_path
+s	zhihu.com	hybrid_search_extra
+s	zhihu.com	hybrid_search_source
+u	1shortlink.com/api/v1/full-pages?api_key=*&url=	?url -base64
+u	4pda.to/stat/go?u=http	?u
+u	5ch.io/jump/to?url=http	?url
+u	7tiv.net/*^u=http	?u +https
+u	action.metaffiliation.com/trk.php*^redir=http	?redir
+u	adj.st/*^url=http	?url
+u	adslink.pw/*/api?url=http	?url
+u	af.moshimo.com/af/c/click*^url=http	?url
+u	af.moshimo.com/af/c/click?*&url=	?url
+u	affiliate.shopping.yahoo.co.jp/entry*^vc_url=http	?vc_url
+u	affiliate.suruga-ya.jp/modules/af/af_jump.php?*&goods_url=	?goods_url
+u	affportal.bhphoto.com/dl/redventures/*^u=http	?u
+u	al.dmm.com/?lurl=	?lurl
+u	al.fanza.co.jp/?lurl=	?lurl
+u	amazon.com/gp/redirect.html?*&location=http	?location
+u	anylinks.in/full*^url=aHR0c	?url -base64
+u	api.bam-x.com/api/v1/clickmate/*^url=http	?url
+u	api2.zoomit.ir/catalog/store-links/*/click?url=	?url
+u	app.adjust.com/*^fallback=http	?fallback
+u	app.adjust.com/*^redirect=http	?redirect
+u	app.hive.co/email/elt/*^next=http	?next
+u	atmedia.link/product?url=http	?url
+u	avantlink.com/click.php*^url=http	?url
+u	ay.live/st/*^url=http	?url
+u	backerkit.com/ahoy/messages/*/click?*url=http	?url
+u	bing.com/alink/link?url=http	?url
+u	bing.com/rebates/welcome?url=http	?url
+u	bstsrs.in/globin?link=	?link -base64
+u	c.next2.io/*^link=http	?link
+u	c.pc.qq.com^	?pfurl
+u	c.pc.qq.com^	?url
+u	c.pepperjamnetwork.com/click*^url=http	?url
+u	c212.net/c/link/*^u=http	?u +https
+u	cekpaste.id/url.php*^url=http	?url
+u	cinefreak.net/generate.php?id=	?id -base64
+u	ck.jp.ap.valuecommerce.com/servlet/referral?*&vc_url=	?vc_url
+u	click.icptrack.com/icp/relay.php*^destination=http	?destination
+u	click.linksynergy.com/*^murl=http	?murl
+u	click.linksynergy.com/fs-bin/click?id=*&RD_PARM1=http%	?RD_PARM1 -uricomponent
+u	click.trafficguard.ai/*^lpurl=http	?lpurl
+u	clicks.trx-hub.com/*^q=http	?q
+u	clixgalore.com/Lead.aspx*^AffDirectURL=	?AffDirectURL -uricomponent +https
+u	clixgalore.com/Lead.aspx*^LP=	?LP -uricomponent +https
+u	colganteminimalista.com/*&url=http	?url +https
+u	comohoy.com/view/out.html?url1=aHR0c	?url1 -base64
+u	cts.businesswire.com/ct/CT?id=smartlink&url=	?url
+u	curseforge.com/linkout	?remoteUrl -uricomponent
+u	d.agkn.com/pixel/*^l1=http	?l1
+u	deeplink.musescore.com/redirect?to=http	?to
+u	deeplink.trip.com/forward/middlepages/?targetUrl=	?targetUrl
+u	demdex.net/*^d_rd=http	?d_rd
+u	digidip.net/visit?*url=http	?url
+u	dlk.ivoox.com/dlk/*^link=http	?link
+u	dogdrip.net/link.php?url=http	?url
+u	donanimhaber.com/ExternalLinkRedirect?*^url=http	?url
+u	douban.com/link2/?url=http	?url
+u	ds1.nl/redirect/*^dai_url=http	?dai_url
+u	duckduckgo.com/l/?uddg=http	?uddg
+u	engage.squarespace-mail.com/r*^u=http	?u
+u	events.laylo.com/r/redirect*^link=http	?link
+u	exactag.com/cl.aspx?*url=http	?url
+u	f.gdeslon.ru/cf/*^goto=http	?goto
+u	f6s.com/redirect?url=http*	?url
+u	facilecompilare.it/noticia.php?token=aHR0c	?token -base64
+u	forums.socialmediagirls.com/goto/link-confirmation?url=aHR0	?url -base64
+u	freex2line.online/*/?redirect	?redirect -base64
+u	fsx.i-run.fr/*^redir=http	?redir
+u	gate.sc^*url=http	?url
+u	getprice.com.au/prodhits.aspx*^link=http	?link
+u	go.bsky.app/redirect*^u=http	?u
+u	go.isclix.com/deep_link/*?url=http	?url
+u	go.redirectingat.com/*^url=http	?url
+u	go.skimresources.com/*^url=http	?url
+u	go.uncrate.com/*^url=http	?url
+u	hb.afl.rakuten.co.jp/*^pc=http	?pc
+u	hb.afl.rakuten.co.jp/hgc/*/?pc=	?pc
+u	howl.link/link*^url=http	?url
+u	howl.me/link*^url=http	?url
+u	invol.co/aff_m?*url=http	?url
+u	jdoqocy.com/click-*&url=	?url -uricomponent
+u	jsv3.recruitics.com/redirect*^rx_url=http	?rx_url
+u	justwatch.com/a?*^r=http	?r
+u	landian.news/go?url=http	?url
+u	laylo.co/e/*^url=http	?url
+u	link.csdn.net^	?target
+u	link.fmkorea.org/link.php?url=http	?url
+u	link.onlinekosh.com^	?url
+u	link.sylikes.com/*^url=http	?url
+u	link.zhihu.com/?target=http	?target
+u	lit.link/redirects/link-ad?redirectUrl=aHR0c	?redirectUrl -base64
+u	llo.to/e/*^url=http	?url
+u	mailchimp.com/mctx/clicks?url=http	?url
+u	mcpedl.com/leaving/?url=http	?url +https
+u	media.storiesig.info/get?__sig=*&uri=	?uri
+u	migmig.affilio.ir/api/v1/Click^	?b64 -base64
+u	narrativ.com/api/v0/client_redirect/*^url=http	?url
+u	nordstrom.com/Linkshare*^url=http	?url
+u	nutribullet.com/t/*^url=http	?url
+u	ojrq.net/p/?return=http	?return
+u	onelink.me/*&af_web_dp=	?af_web_dp
+u	onelink.me/*&af_web_dp=http	?af_web_dp
+u	onlyfans.com/away^	?url
+u	ouo.io/qs/4uwmuczG?s=	?s
+u	page.link/*^ofl=http	?ofl
+u	page.link/?link=http	?link
+u	pelistop.xyz/*&url=http	?url +https
+u	physicsandmathstutor.com/pdf-pages/?pdf=http	?pdf
+u	prsm1.com/r?url=http	?url
+u	pub.a8.net/cgi-bin/redirect?ar=http	?ar
+u	px.a8.net/svt/ejp?*&a8ejpredirect=	?a8ejpredirect -uricomponent
+u	queue.ulta.com/*^t=http	?t
+u	r.bttn.io/?*&btn_pub_ref=*&btn_desktop_url=http	?btn_desktop_url
+u	r.bttn.io/?*&btn_pub_ref=*&btn_url=http	?btn_url
+u	rd.bizrate.com/rd*^t=http	?t
+u	redirect.viglink.com/*^ourl=http	?ourl
+u	redirect.viglink.com/*^u=http	?u
+u	ref.gamer.com.tw/redir.php?url=http	?url
+u	royalroad.com/a/r?campaign=*&url=http	?url
+u	s.click.aliexpress.com/deep_link.*^dl_target_url=http	?dl_target_url
+u	s.ppomppu.co.kr/*^target=aHR0c	?target -base64
+u	safelinks.protection.outlook.com/?url=	?url
+u	search.app^*link=http	?link
+u	securepaste.top/?url=	?url -base64
+u	sephora.com/affiliates.jsp*^url=http	?url
+u	shop-links.co/link*^url=http	?url
+u	shopping.yahoo.com/rdlw*^gcReferrer=http	?gcReferrer
+u	shortnest.com/st?	?url
+u	shp.ee/open/noti_email?redir=http	?redir
+u	shrinkearn.com/full?*&type=1	?url -base64 +https
+u	slickdeals.net/i.php?*&u2=http	?u2
+u	sofi.com/atr/p/v1/a?u=http	?u
+u	spreaker.onelink.me/*&af_web_dp=http	?af_web_dp
+u	sspai.com/link?target=http	?target
+u	storz.ma/redigoto?to=aHR0c	?to -base64
+u	support.theguardian.com/*/guardian-ad-lite?returnAddress=http	?returnAddress
+u	t.cfjump.com/*^Url=http	?Url
+u	tatrck.com/*^url=http	?url
+u	tc.tradetracker.net/*^u=http	?u
+u	tonordersitye.com/s*&r	?r -base64
+u	touchgal.ink/redirect?url=http	?url
+u	track.effiliation.com/servlet/effi.redir*^url=http	?url
+u	track.flexlinks.com/*^url=http	?url
+u	track.flexlinkspro.com/*^url=http	?url
+u	track.webgains.com/click.html*^wgtarget=http	?wgtarget
+u	tracking.agoda.com/click?redirectUrl=	?redirectUrl
+u	tracking.inflection.io/*/redirect?redirect=	?redirect
+u	tradedoubler.com/click*^url=http	?url
+u	tradeinn.com/ts/*^trg=http	?trg
+u	trendmicro.com/wis/clicktime/v*/query?url=http	?url
+u	triplink.trip.com/forward/middlepages/channel/edm?targetUrl=	?targetUrl
+u	url.roderurl.info/st?	?url
+u	urlshortlink.top/*^url=http	?url
+u	valuecommerce.com/resolve/*^u=http	?u
+u	valuecommerce.com/servlet/*^vc_url=http	?vc_url
+u	valuecommerce.ne.jp/cgi-bin/*^vc_url=http	?vc_url
+u	visit.ws/visit/*^url=http	?url
+u	wattpad.com/et*^l=http	?l
+u	wordseed.com/go/*^url=http	?url
+u	www.google.com/url?*q=	?q
+u	www.google.com/url?q=	?q
+u	x.chip.de/linktrack/button/?url=http	?url
+u	xg4ken.com/trk/*^url=http	?url
+u	yasir252.com/file^	?link -base64
+u	youtube.com/redirect?*^q=http	?q +https
+x	urldefense.com	*

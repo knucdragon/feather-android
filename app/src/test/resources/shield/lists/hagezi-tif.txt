@@ -1,0 +1,4 @@
+[Adblock Plus]
+! Title: test
+||scam.example.biz^
+||fake-bank.example.info^

@@ -49,3 +49,7 @@ html:has(body[data-page="reader"]), body[data-page="reader"] { background: var(-
 .rd pre, .rd code { white-space: pre-wrap; font-size: .85em; }
 .rd table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9em; }
 .rd blockquote { margin: 1em 0; padding-left: 14px; border-left: 3px solid var(--line); color: var(--text-2); }
+.row.col { flex-direction: column; align-items: stretch; gap: 8px; }
+.row.col textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 12.5px; }
+.fb-warn h1 { color: #c62828; }
+.fb-warn .card p { line-height: 1.6; }

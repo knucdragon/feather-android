@@ -1,0 +1,2 @@
+HSPLcom/featherx/browser/**->**(**)**
+Lcom/featherx/browser/**;

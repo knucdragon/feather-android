@@ -26,6 +26,16 @@ class Bar(private val a: MainActivity) {
     val view: View = LayoutInflater.from(a).inflate(R.layout.bar, null)
     val url: EditText = view.findViewById(R.id.url)
     val site: ImageButton = view.findViewById(R.id.btn_site)
+    /** 방패 배지 — 이 페이지에서 막은 수 */
+    val siteCount: android.widget.TextView = view.findViewById(R.id.site_count)
+
+    fun showBlocked(t: Tab) {
+        val n = if (t.shieldOn && !t.internal && Urls.isHttp(t.url)) t.blocked.get() else 0
+        val text = if (n > 99) "99+" else n.toString()
+        if (n <= 0) { if (siteCount.visibility != View.GONE) siteCount.visibility = View.GONE; return }
+        if (siteCount.text != text) siteCount.text = text
+        if (siteCount.visibility != View.VISIBLE) siteCount.visibility = View.VISIBLE
+    }
     val reload: ImageButton = view.findViewById(R.id.btn_reload)
     val back: ImageButton = view.findViewById(R.id.btn_back)
     val custom: ImageButton = view.findViewById(R.id.btn_custom)

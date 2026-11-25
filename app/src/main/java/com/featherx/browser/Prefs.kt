@@ -67,7 +67,26 @@ class Prefs(ctx: Context) {
     var httpOk by set("http_ok")
     var gpc by bool("gpc", true)
     var safeBrowsing by bool("safe_browsing", true)
-    var block3pCookies by bool("block_3p_cookies", false)
+    /** 제3자 쿠키 막기 (기본 켬 — 로그인·결제 창과 허용한 사이트는 예외) */
+    var block3pCookies by bool("block_3p_cookies", true)
+    /** 제3자 쿠키를 허용한 사이트 */
+    var cookieOk by set("cookie_ok")
+    /** 피싱·악성 사이트 경고 */
+    var badSites by bool("bad_sites", true)
+    /** 쿠키 동의창 자동 거절 */
+    var cookieAuto by bool("cookie_auto", true)
+    /** 구글 로그인 팝업(One Tap) 숨기기 */
+    var oneTap by bool("one_tap", true)
+    /** 사용자가 더한 차단 목록 주소 (줄마다 하나) */
+    var customLists by str("custom_lists", "")
+    var consentTotal: Long
+        get() = p.getLong("consent_total", 0)
+        set(v) = p.edit().putLong("consent_total", v).apply()
+    /** 가장 큰 내용이 그려지기까지 걸린 시간 합·횟수 (평균 표시 시간) */
+    var lcpSum: Long
+        get() = p.getLong("lcp_sum", 0)
+        set(v) = p.edit().putLong("lcp_sum", v).apply()
+    var lcpN by int("lcp_n", 0)
     var prefetch by bool("prefetch", true)
     /** 스크립트(자바스크립트)를 끈 사이트 */
     var jsOff by set("js_off")
@@ -82,6 +101,14 @@ class Prefs(ctx: Context) {
 
     // ── 비밀 탭·종료 ──
     var secretLock by bool("secret_lock", true)
+    /** 앱 전체 잠금 (30초 넘게 떠나 있다 돌아오면 지문·화면 잠금) */
+    var appLock by bool("app_lock", false)
+    /** 앱을 떠나고 이 분이 지나면 모두 지우기 (0이면 안 함) */
+    var fireAfter by int("fire_after", 0)
+    /** 앱을 떠난 때 (벽시계) */
+    var leftAt: Long
+        get() = p.getLong("left_at", 0)
+        set(v) = p.edit().putLong("left_at", v).apply()
     var clearOnExit by bool("clear_on_exit", false)
     /** 종료할 때 지울 것: history·cache·cookies·tabs */
     var clearWhat: Set<String>

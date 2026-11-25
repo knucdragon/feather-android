@@ -76,4 +76,27 @@ class FeatureTest {
         assertEquals("", Inject.ytCss(false, false))
         assertTrue(Inject.ytCss(true, false).contains("ytm-reel-shelf-renderer"))
     }
+
+    @Test
+    fun idnDisplay() {
+        assertEquals("한국.kr", Urls.display("https://xn--3e0b707e.kr/"))
+        assertEquals("깃털.example.com", Urls.display("https://www.xn--7k0by67d.example.com/a"))
+        // 키릴 문자로 흉내 낸 주소는 그대로 (xn--)
+        assertEquals("xn--80ak6aa92e.com", Urls.display("https://xn--80ak6aa92e.com/"))
+        assertTrue(Urls.warnUrl("https://bad.com/a?b=1").startsWith("https://feather.internal/warn?u=https%3A%2F%2Fbad.com"))
+    }
+
+    @Test
+    fun ssoHosts() {
+        assertTrue(Sites.ssoHost("accounts.google.com"))
+        assertTrue(Sites.ssoHost("stdpay.inicis.com"))
+        assertTrue(Sites.ssoHost("nid.naver.com"))
+        assertFalse(Sites.ssoHost("www.naver.com"))
+        assertFalse(Sites.ssoHost("evilinicis.com"))
+    }
+
+    @Test
+    fun customListUrls() {
+        assertEquals(listOf("https://a.com/l.txt"), ShieldJob.customUrls("https://a.com/l.txt\nhttp://b.com/x\n\n https://a.com/l.txt "))
+    }
 }

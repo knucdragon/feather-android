@@ -1,0 +1,9 @@
+p	fbclid
+p	ref_tk
+s	a.example.com	campid
+s	b.example.com	campid
+s	shop.example.com	aff
+u	go.example.net/out?	?to
+u	jump.example.net/*/r^	?u -base64
+x	keep.example.com	ref_tk
+x	www.example.org	*

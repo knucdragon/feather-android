@@ -25,6 +25,26 @@
 - 검색 엔진 칩·내 검색 엔진·검색어 추천, 홈 화면 위젯(검색·즐겨찾기), 홈 화면에 추가, 읽기 목록, 즐겨찾기 내보내기·가져오기
 - 당겨서 새로 고침, 맨 위·맨 아래 버튼, 뒤로 길게 눌러 방문 목록, 붙여넣고 이동, 닫은 탭 되살리기, 오래된 탭 자동 닫기, 탭 찾기·밀어서 닫기
 
+## 3단계 기능 (0.3.0)
+- 속도: 웹 엔진을 화면을 멈추지 않고 뒤에서 띄움(비동기 시작), 시작 경로 미리 기계어로(baseline profile + profileinstaller), 주소창에서 손을 멈추면 방문한 곳 미리 받기·새 탭 바로 가기 미리 받기, 렌더러 미리 띄우기, 탭 기록 저장 크기 제한(400KB)
+- 쿠키 동의창 자동 거절(DuckDuckGo autoconsent) — 작은 감지기만 돌다가 동의창이 보일 때만 본체를 넣음
+- 피싱·악성 사이트 경고 화면 — 이 폰 안 목록(uBO 악성 사이트 + HaGeZi 위협 정보 mini)으로 판단, 매일 갱신
+- 링크 정리 규칙을 차단 목록에서 자동으로($removeparam 꼬리표·$urlskip 건너뛰기), 매일 uBO 긴급 수정 스크립트릿 갱신
+- 제3자 쿠키 기본 차단(로그인·결제 창 예외, 사이트별 허용), 구글 로그인 팝업(One Tap) 숨김
+- 깃털 스크립트를 페이지와 따로 떨어진 실행 공간에서(isolated world) — 페이지가 보거나 건드리지 못함
+- 🔥 모두 지우기 + 떠나 있으면 자동으로 지우기, 앱 전체 잠금(지문·화면 잠금)
+- 사이트 설정: 이 사이트 데이터 지우기·제3자 쿠키 허용, 주소창 방패 배지(이 페이지에서 막은 수)
+- 내 차단 목록 주소 추가, 강력 차단에 HaGeZi Pro mini 추가
+- 페이지가 응답하지 않으면 기다리기·다시 불러오기 창, 렌더러가 죽어도 뒤로 가기 기록 유지
+- 새 탭 통계: 쿠키 동의창 거절 수·평균 표시 시간(가장 큰 내용이 그려지기까지, 실제 측정)
+- 패스키(WebAuthn), 국제 도메인 표시(한글·영문 마디만 풀어 보여 줌 — 비슷한 글자로 속이는 주소 막기)
+
+## 쓴 것과 라이선스
+- 차단 목록: uBlock Origin·EasyList·AdGuard·한국 사이트 목록·HaGeZi(GPL-3.0) — 해시 표로 바꿔 넣음, 원본은 각 저장소
+- DuckDuckGo autoconsent 18.11.0 (MPL-2.0, `app/src/main/assets/consent/`, 원본 https://github.com/duckduckgo/autoconsent) — 본체는 고치지 않고 연결부만 덧붙임
+- Mozilla Readability 0.6.0 (Apache-2.0)
+- 데이터 다시 만들기: `tools/build_shield.py <목록 폴더> app/src/main/assets/shield app/src/main/assets/shield/scriptlets.json` · `tools/build_consent.py <autoconsent 패키지> app/src/main/assets/consent`
+
 ## 빌드
 - GitHub Actions(`.github/workflows/build.yml`)가 테스트 후 APK를 만듦 → Actions 실행 결과의 `feather-android` 파일
 - 서명 키는 암호화해서 `signing/release.enc`에 둠 — 푸는 암호는 저장소 비밀값 `FB_SIGN_PASS`에만 (`signing/README.md`)

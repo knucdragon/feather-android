@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>위험한 사이트</title>
+<link rel="stylesheet" href="/common.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body data-page="warn" class="fb-warn">
+  <div class="wrap">
+    <h1><span class="emoji">⚠️</span>위험한 사이트일 수 있음</h1>
+    <section class="card">
+      <p><b id="whost"></b> 은(는) 피싱(가짜 로그인·결제 화면)이나 악성 프로그램을 퍼뜨리는 사이트 목록에 있음</p>
+      <p class="muted">이런 곳에 비밀번호·카드 번호·인증 번호를 넣으면 털릴 수 있음. 판단은 이 폰 안의 목록으로 했고 주소를 밖으로 보내지 않았음</p>
+      <p class="muted mono" id="wurl"></p>
+      <div class="btns"><button class="btn primary" id="wleave">안전한 곳으로 돌아가기</button></div>
+      <div class="btns"><button class="btn sm" id="wgo">위험을 알고 열기</button></div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/pages.js"></script>
+</body>
+</html>

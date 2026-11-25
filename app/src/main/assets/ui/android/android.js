@@ -40,7 +40,10 @@
       document.body.classList.toggle('fb-secret', !!d.secret);
       if (!s || !s.blocked) { stats.textContent = ''; return; }
       stats.textContent = '';
-      stats.append(el('span', { class: 'emoji', text: '🛡️' }), ` 광고·추적 ${s.blocked.toLocaleString('ko-KR')}개 막음 · 시간 약 ${fmtTime(s.ms)} · 데이터 약 ${fmtBytes(s.bytes)} 아낌`);
+      let more = '';
+      if (s.consent) more += ` · 쿠키 동의창 ${s.consent.toLocaleString('ko-KR')}번 거절`;
+      if (s.lcp) more += ` · 평균 표시 ${(s.lcp / 1000).toFixed(1)}초`;
+      stats.append(el('span', { class: 'emoji', text: '🛡️' }), ` 광고·추적 ${s.blocked.toLocaleString('ko-KR')}개 막음 · 시간 약 ${fmtTime(s.ms)} · 데이터 약 ${fmtBytes(s.bytes)} 아낌${more}`);
     });
     document.addEventListener('pointerdown', (e) => {
       const tile = e.target.closest && e.target.closest('.tile');
@@ -109,11 +112,24 @@
     return;
   }
 
+  // ── 위험 사이트 경고 ──
+  if (page === 'warn') {
+    const u = new URLSearchParams(location.search).get('u') || '';
+    let host = '';
+    try { host = new URL(u).hostname; } catch (e) { /* 주소가 이상하면 열기 단추를 숨김 */ }
+    $('whost').textContent = host || '알 수 없는 주소';
+    $('wurl').textContent = u;
+    $('wleave').addEventListener('click', () => send({ t: 'warn.leave' }));
+    if (!host) $('wgo').classList.add('hidden');
+    $('wgo').addEventListener('click', () => { if (confirm(`${host}\n\n피싱·악성 사이트 목록에 있는 곳임. 그래도 열까요?`)) send({ t: 'warn.go', url: u }); });
+    return;
+  }
+
   if (page !== 'asettings') return;
 
   // ── 안드로이드 설정 ─────────────────────────────
   let st = null;
-  const LISTS = { js_off: '스크립트를 끈 사이트', desktop_sites: '항상 PC 버전', forget: '탭을 닫으면 쿠키를 지우는 사이트', http_ok: 'HTTPS가 안 돼 http로 여는 사이트', site_zoom: '사이트별 글자 크기', hidden: '요소를 숨긴 사이트' };
+  const LISTS = { js_off: '스크립트를 끈 사이트', desktop_sites: '항상 PC 버전', forget: '탭을 닫으면 쿠키를 지우는 사이트', http_ok: 'HTTPS가 안 돼 http로 여는 사이트', site_zoom: '사이트별 글자 크기', hidden: '요소를 숨긴 사이트', cookie_ok: '제3자 쿠키를 허용한 사이트' };
   function render() {
     if (!st) return;
     document.querySelectorAll('.seg[data-key]').forEach((seg) => {
@@ -122,6 +138,8 @@
     });
     $('ver').textContent = `깃털 ${st.version}`;
     $('engine').textContent = `웹 엔진 ${st.engine}` + (st.can && !st.can.secret ? ' — 비밀 탭을 쓰려면 Android System WebView 업데이트가 필요함' : '');
+    if (document.activeElement !== $('customlists')) $('customlists').value = st.s.custom_lists || '';
+    $('consent').textContent = st.consentTotal > 0 ? `지금까지 ${st.consentTotal.toLocaleString('ko-KR')}번 거절 — 동의창이 보이면 '거부'를 대신 눌러 줌` : "동의창이 보이면 '거부'를 대신 눌러 줌 (DuckDuckGo autoconsent)";
     $('blocked').textContent = st.blockedTotal > 0 ? `지금까지 ${st.blockedTotal.toLocaleString('ko-KR')}개 막음` : '아직 막은 것 없음';
     $('stamp').textContent = st.shieldStamp ? `목록: ${new Date(st.shieldStamp).toLocaleDateString('ko-KR')} ${st.shieldDevice ? '(이 폰에서 갱신)' : '(앱에 든 것)'}` : '';
     $('defstate').textContent = st.isDefault ? '깃털이 기본 브라우저임' : '다른 브라우저가 기본으로 설정돼 있음';
@@ -169,6 +187,7 @@
   $('mailsave').addEventListener('click', () => send({ t: 'settings.set', key: 'mail_url', value: $('mailurl').value.trim() }));
   $('setdef').addEventListener('click', () => send({ t: 'browser.default' }));
   $('shupdate').addEventListener('click', () => send({ t: 'shield.update' }));
+  $('customsave').addEventListener('click', () => send({ t: 'shield.custom', value: $('customlists').value }));
   $('bmexport').addEventListener('click', () => send({ t: 'bm.export' }));
   $('bmimport').addEventListener('click', () => send({ t: 'bm.import' }));
   $('engadd').addEventListener('click', () => {

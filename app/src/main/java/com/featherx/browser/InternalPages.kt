@@ -23,6 +23,7 @@ class InternalPages(private val assets: AssetManager, private val files: File) {
             path == "/settings" -> html("ui/android/settings.html")
             path == "/reader" -> html("ui/android/reader.html", READER_HEADERS)
             path == "/reading" -> html("ui/android/reading.html")
+            path == "/warn" -> html("ui/android/warn.html")
             path == "/common.css" -> asset("ui/common.css", "text/css")
             path == "/pages.css" -> asset("ui/pages/pages.css", "text/css")
             path == "/pages.js" -> asset("ui/pages/pages.js", "text/javascript")

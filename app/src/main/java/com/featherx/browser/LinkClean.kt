@@ -5,6 +5,9 @@ package com.featherx.browser
  * 안드로이드 API를 쓰지 않아 단위 테스트 가능. 바뀌지 않으면 같은 문자열을 돌려줌
  */
 object LinkClean {
+    /** 차단 목록에서 뽑은 규칙 (\$removeparam · \$urlskip) — 방패를 읽을 때 넣음. 없으면 기본 표만 */
+    @Volatile var rules: LinkRules? = null
+
     /** 어느 사이트에서나 지우는 추적 꼬리표 (광고 클릭 표시·메일 추적 등, 페이지 내용과 무관) */
     private val PARAMS = setOf(
         "fbclid", "gclid", "dclid", "gbraid", "wbraid", "gclsrc", "msclkid", "mc_eid", "mc_cid", "_hsenc", "_hsmi", "__hssc", "__hstc",
@@ -63,6 +66,7 @@ object LinkClean {
         val host = Urls.hostOf(url) ?: return null
         val parts = split(url) ?: return null
         val (_, path, query) = parts
+        rules?.skip(url, host, query)?.let { return it }
         for ((h, p, keys) in BOUNCE) {
             if (!(host == h || host.endsWith(".$h") || (h == "google.com" && Urls.site(host).startsWith("google.")))) continue
             if (!(path == p || (p.endsWith("/") && path.startsWith(p)) || (p == "/" && path.isEmpty()))) continue
@@ -107,12 +111,14 @@ object LinkClean {
         val host = Urls.hostOf(url) ?: return url
         val site = Urls.site(host)
         val extra = SITE_PARAMS[site] ?: (if (site.startsWith("amazon.")) SITE_PARAMS["amazon.com"] else null) ?: emptySet()
+        val r = rules
         val keep = ArrayList<String>()
         var changed = false
         for (part in query.split('&')) {
             if (part.isEmpty()) { changed = true; continue }
             val k = Urls.decode(part.substringBefore('=')).lowercase()
-            val drop = (k in PARAMS && k !in SITE_ONLY) || k in extra || k.startsWith("utm_") || (k.startsWith("pf_rd_") && site.startsWith("amazon"))
+            val drop = r?.except(host, k) != true &&
+                ((k in PARAMS && k !in SITE_ONLY) || k in extra || k.startsWith("utm_") || (k.startsWith("pf_rd_") && site.startsWith("amazon")) || r?.drop(host, k) == true)
             if (drop) changed = true else keep.add(part)
         }
         if (!changed) return url
@@ -137,5 +143,101 @@ object LinkClean {
         val path = if (qi < 0) noFrag else noFrag.substring(0, qi)
         val query = if (qi < 0) null else noFrag.substring(qi + 1)
         return Triple(url.substring(0, end), path, query)
+    }
+}
+
+/**
+ * 차단 목록의 링크 정리 규칙 (<묶음>.links.txt, build_shield.py·ShieldBuild가 만듦)
+ * p 꼬리표 · s 사이트 꼬리표 · x 예외(* = 모두) · u 중간 거쳐 가기 (uBO 주소 패턴, 단계)
+ */
+class LinkRules(text: String) {
+    private val params = HashSet<String>()
+    private val site = HashMap<String, HashSet<String>>()
+    private val exc = HashMap<String, HashSet<String>>()
+    private class Skip(val pattern: String, val steps: List<String>) {
+        val re: Regex by lazy { toRegex(pattern) }
+    }
+    private val skips = HashMap<String, ArrayList<Skip>>()
+
+    init {
+        for (line in text.lineSequence()) {
+            val f = line.split('\t')
+            if (f.size < 2) continue
+            when (f[0]) {
+                "p" -> params.add(f[1])
+                "s" -> if (f.size >= 3) site.getOrPut(f[1]) { HashSet() }.add(f[2])
+                "x" -> if (f.size >= 3) exc.getOrPut(f[1]) { HashSet() }.add(f[2])
+                "u" -> if (f.size >= 3) {
+                    val h = HOST.find(f[1])?.value ?: continue
+                    skips.getOrPut(h) { ArrayList() }.add(Skip(f[1], f[2].split(' ')))
+                }
+            }
+        }
+    }
+
+    val size get() = params.size + site.values.sumOf { it.size } + skips.values.sumOf { it.size }
+
+    /** 목록이 이 사이트에서 꼬리표 k를 지우지 말라고 했는지 (사이트가 깨지는 경우의 예외) */
+    fun except(host: String, k: String): Boolean {
+        exc["*"]?.let { if (k in it) return true }
+        return Shield.suffixes(host).any { s -> exc[s]?.let { k in it || "*" in it } == true }
+    }
+
+    /** 이 사이트에서 꼬리표 k를 지울지 */
+    fun drop(host: String, k: String): Boolean {
+        if (except(host, k)) return false
+        if (k in params) return true
+        return Shield.suffixes(host).any { site[it]?.contains(k) == true }
+    }
+
+    /** 중간 거쳐 가기 주소면 목적지 (아니면 null) */
+    fun skip(url: String, host: String, query: String?): String? {
+        if (skips.isEmpty()) return null
+        for (s in Shield.suffixes(host)) {
+            val list = skips[s] ?: continue
+            for (k in list) {
+                if (!k.re.containsMatchIn(url)) continue
+                val out = apply(k.steps, query ?: return null) ?: continue
+                if (Urls.isHttp(out)) return out
+            }
+        }
+        return null
+    }
+
+    private fun apply(steps: List<String>, query: String): String? {
+        var v = Urls.queryGet(query, steps[0].substring(1)) ?: return null
+        for (st in steps.drop(1)) {
+            v = when (st) {
+                "-base64", "-safebase64" -> b64(v) ?: return null
+                "-uricomponent" -> Urls.decode(v.replace("+", "%2B"))
+                "+https" -> if (Urls.isHttp(v)) v else "https://" + v.removePrefix("//")
+                else -> return null
+            }
+        }
+        return v.trim()
+    }
+
+    companion object {
+        private val HOST = Regex("^[a-z0-9.-]+")
+
+        private fun b64(s: String): String? = try {
+            val t = s.trim().replace('-', '+').replace('_', '/')
+            String(java.util.Base64.getDecoder().decode(t + "=".repeat((4 - t.length % 4) % 4)), Charsets.UTF_8)
+        } catch (_: Exception) {
+            null
+        }
+
+        /** uBO 주소 패턴 ("||" 뒤) → 정규식: * 아무 글자, ^ 구분 문자 또는 끝 */
+        fun toRegex(p: String): Regex {
+            val sb = StringBuilder("^https?://(?:[^/?#]*\\.)?")
+            for (ch in p) {
+                when (ch) {
+                    '*' -> sb.append(".*")
+                    '^' -> sb.append("(?:[^A-Za-z0-9_.%-]|$)")
+                    else -> if (ch.isLetterOrDigit()) sb.append(ch) else sb.append('\\').append(ch)
+                }
+            }
+            return Regex(sb.toString())
+        }
     }
 }

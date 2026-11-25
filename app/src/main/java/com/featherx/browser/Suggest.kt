@@ -31,6 +31,25 @@ object Suggest {
         a.net.execute { try { InetAddress.getByName(host) } catch (_: Exception) {} }
     }
 
+    private val fetched = LinkedHashMap<String, Long>()
+    private var later: Runnable? = null
+
+    /** 곧 열 주소를 미리 받아 둠 (방문한 적 있는 https 주소만, 같은 주소는 1분에 한 번) — 설정 '미리 불러오기' */
+    fun prefetch(a: MainActivity, url: String) {
+        if (!a.prefs.prefetch || a.active?.secret == true || !url.startsWith("https://")) return
+        val now = System.currentTimeMillis()
+        if ((fetched[url] ?: 0) > now - 60_000) return
+        fetched[url] = now
+        if (fetched.size > 20) fetched.remove(fetched.keys.first())
+        if (!Wk.prefetch(url, false)) preconnect(a, url)
+    }
+
+    /** 주소창에서 손을 멈추면(0.4초) 맨 위 방문 기록 주소를 미리 받음 */
+    fun prefetchLater(a: MainActivity, url: String, typed: String) {
+        later?.let { a.ui.removeCallbacks(it) }
+        later = Runnable { if (a.urlBar.hasFocus() && a.urlBar.text.toString().trim() == typed) prefetch(a, url) }.also { a.ui.postDelayed(it, 400) }
+    }
+
     /** 첫 줄 아래에 검색 엔진 칩 (네이버·구글·유튜브·나무위키 … + 사용자가 더한 엔진) */
     fun engineChips(a: MainActivity, text: String) {
         val row = LinearLayout(a)

@@ -5,16 +5,26 @@ import android.net.Uri
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.CustomHeader
+import androidx.webkit.JavaScriptExecutionWorld
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.NavigationListener
+import androidx.webkit.Page
+import androidx.webkit.PrefetchException
 import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import androidx.webkit.WebViewOutcomeReceiver
+import androidx.webkit.WebViewStartUpConfig
+import androidx.webkit.WebViewStartUpResult
+import androidx.webkit.WebViewStartupException
 
 /**
  * androidx.webkit 기능 모음 — 폰의 웹 엔진(WebView)이 지원할 때만 씀 (오래된 엔진이면 조용히 건너뜀)
  * 뒤로 가기 캐시·문서 시작 스크립트·비밀 탭용 프로필·미리 연결·요청 헤더
+ * 따로 떨어진 실행 공간(isolated world)·첫 화면 시간·웹 엔진 미리 띄우기·미리 받기·패스키
  */
 object Wk {
     private fun has(f: String) = try { WebViewFeature.isFeatureSupported(f) } catch (_: Throwable) { false }
@@ -23,6 +33,135 @@ object Wk {
     val listener by lazy { has(WebViewFeature.WEB_MESSAGE_LISTENER) }
     val profiles by lazy { has(WebViewFeature.MULTI_PROFILE) }
     val headers by lazy { has(WebViewFeature.CUSTOM_REQUEST_HEADERS) }
+    /** 페이지 스크립트와 따로 떨어진 실행 공간 — 페이지가 깃털 스크립트를 보거나 건드리지 못함 */
+    val worlds by lazy { has(WebViewFeature.JS_INJECTION_IN_FRAME_AND_WORLD) }
+
+    /** 웹 엔진을 화면을 멈추지 않고 미리 띄움 (첫 탭을 만들기 전) — 끝나면 done (실패해도) */
+    fun startUp(ctx: android.content.Context, done: () -> Unit) {
+        var called = false
+        val once = { if (!called) { called = true; done() } }
+        try {
+            val cfg = WebViewStartUpConfig.Builder { r -> Thread(r, "webview-start").start() }.setShouldRunUiThreadStartUpTasks(true).build()
+            WebViewCompat.startUpWebView(
+                ctx, cfg,
+                object : WebViewOutcomeReceiver<WebViewStartUpResult, WebViewStartupException> {
+                    override fun onResult(r: WebViewStartUpResult) = once()
+                    override fun onError(e: WebViewStartupException) = once()
+                },
+            )
+        } catch (_: Throwable) {
+            once()
+        }
+    }
+
+    /** 이 웹뷰의 깃털 전용 실행 공간 (지원 안 하면 null → 페이지와 같은 공간에서) */
+    fun world(v: WebView): JavaScriptExecutionWorld? = if (!worlds) null else try {
+        WebViewCompat.getExecutionWorld(v, "feather")
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** 문서 시작 스크립트를 깃털 공간에 (공간이 없으면 페이지 공간에) */
+    @SuppressLint("RequiresFeature")
+    fun addScriptIn(v: WebView, js: String, origins: Set<String>, w: JavaScriptExecutionWorld?): ScriptHandler? {
+        if (w == null) return addScript(v, js, origins)
+        return try {
+            WebViewCompat.addJavaScriptOnEvent(v, js, WebViewCompat.INJECTION_EVENT_DOCUMENT_START, origins, w)
+        } catch (_: Throwable) {
+            addScript(v, js, origins)
+        }
+    }
+
+    /** 페이지 → 앱 메시지 (답장 통로 포함) — w가 있으면 깃털 공간에만 보이는 이름으로 */
+    @SuppressLint("RequiresFeature")
+    fun addListenerIn(v: WebView, name: String, origins: Set<String>, w: JavaScriptExecutionWorld?, on: (String, Uri, Boolean, JavaScriptReplyProxy) -> Unit): Boolean {
+        if (!listener) return false
+        val l = WebViewCompat.WebMessageListener { _, msg, origin, main, reply -> msg.data?.let { on(it, origin, main, reply) } }
+        return try {
+            if (w != null) WebViewCompat.addWebMessageListener(v, name, origins, w, l) else WebViewCompat.addWebMessageListener(v, name, origins, l)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** 메시지를 보낸 틀·공간에서 스크립트 실행 (지원 안 하면 false) */
+    @SuppressLint("RequiresFeature")
+    fun runIn(reply: JavaScriptReplyProxy, js: String): Boolean {
+        if (!worlds) return false
+        return try {
+            reply.executeJavaScript(js, null)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** 가장 큰 내용이 그려진 시간(LCP, ms) 알림 — 평균 표시 시간 통계용 */
+    @SuppressLint("RequiresFeature")
+    fun onPaint(v: WebView, lcp: (Long) -> Unit) {
+        if (!has(WebViewFeature.NAVIGATION_LISTENER)) return
+        try {
+            WebViewCompat.addNavigationListener(
+                v,
+                object : NavigationListener {
+                    override fun onLargestContentfulPaintMillis(page: Page, ms: Long) = lcp(ms)
+                },
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** 탭 기록 저장 — 크기를 400KB로 묶음 (큰 폼 데이터가 있어도 메모리·디스크를 덜 씀) */
+    @SuppressLint("RequiresFeature")
+    fun saveState(v: WebView): android.os.Bundle? {
+        val b = android.os.Bundle()
+        return try {
+            if (has(WebViewFeature.SAVE_STATE)) WebViewCompat.saveState(v, b, 400_000, true) else v.saveState(b)
+            b
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** 살아 있는 탭이 없을 때 웹 엔진 렌더러를 미리 띄움 (다음 페이지가 빨리 뜸) */
+    @SuppressLint("RequiresFeature")
+    @androidx.annotation.OptIn(markerClass = [Profile.ExperimentalWarmUpRendererProcess::class])
+    fun warmUp() {
+        if (!has(WebViewFeature.WARM_UP_RENDERER_PROCESS)) return
+        try {
+            profile(Profile.DEFAULT_PROFILE_NAME)?.warmUpRendererProcess()
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** 곧 열 주소를 미리 받아 둠 (같은 주소를 열면 받아 둔 것을 씀) — 지원 안 하면 false */
+    @SuppressLint("RequiresFeature")
+    @androidx.annotation.OptIn(markerClass = [Profile.ExperimentalUrlPrefetch::class])
+    @Suppress("DEPRECATION")
+    fun prefetch(url: String, secret: Boolean): Boolean {
+        if (!has(WebViewFeature.PROFILE_URL_PREFETCH) || !url.startsWith("https://")) return false
+        val p = profile(if (secret) SECRET else Profile.DEFAULT_PROFILE_NAME) ?: return false
+        return try {
+            p.prefetchUrlAsync(url, null, null, object : WebViewOutcomeReceiver<Void?, PrefetchException> {
+                override fun onResult(r: Void?) {}
+                override fun onError(e: PrefetchException) {}
+            })
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** 패스키(WebAuthn) — 브라우저로서 비밀번호 관리자·구글 계정의 패스키를 씀 */
+    @SuppressLint("RequiresFeature")
+    fun passkeys(s: WebSettings) {
+        if (!has(WebViewFeature.WEB_AUTHENTICATION)) return
+        try {
+            WebSettingsCompat.setWebAuthenticationSupport(s, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)
+        } catch (_: Throwable) {
+        }
+    }
 
     const val SECRET = "secret"
 

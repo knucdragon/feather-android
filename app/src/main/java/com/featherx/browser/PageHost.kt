@@ -72,7 +72,7 @@ object PageHost {
                 }
             }
             "mail.open", "mail.choose" -> a.openMail()
-            "ntp.hover" -> s("url").takeIf { Urls.isHttp(it) }?.let { Suggest.preconnect(a, it) }
+            "ntp.hover" -> s("url").takeIf { Urls.isHttp(it) }?.let { Suggest.preconnect(a, it); Suggest.prefetch(a, it) }
 
             // ── 읽기 모드 ──
             "reader.get" -> a.send(t, Reader.json(t))
@@ -146,6 +146,26 @@ object PageHost {
                 a.send(t, JSONObject().put("t", "toast").put("text", "목록을 받아 새로 만드는 중 (1~2분)"))
                 watchUpdate(a, a.shield?.stamp ?: 0L, 0)
             }
+            "shield.custom" -> {
+                val bad = ArrayList<String>()
+                val ok = s("value").lines().map { it.trim() }.filter { it.isNotEmpty() }.filter { u ->
+                    (u.startsWith("https://") && Urls.hostOf(u) != null && u.length < 400).also { if (!it) bad.add(u) }
+                }.distinct().take(10)
+                a.prefs.customLists = ok.joinToString("\n")
+                if (ok.isNotEmpty()) { ShieldJob.runNow(a); watchUpdate(a, a.shield?.stamp ?: 0L, 0) } else ShieldJob.dropCustom(a)
+                a.send(t, JSONObject().put("t", "toast").put("text", if (bad.isNotEmpty()) "https 주소가 아닌 줄은 뺌" else if (ok.isEmpty()) "내 차단 목록을 비움" else "목록을 받아 새로 만드는 중"))
+                a.sendToPages("settings", settingsJson(a))
+            }
+            // ── 위험 사이트 경고 화면 ──
+            "warn.leave" -> a.leaveWarn(t)
+            "warn.go" -> {
+                val url = s("url")
+                val host = Urls.hostOf(url)
+                if (host != null && Urls.isHttp(url)) {
+                    t.badOk.add(host)
+                    a.go(t, url)
+                }
+            }
             "bm.export" -> BookmarkIo.pickExport(a)
             "bm.import" -> BookmarkIo.pickImport(a)
             "engine.add" -> {
@@ -170,6 +190,7 @@ object PageHost {
                     "http_ok" -> p.httpOk = emptySet()
                     "site_zoom" -> p.siteZoom = emptySet()
                     "hidden" -> { a.hidden.clear(); a.saveHidden() }
+                    "cookie_ok" -> p.cookieOk = emptySet()
                 }
                 a.sendToPages("settings", settingsJson(a))
             }
@@ -199,6 +220,7 @@ object PageHost {
         val blocked = a.prefs.blockedTotal + a.tabs.sumOf { it.blocked.get() }
         // 막은 요청 하나에 평균 약 25KB·50ms를 아낀 것으로 어림 (광고·추적 스크립트·그림)
         val stats = JSONObject().put("blocked", blocked).put("ms", blocked * 50).put("bytes", blocked * 25_000)
+            .put("consent", a.prefs.consentTotal).put("lcp", if (a.prefs.lcpN >= 5) a.prefs.lcpSum / a.prefs.lcpN else 0)
         return JSONObject().put("t", "ntp").put("tiles", tiles).put("bg", bg).put("max", Ntp.MAX_TILES).put("engine", a.prefs.engine.label)
             .put("mailAccounts", JSONArray()).put("mailDefault", "").put("canImport", false).put("stats", stats)
             .put("secret", tab?.secret == true)
@@ -283,6 +305,7 @@ object PageHost {
             .put("text_zoom", p.textZoom).put("web_dark", p.webDark).put("gmail_app", p.gmailApp).put("mail_url", p.mailUrl)
         for ((k, v) in BOOLS) s.put(k, v.get(p))
         s.put("bar_pos", p.barPos).put("bar_button", p.barButton).put("auto_close_days", p.autoCloseDays).put("clear_what", JSONArray(p.clearWhat.toList()))
+            .put("fire_after", p.fireAfter).put("custom_lists", p.customLists)
         val version = try {
             a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: ""
         } catch (_: Exception) {
@@ -296,11 +319,12 @@ object PageHost {
         val lists = JSONObject().put("js_off", JSONArray(p.jsOff.sorted())).put("desktop_sites", JSONArray(p.desktopSites.sorted()))
             .put("forget", JSONArray(p.forget.sorted())).put("http_ok", JSONArray(p.httpOk.sorted())).put("site_zoom", JSONArray(p.siteZoom.sorted()))
             .put("hidden", JSONArray(a.hidden.filter { it.value.isNotEmpty() }.map { "${it.key} (${it.value.size})" }.sorted()))
+            .put("cookie_ok", JSONArray(p.cookieOk.sorted()))
         val buttons = JSONArray()
         Bar.BUTTONS.forEach { (k, v) -> buttons.put(JSONObject().put("id", k).put("label", v.second)) }
         return JSONObject().put("t", "settings").put("s", s).put("version", version).put("engine", engine)
             .put("isDefault", a.isDefaultBrowser()).put("gmailInstalled", External.gmailInstalled(a))
-            .put("blockedTotal", p.blockedTotal + running).put("shieldOff", JSONArray(p.shieldOff.sorted()))
+            .put("blockedTotal", p.blockedTotal + running).put("shieldOff", JSONArray(p.shieldOff.sorted())).put("consentTotal", p.consentTotal)
             .put("shieldStamp", sh?.stamp ?: 0L).put("shieldDevice", sh?.fromDevice == true)
             .put("engines", engines).put("lists", lists).put("buttons", buttons)
             .put("can", JSONObject().put("secret", Wk.profiles).put("scripts", Wk.docStart).put("pip", true))
@@ -322,6 +346,10 @@ object PageHost {
         "gpc" to B({ it.gpc }, { p, v -> p.gpc = v }),
         "safe_browsing" to B({ it.safeBrowsing }, { p, v -> p.safeBrowsing = v }),
         "block_3p_cookies" to B({ it.block3pCookies }, { p, v -> p.block3pCookies = v }),
+        "bad_sites" to B({ it.badSites }, { p, v -> p.badSites = v }),
+        "cookie_auto" to B({ it.cookieAuto }, { p, v -> p.cookieAuto = v }),
+        "one_tap" to B({ it.oneTap }, { p, v -> p.oneTap = v }),
+        "app_lock" to B({ it.appLock }, { p, v -> p.appLock = v }),
         "prefetch" to B({ it.prefetch }, { p, v -> p.prefetch = v }),
         "block_app_redirect" to B({ it.blockAppRedirect }, { p, v -> p.blockAppRedirect = v }),
         "ask_app" to B({ it.askApp }, { p, v -> p.askApp = v }),
@@ -377,6 +405,7 @@ object PageHost {
             "bar_pos" -> if (value == "top" || value == "bottom") { p.barPos = value; a.placeBar() }
             "bar_button" -> if (value in Bar.BUTTONS) { p.barButton = value; a.bar.setButton(value); a.updateUrlBar() }
             "auto_close_days" -> value.toIntOrNull()?.takeIf { it in setOf(0, 1, 7, 30) }?.let { p.autoCloseDays = it }
+            "fire_after" -> value.toIntOrNull()?.takeIf { it in setOf(0, 5, 15, 60) }?.let { p.fireAfter = it }
             "clear_what" -> p.clearWhat = value.split(',').filter { it in setOf("history", "cache", "cookies", "tabs") }.toSet()
         }
         return null
@@ -395,7 +424,8 @@ object PageHost {
             "bar_hide" -> a.placeBar()
             "auto_update" -> ShieldJob.schedule(a, v)
             "gpc" -> { Wk.gpcHeader(v); if (a.tabs.any { it.secret }) Wk.gpcHeader(v, Wk.SECRET); a.tabs.forEach { Inject.apply(a, it) } }
-            "yt_shorts", "yt_related", "prefetch", "force_zoom", "link_clean" -> a.tabs.forEach { Inject.apply(a, it) }
+            "yt_shorts", "yt_related", "prefetch", "force_zoom", "link_clean", "cookie_auto", "one_tap" -> a.tabs.forEach { Inject.apply(a, it) }
+            "app_lock" -> if (v && !Secret.canLock(a)) { p.appLock = false; a.toast("화면 잠금(지문·PIN)을 먼저 설정해 주세요") }
             "bg_play" -> {
                 a.tabs.forEach { Inject.apply(a, it) }
                 if (v && android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -404,7 +434,7 @@ object PageHost {
                 if (v) a.toast("새로 여는 탭부터 적용됨")
             }
             "safe_browsing" -> a.tabs.forEach { it.view?.settings?.safeBrowsingEnabled = v }
-            "block_3p_cookies" -> a.tabs.forEach { t -> t.view?.let { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(it, !v) } }
+            "block_3p_cookies" -> a.tabs.forEach { t -> a.thirdPartyCookies(t, t.url) }
             "full_url" -> a.updateUrlBar()
             "hide_status" -> if (!v) a.statusBarFollow(false)
         }
