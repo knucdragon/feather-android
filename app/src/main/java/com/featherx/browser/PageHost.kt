@@ -141,6 +141,7 @@ object PageHost {
                 a.sendToPages("settings", settingsJson(a))
             }
             "browser.default" -> a.requestDefaultBrowser()
+            "update.check" -> Updater.checkNow(a)
             "shield.update" -> {
                 ShieldJob.runNow(a)
                 a.send(t, JSONObject().put("t", "toast").put("text", "목록을 받아 새로 만드는 중 (1~2분)"))

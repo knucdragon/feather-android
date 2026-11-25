@@ -186,6 +186,7 @@
   $('barbtn').addEventListener('change', (e) => send({ t: 'settings.set', key: 'bar_button', value: e.target.value }));
   $('mailsave').addEventListener('click', () => send({ t: 'settings.set', key: 'mail_url', value: $('mailurl').value.trim() }));
   $('setdef').addEventListener('click', () => send({ t: 'browser.default' }));
+  $('updcheck').addEventListener('click', () => { send({ t: 'update.check' }); toast('새 버전 확인 중…'); });
   $('shupdate').addEventListener('click', () => send({ t: 'shield.update' }));
   $('customsave').addEventListener('click', () => send({ t: 'shield.custom', value: $('customlists').value }));
   $('bmexport').addEventListener('click', () => send({ t: 'bm.export' }));

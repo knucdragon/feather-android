@@ -99,4 +99,16 @@ class FeatureTest {
     fun customListUrls() {
         assertEquals(listOf("https://a.com/l.txt"), ShieldJob.customUrls("https://a.com/l.txt\nhttp://b.com/x\n\n https://a.com/l.txt "))
     }
+
+    @Test
+    fun updateInfo() {
+        val base = "https://firebasestorage.googleapis.com/v0/b/baby-album-b6447.firebasestorage.app/o/feather%2Ffeather-0.3.1.5.apk?alt=media&token=x"
+        val j = "{\"versionCode\":301005,\"versionName\":\"0.3.1.5\",\"url\":\"$base\",\"size\":10,\"sha256\":\"ab\",\"notes\":\"고침\"}"
+        val u = Updater.parse(j, 300)!!
+        assertEquals("0.3.1.5", u.name)
+        assertEquals(10L, u.size)
+        assertNull(Updater.parse(j, 301005)) // 같은 버전
+        assertNull(Updater.parse(j.replace("firebasestorage.googleapis.com", "evil.example.com"), 300)) // 다른 곳 주소
+        assertNull(Updater.parse("not json", 300))
+    }
 }

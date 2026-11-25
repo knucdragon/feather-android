@@ -139,6 +139,7 @@ class MainActivity : Activity() {
         io.execute { history.prune() }
         ShieldJob.schedule(this, prefs.autoUpdate)
         ShieldJob.scheduleDaily(this, prefs.autoUpdate)
+        Updater.schedule(this)
         if (prefs.appLock && savedInstanceState == null) appLocked = true
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!prefs.appLock)
         // 오래 떠나 있었으면 지난 탭을 열기 전에 지움
@@ -155,7 +156,7 @@ class MainActivity : Activity() {
             pendingIntent = null
             if (tabs.isEmpty()) openTab(Urls.NEWTAB)
             autoCloseOld()
-            if (appLocked) Secret.lockApp(this)
+            if (appLocked) Secret.lockApp(this) else Updater.checkOnStart(this)
         }
         ui.postDelayed(sleeper, 60_000)
     }
@@ -1076,6 +1077,8 @@ class MainActivity : Activity() {
         }
     }
 
+    internal fun saveSessionNow() = saveSession()
+
     /** 비밀 탭은 저장하지 않음 */
     private fun saveSession() {
         if (!webReady) return
@@ -1127,6 +1130,7 @@ class MainActivity : Activity() {
         super.onResume()
         active?.view?.onResume()
         updateUi()
+        if (webReady && !appLocked) Updater.checkOnStart(this)
     }
 
     private val playingBehind get() = prefs.bgPlay && active?.mediaPlaying == true

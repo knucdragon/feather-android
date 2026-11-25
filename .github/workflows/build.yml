@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -79,7 +80,7 @@ jobs:
       - name: APK를 apk 브랜치에 올림 (내려받기 쉽게)
         if: success() && github.ref == 'refs/heads/main'
         run: |
-          V=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts)
+          V=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts).${{ github.run_number }}
           mkdir -p dist && cp out/*.apk "dist/feather-$V.apk"
           cd dist
           git init -q -b apk
@@ -87,6 +88,38 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "feather $V (${GITHUB_SHA::7})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
+
+      # 앱 안 업데이트: 열쇠 없이 GitHub 신원으로 구글 클라우드에 로그인 (Workload Identity) → Firebase 저장소에 올림
+      - name: Google Cloud 인증 (앱 안 업데이트용)
+        id: gauth
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: baby-album-b6447
+          workload_identity_provider: projects/78824634952/locations/global/workloadIdentityPools/github/providers/feather-android
+          service_account: feather-release@baby-album-b6447.iam.gserviceaccount.com
+          token_format: access_token
+
+      - name: 앱 안 업데이트 등록 (설치 파일 올리고 새 버전 알리기)
+        if: success() && github.ref == 'refs/heads/main' && steps.gauth.outcome == 'success'
+        env:
+          TOKEN: ${{ steps.gauth.outputs.access_token }}
+          BUCKET: baby-album-b6447.firebasestorage.app
+          INFO_TOKEN: 09d1a0af-4de9-4079-ae8f-2f2fb455cf30
+        run: |
+          B=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts)
+          N=$(( ${{ github.run_number }} > 999 ? 999 : ${{ github.run_number }} ))
+          CODE=$(echo "$B" | awk -F. -v n=$N '{print ($1*10000+$2*100+$3)*1000+n}')
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          FP=$("$AS" verify --print-certs out/*.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          if [ "$FP" != "55d98746abc73d63adff50dcb6a7014f717633d49bdbe0e9aa99d607c3194449" ]; then echo "::warning::깃털 키로 서명되지 않아 업데이트로 올리지 않음"; exit 0; fi
+          CODE=$CODE NAME="$B.$N" python3 tools/publish_update.py out/*.apk
+          echo "앱 안 업데이트: $B.$N (번호 $CODE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 앱 안 업데이트 안내
+        if: success() && github.ref == 'refs/heads/main' && steps.gauth.outcome != 'success'
+        run: echo "::warning title=앱 안 업데이트::구글 클라우드 인증 설정 전이라 새 버전을 올리지 못함"
 
       - uses: actions/upload-artifact@v4
         if: always()
