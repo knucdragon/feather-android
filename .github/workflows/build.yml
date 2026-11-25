@@ -116,6 +116,13 @@ jobs:
           if [ "$FP" != "55d98746abc73d63adff50dcb6a7014f717633d49bdbe0e9aa99d607c3194449" ]; then echo "::warning::깃털 키로 서명되지 않아 업데이트로 올리지 않음"; exit 0; fi
           CODE=$CODE NAME="$B.$N" python3 tools/publish_update.py out/*.apk
           echo "앱 안 업데이트: $B.$N (번호 $CODE)" >> "$GITHUB_STEP_SUMMARY"
+          # 휴대폰이 받는 것과 같은 주소로 다시 받아 확인 (버전 정보 → 설치 파일 → 지문)
+          J=$(curl -fsS "https://firebasestorage.googleapis.com/v0/b/$BUCKET/o/feather%2Fupdate.json?alt=media&token=$INFO_TOKEN") || { echo "::warning title=앱 안 업데이트::버전 정보를 받지 못함"; exit 0; }
+          A=$(echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['url'])")
+          S=$(echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['sha256'])")
+          curl -fsS -o "$RUNNER_TEMP/check.apk" "$A" || { echo "::warning title=앱 안 업데이트::설치 파일을 받지 못함"; exit 0; }
+          if [ "$(sha256sum "$RUNNER_TEMP/check.apk" | cut -d' ' -f1)" = "$S" ]; then echo "::notice title=앱 안 업데이트::$(echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['versionName'])") 받기 확인"; else echo "::warning title=앱 안 업데이트::받은 파일 지문이 다름"; fi
+          curl -s -o /dev/null -w "열쇠 없이 버전 정보: %{http_code}\n" "https://firebasestorage.googleapis.com/v0/b/$BUCKET/o/feather%2Fupdate.json?alt=media"
 
       - name: 앱 안 업데이트 안내
         if: success() && github.ref == 'refs/heads/main' && steps.gauth.outcome != 'success'
