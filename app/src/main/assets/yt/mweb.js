@@ -1,10 +1,12 @@
 /*
  * 유튜브 모바일 웹(m.youtube.com) '가짜 로딩' 막기 + 진단 기록
- * - 광고를 빼고 재생해도 유튜브 서버가 첫 영상 데이터에 '기다려라'(SABR backoff, 광고 길이의 약 80%)를 붙여 보냄
- * - 1단계: 재생 요청에 마지막 조작 시각(lactMilliseconds)을 넣음 (AdGuard 'Fix fake buffering on mobile website'와 같은 방식)
- *   JSON.stringify · fetch · Request · XHR 본문 어디로 나가든, 유튜브가 빈 iframe에서 꺼낸 깨끗한 함수를 써도 넣음
- * - 2단계: 그래도 서버가 기다리라고 하면(첫 영상 데이터 응답을 읽어 확인) 그 영상만 다시 불러옴
- *   (링크로 바로 연 영상 → 1단계 요청으로, 이미 1단계였으면 → 미리 보기 재생 표시(isInlinePlaybackNoAd)를 더해서, 최대 두 번)
+ * - 광고 자리를 지우고 재생해도 서버는 광고가 붙은 재생으로 여겨 첫 영상 데이터를 광고 길이만큼 늦게 보냄
+ * - 재생 요청의 params를 '광고 없는 재생'으로 바꿔 서버가 광고 자체를 붙이지 않게 함
+ *   (2026.11 실제 모바일 유튜브에서 확인: oAEBogYBLg → 광고 0개·재생 가능·화질 그대로, 영상 8개 모두.
+ *    마지막 조작 시각(lactMilliseconds)·미리 보기 표시(isInlinePlaybackNoAd)는 효과 없었음)
+ *   JSON.stringify · fetch · Request · XHR 본문 어디로 나가든, 유튜브가 빈 iframe에서 꺼낸 깨끗한 함수를 써도 바꿈
+ * - 그래도 서버가 시작에 '기다려라'를 보내면(첫 영상 데이터 응답을 읽어 확인) 그 영상만 다시 불러옴
+ *   (링크로 바로 열어 서버가 미리 만든 재생 정보 → 1단계 요청으로, 이미 1단계였으면 → 대안 값 eAFgAQ, 최대 두 번)
  * - 진단: 영상 ID·제목은 남기지 않고 V1·V2 같은 별칭과 시각·상태만 기록 → 메뉴 '유튜브 진단 복사'
  */
 (function () {
@@ -13,7 +15,7 @@
   var W = window, TOP = W.top === W, SYM = Symbol.for('fbyt');
   var S, D;
   if (TOP) {
-    S = { t0: Date.now(), log: [], ids: Object.create(null), n: 0, lact: Object.create(null), variant: Object.create(null),
+    S = { t0: Date.now(), log: [], ids: Object.create(null), n: 0, fixed: Object.create(null), variant: Object.create(null),
           ads: Object.create(null), back: Object.create(null), cur: '', watch: 0, media: false, vpn: 0, vpLogged: 0, ev: 0, busy: 0 };
     try { Object.defineProperty(document, SYM, { value: S }); } catch (e) { return; }
     D = document;
@@ -33,7 +35,7 @@
   }
   S.dump = S.dump || function () {
     var m = /Chrome\/(\d+)/.exec(navigator.userAgent);
-    return '깃털 유튜브 진단 mweb2 · Chrome ' + (m ? m[1] : '?') + ' · ' + new Date(S.t0).toISOString().slice(0, 16) + '\n' + S.log.join('\n');
+    return '깃털 유튜브 진단 mweb3 · Chrome ' + (m ? m[1] : '?') + ' · ' + new Date(S.t0).toISOString().slice(0, 16) + '\n' + S.log.join('\n');
   };
 
   // 바꾼 함수도 toString은 원래 것처럼
@@ -45,22 +47,23 @@
   } catch (e) {}
 
   // ── 1단계: 재생 요청 고치기 ──
-  function fixPc(pc, id, now, how) {
-    if (!pc || typeof pc !== 'object' || pc.adPlaybackContext !== undefined) return;
-    var c = pc.contentPlaybackContext;
-    if (!c || typeof c !== 'object') return;
-    var v = (id && S.variant[id]) || 1;
-    c.lactMilliseconds = now;
-    if (v >= 2) c.isInlinePlaybackNoAd = true;
-    if (id) S.lact[id] = Math.max(S.lact[id] || 0, v);
+  var NOAD = ['', 'oAEBogYBLg', 'eAFgAQ']; // 단계별 '광고 없는 재생' params (덧붙이면 재생이 안 됨 → 통째로 바꿈)
+  function fixPr(r, how) {
+    if (!r || typeof r !== 'object' || typeof r.videoId !== 'string') return;
+    var pc = r.playbackContext;
+    if (!pc || typeof pc !== 'object' || pc.adPlaybackContext !== undefined || !pc.contentPlaybackContext) return;
+    var id = r.videoId, v = S.variant[id], was = r.params;
+    if (v === undefined) v = 1;
+    if (v === 0) { log('req', how, tag(id), 'v0'); return; } // 고친 요청이 재생 불가였던 영상 → 손대지 않음
+    r.params = NOAD[v];
+    S.fixed[id] = Math.max(S.fixed[id] || 0, v);
     S.media = false; S.watch = 4; // 새 재생이 시작됨 → 처음 영상 데이터 응답 몇 개를 봄
-    log('req', how, tag(id), 'v' + v);
+    log('req', how, tag(id), 'v' + v, was ? 'had-params' : '');
   }
   function fixReq(o, how) {
     if (!o || typeof o !== 'object' || !o.context || typeof o.context !== 'object' || !o.context.client || skip.test(location.pathname)) return false;
-    var now = String(Date.now()), r = o.playerRequest;
-    fixPc(o.playbackContext, o.videoId, now, how);
-    if (r && typeof r === 'object') fixPc(r.playbackContext, r.videoId, now, how);
+    fixPr(o, how); // /player — videoId·playbackContext가 맨 위
+    if (o.playerRequest && typeof o.playerRequest === 'object') fixPr(o.playerRequest, how); // /get_watch (앱 안에서 누를 때)
     return true;
   }
   function fixBody(url, body, how) {
@@ -151,10 +154,11 @@
     log('pr', how, tag(id), 'ads=' + (ads ? 1 : 0), 'sabr=' + (sabr ? 1 : 0), st, pr.videoDetails.isLive ? 'live' : '');
     if (ads) S.ads[id] = 1;
     S.cur = id; S.media = false; S.watch = 4; S.vpn = 0; S.vpLogged = 0; S.ev = 0;
-    // 미리 보기 표시를 더했더니 재생이 안 되면 → 1단계로 되돌려 한 번만 다시
-    if (st !== 'OK' && (S.variant[id] || 0) >= 2 && !S.back[id]) {
-      S.back[id] = 1; S.variant[id] = 1;
-      log('fallback', tag(id));
+    // 바꾼 요청으로 받은 재생 정보가 재생 불가면 → 한 단계 되돌려(대안 값 → 기본 값 → 손대지 않음) 한 번만 다시
+    var cv = S.variant[id] === undefined ? 1 : S.variant[id];
+    if (st !== 'OK' && S.fixed[id] && cv >= 1 && !S.back[id]) {
+      S.back[id] = 1; S.variant[id] = cv - 1;
+      log('fallback', tag(id), 'v' + (cv - 1));
       setTimeout(function () { load(id, 'fallback'); }, 0);
     }
   }
@@ -294,12 +298,12 @@
     if (!p) { log('reload-noapi', why); return false; }
     var v = p.querySelector('video'), at = v ? Math.floor(v.currentTime || 0) : 0;
     S.busy = Date.now(); S.media = false; S.watch = 4;
-    log('reload', why, tag(id), 'v' + (S.variant[id] || 1), at);
+    log('reload', why, tag(id), 'v' + (S.variant[id] === undefined ? 1 : S.variant[id]), at);
     try { p.loadVideoById(id, at); return true; } catch (e) { log('reload-err', why); return false; }
   }
   function reload(id, why) {
     if (!id || Date.now() - S.busy < 2000) return;
-    var next = (S.variant[id] || (S.lact[id] || 0)) + 1;
+    var next = (S.variant[id] !== undefined ? S.variant[id] : (S.fixed[id] || 0)) + 1;
     if (S.back[id] || next > 2) { log('give-up', why, tag(id)); return; }
     S.variant[id] = next;
     load(id, why);

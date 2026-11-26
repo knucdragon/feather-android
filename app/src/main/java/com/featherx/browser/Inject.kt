@@ -1,5 +1,7 @@
 package com.featherx.browser
 
+import android.webkit.WebView
+
 import org.json.JSONObject
 
 /**
@@ -14,8 +16,13 @@ object Inject {
     private val ALL = setOf("*")
 
     /** 탭 하나에 넣을 스크립트를 모두 다시 걺 (설정이 바뀌면 다음 페이지부터) */
-    fun apply(a: MainActivity, t: Tab) {
-        val v = t.view ?: return
+    /**
+     * 탭 웹뷰에 페이지 스크립트를 (다시) 등록
+     * view: 막 만든 웹뷰 — makeView 안에서는 아직 t.view에 들어가기 전이라 꼭 넘겨야 함
+     * (예전엔 이걸 안 넘겨 새 탭마다 스크립트가 하나도 안 붙었음: 유튜브 고침·뒤에서 재생·스크립트릿·지문 흐리기 모두)
+     */
+    fun apply(a: MainActivity, t: Tab, view: WebView? = null) {
+        val v = view ?: t.view ?: return
         t.scripts.forEach { try { it.remove() } catch (_: Throwable) {} }
         t.scripts.clear()
         val p = a.prefs

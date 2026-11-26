@@ -58,6 +58,7 @@ REQ = '(o)=>JSON.parse(JSON.stringify(o))'
 PREQ = lambda vid: {'context': {'client': {'clientName': 'MWEB', 'clientVersion': '2.2026'}}, 'videoId': vid,
                     'playbackContext': {'contentPlaybackContext': {'html5Preference': 'HTML5_PREF_WANTS'}}}
 DUMP = "document[Symbol.for('fbyt')].dump()"
+NOAD1, NOAD2 = 'oAEBogYBLg', 'eAFgAQ'
 FETCH_VP = '(u)=>fetch(u,{method:"POST",body:new Uint8Array([1,2,3])}).then(r=>r.arrayBuffer()).then(b=>b.byteLength)'
 
 
@@ -92,16 +93,15 @@ async def main():
         bodies['/feed'] = '<p>홈</p>'
         await pg.goto('https://m.youtube.com/feed')
         out = await pg.evaluate(REQ, PREQ('abcdefghijk'))
-        n = out['playbackContext']['contentPlaybackContext'].get('lactMilliseconds')
-        now = await pg.evaluate('Date.now()')
-        assert n and n.isdigit() and abs(int(n) - now) < 5000, out
-        assert 'isInlinePlaybackNoAd' not in out['playbackContext']['contentPlaybackContext']
+        assert out['params'] == NOAD1 and out['playbackContext']['contentPlaybackContext'] == {'html5Preference': 'HTML5_PREF_WANTS'}, out
+        had = PREQ('abcdefghijk'); had['params'] = '8AEB'
+        assert (await pg.evaluate(REQ, had))['params'] == NOAD1, '원래 params는 통째로 바꿈(덧붙이면 재생 불가)'
         ad = PREQ('abcdefghijk'); ad['playbackContext']['adPlaybackContext'] = {'pyv': True}
         out = await pg.evaluate(REQ, ad)
-        assert 'lactMilliseconds' not in out['playbackContext']['contentPlaybackContext'], out
-        watch = {'context': {'client': {'clientName': 'MWEB'}}, 'playerRequest': {'videoId': 'abcdefghijk', 'playbackContext': {'contentPlaybackContext': {}}}}
+        assert 'params' not in out, out
+        watch = {'context': {'client': {'clientName': 'MWEB'}}, 'playerRequest': {'videoId': 'abcdefghijk', 'playbackContext': {'contentPlaybackContext': {}}}, 'watchNextRequest': {'videoId': 'abcdefghijk'}}
         out = await pg.evaluate(REQ, watch)
-        assert out['playerRequest']['playbackContext']['contentPlaybackContext'].get('lactMilliseconds'), out
+        assert out['playerRequest']['params'] == NOAD1 and 'params' not in out['watchNextRequest'], out
         raw = json.dumps(PREQ('zzzzzzzzzzz'))
         await pg.evaluate('''(s)=>{
           const f=document.createElement('iframe');document.body.appendChild(f);
@@ -115,8 +115,8 @@ async def main():
             fetch('/youtubei/v1/next?n=1',{method:'POST',body:s})]);}''', raw)
         got = {re.sub(r'.*/youtubei/v1/', '', u): json.loads(d) for u, d in seen}
         for k in ['player?prettyPrint=false', 'player?r=1', 'player?x=1']:
-            assert got[k]['playbackContext']['contentPlaybackContext'].get('lactMilliseconds'), (k, got[k])
-        assert got['get_watch?i=1']['playerRequest']['playbackContext']['contentPlaybackContext'].get('lactMilliseconds'), got
+            assert got[k].get('params') == NOAD1, (k, got[k])
+        assert got['get_watch?i=1']['playerRequest'].get('params') == NOAD1, got
         assert got['next?n=1'] == json.loads(raw), '다른 요청 본문은 그대로'
         plain = await pg.evaluate('''()=>[JSON.stringify({a:1,b:[1,2]},null,2),JSON.stringify({context:{x:1}}),JSON.stringify('x'),JSON.stringify(undefined)===undefined,
           JSON.stringify.name,String(JSON.stringify),String(fetch),Function.prototype.toString.call(XMLHttpRequest.prototype.send)]''')
@@ -131,14 +131,14 @@ async def main():
         for u in ['https://m.youtube.com/shorts/abc', 'https://www.youtube.com/feed']:
             await pg.goto(u)
             out = await pg.evaluate(REQ, PREQ('abcdefghijk'))
-            assert 'lactMilliseconds' not in out['playbackContext']['contentPlaybackContext'], (u, out)
+            assert 'params' not in out, (u, out)
         ctx2 = await b.new_context()
         await ctx2.route('https://m.youtube.com/**', serve)
         await ctx2.add_init_script(OFF.replace('blocked.example', 'youtube.com') + MWEB)
         pg2 = await ctx2.new_page()
         await pg2.goto('https://m.youtube.com/feed')
         out = await pg2.evaluate(REQ, PREQ('abcdefghijk'))
-        assert 'lactMilliseconds' not in out['playbackContext']['contentPlaybackContext'], out
+        assert 'params' not in out, out
         await ctx2.close()
 
         # 3) 링크로 바로 연 영상: 광고가 붙은 첫 재생 정보 → 방패가 광고 자리를 지워도 진단엔 ads=1
@@ -151,14 +151,13 @@ async def main():
         await pg.wait_for_timeout(300)
         assert await pg.evaluate('window.__calls') == [['AAAAAAAAAAA', 0]], await pg.evaluate(DUMP)
         out = await pg.evaluate(REQ, PREQ('AAAAAAAAAAA'))
-        c = out['playbackContext']['contentPlaybackContext']
-        assert c.get('lactMilliseconds') and 'isInlinePlaybackNoAd' not in c, out
+        assert out['params'] == NOAD1, out
         await pg.wait_for_timeout(2100)
         await pg.evaluate(FETCH_VP, VP + '?expire=2&sabr=1')
         await pg.wait_for_timeout(300)
         assert len(await pg.evaluate('window.__calls')) == 2, await pg.evaluate(DUMP)
         out = await pg.evaluate(REQ, PREQ('AAAAAAAAAAA'))
-        assert out['playbackContext']['contentPlaybackContext'].get('isInlinePlaybackNoAd') is True, out
+        assert out['params'] == NOAD2, out
         await pg.wait_for_timeout(2100)
         await pg.evaluate(FETCH_VP, VP + '?expire=3&sabr=1')
         await pg.wait_for_timeout(300)
@@ -176,13 +175,26 @@ async def main():
         await pg.wait_for_timeout(300)
         assert await pg.evaluate('window.__calls') == [['BBBBBBBBBBB', 0]]
         out = await pg.evaluate(REQ, PREQ('BBBBBBBBBBB'))
-        assert out['playbackContext']['contentPlaybackContext'].get('isInlinePlaybackNoAd') is True, out
-        # 미리 보기 표시를 더했더니 재생이 안 된다고 오면 → 1단계로 한 번만 되돌림
+        assert out['params'] == NOAD2, out
+        # 대안 값으로 받은 재생 정보가 재생 불가면 → 기본 값으로 한 번만 되돌림
         await pg.evaluate('''()=>JSON.parse(JSON.stringify({playerResponse:{playabilityStatus:{status:'UNPLAYABLE'},videoDetails:{videoId:'BBBBBBBBBBB'},pad:'x'.repeat(4000)}}))''')
         await pg.wait_for_timeout(200)
         assert len(await pg.evaluate('window.__calls')) == 2
         out = await pg.evaluate(REQ, PREQ('BBBBBBBBBBB'))
-        assert 'isInlinePlaybackNoAd' not in out['playbackContext']['contentPlaybackContext'], out
+        assert out['params'] == NOAD1, out
+
+        # 4-2) 기본 값(oAEB…)으로 받은 재생 정보가 재생 불가면 → 손대지 않은 요청으로 한 번만
+        bodies['v=IIIIIIIIIII'] = PLAYER % ('3', 'false')
+        await pg.goto('https://m.youtube.com/watch?v=IIIIIIIIIII')
+        await pg.evaluate(REQ, PREQ('IIIIIIIIIII'))
+        await pg.evaluate('''()=>JSON.parse(JSON.stringify({playerResponse:{playabilityStatus:{status:'LOGIN_REQUIRED'},videoDetails:{videoId:'IIIIIIIIIII'},pad:'x'.repeat(4000)}}))''')
+        await pg.wait_for_timeout(200)
+        assert await pg.evaluate('window.__calls') == [['IIIIIIIIIII', 0]]
+        out = await pg.evaluate(REQ, PREQ('IIIIIIIIIII'))
+        assert 'params' not in out, out
+        await pg.evaluate('''()=>JSON.parse(JSON.stringify({playerResponse:{playabilityStatus:{status:'LOGIN_REQUIRED'},videoDetails:{videoId:'IIIIIIIIIII'},pad:'x'.repeat(4000)}}))''')
+        await pg.wait_for_timeout(200)
+        assert len(await pg.evaluate('window.__calls')) == 1, '되돌리기는 한 번만'
 
         # 5) 재생 중(데이터 넉넉)에 오는 보통 대기·영상 데이터가 먼저 온 응답은 건드리지 않음
         bodies['v=CCCCCCCCCCC'] = init_resp('CCCCCCCCCCC', True) + PLAYER % ('1', 'false') + '<script>window.__ready=4</script>'

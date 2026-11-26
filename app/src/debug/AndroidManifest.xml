@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 검사용(디버그) 빌드만: 에뮬레이터 자동 검사가 http://localhost 영상을 열 수 있게 (배포판은 그대로 막음) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>
