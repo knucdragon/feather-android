@@ -1192,7 +1192,8 @@ class MainActivity : Activity() {
     // ── 생명 주기·메모리 ────────────────────────────
     override fun onStart() {
         super.onStart()
-        WebView.setWebContentsDebuggingEnabled(false)
+        // 배포판은 끔 — 검사용(디버그) 빌드만 에뮬레이터 자동 검사가 페이지 상태를 읽을 수 있게 켬
+        WebView.setWebContentsDebuggingEnabled((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
         tabs.forEach { it.view?.resumeTimers() }
         MediaService.stop(this)
         active?.view?.let { priority(it, true) }
