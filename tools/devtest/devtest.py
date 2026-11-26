@@ -139,7 +139,7 @@ def step(f):
 
 
 MEDIA_STATE = '''(()=>{const v=[...document.querySelectorAll('video,audio')].sort((a,b)=>b.duration-a.duration)[0];
-if(!v)return {none:true,url:location.href};return {ct:+v.currentTime.toFixed(2),paused:v.paused,rs:v.readyState,hidden:document.hidden,vis:document.visibilityState,url:location.href.slice(0,60)};})()'''
+if(!v)return {none:true,url:location.href};return {ct:+v.currentTime.toFixed(2),paused:v.paused,rs:v.readyState,ns:v.networkState,err:v.error&&v.error.code,hidden:document.hidden,vis:document.visibilityState,url:location.href.slice(0,60)};})()'''
 
 
 def media(c):
@@ -263,12 +263,30 @@ def main():
             break
 
 
+def summary():
+    keep = {}
+    for st in R['steps']:
+        for k, v in st.items():
+            if k.startswith(('일반', '유튜브', '페이지')):
+                if isinstance(v, dict) and 'before' in v:
+                    v = {'adv': v.get('advanced'), 'after': {x: v['after'].get(x) for x in ('ct', 'paused', 'rs', 'vis', 'err')} if isinstance(v.get('after'), dict) else v.get('after'), 'svc': v['sys'].get('service'), 'locks': len(v['sys'].get('locks', []))}
+                keep[k] = v
+    for k, v in R.items():
+        if k.startswith('ytdump'):
+            keep[k] = v.splitlines()[:25]
+    print('::notice title=요약::' + json.dumps(keep, ensure_ascii=False)[:3800], flush=True)
+
+
 try:
     main()
 except Exception:
     R['error'] = traceback.format_exc()
     print('::warning title=검사 오류::' + R['error'].replace('\n', ' | ')[:900])
 finally:
+    try:
+        summary()
+    except Exception:
+        pass
     try:
         R['logcat'] = adb('logcat', '-d', '-t', '400', timeout=30)[-30000:]
     except Exception:

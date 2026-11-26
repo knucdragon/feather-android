@@ -587,7 +587,7 @@ class MainActivity : Activity() {
         }
         Wk.onPaint(v) { ms -> if (ms in 1..60_000 && !t.internal) prefs.addLcp(ms) }
         v.setWebViewRenderProcessClient(mainExecutor, Hang(this, t))
-        Inject.apply(this, t)
+        Inject.apply(this, t, v) // t.view는 아직 비어 있음 → 웹뷰를 직접 넘김
         return v
     }
 
