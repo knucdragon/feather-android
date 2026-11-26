@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 데이터 절약 '모바일 데이터에서만': 지금 망이 요금제 데이터인지 알기 (묻지 않는 일반 권한) -->
@@ -111,6 +112,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- ML Kit(AI 요약)가 앱을 켤 때마다 스스로 준비하지 않게 — 요약을 처음 쓸 때 준비함 (Summary.client) -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
         <!-- 오프라인 저장본(MHTML)을 웹 엔진에 넘김 (읽기만, 밖에 공개 안 함) -->
         <provider
             android:name=".OfflinePages"

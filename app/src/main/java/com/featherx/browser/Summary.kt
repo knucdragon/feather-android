@@ -54,14 +54,18 @@ object Summary {
     }
 
     @Synchronized
-    private fun client(ctx: android.content.Context, lang: Int): Summarizer = clients[lang] ?: Summarization.getClient(
-        SummarizerOptions.builder(ctx)
+    private fun client(ctx: android.content.Context, lang: Int): Summarizer {
+        clients[lang]?.let { return it }
+        // 앱 시작 때 하던 ML Kit 준비를 처음 쓸 때로 미룸 (매니페스트에서 MlKitInitProvider를 뺌)
+        com.google.mlkit.common.sdkinternal.MlKitContext.initializeIfNeeded(ctx.applicationContext)
+        val opts = SummarizerOptions.builder(ctx)
             .setInputType(SummarizerOptions.InputType.ARTICLE)
             .setOutputType(SummarizerOptions.OutputType.THREE_BULLETS)
             .setLanguage(lang)
             .setLongInputAutoTruncationEnabled(true)
-            .build(),
-    ).also { clients[lang] = it }
+            .build()
+        return Summarization.getClient(opts).also { clients[lang] = it }
+    }
 
     /** 글의 언어 — 한글·가나·영문 글자 수로 (지원 안 하는 언어면 null) */
     fun language(text: String): Int? {
