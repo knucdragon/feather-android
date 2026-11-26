@@ -22,6 +22,8 @@ object Inject {
         fun add(js: String, origins: Set<String>) { Wk.addScript(v, js, origins)?.let { t.scripts.add(it) } }
         fun iso(js: String, origins: Set<String>) { Wk.addScriptIn(v, js, origins, t.world)?.let { t.scripts.add(it) } }
         if (p.shield) a.shield?.script?.let { add(offGuard(p.shieldOff) + it, ShieldBuild.scriptOrigins()) }
+        // 유튜브 모바일: 광고를 빼도 광고 길이만큼 도는 '가짜 로딩' 막기 (스크립트릿 다음에 — 페이지 공간, 맨 위 틀만)
+        if (p.shield) ytMweb(a)?.let { add(offGuard(p.shieldOff) + it, YT) }
         val yt = ytCss(p.ytShorts, p.ytRelated)
         if (yt.isNotEmpty()) iso(style("fb-yt", yt), YT)
         if (p.shield && p.oneTap) iso(style("fb-onetap", ONE_TAP_CSS), ALL)
@@ -33,6 +35,16 @@ object Inject {
         if (p.prefetch && !a.saverOn) iso(PREFETCH, ALL)
         if (p.forceZoom) iso(ZOOM, ALL)
         if (p.bgPlay) add(BG_PLAY, ALL)
+    }
+
+    @Volatile private var mweb: String? = null
+
+    /** assets/yt/mweb.js — 처음 한 번만 읽음 (주석은 빼고) */
+    private fun ytMweb(a: MainActivity): String? = mweb ?: try {
+        a.assets.open("yt/mweb.js").use { String(it.readBytes(), Charsets.UTF_8) }
+            .replace(Regex("^/\\*[\\s\\S]*?\\*/\\s*"), "").trim().also { mweb = it }
+    } catch (_: Exception) {
+        null
     }
 
     /** 앱을 켤 때마다 새로 정하는 값 — 지문 값이 사이트마다·실행마다 달라 사이트끼리 같은 사람인지 맞춰 보지 못함 */
