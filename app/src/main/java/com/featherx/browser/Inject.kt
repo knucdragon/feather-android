@@ -21,9 +21,10 @@ object Inject {
         val p = a.prefs
         fun add(js: String, origins: Set<String>) { Wk.addScript(v, js, origins)?.let { t.scripts.add(it) } }
         fun iso(js: String, origins: Set<String>) { Wk.addScriptIn(v, js, origins, t.world)?.let { t.scripts.add(it) } }
-        if (p.shield) a.shield?.script?.let { add(offGuard(p.shieldOff) + it, ShieldBuild.scriptOrigins()) }
-        // 유튜브 모바일: 광고를 빼도 광고 길이만큼 도는 '가짜 로딩' 막기 (스크립트릿 다음에 — 페이지 공간, 맨 위 틀만)
+        // 유튜브 모바일: 광고를 빼도 광고 길이만큼 도는 '가짜 로딩' 막기 + 진단 기록
+        // 스크립트릿보다 먼저 — 방패가 광고 자리를 지우기 전에 광고가 붙었는지 봐야 함 (페이지 공간)
         if (p.shield) ytMweb(a)?.let { add(offGuard(p.shieldOff) + it, YT) }
+        if (p.shield) a.shield?.script?.let { add(offGuard(p.shieldOff) + it, ShieldBuild.scriptOrigins()) }
         val yt = ytCss(p.ytShorts, p.ytRelated)
         if (yt.isNotEmpty()) iso(style("fb-yt", yt), YT)
         if (p.shield && p.oneTap) iso(style("fb-onetap", ONE_TAP_CSS), ALL)
@@ -146,8 +147,11 @@ object Inject {
         "document.addEventListener('DOMContentLoaded',function(){fix();mo.disconnect();});})();"
 
     /** 앱을 내려도 영상·소리가 멈추지 않게 — 화면이 보이는 것처럼 알리고, 재생 상태를 앱에 전함 */
-    private const val BG_PLAY = "(function(){try{Object.defineProperty(Document.prototype,'hidden',{get:function(){return false},configurable:true});" +
+    internal const val BG_PLAY = "(function(){var K=Symbol.for('fbbg');if(window[K])return;try{Object.defineProperty(window,K,{value:1});}catch(e){}" +
+        "try{Object.defineProperty(Document.prototype,'hidden',{get:function(){return false},configurable:true});" +
         "Object.defineProperty(Document.prototype,'visibilityState',{get:function(){return 'visible'},configurable:true});" +
+        "Object.defineProperty(Document.prototype,'webkitHidden',{get:function(){return false},configurable:true});" +
+        "Object.defineProperty(Document.prototype,'webkitVisibilityState',{get:function(){return 'visible'},configurable:true});" +
         "var stop=function(e){e.stopImmediatePropagation();};window.addEventListener('visibilitychange',stop,true);document.addEventListener('visibilitychange',stop,true);" +
         "document.addEventListener('webkitvisibilitychange',stop,true);}catch(e){}" +
         "var t=0;function send(){clearTimeout(t);t=setTimeout(function(){var ms=document.querySelectorAll('video,audio'),p=false;for(var i=0;i<ms.length;i++){var m=ms[i];if(!m.paused&&!m.ended)p=true;}" +

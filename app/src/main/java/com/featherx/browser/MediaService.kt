@@ -9,16 +9,53 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.net.wifi.WifiManager
 import android.os.IBinder
+import android.os.PowerManager
 import java.lang.ref.WeakReference
 
-/** 뒤에서 재생 — 앱을 내려도 영상·소리가 이어지도록 알림을 띄워 둠 (설정에서 켰을 때만) */
+/**
+ * 뒤에서 재생 — 앱을 내리거나 화면을 꺼도 영상·소리가 이어지도록 알림을 띄워 둠 (설정에서 켰을 때만)
+ * 화면이 꺼지면 휴대폰이 CPU·와이파이를 재우므로, 재생하는 동안만 깨워 둠 (최대 4시간)
+ */
 class MediaService : Service() {
+    private var cpu: PowerManager.WakeLock? = null
+    private var wifi: WifiManager.WifiLock? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun hold() {
+        try {
+            if (cpu?.isHeld != true) cpu = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "feather:media")
+                ?.apply { setReferenceCounted(false); acquire(4 * 60 * 60 * 1000L) }
+        } catch (_: Exception) {
+        }
+        try {
+            if (wifi?.isHeld != true) {
+                @Suppress("DEPRECATION")
+                val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                wifi = applicationContext.getSystemService(WifiManager::class.java)?.createWifiLock(mode, "feather:media")?.apply { setReferenceCounted(false); acquire() }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun release() {
+        try { cpu?.takeIf { it.isHeld }?.release() } catch (_: Exception) {}
+        try { wifi?.takeIf { it.isHeld }?.release() } catch (_: Exception) {}
+        cpu = null
+        wifi = null
+    }
+
+    override fun onDestroy() {
+        release()
+        super.onDestroy()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP) {
             activity?.get()?.let { a -> a.ui.post { pauseAll(a) } }
+            release()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -36,6 +73,7 @@ class MediaService : Service() {
             .build()
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(1, n)
+            hold()
         } catch (_: Exception) {
             stopSelf()
         }

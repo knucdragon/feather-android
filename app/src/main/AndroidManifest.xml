@@ -16,6 +16,8 @@
     <!-- 뒤에서 재생 (설정에서 켰을 때만 알림을 띄움) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- 뒤에서 재생 중 화면이 꺼져도 CPU·와이파이가 잠들지 않게 (재생하는 동안만) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 앱 안 업데이트 (플레이 스토어 대신, 우리아이 앨범과 같은 방식) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

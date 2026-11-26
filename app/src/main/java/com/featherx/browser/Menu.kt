@@ -94,6 +94,7 @@ object Menu {
             item("🔳 QR 코드") { Qr.show(a, t) }
             item("🔗 깨끗한 링크 복사") { a.copy(LinkClean.clean(t.url)) }
             item("🛡️ 사이트 설정 · ${t.blocked.get()}개 막음") { a.showSiteInfo() }
+            if (t.pageHost == "m.youtube.com") item("🩺 유튜브 진단 복사") { ytDiag(a, t) }
             item("🧭 다른 브라우저로 열기") { External.openCustomTab(a, t.url, a.getColor(R.color.bar)) }
             if (Features.torInstalled(a)) item("🧅 Tor 브라우저로 열기") { Features.openTor(a, t.url) }
         }
@@ -139,6 +140,20 @@ object Menu {
         a.bar.show()
         a.bar.view.bringToFront()
         sheet = scrim
+    }
+
+    /** 유튜브 가짜 로딩 진단 — 페이지가 모아 둔 기록(영상 ID·제목 없이 별칭·시각·상태만)을 클립보드로 */
+    private fun ytDiag(a: MainActivity, t: Tab) {
+        val v = t.view ?: return
+        v.evaluateJavascript("(function(){try{var s=document[Symbol.for('fbyt')];return s&&s.dump?s.dump():'';}catch(e){return '';}})()") { r ->
+            val s = try { org.json.JSONArray("[$r]").optString(0, "") } catch (_: Exception) { "" }
+            if (s.isBlank()) {
+                a.toast("진단 기록이 없어요 — 광고 차단을 켠 채로 유튜브 영상을 한 번 열어 주세요")
+            } else {
+                a.copy(s)
+                a.toast("유튜브 진단을 복사했어요 — Claude 대화창에 붙여넣어 주세요")
+            }
+        }
     }
 
     private fun line(a: MainActivity) = View(a).apply {

@@ -578,7 +578,8 @@ class MainActivity : Activity() {
             scrollButtons(y)
         }
         Pull.attach(this, t, v, pull)
-        if (prefs.bgPlay) Wk.addListener(v, "fbMedia", setOf("*")) { d, _, _ -> t.mediaPlaying = d == "1" }
+        // 재생 상태 알림 통로는 늘 열어 둠 — 설정을 켜자마자 지금 페이지에도 적용되게 (보내는 쪽은 Inject.BG_PLAY)
+        Wk.addListener(v, "fbMedia", setOf("*")) { d, _, _ -> t.mediaPlaying = d == "1" }
         val iso = t.world != null
         if (!Wk.addListenerIn(v, Consent.NAME, setOf("*"), t.world) { d, o, main, reply -> Consent.onMessage(this, t, v, d, o, main, reply, iso) } && iso) {
             t.world = null // 깃털 공간에 통로를 못 열면 페이지 공간에서
@@ -1194,6 +1195,7 @@ class MainActivity : Activity() {
         WebView.setWebContentsDebuggingEnabled(false)
         tabs.forEach { it.view?.resumeTimers() }
         MediaService.stop(this)
+        active?.view?.let { priority(it, true) }
         checkShieldUpdate()
         if (leftAt > 0 && fireDue()) {
             fireNow(prefs.clearWhat, quiet = true)
@@ -1229,6 +1231,8 @@ class MainActivity : Activity() {
         if (inPip || isInPictureInPictureMode) return
         if (playingBehind) {
             MediaService.start(this, active?.title ?: "")
+            // 화면이 꺼져도 이 탭의 렌더러가 '보이지 않음'으로 밀려 멈추거나 정리되지 않게
+            active?.view?.let { v -> try { v.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false) } catch (_: Exception) {} }
             return
         }
         active?.view?.onPause()

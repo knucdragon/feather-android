@@ -135,7 +135,7 @@ class Prefs(ctx: Context) {
 
     // ── 영상 ──
     var pip by bool("pip", true)
-    var bgPlay by bool("bg_play", false)
+    var bgPlay by bool("bg_play", true)
     var videoGestures by bool("video_gestures", true)
 
     // ── 화면·편의 ──

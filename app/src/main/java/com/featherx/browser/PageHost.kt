@@ -439,7 +439,9 @@ object PageHost {
                 if (v && android.os.Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     a.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), MainActivity.REQ_NOTIFY)
                 }
-                if (v) a.toast("새로 여는 탭부터 적용됨")
+                // 켜면 지금 열린 페이지에도 바로 (끄면 다음에 여는 페이지부터)
+                if (v) a.tabs.forEach { it.view?.evaluateJavascript(Inject.BG_PLAY, null) }
+                a.toast(if (v) "켰어요 — 화면을 꺼도 소리가 이어짐" else "다음에 여는 페이지부터 꺼짐")
             }
             "safe_browsing" -> a.tabs.forEach { it.view?.settings?.safeBrowsingEnabled = v }
             "block_3p_cookies" -> a.tabs.forEach { t -> a.thirdPartyCookies(t, t.url) }
