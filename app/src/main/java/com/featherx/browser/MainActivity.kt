@@ -1199,7 +1199,7 @@ class MainActivity : Activity() {
         // 배포판은 끔 — 검사용(디버그) 빌드만 에뮬레이터 자동 검사가 페이지 상태를 읽을 수 있게 켬
         WebView.setWebContentsDebuggingEnabled((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
         shown = true
-        tabs.forEach { it.view?.resumeTimers(); (it.view as? FWebView)?.keepAlive = false }
+        tabs.forEach { it.view?.resumeTimers() } // keepAlive는 창이 다시 보일 때 FWebView가 스스로 풂
         MediaService.stop(this)
         active?.view?.let { priority(it, true) }
         checkShieldUpdate()

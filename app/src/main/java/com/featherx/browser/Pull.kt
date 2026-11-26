@@ -16,17 +16,20 @@ class FWebView(ctx: Context) : WebView(ctx) {
      * 웹뷰(크로미움)는 창이 가려지면 페이지를 숨김 처리하고 영상을 멈췄다가, 다시 보이면 이어 틂
      * (2026.11 에뮬레이터 검사로 확인: 앱·알림·깨우기 잠금은 정상인데 화면을 끄면 영상만 멈춤)
      */
-    var keepAlive = false
+    var keepAlive: Boolean
+        get() = keep
         set(on) {
-            if (field == on) return
-            field = on
-            if (!on && realVis != View.VISIBLE) super.onWindowVisibilityChanged(realVis) // 재생을 멈췄으면 원래대로 숨김
+            if (keep == on) return
+            keep = on
+            if (!on && realVis != View.VISIBLE) super.onWindowVisibilityChanged(realVis) // 가려진 채 재생을 멈췄으면 원래대로 숨김
         }
+    private var keep = false
     private var realVis = View.VISIBLE
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         realVis = visibility
-        super.onWindowVisibilityChanged(if (keepAlive && visibility != View.VISIBLE) View.VISIBLE else visibility)
+        if (visibility == View.VISIBLE) keep = false // 다시 보이면 끝 (숨김→보임으로 한 번 더 뒤집지 않게 여기서만 풂)
+        super.onWindowVisibilityChanged(if (keep && visibility != View.VISIBLE) View.VISIBLE else visibility)
     }
 
     override fun onOverScrolled(scrollX: Int, scrollY: Int, clampedX: Boolean, clampedY: Boolean) {
