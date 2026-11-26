@@ -68,6 +68,19 @@ class Cdp:
         return r.get('result', {}).get('value')
 
 
+SAMPLE = 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+PLAY = "(()=>{const v=document.querySelector('video');if(!v)return 'none';v.play().catch(()=>{});return 'called'})()"
+PROBE = "({fbMedia:typeof window.fbMedia,bg:!!window[Symbol.for('fbbg')],hidden:document.hidden,yt:!!document[Symbol.for('fbyt')]})"
+
+
+def step(f):
+    try:
+        return f()
+    except Exception as e:
+        R['notes'].append(traceback.format_exc()[-600:])
+        print('::warning title=단계 오류::' + str(e)[:300], flush=True)
+
+
 MEDIA_STATE = '''(()=>{const v=[...document.querySelectorAll('video,audio')].sort((a,b)=>b.duration-a.duration)[0];
 if(!v)return {none:true,url:location.href};return {ct:+v.currentTime.toFixed(2),paused:v.paused,rs:v.readyState,hidden:document.hidden,vis:document.visibilityState,url:location.href.slice(0,60)};})()'''
 
@@ -142,30 +155,35 @@ def main():
     note('기기', {'sdk': adb('shell', 'getprop', 'ro.build.version.sdk').strip(),
                   'webview': re.findall(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', 'com.google.android.webview'))[:1]})
     adb('install', '-r', '-g', 'app/build/outputs/apk/debug/app-debug.apk', check=True, timeout=300)
-    serve()
     screen_on()
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8000/index.html', PKG)
-    time.sleep(8)
+    # 앱은 http(평문)를 막으므로 공개 https 예제 영상(소리 있음)으로
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', SAMPLE, PKG)
+    time.sleep(10)
     shot('01-start')
     c = Cdp()
-    note('붙음', c.connect('localhost:8000'))
+    note('붙음', c.connect('gtv-videos-bucket'))
 
     # 1) 일반 영상: 재생 → 화면 끔·홈
-    note('재생 시작', c.ev("document.getElementById('v').play().then(()=>'ok',e=>'err '+e)", gesture=True))
-    watch(c, '로컬 영상 재생 중', 4)
-    bg_cycle(c, '로컬')
+    step(lambda: note('재생 시작', c.ev(PLAY, gesture=True, wait=False)))
+    time.sleep(4)
+    step(lambda: note('페이지 준비', c.ev(PROBE)))
+    step(lambda: watch(c, '일반 영상 재생 중', 4))
+    step(lambda: bg_cycle(c, '일반'))
 
     # 2) 유튜브: 광고가 붙는 영상 시작 지연 + 화면 끔
     for vid in ['1ApyQW68E24', 'aik6pR52iX4']:
         c.call('Page.navigate', url='https://m.youtube.com/watch?v=' + vid)
         t0 = time.time()
         started = None
+        tried = 0
         for _ in range(90):
             time.sleep(1)
             st = media(c)
-            if isinstance(st, dict) and st.get('rs') is not None and not st.get('ct'):
-                c.ev("(()=>{const v=document.querySelector('video');return v?v.play().then(()=>'ok',e=>'err '+e):'none'})()", gesture=True)
+            if isinstance(st, dict) and st.get('paused') and tried < 5:
+                tried += 1
+                try: c.ev(PLAY, gesture=True, wait=False)
+                except Exception: pass
             if isinstance(st, dict) and st.get('ct', 0) > 0.5:
                 started = round(time.time() - t0, 1)
                 break
@@ -174,8 +192,9 @@ def main():
         note('유튜브 ' + vid + ' 시작까지', {'secs': started, 'info': info, 'media': media(c)})
         R['ytdump_' + vid] = dump
         shot('yt-' + vid)
+        step(lambda: note('유튜브 페이지', c.ev(PROBE)))
         if started:
-            bg_cycle(c, '유튜브')
+            step(lambda: bg_cycle(c, '유튜브'))
             break
 
 
