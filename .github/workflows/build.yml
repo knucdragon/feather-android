@@ -65,6 +65,16 @@ jobs:
           echo "서명: $K · $FP" >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=서명::$K $FP"
 
+      - name: APK 살펴보기 (크기·앱 시작 때 뜨는 구성 요소)
+        if: success()
+        run: |
+          A2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          F=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          echo "::notice title=APK 크기::$(stat -c %s "$F") bytes"
+          "$A2" dump xmltree --file AndroidManifest.xml "$F" | grep -E "E: (provider|service|receiver|activity)" -A2 | grep -oE 'android:name\(0x[0-9a-f]+\)="[^"]+"' | sed 's/.*="//;s/"$//' | sort | tr '\n' ' ' | sed 's/^/::notice title=구성 요소::/'
+          echo
+          unzip -l "$F" | tail -1
+
       - name: 키 파일 지우기
         if: always()
         run: rm -rf "$RUNNER_TEMP/sign"
