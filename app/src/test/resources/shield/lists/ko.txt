@@ -2698,3 +2698,30 @@ www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', player?)
 www.youtube.com##+js(trusted-rpfr, '"adSlots"', '"no_ads"', /^\W+$/)
 www.youtube.com##+js(rmnt, script, 'window,"fetch"')
 www.youtube.com##+js(trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch)
+! 경로 규칙·확장 숨김 시험
+||static.example.kr/modules/ad/*/power_link.
+||img.example.kr/images/ad/
+@@||img.example.kr/images/ad/ok/
+||cdn.example.kr/track.js$domain=news.example.kr
+||cdn.example.kr/pix/$third-party
+||cdn.example.kr/imp/$important
+@@||cdn.example.kr/imp/
+@@||cdn.example.kr/pix/ok^$domain=~bad.kr
+||cdn.example.kr/old/$script
+||cdn.example.kr/old/$script,badfilter
+||cdn.example.kr/end.js|
+||whole.example.kr^$badfilter
+||cdn.example.kr/red/$redirect=noopjs
+||cdn.example.kr/notype/$~script
+||cdn.example.kr^$script,domain=x.example.kr
+||typed.example.kr^$domain=y.example.kr
+m.example.kr##.pl:has-text(파워링크)
+m.example.kr##.pl2:has-text(쿠팡):remove()
+m.example.kr#$?#body div[style] > *[class*=" "]:matches-css(padding: /5px/) { remove: true; }
+m.example.kr#?#.box:-abp-contains(광고)
+m.example.kr#$#body { overflow: auto !important; }
+m.example.kr#$#.plain { display: none !important; }
+m.example.kr#$#.gone { remove: true; }
+m.example.kr#@?#.pl:has-text(파워링크)
+m.example.kr##.x:xpath(//div)
+##.generic:has-text(광고)

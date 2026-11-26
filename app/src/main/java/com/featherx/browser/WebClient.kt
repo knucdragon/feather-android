@@ -45,7 +45,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
                 return BLOCKED
             }
         }
-        if (s.shouldBlock(host, t.pageHost, a.shieldOpts)) {
+        if (s.shouldBlock(host, t.pageHost, a.shieldOpts, u.toString())) {
             t.blocked.incrementAndGet()
             return BLOCKED
         }
@@ -148,12 +148,19 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         val host = t.pageHost ?: return
         val mine = a.hidden[Urls.site(host)] ?: emptyList()
         val css = (if (t.shieldOn) a.shield?.css(host, a.shieldOpts, mine) else null)
-            ?: mine.takeIf { it.isNotEmpty() }?.joinToString("") { "$it{display:none!important}\n" } ?: return
-        view.evaluateJavascript(
-            "(function(){if(document.getElementById('fb-shield'))return;var s=document.createElement('style');s.id='fb-shield';s.textContent=" +
-                JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})()",
-            null,
-        )
+            ?: mine.takeIf { it.isNotEmpty() }?.joinToString("") { "$it{display:none!important}\n" }
+        if (css != null) {
+            view.evaluateJavascript(
+                "(function(){if(document.getElementById('fb-shield'))return;var s=document.createElement('style');s.id='fb-shield';s.textContent=" +
+                    JSONObject.quote(css) + ";(document.head||document.documentElement).appendChild(s);})()",
+                null,
+            )
+        }
+        // 확장 숨김 (글자·계산된 스타일로 찾는 규칙) — 규칙이 있는 사이트에서만
+        if (t.shieldOn) {
+            val rules = a.shield?.procRules(host, a.shieldOpts)
+            if (!rules.isNullOrEmpty()) Proc.script(a, rules)?.let { view.evaluateJavascript(it, null) }
+        }
     }
 
     override fun onPageFinished(view: WebView, url: String) {

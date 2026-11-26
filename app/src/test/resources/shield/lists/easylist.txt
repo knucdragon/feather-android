@@ -2249,3 +2249,4 @@ _800x80_
 @@||xhwide5.com^$script,~third-party
 @@://xhamster.$script,~third-party
 @@||milfzr.com^$generichide
+||whole.example.kr^

@@ -69,7 +69,7 @@ class ShieldJob : JobService() {
         /** 내 차단 목록을 비우면 그 표를 지움 */
         fun dropCustom(ctx: Context) {
             val dir = File(ctx.filesDir, DIR)
-            listOf("custom.net.fbs", "custom.cosm.fbs", "custom.links.txt").forEach { File(dir, it).delete() }
+            listOf("custom.net.fbs", "custom.cosm.fbs", "custom.path.fbs", "custom.proc.fbs", "custom.links.txt").forEach { File(dir, it).delete() }
             File(dir, "daily").writeText(System.currentTimeMillis().toString())
         }
 
@@ -132,7 +132,7 @@ class ShieldJob : JobService() {
             }
             if (adsOk && sl != null) File(tmp, "sl.js").writeText(sl.code())
             if (!adsOk) jsDir.deleteRecursively()
-            if (custom.isEmpty()) listOf("custom.net.fbs", "custom.cosm.fbs", "custom.links.txt").forEach { File(dir, it).delete() }
+            if (custom.isEmpty()) listOf("custom.net.fbs", "custom.cosm.fbs", "custom.path.fbs", "custom.proc.fbs", "custom.links.txt").forEach { File(dir, it).delete() }
             tmp.listFiles()?.forEach { f ->
                 val dst = File(dir, f.name)
                 if (f.isDirectory) dst.deleteRecursively()

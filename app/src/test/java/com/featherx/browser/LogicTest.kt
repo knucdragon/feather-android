@@ -200,6 +200,27 @@ class ShieldTest {
         assertTrue(s.shouldBlock(q2, true)) // 강력 차단은 같은 사이트에도
     }
 
+    /** uBO 경로 무늬 맞추기 */
+    @Test
+    fun pathPattern() {
+        assertTrue(Shield.match("/ads/", "/ads/x.js"))
+        assertFalse(Shield.match("/ads/", "/x/ads/x.js")) // 호스트 바로 뒤에 붙음
+        assertTrue(Shield.match("/*/ads/", "/x/ads/x.js"))
+        assertTrue(Shield.match("/a.js|", "/a.js"))
+        assertFalse(Shield.match("/a.js|", "/a.js?v=1"))
+        assertTrue(Shield.match("/a.js^", "/a.js?v=1"))
+        assertTrue(Shield.match("/a.js^", "/a.js"))
+        assertFalse(Shield.match("/a.js^", "/a.jsx"))
+        assertTrue(Shield.match("^", "/"))
+        assertTrue(Shield.match("/m/*/naver_power_link.", "/m/tpl/v3/naver_power_link.js"))
+        assertFalse(Shield.match("/m/*/naver_power_link.", "/m/tpl/v3/naver_power_linkx"))
+        assertTrue(Shield.match("/p*q*r", "/pxxqyyrzz"))
+        assertFalse(Shield.match("/p*q*r|", "/pxxqyyrzz"))
+        assertEquals("/a/b?c=1", Shield.restOf("https://Host.com/A/b?c=1#frag"))
+        assertEquals("/", Shield.restOf("https://host.com"))
+        assertEquals("?q", Shield.restOf("https://host.com?q"))
+    }
+
     @Test
     fun cosmetic() {
         val s = Shield(null, cosm(mapOf("news.example.com" to listOf(".ad", "#banner"), "google.*" to listOf(".g-ad"), "*" to listOf(".ad_area"))))

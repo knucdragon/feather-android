@@ -10,8 +10,12 @@
 + sl.js / sl.txt : 주요 사이트용 스크립트릿(uBO +js) 코드와 적용 사이트
 + <묶음>.links.txt: 링크 정리 규칙 ($removeparam 꼬리표 지우기 · $urlskip 중간 거쳐 가기 건너뛰기)
 
++ <묶음>.path.fbs: 호스트별 경로 규칙 (||host/경로 — 한국 사이트 광고는 대개 자기 도메인 경로에 있음, 예: 파워링크 틀)
++ <묶음>.proc.fbs: 사이트별 확장 숨김 (:has-text·:matches-css·:upward·{ remove: true; } 등 — 앱의 proc.js가 실행)
+
 원칙: 사이트를 깨뜨리지 않는 쪽으로 보수적으로
-- 호스트 단위 규칙(||host^)만 씀 · 경로·자원 종류·$domain 조건이 붙은 차단 규칙은 건너뜀
+- 호스트 단위 규칙(||host^)은 net 표, 호스트 뒤 경로가 붙은 규칙은 path 표 (자원 종류 조건은 무시, ~종류·리다이렉트 등은 건너뜀)
+- $badfilter로 끈 규칙은 같은 묶음에서 뺌
 - 예외 규칙(@@)에 나온 호스트는 그 범위(전체/특정 사이트)에서 차단하지 않음
 - 화면 숨김은 사이트별 규칙 + 일반 규칙은 단순 선택자(#id·.class)만, 예외가 없는 것만
 
@@ -60,9 +64,105 @@ SKIP_OPTS = {'urlskip', 'doc', 'document', 'important'}
 SKIP_STEPS = {'-base64', '-safebase64', '-uricomponent', '+https'}
 BAD_OPTS = {'doc', 'document', 'all', 'important'}
 HIDE_ONLY = {'generichide', 'ghide', 'elemhide', 'ehide', 'specifichide', 'shide'}
+# 경로 규칙(||host/경로): 자원 종류는 따지지 않음(웹뷰가 알려 주지 않음) — 종류를 빼는(~script) 규칙·리다이렉트 등은 건너뜀
+TYPES = {'script', 'image', 'xhr', 'xmlhttprequest', 'stylesheet', 'css', 'subdocument', 'frame', 'media', 'font', 'object',
+         'ping', 'other', 'websocket', 'fetch', 'beacon', 'all'}
+P3 = {'third-party', '3p', '~first-party', '~1p'}
+P1 = {'first-party', '1p', '~third-party', '~3p'}
+HOST_PFX = re.compile(r'^[a-z0-9.-]+')
+PATH_RE = re.compile(r"^[a-z0-9.\-_/*^?=&%~:;,+!@'()\[\]]+\|?$")
+# 확장 숨김(절차형): 쓸 수 있는 것만 — 글자·계산된 스타일·위로·경로·글자 수·지우기 (+ 표준 :has/:not/:is)
+PROC_ALIAS = ((':-abp-contains(', ':has-text('), (':contains(', ':has-text('), (':-abp-has(', ':has('))
+PROC_BAD = (':xpath(', ':style(', ':remove-attr(', ':remove-class(', ':watch-attr(', ':matches-attr(', ':matches-prop(', ':others(',
+            ':if(', ':if-not(', ':matches-media(', ':shadow', ':nth-ancestor(', ':-abp-properties(', ':-abp-')
+PROC_OPS = (':has-text(', ':matches-css(', ':matches-css-before(', ':matches-css-after(', ':upward(', ':min-text-length(', ':matches-path(', ':remove(')
+EXT_RE = re.compile(r'^([^#$@]*)#(@?)(\?|\$|\$\?)#(.+)$')
+STYLE_RE = re.compile(r'^(.*?)\s*\{([^{}]*)\}\s*$')
+DECL_RE = re.compile(r'^[a-z-]+\s*:\s*[^;{}\\<>@]+(;\s*[a-z-]+\s*:\s*[^;{}\\<>@]+)*$')
 
 def good_host(h):
     return bool(h) and bool(HOST_RE.match(h)) and '.' in h and not h.startswith('.') and not h.endswith('.') and '..' not in h
+
+def bkey(x):
+    return x.encode('utf-8')
+
+def path_rule(line):
+    """'||host/경로$옵션' · '@@||…' → (host, '종류+깃발\t사이트\t경로') — 못 쓰면 None
+    종류 b 차단 · a 예외 / 깃발 1 같은 사이트만 · 3 다른 사이트만 · i 예외보다 우선 / 사이트 '*' 또는 a.com|~b.com"""
+    exc = line.startswith('@@')
+    body = line[2:] if exc else line
+    if not body.startswith('||'):
+        return None
+    d = body.find('$')
+    pat, opts = (body[2:], '') if d < 0 else (body[2:d], body[d + 1:])
+    low = pat.lower()
+    m = HOST_PFX.match(low)
+    if not m:
+        return None
+    host, rest = m.group(0), low[len(m.group(0)):]
+    if not good_host(host) or not rest or rest[0] not in '/^' or len(rest) > 300 or not PATH_RE.match(rest):
+        return None
+    party, imp, doms = set(), False, None
+    for o in opts.split(','):
+        o = o.strip().lower()
+        if not o:
+            continue
+        n, _, v = o.partition('=')
+        if n in TYPES:
+            continue
+        if n in P3:
+            party.add('3')
+        elif n in P1:
+            party.add('1')
+        elif n == 'important':
+            imp = True
+        elif n in ('domain', 'from') and v:
+            doms = v
+        else:
+            return None
+    if len(party) > 1:
+        return None
+    # 호스트 전체(||host^) 차단에 종류 조건이 붙은 것은 넓히지 않음 (예전처럼 건너뜀)
+    if not exc and rest in ('^', '^|') and opts.strip():
+        names = {o.strip().lower().partition('=')[0] for o in opts.split(',') if o.strip()}
+        if names & (TYPES - {'all'}):
+            return None
+    dl = '*'
+    if doms is not None:
+        ds = [x.strip() for x in doms.split('|') if x.strip()]
+        if not ds or any(not good_host(x[1:] if x.startswith('~') else x) for x in ds):
+            return None
+        dl = '|'.join(sorted(set(ds), key=bkey))
+    flags = ''.join(sorted(party)) + ('i' if imp and not exc else '')
+    return host, ('a' if exc else 'b') + flags + '\t' + dl + '\t' + rest
+
+def is_proc(sel):
+    return any(p in sel for p in PROC_OPS)
+
+def proc_line(sel, style=None):
+    """확장 숨김 → 'h\t선택자'(숨김) · 'r\t선택자'(지우기) · 's\t선택자\t스타일' (못 쓰면 None, 단순 CSS 숨김은 'css')"""
+    for a, b in PROC_ALIAS:
+        sel = sel.replace(a, b)
+    sel = sel.strip()
+    if not sel or any(p in sel for p in PROC_BAD) or '\t' in sel or len(sel) > 500:
+        return None
+    kind = 'h'
+    if style is not None:
+        st = style.strip().rstrip(';').strip()
+        if re.fullmatch(r'remove\s*:\s*true', st):
+            kind = 'r'
+        elif not re.fullmatch(r'display\s*:\s*none(\s*!\s*important)?', st):
+            low = st.lower()
+            if is_proc(sel) or ':remove(' in sel or not DECL_RE.match(st) or 'url(' in low or 'expression' in low or len(st) > 200:
+                return None
+            return 's\t' + sel + '\t' + st
+    if sel.endswith(':remove()'):
+        sel, kind = sel[:-9], 'r'
+    if ':remove(' in sel or not sel:
+        return None
+    if kind == 'h' and not is_proc(sel):
+        return 'css'
+    return kind + '\t' + sel
 
 def parse_net(line):
     """'||host^$opts' → (host, opts) 또는 None"""
@@ -130,6 +230,9 @@ class Group:
         self.cosm, self.cosm_exc = defaultdict(set), defaultdict(set)
         self.generic, self.generic_exc = set(), set()
         self.links = set()  # 링크 정리 규칙 줄
+        self.paths = defaultdict(set)  # 호스트 → 경로 규칙 줄
+        self.bad_block, self.bad_block3p, self.bad_paths = set(), set(), set()  # $badfilter로 끈 규칙
+        self.proc, self.proc_exc, self.proc_gexc = defaultdict(set), defaultdict(set), set()  # 확장 숨김
         self.bad = bad
 
     def link_rule(self, line):
@@ -193,6 +296,40 @@ class Group:
             return
         self.links.add('u\t' + p + '\t' + ' '.join(steps))
 
+    def badfilter(self, line):
+        """'규칙$badfilter' = 다른 목록의 같은 규칙을 끔 (같은 묶음 안에서)"""
+        body, _, opts = line.partition('$')
+        rest = [o for o in opts.split(',') if o.strip() and o.strip().lower() != 'badfilter']
+        if len(rest) + 1 != len([o for o in opts.split(',') if o.strip()]):
+            return
+        orig = body + ('$' + ','.join(rest) if rest else '')
+        if not orig.startswith('@@'):
+            r = parse_net(orig)
+            if r is not None:
+                names = {o.split('=')[0] for o in r[1]}
+                if names <= OK_OPTS:
+                    (self.bad_block3p if names & {'third-party', '3p'} else self.bad_block).add(r[0])
+                    return
+        pr = path_rule(orig)
+        if pr is not None:
+            self.bad_paths.add(pr)
+
+    def proc_rule(self, doms, exc, pl):
+        ds = [d.strip().lower() for d in doms.split(',') if d.strip()]
+        if any(d.startswith('~') for d in ds):
+            return
+        if not ds:
+            if exc:
+                self.proc_gexc.add(pl)
+            return  # 모든 사이트용 확장 숨김은 쓰지 않음 (느려질 수 있음)
+        for d in ds:
+            if d.endswith('.*'):
+                if not good_host(d[:-2] + '.x') and not re.match(r'^[a-z0-9-]+$', d[:-2]):
+                    continue
+            elif not good_host(d):
+                continue
+            (self.proc_exc if exc else self.proc)[d].add(pl)
+
     def feed(self, lid, raw, sl):
         line = raw.strip()
         if not line or line.startswith('!') or (line.startswith('[') and line.endswith(']')):
@@ -217,6 +354,29 @@ class Group:
             if len(p) > 1 and good_host(p[1].lower()):
                 self.block.add(p[1].lower())
             return
+        if d >= 0 and 'badfilter' in line[d:].lower():
+            self.badfilter(line)
+            return
+        m = EXT_RE.match(line) if not line.startswith('||') and not line.startswith('@@') else None
+        if m:
+            doms, exc, mark, rest = m.group(1), m.group(2), m.group(3), m.group(4)
+            if mark == '?':
+                # ABP·AdGuard 확장 숨김 → 같은 ## 규칙으로
+                for a, b in PROC_ALIAS:
+                    rest = rest.replace(a, b)
+                line = doms + '#' + exc + '#' + rest
+            else:
+                sm = STYLE_RE.match(rest)
+                if not sm:
+                    return
+                pl = proc_line(sm.group(1), sm.group(2))
+                if pl is None:
+                    return
+                if pl == 'css':
+                    line = doms + '#' + exc + '#' + sm.group(1).strip()
+                else:
+                    self.proc_rule(doms, bool(exc), pl)
+                    return
         m = COSM_RE.match(line)
         if m and not line.startswith('||') and not line.startswith('@@'):
             doms, exc, sel = m.group(1), m.group(2), m.group(3).strip()
@@ -225,7 +385,12 @@ class Group:
                 if sl is not None:
                     sl.add(lid, ds, bool(exc), sel[4:-1])
                 return
-            if sel.startswith('+js') or sel.startswith('^') or sel.startswith('%') or any(p in sel for p in PROC):
+            if sel.startswith('+js') or sel.startswith('^') or sel.startswith('%'):
+                return
+            if any(p in sel for p in PROC):
+                pl = proc_line(sel)
+                if pl is not None and pl != 'css':
+                    self.proc_rule(doms, bool(exc), pl)
                 return
             if '{' in sel or '}' in sel or len(sel) > 400:
                 return
@@ -250,6 +415,9 @@ class Group:
         if '#' in line and ('#$#' in line or '#?#' in line or '#@$#' in line or '#@?#' in line):
             return
         if line.startswith('@@'):
+            pr = path_rule(line)
+            if pr is not None:
+                self.paths[pr[0]].add(pr[1])
             r = parse_net(line[2:]) if line[2:].startswith('||') else None
             exact = r is not None
             if r is None:
@@ -276,18 +444,23 @@ class Group:
                 self.allow.add(host)
             return
         r = parse_net(line)
-        if r is None:
+        names = {o.split('=')[0] for o in r[1]} if r is not None else set()
+        if r is None or not names <= OK_OPTS:
+            pr = path_rule(line)
+            if pr is not None:
+                self.paths[pr[0]].add(pr[1])
             return
         host, opts = r
-        names = {o.split('=')[0] for o in opts}
-        if not names <= OK_OPTS:
-            return
         if names & {'third-party', '3p'}:
             self.block3p.add(host)
         else:
             self.block.add(host)
 
     def write(self, out, name):
+        self.block -= self.bad_block
+        self.block3p -= self.bad_block3p
+        for h, ln in self.bad_paths:
+            self.paths.get(h, set()).discard(ln)
         block3p = self.block3p - self.block
         generic = sorted(s for s in self.generic - self.generic_exc if SIMPLE_SEL.match(s))[:GENERIC_MAX]
         cosm = {}
@@ -307,24 +480,37 @@ class Group:
             for a in secs:
                 f.write(struct.pack(f'<{len(a)}q', *a))
         keys = sorted(cosm, key=lambda k: k.encode('utf-8'))
-        blobs = [k.encode('utf-8') + b'\0' + '\n'.join(sorted(cosm[k], key=lambda x: x.encode('utf-8'))).encode('utf-8') for k in keys]
-        head = 8 + 4 * (len(blobs) + 1)
-        offs, pos = [], head
-        for b in blobs:
-            offs.append(pos)
-            pos += len(b)
-        offs.append(pos)
         if not self.bad:
-            with open(f'{out}/{name}.cosm.fbs', 'wb') as f:
-                f.write(b'FBC1')
-                f.write(struct.pack('<I', len(blobs)))
-                f.write(struct.pack(f'<{len(offs)}I', *offs))
-                for b in blobs:
-                    f.write(b)
+            write_fbc(f'{out}/{name}.cosm.fbs', cosm)
+            write_fbc(f'{out}/{name}.path.fbs', self.paths)
+            proc = {}
+            for d, ls in self.proc.items():
+                v = ls - self.proc_exc.get(d, set()) - self.proc_gexc
+                if v:
+                    proc[d] = v
+            write_fbc(f'{out}/{name}.proc.fbs', proc)
         if self.links:
             with open(f'{out}/{name}.links.txt', 'w', encoding='utf-8', newline='\n') as f:
                 f.write('\n'.join(sorted(self.links, key=lambda x: x.encode('utf-8'))) + '\n')
-        return f'{name}: 링크 규칙 {len(self.links)} · 차단 {len(secs[0])} · 제3자만 {len(secs[1])} · 예외 {len(secs[2])}/{len(secs[3])}/{len(secs[4])} · 숨김 사이트 {len(keys)} · 일반 {len(generic)}'
+        np = sum(len(v) for v in self.paths.values())
+        return f'{name}: 경로 규칙 {np}(호스트 {len(self.paths)}) · 확장 숨김 사이트 {len(self.proc)} · 링크 규칙 {len(self.links)} · 차단 {len(secs[0])} · 제3자만 {len(secs[1])} · 예외 {len(secs[2])}/{len(secs[3])}/{len(secs[4])} · 숨김 사이트 {len(keys)} · 일반 {len(generic)}'
+
+def write_fbc(path, d):
+    """키(정렬) → 줄 묶음 표 (FBC1: 앱에서 메모리 매핑해 이진 탐색)"""
+    keys = sorted((k for k in d if d[k]), key=bkey)
+    blobs = [k.encode('utf-8') + b'\0' + '\n'.join(sorted(d[k], key=bkey)).encode('utf-8') for k in keys]
+    head = 8 + 4 * (len(blobs) + 1)
+    offs, pos = [], head
+    for b in blobs:
+        offs.append(pos)
+        pos += len(b)
+    offs.append(pos)
+    with open(path, 'wb') as f:
+        f.write(b'FBC1')
+        f.write(struct.pack('<I', len(blobs)))
+        f.write(struct.pack(f'<{len(offs)}I', *offs))
+        for b in blobs:
+            f.write(b)
 
 RUNNER = r"""let hn=location.hostname;
 if(!hn&&location.ancestorOrigins&&location.ancestorOrigins.length){try{hn=new URL(location.ancestorOrigins[0]).hostname;}catch(e){}}

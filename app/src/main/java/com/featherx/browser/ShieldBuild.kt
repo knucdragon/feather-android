@@ -79,6 +79,96 @@ object ShieldBuild {
         ":-abp-", ":contains(", ":if(", ":if-not(", ":matches-media(", ":shadow", ":nth-ancestor(", ":matches-css-",
     )
 
+    // 경로 규칙(||host/경로): 자원 종류는 따지지 않음 — build_shield.py와 같게
+    private val TYPES = setOf(
+        "script", "image", "xhr", "xmlhttprequest", "stylesheet", "css", "subdocument", "frame", "media", "font", "object",
+        "ping", "other", "websocket", "fetch", "beacon", "all",
+    )
+    private val P3 = setOf("third-party", "3p", "~first-party", "~1p")
+    private val P1 = setOf("first-party", "1p", "~third-party", "~3p")
+    private val HOST_PFX = Regex("^[a-z0-9.-]+")
+    private val PATH_RE = Regex("^[a-z0-9.\\-_/*^?=&%~:;,+!@'()\\[\\]]+\\|?$")
+    private val PROC_ALIAS = listOf(":-abp-contains(" to ":has-text(", ":contains(" to ":has-text(", ":-abp-has(" to ":has(")
+    private val PROC_BAD = listOf(
+        ":xpath(", ":style(", ":remove-attr(", ":remove-class(", ":watch-attr(", ":matches-attr(", ":matches-prop(", ":others(",
+        ":if(", ":if-not(", ":matches-media(", ":shadow", ":nth-ancestor(", ":-abp-properties(", ":-abp-",
+    )
+    private val PROC_OPS = listOf(":has-text(", ":matches-css(", ":matches-css-before(", ":matches-css-after(", ":upward(", ":min-text-length(", ":matches-path(", ":remove(")
+    private val EXT_RE = Regex("^([^#$@]*)#(@?)(\\?|\\$|\\$\\?)#(.+)$")
+    private val STYLE_RE = Regex("^(.*?)\\s*\\{([^{}]*)\\}\\s*$")
+    private val DECL_RE = Regex("^[a-z-]+\\s*:\\s*[^;{}\\\\<>@]+(;\\s*[a-z-]+\\s*:\\s*[^;{}\\\\<>@]+)*$")
+    private val REMOVE_TRUE = Regex("remove\\s*:\\s*true")
+    private val DISPLAY_NONE = Regex("display\\s*:\\s*none(\\s*!\\s*important)?")
+
+    /** '||host/경로\$옵션' · '@@||…' → (host, '종류+깃발\t사이트\t경로') — 못 쓰면 null */
+    fun pathRule(line: String): Pair<String, String>? {
+        val exc = line.startsWith("@@")
+        val body = if (exc) line.substring(2) else line
+        if (!body.startsWith("||")) return null
+        val d = body.indexOf('$')
+        val pat = if (d < 0) body.substring(2) else body.substring(2, d)
+        val opts = if (d < 0) "" else body.substring(d + 1)
+        val low = pat.lowercase()
+        val m = HOST_PFX.find(low) ?: return null
+        val host = m.value
+        val rest = low.substring(host.length)
+        if (!goodHost(host) || rest.isEmpty() || rest[0] !in "/^" || rest.length > 300 || !PATH_RE.matches(rest)) return null
+        val party = java.util.TreeSet<Char>()
+        var imp = false
+        var doms: String? = null
+        for (raw in opts.split(',')) {
+            val o = pyStrip(raw).lowercase()
+            if (o.isEmpty()) continue
+            val n = o.substringBefore('=')
+            val v = if (o.contains('=')) o.substringAfter('=') else ""
+            when {
+                n in TYPES -> {}
+                n in P3 -> party.add('3')
+                n in P1 -> party.add('1')
+                n == "important" -> imp = true
+                (n == "domain" || n == "from") && v.isNotEmpty() -> doms = v
+                else -> return null
+            }
+        }
+        if (party.size > 1) return null
+        if (!exc && (rest == "^" || rest == "^|") && opts.isNotBlank()) {
+            val names = opts.split(',').map { pyStrip(it).lowercase().substringBefore('=') }.filter { it.isNotEmpty() }.toSet()
+            if (names.any { it in TYPES && it != "all" }) return null
+        }
+        var dl = "*"
+        if (doms != null) {
+            val ds = doms!!.split('|').map { pyStrip(it) }.filter { it.isNotEmpty() }
+            if (ds.isEmpty() || ds.any { !goodHost(if (it.startsWith("~")) it.substring(1) else it) }) return null
+            dl = ds.toSet().sortedWith(BYTES).joinToString("|")
+        }
+        val flags = party.joinToString("") + (if (imp && !exc) "i" else "")
+        return host to ((if (exc) "a" else "b") + flags + "\t" + dl + "\t" + rest)
+    }
+
+    fun isProc(sel: String) = PROC_OPS.any { sel.contains(it) }
+
+    /** 확장 숨김 → 'h\t선택자'(숨김) · 'r\t선택자'(지우기) · 's\t선택자\t스타일' (못 쓰면 null, 단순 CSS 숨김은 "css") */
+    fun procLine(selIn: String, style: String? = null): String? {
+        var sel = selIn
+        for ((a, b) in PROC_ALIAS) sel = sel.replace(a, b)
+        sel = pyStrip(sel)
+        if (sel.isEmpty() || PROC_BAD.any { sel.contains(it) } || sel.contains('\t') || sel.length > 500) return null
+        var kind = "h"
+        if (style != null) {
+            val st = pyStrip(pyStrip(style).trimEnd(';'))
+            if (REMOVE_TRUE.matches(st)) kind = "r"
+            else if (!DISPLAY_NONE.matches(st)) {
+                val low = st.lowercase()
+                if (isProc(sel) || sel.contains(":remove(") || !DECL_RE.matches(st) || low.contains("url(") || low.contains("expression") || st.length > 200) return null
+                return "s\t$sel\t$st"
+            }
+        }
+        if (sel.endsWith(":remove()")) { sel = sel.dropLast(9); kind = "r" }
+        if (sel.contains(":remove(") || sel.isEmpty()) return null
+        if (kind == "h" && !isProc(sel)) return "css"
+        return "$kind\t$sel"
+    }
+
     fun goodHost(h: String) = h.isNotEmpty() && HOST_RE.matches(h) && h.contains('.') && !h.startsWith('.') && !h.endsWith('.') && !h.contains("..")
 
     private fun pyStrip(s: String) = s.trim()
@@ -119,6 +209,58 @@ object ShieldBuild {
         val genericExc = HashSet<String>()
         /** 링크 정리 규칙 줄 (p 꼬리표 · s 사이트 꼬리표 · x 예외 · u 건너뛰기) */
         val links = HashSet<String>()
+        /** 호스트 → 경로 규칙 줄 */
+        val paths = HashMap<String, HashSet<String>>()
+        /** \$badfilter로 끈 규칙 */
+        val badBlock = HashSet<String>()
+        val badBlock3p = HashSet<String>()
+        val badPaths = HashSet<Pair<String, String>>()
+        /** 확장 숨김 (사이트 → 줄) */
+        val proc = HashMap<String, HashSet<String>>()
+        val procExc = HashMap<String, HashSet<String>>()
+        val procGexc = HashSet<String>()
+
+        private fun addPath(pr: Pair<String, String>?) {
+            if (pr != null) paths.getOrPut(pr.first) { HashSet() }.add(pr.second)
+        }
+
+        /** '규칙\$badfilter' = 다른 목록의 같은 규칙을 끔 (같은 묶음 안에서) */
+        private fun badfilter(line: String) {
+            val i = line.indexOf('$')
+            val body = line.substring(0, i)
+            val opts = line.substring(i + 1)
+            val all = opts.split(',').filter { pyStrip(it).isNotEmpty() }
+            val rest = all.filter { pyStrip(it).lowercase() != "badfilter" }
+            if (rest.size + 1 != all.size) return
+            val orig = body + (if (rest.isNotEmpty()) "$" + rest.joinToString(",") else "")
+            if (!orig.startsWith("@@")) {
+                val r = parseNet(orig)
+                if (r != null) {
+                    val names = r.second.map { it.substringBefore('=') }.toSet()
+                    if (OK_OPTS.containsAll(names)) {
+                        (if ("third-party" in names || "3p" in names) badBlock3p else badBlock).add(r.first)
+                        return
+                    }
+                }
+            }
+            pathRule(orig)?.let { badPaths.add(it) }
+        }
+
+        private fun procRule(doms: String, exc: Boolean, pl: String) {
+            val ds = doms.split(',').map { pyStrip(it).lowercase() }.filter { it.isNotEmpty() }
+            if (ds.any { it.startsWith("~") }) return
+            if (ds.isEmpty()) {
+                if (exc) procGexc.add(pl)
+                return // 모든 사이트용 확장 숨김은 쓰지 않음 (느려질 수 있음)
+            }
+            for (d in ds) {
+                if (d.endsWith(".*")) {
+                    val b = d.dropLast(2)
+                    if (!goodHost("$b.x") && !LABEL_RE.matches(b)) continue
+                } else if (!goodHost(d)) continue
+                (if (exc) procExc else proc).getOrPut(d) { HashSet() }.add(pl)
+            }
+        }
 
         /** \$removeparam / \$urlskip 규칙 → links 줄 (쓸 수 없는 것은 건너뜀) */
         private fun linkRule(line: String) {
@@ -172,7 +314,7 @@ object ShieldBuild {
         }
 
         fun feed(lid: String, raw: String, sl: Scriptlets?) {
-            val line = pyStrip(raw)
+            var line = pyStrip(raw)
             if (line.isEmpty() || line.startsWith("!") || (line.startsWith("[") && line.endsWith("]"))) return
             if (bad) {
                 val exc = line.startsWith("@@")
@@ -191,6 +333,31 @@ object ShieldBuild {
                 if (p.size > 1 && goodHost(p[1].lowercase())) block.add(p[1].lowercase())
                 return
             }
+            if (dl >= 0 && line.substring(dl).lowercase().contains("badfilter")) {
+                badfilter(line)
+                return
+            }
+
+            val em = if (!line.startsWith("||") && !line.startsWith("@@")) EXT_RE.find(line) else null
+            if (em != null) {
+                val doms = em.groupValues[1]
+                val exc = em.groupValues[2]
+                val mark = em.groupValues[3]
+                var rest = em.groupValues[4]
+                if (mark == "?") {
+                    // ABP·AdGuard 확장 숨김 → 같은 ## 규칙으로
+                    for ((a, b) in PROC_ALIAS) rest = rest.replace(a, b)
+                    line = "$doms#$exc#$rest"
+                } else {
+                    val sm = STYLE_RE.find(rest) ?: return
+                    val pl = procLine(sm.groupValues[1], sm.groupValues[2]) ?: return
+                    if (pl == "css") line = "$doms#$exc#" + pyStrip(sm.groupValues[1])
+                    else {
+                        procRule(doms, exc.isNotEmpty(), pl)
+                        return
+                    }
+                }
+            }
             val m = COSM_RE.find(line)
             if (m != null && !line.startsWith("||") && !line.startsWith("@@")) {
                 val doms = m.groupValues[1]
@@ -201,7 +368,12 @@ object ShieldBuild {
                     sl?.add(lid, ds, exc, sel.substring(4, sel.length - 1))
                     return
                 }
-                if (sel.startsWith("+js") || sel.startsWith("^") || sel.startsWith("%") || PROC.any { sel.contains(it) }) return
+                if (sel.startsWith("+js") || sel.startsWith("^") || sel.startsWith("%")) return
+                if (PROC.any { sel.contains(it) }) {
+                    val pl = procLine(sel)
+                    if (pl != null && pl != "css") procRule(doms, exc, pl)
+                    return
+                }
                 if (sel.contains('{') || sel.contains('}') || sel.length > 400) return
                 if (ds.any { it.startsWith("~") }) return
                 if (ds.isEmpty()) {
@@ -220,6 +392,7 @@ object ShieldBuild {
             }
             if (line.contains('#') && (line.contains("#$#") || line.contains("#?#") || line.contains("#@$#") || line.contains("#@?#"))) return
             if (line.startsWith("@@")) {
+                addPath(pathRule(line))
                 val r = if (line.substring(2).startsWith("||")) parseNet(line.substring(2)) else null
                 val exact = r != null
                 val host: String
@@ -250,14 +423,20 @@ object ShieldBuild {
                 } else allow.add(host)
                 return
             }
-            val r = parseNet(line) ?: return
-            val names = r.second.map { it.substringBefore('=') }.toSet()
-            if (!OK_OPTS.containsAll(names)) return
+            val r = parseNet(line)
+            val names = r?.second?.map { it.substringBefore('=') }?.toSet() ?: emptySet()
+            if (r == null || !OK_OPTS.containsAll(names)) {
+                addPath(pathRule(line))
+                return
+            }
             if ("third-party" in names || "3p" in names) block3p.add(r.first) else block.add(r.first)
         }
 
         /** <이름>.net.fbs / <이름>.cosm.fbs 쓰기 */
         fun write(dir: File, name: String) {
+            block.removeAll(badBlock)
+            block3p.removeAll(badBlock3p)
+            for ((h, ln) in badPaths) paths[h]?.remove(ln)
             val b3 = block3p - block
             val gen = generic.filter { it !in genericExc && SIMPLE_SEL.matches(it) }.sortedWith(BYTES).take(GENERIC_MAX)
             val c = HashMap<String, List<String>>()
@@ -276,20 +455,31 @@ object ShieldBuild {
             if (links.isNotEmpty()) File(dir, "$name.links.txt").writeText(links.sortedWith(BYTES).joinToString("\n") + "\n")
             if (bad) return
 
-            val keys = c.keys.sortedWith(BYTES)
-            val blobs = keys.map { k ->
-                (k.toByteArray() + byteArrayOf(0) + c[k]!!.sortedWith(BYTES).joinToString("\n").toByteArray())
+            writeFbc(File(dir, "$name.cosm.fbs"), c)
+            writeFbc(File(dir, "$name.path.fbs"), paths)
+            val pr = HashMap<String, List<String>>()
+            for ((d, ls) in proc) {
+                val ex = procExc[d]
+                val v = ls.filter { (ex == null || it !in ex) && it !in procGexc }
+                if (v.isNotEmpty()) pr[d] = v
             }
-            val head = 8 + 4 * (blobs.size + 1)
-            val cb = ByteBuffer.allocate(head + blobs.sumOf { it.size }).order(ByteOrder.LITTLE_ENDIAN)
-            cb.put("FBC1".toByteArray())
-            cb.putInt(blobs.size)
-            var pos = head
-            for (b in blobs) { cb.putInt(pos); pos += b.size }
-            cb.putInt(pos)
-            blobs.forEach { cb.put(it) }
-            FileOutputStream(File(dir, "$name.cosm.fbs")).use { it.write(cb.array()) }
+            writeFbc(File(dir, "$name.proc.fbs"), pr)
         }
+    }
+
+    /** 키(정렬) → 줄 묶음 표 (FBC1: 앱에서 메모리 매핑해 이진 탐색) — build_shield.py write_fbc와 같게 */
+    fun writeFbc(f: File, d: Map<String, Collection<String>>) {
+        val keys = d.keys.filter { d[it]!!.isNotEmpty() }.sortedWith(BYTES)
+        val blobs = keys.map { k -> k.toByteArray() + byteArrayOf(0) + d[k]!!.sortedWith(BYTES).joinToString("\n").toByteArray() }
+        val head = 8 + 4 * (blobs.size + 1)
+        val cb = ByteBuffer.allocate(head + blobs.sumOf { it.size }).order(ByteOrder.LITTLE_ENDIAN)
+        cb.put("FBC1".toByteArray())
+        cb.putInt(blobs.size)
+        var pos = head
+        for (b in blobs) { cb.putInt(pos); pos += b.size }
+        cb.putInt(pos)
+        blobs.forEach { cb.put(it) }
+        FileOutputStream(f).use { it.write(cb.array()) }
     }
 
     /** UTF-8 바이트 순 (파이썬 정렬과 같음) */

@@ -10,7 +10,7 @@ import java.nio.LongBuffer
  * - cosm: 사이트별 화면 숨김 선택자
  * 두 파일 모두 APK에서 메모리 매핑으로 바로 읽음 → 자바 힙을 거의 쓰지 않고, 한 번 찾는 데 수 마이크로초
  */
-class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
+class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?, private val path: ByteBuffer? = null, private val proc: ByteBuffer? = null) {
     private val block: LongBuffer?
     private val block3p: LongBuffer?
     private val allow: LongBuffer?
@@ -54,6 +54,95 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
             }
         private var psV: List<String>? = null
         val ps: List<String> get() = psV ?: suffixes(pageHost ?: "").also { psV = it }
+        /** 요청 주소 (경로 규칙용) — 호스트 뒤 부분은 경로 규칙이 있는 호스트일 때만 만듦 */
+        var url: String = ""
+        private var restV: String? = null
+        val rest: String get() = restV ?: restOf(url).also { restV = it }
+    }
+
+    /** 경로 규칙 한 줄 ('b3i\t*\t/ads/' 꼴) */
+    class PathRule(line: String) {
+        val block: Boolean
+        val party: Char
+        val important: Boolean
+        val pos: Array<String>?
+        val neg: Array<String>?
+        val pat: String
+        init {
+            val a = line.indexOf('\t')
+            val b = line.indexOf('\t', a + 1)
+            val f = line.substring(0, a)
+            block = f[0] == 'b'
+            party = if (f.contains('3')) '3' else if (f.contains('1')) '1' else ' '
+            important = f.contains('i')
+            val d = line.substring(a + 1, b)
+            if (d == "*") { pos = null; neg = null } else {
+                val ds = d.split('|')
+                pos = ds.filter { !it.startsWith("~") }.toTypedArray().takeIf { it.isNotEmpty() }
+                neg = ds.filter { it.startsWith("~") }.map { it.substring(1) }.toTypedArray().takeIf { it.isNotEmpty() }
+            }
+            pat = line.substring(b + 1)
+        }
+
+        fun applies(q: Query): Boolean {
+            when (party) {
+                '3' -> if (q.pageHost == null || !q.third) return false
+                '1' -> if (q.pageHost != null && q.third) return false
+            }
+            if (pos != null || neg != null) {
+                if (q.pageHost == null) return pos == null
+                val ps = q.ps
+                if (pos != null && pos.none { it in ps }) return false
+                if (neg != null && neg.any { it in ps }) return false
+            }
+            return true
+        }
+    }
+
+    // 호스트 → 경로 규칙 (자주 묻는 호스트만 잠깐 기억, 없는 호스트도 기억해 다시 찾지 않음)
+    private val pathCache = object : LinkedHashMap<String, List<PathRule>>(64, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, List<PathRule>>?) = size > 256
+    }
+
+    private fun pathRules(host: String): List<PathRule> {
+        val p = path ?: return emptyList()
+        synchronized(pathCache) { pathCache[host]?.let { return it } }
+        val v = lookup(p, host)?.split('\n')?.filter { it.isNotEmpty() }?.mapNotNull { try { PathRule(it) } catch (_: Exception) { null } } ?: emptyList()
+        synchronized(pathCache) { pathCache[host] = v }
+        return v
+    }
+
+    /**
+     * 경로 규칙으로 막을지 (||host/경로) — 호스트 규칙으로 못 막은 요청만
+     * 이 묶음의 경로 예외(@@)가 맞으면 막지 않음 ('예외보다 우선(important)' 규칙은 그래도 막음)
+     */
+    fun pathBlock(q: Query): Boolean {
+        if (path == null) return false
+        var rs: ArrayList<PathRule>? = null
+        for (s in q.sx) {
+            val r = pathRules(s)
+            if (r.isNotEmpty()) (rs ?: ArrayList<PathRule>().also { rs = it }).addAll(r)
+        }
+        val all = rs ?: return false
+        var hit = false
+        for (r in all) {
+            if (r.block && r.applies(q) && match(r.pat, q.rest)) {
+                if (r.important) return true
+                hit = true
+            }
+        }
+        if (!hit) return false
+        for (r in all) if (!r.block && r.applies(q) && match(r.pat, q.rest)) return false
+        return true
+    }
+
+    /** 이 사이트의 확장 숨김 규칙 줄 ('h|r\t선택자' · 's\t선택자\t스타일') */
+    fun procRules(pageHost: String, out: MutableList<String>) {
+        val c = proc ?: return
+        for (k in cosmKeys(pageHost)) {
+            val v = lookup(c, k) ?: continue
+            for (l in v.split('\n')) if (l.isNotEmpty()) out.add(l)
+        }
     }
 
     /** 요청을 막을지 — 본 문서(주 프레임)는 부르지 않음 */
@@ -168,6 +257,39 @@ class Shield(net: ByteBuffer?, private val cosm: ByteBuffer?) {
             return false
         }
 
+        /** 요청 주소에서 호스트 뒤 부분 (경로·물음표 뒤, 소문자) */
+        fun restOf(url: String): String {
+            val s = url.indexOf("://")
+            if (s < 0) return "/"
+            var i = s + 3
+            while (i < url.length && url[i] != '/' && url[i] != '?' && url[i] != '#') i++
+            var e = url.indexOf('#', i)
+            if (e < 0) e = url.length
+            val r = url.substring(i, e).lowercase()
+            return if (r.isEmpty()) "/" else r
+        }
+
+        /** uBO 경로 무늬: '*' 아무 글자들 · '^' 구분 글자(또는 끝) · 끝의 '|' 끝 고정 · 앞은 호스트 바로 뒤에 붙음 */
+        fun match(patIn: String, s: String): Boolean {
+            val end = patIn.endsWith("|")
+            val p = if (end) patIn.dropLast(1) else patIn
+            var pi = 0
+            var si = 0
+            var star = -1
+            var mark = 0
+            while (si < s.length) {
+                if (pi < p.length && p[pi] == '*') { star = pi++; mark = si; continue }
+                if (pi < p.length && (if (p[pi] == '^') isSep(s[si]) else p[pi] == s[si])) { pi++; si++; continue }
+                if (pi >= p.length && !end) return true
+                if (star >= 0) { pi = star + 1; si = ++mark; continue }
+                return false
+            }
+            while (pi < p.length && (p[pi] == '*' || p[pi] == '^')) pi++
+            return pi == p.length
+        }
+
+        private fun isSep(c: Char) = !(c in 'a'..'z' || c in '0'..'9' || c in 'A'..'Z' || c == '_' || c == '-' || c == '.' || c == '%')
+
         /** "a.b.example.co.kr" → [a.b.example.co.kr, b.example.co.kr, example.co.kr, co.kr] (최소 두 마디) */
         fun suffixes(host: String): List<String> {
             val out = ArrayList<String>(6)
@@ -239,13 +361,33 @@ class ShieldSet(
 
     val badReady get() = bad?.ready == true
 
-    fun shouldBlock(reqHost: String, pageHost: String?, o: Opts): Boolean {
+    fun shouldBlock(reqHost: String, pageHost: String?, o: Opts, url: String = ""): Boolean {
         val q = Shield.Query(reqHost, pageHost)
-        return ads.shouldBlock(q, o.strict) ||
+        q.url = url
+        if (ads.shouldBlock(q, o.strict) ||
             (o.strict && strict?.shouldBlock(q, true) == true) ||
             (o.annoy && annoy?.shouldBlock(q) == true) ||
             (o.social && social?.shouldBlock(q) == true) ||
             custom?.shouldBlock(q) == true
+        ) return true
+        if (url.isEmpty()) return false
+        // 호스트로 못 막은 것: 경로 규칙 (||host/ads/ 등 — 한국 사이트 광고는 대개 자기 도메인 경로에 있음)
+        return ads.pathBlock(q) ||
+            (o.strict && strict?.pathBlock(q) == true) ||
+            (o.annoy && annoy?.pathBlock(q) == true) ||
+            (o.social && social?.pathBlock(q) == true) ||
+            custom?.pathBlock(q) == true
+    }
+
+    /** 이 사이트에 돌릴 확장 숨김 규칙 (없으면 빈 목록) */
+    fun procRules(pageHost: String, o: Opts): List<String> {
+        val out = ArrayList<String>()
+        ads.procRules(pageHost, out)
+        if (o.annoy) annoy?.procRules(pageHost, out)
+        if (o.social) social?.procRules(pageHost, out)
+        if (o.strict) strict?.procRules(pageHost, out)
+        custom?.procRules(pageHost, out)
+        return out.distinct()
     }
 
     fun css(pageHost: String, o: Opts, extra: List<String>): String? {
@@ -285,7 +427,7 @@ class ShieldSet(
             fun group(g: String): Shield? {
                 val n = part(g, "net")
                 val c = part(g, "cosm")
-                return if (n == null && c == null) null else Shield(n, c)
+                return if (n == null && c == null) null else Shield(n, c, part(g, "path"), part(g, "proc"))
             }
             val script = {
                 val f = java.io.File(dir, "sl.js")
