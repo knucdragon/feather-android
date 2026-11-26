@@ -47,7 +47,7 @@ jobs:
         env:
           QEMU_AUDIO_DRV: none
         with:
-          api-level: 34
+          api-level: 35
           target: google_apis
           arch: x86_64
           disable-animations: true

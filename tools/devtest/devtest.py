@@ -31,6 +31,22 @@ class Cdp:
     def __init__(self):
         self.ws = None
         self.n = 0
+        self.events = []
+        self.workers = []
+
+    def _event(self, m):
+        meth = m.get('method', '')
+        if meth == 'Target.attachedToTarget':
+            ti = m['params'].get('targetInfo', {})
+            self.workers.append(ti.get('type', '') + ' ' + ti.get('url', '')[:100])
+            sid = m['params'].get('sessionId')
+            if sid:
+                self.n += 1
+                self.ws.send(json.dumps({'id': self.n, 'sessionId': sid, 'method': 'Network.enable', 'params': {}}))
+                self.n += 1
+                self.ws.send(json.dumps({'id': self.n, 'sessionId': sid, 'method': 'Runtime.runIfWaitingForDebugger', 'params': {}}))
+        elif meth.startswith('Network.') and len(self.events) < 4000:
+            self.events.append(m)
 
     def connect(self, want):
         for _ in range(60):
@@ -57,8 +73,10 @@ class Cdp:
         self.ws.send(json.dumps({'id': i, 'method': method, 'params': params}))
         while True:
             m = json.loads(self.ws.recv())
-            if m.get('id') == i:
+            if m.get('id') == i and not m.get('sessionId'):
                 return m
+            if 'method' in m:
+                self._event(m)
 
     def ev(self, expr, gesture=False, wait=True):
         m = self.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=wait, userGesture=gesture, timeout=20000)
@@ -71,6 +89,45 @@ class Cdp:
 SAMPLE = 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
 PLAY = "(()=>{const v=document.querySelector('video');if(!v)return 'none';v.play().catch(()=>{});return 'called'})()"
 PROBE = "({fbMedia:typeof window.fbMedia,bg:!!window[Symbol.for('fbbg')],hidden:document.hidden,yt:!!document[Symbol.for('fbyt')]})"
+
+
+YTINFO = '''(()=>{const p=document.getElementById('movie_player');const d=Object.getOwnPropertyDescriptor(window,'ytInitialPlayerResponse');
+const ipr=window.ytInitialPlayerResponse;let pr=null;try{pr=p&&p.getPlayerResponse&&p.getPlayerResponse()}catch(e){}
+const sc=[...document.scripts].map(s=>s.text||'').find(t=>t.includes('ytInitialPlayerResponse'))||'';
+const i=sc.indexOf('ytInitialPlayerResponse');
+return {desc:d?Object.keys(d).join(','):null,ipr:!!ipr,iprKeys:ipr?Object.keys(ipr).filter(k=>/ad|stream|play/i.test(k)):null,
+ script:i>=0?sc.slice(Math.max(0,i-60),i+60):null,prKeys:pr?Object.keys(pr).filter(k=>/ad|stream|play/i.test(k)):null,
+ sabr:!!(pr&&pr.streamingData&&pr.streamingData.serverAbrStreamingUrl),vd:p&&p.getVideoData&&(()=>{const v=p.getVideoData();return {id:!!v.video_id,title:!!v.title}})(),
+ res:performance.getEntriesByType('resource').filter(e=>/googlevideo|youtubei/.test(e.name)).slice(0,20).map(e=>e.initiatorType+' '+e.name.replace(/\?.*/,'').slice(0,70))}})()'''
+
+
+def net_list(c):
+    out = []
+    for m in c.events:
+        p = m.get('params', {})
+        meth = m['method']
+        if meth == 'Network.requestWillBeSent':
+            rq = p.get('request', {})
+            u = rq.get('url', '')
+            if not re.search(r'youtubei|googlevideo|videoplayback', u):
+                continue
+            pd = rq.get('postData') or ''
+            out.append(['req', m.get('sessionId', 'page')[:6], rq.get('method'), re.sub(r'\?.*', '', u)[:80], p.get('type'), p.get('initiator', {}).get('type'),
+                        'params=' + (re.search(r'"params":"([^"]{0,20})', pd).group(1) if '"params"' in pd else '-'), len(pd), p.get('requestId')])
+        elif meth == 'Network.responseReceived':
+            u = p.get('response', {}).get('url', '')
+            if re.search(r'youtubei|googlevideo', u):
+                out.append(['res', p.get('requestId'), p.get('response', {}).get('status'), re.sub(r'\?.*', '', u)[:60]])
+        elif meth == 'Network.loadingFailed':
+            out.append(['fail', p.get('requestId'), p.get('errorText'), p.get('blockedReason')])
+    return out[:300]
+
+
+def net_summary(c):
+    L = net_list(c)
+    reqs = [x for x in L if x[0] == 'req']
+    return {'workers': c.workers[-6:], 'reqs': len(reqs), 'fails': [x for x in L if x[0] == 'fail'][:8],
+            'first': [' '.join(map(str, x[:8])) for x in reqs[:14]]}
 
 
 def step(f):
@@ -158,11 +215,13 @@ def main():
     screen_on()
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
     # 앱은 http(평문)를 막으므로 공개 https 예제 영상(소리 있음)으로
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', SAMPLE, PKG)
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'https://example.com/', PKG)
     time.sleep(10)
     shot('01-start')
     c = Cdp()
-    note('붙음', c.connect('gtv-videos-bucket'))
+    note('붙음', c.connect('example.com'))
+    step(lambda: note('영상 넣기', c.ev("(()=>{const v=document.createElement('video');v.src='" + SAMPLE + "';v.controls=true;v.playsInline=true;v.style.width='100%';document.body.prepend(v);return 'ok'})()")))
+    time.sleep(3)
 
     # 1) 일반 영상: 재생 → 화면 끔·홈
     step(lambda: note('재생 시작', c.ev(PLAY, gesture=True, wait=False)))
@@ -172,7 +231,10 @@ def main():
     step(lambda: bg_cycle(c, '일반'))
 
     # 2) 유튜브: 광고가 붙는 영상 시작 지연 + 화면 끔
+    step(lambda: c.call('Network.enable'))
+    step(lambda: c.call('Target.setAutoAttach', autoAttach=True, waitForDebuggerOnStart=False, flatten=True))
     for vid in ['1ApyQW68E24', 'aik6pR52iX4']:
+        c.events.clear()
         c.call('Page.navigate', url='https://m.youtube.com/watch?v=' + vid)
         t0 = time.time()
         started = None
@@ -193,6 +255,9 @@ def main():
         R['ytdump_' + vid] = dump
         shot('yt-' + vid)
         step(lambda: note('유튜브 페이지', c.ev(PROBE)))
+        step(lambda: note('유튜브 재생 정보', c.ev(YTINFO)))
+        step(lambda: note('유튜브 네트워크', net_summary(c)))
+        R['net_' + vid] = net_list(c)
         if started:
             step(lambda: bg_cycle(c, '유튜브'))
             break
