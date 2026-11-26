@@ -1,0 +1,194 @@
+{
+ "steps": [
+  {
+   "기기": {
+    "sdk": "35",
+    "webview": [
+     "124.0.6367.219"
+    ]
+   }
+  },
+  {
+   "붙음": "http://localhost:8000/index.html"
+  },
+  {
+   "재생 시작": "called"
+  },
+  {
+   "페이지 준비": {
+    "fbMedia": "object",
+    "bg": true,
+    "hidden": false,
+    "yt": false
+   }
+  },
+  {
+   "일반 영상 재생 중": {
+    "before": {
+     "ct": 3.82,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "after": {
+     "ct": 7.83,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "advanced": 4.01,
+    "secs": 4,
+    "sys": {
+     "service": false,
+     "locks": [
+      "SCREEN_BRIGHT_WAKE_LOCK           'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-10s247ms (uid=1000 pid=558 ws=WorkSource{10209 com.featherx.browser})"
+     ],
+     "screen": [
+      "Awake"
+     ],
+     "proc": [
+      "*APP* UID 10209 ProcessRecord{5aedd6 3184:com.featherx.browser/u0a209}",
+      "*APP* UID 10209 ProcessRecord{e75da36 3232:com.featherx.browser:shield/u0a209}"
+     ]
+    }
+   }
+  },
+  {
+   "일반 화면 끔 25초": {
+    "before": {
+     "ct": 10.49,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "after": {
+     "ct": 35.51,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "advanced": 25.019999999999996,
+    "secs": 25,
+    "sys": {
+     "service": true,
+     "locks": [
+      "PARTIAL_WAKE_LOCK                 '*job*/com.featherx.browser/.ShieldJob' ACQ=-26s542ms (uid=1000 pid=558 ws=WorkSource{10209 com.featherx.browser})",
+      "PARTIAL_WAKE_LOCK                 'feather:media' ACQ=-25s848ms (uid=10209 pid=3184)",
+      "11-26 06:50:23.925 - 1000 (com.android.settings,...) - ACQ NotificationManagerService:post:com.featherx.browser (partial)",
+      "11-26 06:50:23.940 - 10209 (com.featherx.browser) - ACQ feather:media (partial)"
+     ],
+     "screen": [
+      "Asleep"
+     ],
+     "proc": [
+      "*APP* UID 10209 ProcessRecord{5aedd6 3184:com.featherx.browser/u0a209}",
+      "*APP* UID 10209 ProcessRecord{e75da36 3232:com.featherx.browser:shield/u0a209}"
+     ]
+    }
+   }
+  },
+  {
+   "일반 화면 켬": {
+    "before": {
+     "ct": 39.7,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "after": {
+     "ct": 43.77,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "advanced": 4.07,
+    "secs": 4,
+    "sys": {
+     "service": false,
+     "locks": [
+      "SCREEN_BRIGHT_WAKE_LOCK           'WindowManager/displayId:0' ON_AFTER_RELEASE ACQ=-5s951ms (uid=1000 pid=558 ws=WorkSource{10209 com.featherx.browser})",
+      "11-26 06:50:23.925 - 1000 (com.android.settings,...) - ACQ NotificationManagerService:post:com.featherx.browser (partial)",
+      "11-26 06:50:23.940 - 10209 (com.featherx.browser) - ACQ feather:media (partial)",
+      "11-26 06:50:24.199 - 1000 (com.android.settings,...) - REL NotificationManagerService:post:com.featherx.browser"
+     ],
+     "screen": [
+      "Awake"
+     ],
+     "proc": [
+      "*APP* UID 10209 ProcessRecord{5aedd6 3184:com.featherx.browser/u0a209}",
+      "*APP* UID 10209 ProcessRecord{e75da36 3232:com.featherx.browser:shield/u0a209}"
+     ]
+    }
+   }
+  },
+  {
+   "일반 홈으로 20초": {
+    "before": {
+     "ct": 46.19,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "after": {
+     "ct": 66.21,
+     "paused": false,
+     "rs": 4,
+     "ns": 1,
+     "err": null,
+     "hidden": false,
+     "vis": "visible",
+     "url": "http://localhost:8000/index.html"
+    },
+    "advanced": 20.019999999999996,
+    "secs": 20,
+    "sys": {
+     "service": true,
+     "locks": [
+      "PARTIAL_WAKE_LOCK                 'feather:media' ACQ=-21s856ms (uid=10209 pid=3184)",
+      "PARTIAL_WAKE_LOCK                 '*job*/com.featherx.browser/.ShieldJob' ACQ=-20s905ms (uid=1000 pid=558 ws=WorkSource{10209 com.featherx.browser})",
+      "11-26 06:50:23.925 - 1000 (com.android.settings,...) - ACQ NotificationManagerService:post:com.featherx.browser (partial)",
+      "11-26 06:50:23.940 - 10209 (com.featherx.browser) - ACQ feather:media (partial)"
+     ],
+     "screen": [
+      "Awake"
+     ],
+     "proc": [
+      "*APP* UID 10209 ProcessRecord{5aedd6 3184:com.featherx.browser/u0a209}",
+      "*APP* UID 10209 ProcessRecord{e75da36 3232:com.featherx.browser:shield/u0a209}"
+     ]
+    }
+   }
+  }
+ ],
+ "notes": [],
+ "error": "Traceback (most recent call last):\n  File \"/home/runner/work/feather-android/feather-android/tools/devtest/devtest.py\", line 281, in <module>\n    main()\n    ~~~~^^\n  File \"/home/runner/work/feather-android/feather-android/tools/devtest/devtest.py\", line 252, in main\n    info = c.ev(\"(()=>{const p=document.getElementById('movie_player');return {ad:!!(p&&p.className.includes('ad-showing')),err:(document.querySelector('.ytp-error')||{}).innerText||null,state:p&&p.getPlayerState&&p.getPlayerState()}})()\")\n  File \"/home/runner/work/feather-android/feather-android/tools/devtest/devtest.py\", line 82, in ev\n    m = self.call('Runtime.evaluate', expression=expr, returnByValue=True, awaitPromise=wait, userGesture=gesture, timeout=20000)\n  File \"/home/runner/work/feather-android/feather-android/tools/devtest/devtest.py\", line 73, in call\n    self.ws.send(json.dumps({'id': i, 'method': method, 'params': params}))\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py\", line 338, in send\n    return self.send_frame(frame)\n           ~~~~~~~~~~~~~~~^^^^^^^\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py\", line 378, in send_frame\n    bytes_sent = self._send(data)\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py\", line 636, in _send\n    raise WebSocketConnectionClosedException(\"socket is already closed.\")\nwebsocket._exceptions.WebSocketConnectionClosedException: socket is already closed.\n",
+ "logcat": ":04.430   356  4446 I resolv  : doQuery: rcode=0, ancount=8, return value=168\n11-26 06:52:04.435  1247  2256 D TrafficStats: tagSocket(160) with statsTag=0x401, statsUid=10143\n11-26 06:52:04.441  1247  4358 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 218 [CONTEXT service_id=218 ]\n11-26 06:52:04.443  1645  3873 I ChimeraConfigurator: Starting update, reason: 1 urgentFeatures: \n11-26 06:52:04.474  1645  3873 I GmsDebugLogger: [73] 1801\n11-26 06:52:04.477  1645  3873 W ZappDownloader: No successful Zapp module downloads for requested modules [VisionBarcode.optional:242335100800:permitMetered, MapsCoreDynamite.integ:241610202100800, TfliteDynamiteDynamite.integ:264010405100800, MlkitBarcodeUi.optional:242335100800:permitMetered].\n11-26 06:52:04.477  1645  3873 I GmsDebugLogger: [30] [VisionBarcode.optional:242335100800],[MapsCoreDynamite.integ:241610202100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:242335100800]\n11-26 06:52:04.482  1645  3873 I ChimeraConfigService: Scheduling checkin for one-off execution between [3300,43201] seconds from now (1795675924482) [CONTEXT service_id=264 ]\n11-26 06:52:04.485  1645  3873 I ChimeraConfigService: Scheduling checkin every 43201 seconds, with flex of 21600 seconds [CONTEXT service_id=264 ]\n11-26 06:52:04.489  1247  4358 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 2 elapsed_millis: 62 uptime_millis: 62 exec_start_elapsed_seconds: 218 [CONTEXT service_id=218 ]\n11-26 06:52:04.517  1247  1951 W GLSUser : [AppCertManager] Exception while requesting key: \n11-26 06:52:04.517  1247  1951 W GLSUser : java.util.concurrent.ExecutionException: bpcw: Parse Proto Exception with response code 400\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat etvr.s(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat etvr.get(:com.google.android.gms@242335041@24.23.35 (190800-646585959):10)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat yfw.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):477)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat yfu.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):31)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat yfp.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat yfs.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):58)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat uou.call(:com.google.android.gms@242335041@24.23.35 (190800-646585959):56)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat java.util.concurrent.FutureTask.run(FutureTask.java:264)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):76)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat java.lang.Thread.run(Thread.java:1012)\n11-26 06:52:04.517  1247  1951 W GLSUser : Caused by: bpcw: Parse Proto Exception with response code 400\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat bpdw.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):80)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat bpgb.e(:com.google.android.gms@242335041@24.23.35 (190800-646585959):17)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat bpgp.onSucceeded(:com.google.android.gms@242335041@24.23.35 (190800-646585959):7)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat m.mw.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):3)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat m.lt.run(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):25)\n11-26 06:52:04.517  1247  1951 W GLSUser : \t... 6 more\n11-26 06:52:04.517  1247  1951 W GLSUser : Caused by: fkhe: Protocol message contained an invalid tag (zero).\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkea.k(:com.google.android.gms@242335041@24.23.35 (190800-646585959):39)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkid.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):309)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkid.i(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkgi.fe(:com.google.android.gms@242335041@24.23.35 (190800-646585959):25)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkgc.g(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkdw.e(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkdw.d(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat fkdw.p(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat bpdw.g(:com.google.android.gms@242335041@24.23.35 (190800-646585959):68)\n11-26 06:52:04.517  1247  1951 W GLSUser : \tat bpdw.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):11)\n11-26 06:52:04.517  1247  1951 W GLSUser : \t... 10 more\n11-26 06:52:04.521  1247  4358 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 273 uptime_millis: 273 exec_start_elapsed_seconds: 217 [CONTEXT service_id=218 ]\n11-26 06:52:06.310   558  1959 D ConnectivityService: requestNetwork for uid/pid:10144/1519 activeRequest: null callbackRequest: 148 [NetworkRequest [ REQUEST id=148, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Forbidden: LOCAL_NETWORK Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false\n11-26 06:52:06.312   356   393 I netd    : networkSetPermissionForNetwork(102, 0) <1.62ms>\n11-26 06:52:06.316   558   850 D ConnectivityService: NetReassign [148 : null → 102] [c 0] [a 4] [i 1]\n11-26 06:52:06.316   558   850 D ConnectivityService: reportNetworkConnectivity(101, false) by 10144\n11-26 06:52:06.316  1033  2439 D NetworkMonitor/101: Forcing reevaluation for UID 10144. Dns signal count: 0\n11-26 06:52:06.319  1033  4450 D TrafficStats: tagSocket(92) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.319  1033  4451 D TrafficStats: tagSocket(131) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.321  1033  4450 D TrafficStats: tagSocket(92) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.322  1033  4451 D TrafficStats: tagSocket(131) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.322   356  4452 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}\n11-26 06:52:06.322   356  4452 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x706511411a50\n11-26 06:52:06.324   356  4453 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}\n11-26 06:52:06.325   356  4454 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}\n11-26 06:52:06.325   356  4454 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x706421414330\n11-26 06:52:06.325  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.326  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.326   356  4455 I resolv  : ResNSendHandler::run: 0 / {101 983141 101 983141 1073 1}\n11-26 06:52:06.326   356  4455 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70657140c5b0\n11-26 06:52:06.327  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.327  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.327  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.328  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.328  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.329  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.329  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.329   356  4453 I resolv  : res_nsend: used send_dg 75 terrno: 0\n11-26 06:52:06.330  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.331  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.331  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.331  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.333  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.335  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.336  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.336  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.336  1033  4450 D NetworkMonitor/101: PROBE_DNS www.google.com 17ms OK 142.251.154.119,142.251.151.119,142.251.155.119,142.251.157.119,142.251.153.119,142.251.156.119,142.251.150.119,142.251.152.119,2001:4860:482c:7700::,2001:4860:482a:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:482b:7700::,2001:4860:482d:7700::,2001:4860:4829:7700::,2001:4860:4826:7700::\n11-26 06:52:06.338  1033  1033 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1\n11-26 06:52:06.339   356  4456 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 1073 1}\n11-26 06:52:06.339   356  4457 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n11-26 06:52:06.339  1033  4451 D NetworkMonitor/101: PROBE_DNS connectivitycheck.gstatic.com 19ms OK 142.251.150.120,2001:4860:4826:7800::\n11-26 06:52:06.339   356  4457 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x706511411a50\n11-26 06:52:06.339   356  4457 I resolv  : doQuery: rcode=0, ancount=8, return value=256\n11-26 06:52:06.339   356  4458 I resolv  : res_nmkquery: (QUERY, IN, A)\n11-26 06:52:06.339   356  4458 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x706421414330\n11-26 06:52:06.339   356  4458 I resolv  : doQuery: rcode=0, ancount=8, return value=160\n11-26 06:52:06.340  1033  4450 D TrafficStats: tagSocket(92) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.341   356  4459 I resolv  : GetAddrInfoHandler::run: {101 983141 101 983141 1073 1}\n11-26 06:52:06.341   356  4460 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n11-26 06:52:06.341   356  4460 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70657140b350\n11-26 06:52:06.341   356  4460 I resolv  : doQuery: rcode=0, ancount=1, return value=75\n11-26 06:52:06.341   356  4461 I resolv  : res_nmkquery: (QUERY, IN, A)\n11-26 06:52:06.341   356  4461 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x70657140c5b0\n11-26 06:52:06.341   356  4461 I resolv  : doQuery: rcode=0, ancount=1, return value=63\n11-26 06:52:06.342  1033  4451 D TrafficStats: tagSocket(127) with statsTag=0xffffff81, statsUid=-1\n11-26 06:52:06.367  1033  4451 D NetworkMonitor/101: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=27ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 26 Nov 2026 06:52:06 GMT], X-Android-Received-Millis=[1795675926367], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1795675926352]}\n11-26 06:52:06.377  1033  4450 D NetworkMonitor/101: PROBE_HTTPS https://www.google.com/generate_204 time=38ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 26 Nov 2026 06:52:06 GMT], X-Android-Received-Millis=[1795675926376], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1795675926368]}\n11-26 06:52:06.378  1033  4449 D NetworkMonitor/101: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=59ms\n11-26 06:52:06.378   558   850 D ConnectivityService: [101 WIFI] validation passed\n11-26 06:52:07.240  1247  1927 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl\n11-26 06:52:07.240  1247  1927 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1\n11-26 06:52:07.246  3750  3801 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix=\"RcsEngineImpl[DUAL_REG]:[e9a932a7-9c33]>Handler\" thread_id=65 ]\n11-26 06:52:07.246  3750  3789 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]\n11-26 06:52:07.248  3750  3801 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix=\"ProvisioningEngineDataRetriever\" thread_id=65 ]\n11-26 06:52:07.848  1519  2257 W A       : (REDACTED) [%s] response code: %d\n11-26 06:52:09.212  1519  4194 I IPCThreadState: oneway function results for code 2 on binder at 0x75c475f859b0 will be dropped but finished with status UNKNOWN_TRANSACTION\n11-26 06:52:09.214   558  1027 D OomAdjuster: Not killing cached processes\n11-26 06:52:14.101   930  1064 D EGL_emulation: app_time_stats: avg=14057.85ms min=14057.85ms max=14057.85ms count=1\n11-26 06:52:14.339   558   684 D ActivityManager: freezing 1519 com.google.android.googlequicksearchbox:search\n11-26 06:52:14.339   558   684 D ActivityManager: freezing 3652 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n11-26 06:52:14.406   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n11-26 06:52:14.406   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n11-26 06:52:14.406   558   850 D InetDiagMessage: Destroyed live tcp sockets for uids={99001} in 1ms\n11-26 06:52:14.849   558  1959 D OomAdjuster: Not killing cached processes\n11-26 06:52:14.850  1645  1645 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }\n11-26 06:52:16.358  1452  1755 I BistoHotwordHelper: (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s\n11-26 06:52:19.080  1432  2122 I IPCThreadState: oneway function results for code 2 on binder at 0x75c475fbef80 will be dropped but finished with status UNKNOWN_TRANSACTION\n11-26 06:52:19.107   356   393 I netd    : tetherGetStats() -> {[]} <0.38ms>\n11-26 06:52:19.433   558   684 D ActivityManager: freezing 2243 com.google.android.gms.unstable\n11-26 06:52:20.683   558  1027 D OomAdjuster: Not killing cached processes\n11-26 06:52:20.702   356   393 I netd    : tetherGetStats() -> {[]} <0.33ms>\n11-26 06:52:24.088   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n11-26 06:52:24.088   558   850 D InetDiagMessage: Destroyed 1 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n11-26 06:52:24.089   558   850 D InetDiagMessage: Destroyed live tcp sockets for uids={10130} in 1ms\n11-26 06:52:24.089   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n11-26 06:52:24.090   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n11-26 06:52:24.090   558   850 D InetDiagMessage: Destroyed live tcp sockets for uids={20130} in 2ms\n11-26 06:52:24.225  3434  3434 I BugleDataModel: ActionExecutorImpl: Starting ActionService\n11-26 06:52:24.237  3434  3434 I BugleDataModel: ActionExecutorImpl: ACTION_EXECUTE_QUEUED_CountryCodeDetectorAction\n11-26 06:52:24.237  3434  3574 I BugleDataModel: ExecuteActionRunnable: running action CountryCodeDetectorAction\n11-26 06:52:24.239  3434  3434 I BugleDataModel: ActionExecutorImpl: ACTION_EXECUTE_QUEUED_SelfParticipantsRefreshAction\n11-26 06:52:24.244  3434  3574 I BugleDataModel: ActionExecutorImpl: ACTION_BACKGROUND_QUEUED_CountryCodeDetectorAction\n11-26 06:52:24.246  3434  3574 I BugleDataModel: ExecuteActionRunnable: running action SelfParticipantsRefreshAction\n11-26 06:52:24.246  3434  3574 I BugleDataModel: ActionExecutorImpl: ACTION_BACKGROUND_QUEUED_SelfParticipantsRefreshAction\n11-26 06:52:24.249  3434  4463 I Bugle   : CountryCodeDetector: updateSmsNetworkCountry from default subscription network country. detected country: us\n11-26 06:52:24.250  3434  4463 I BugleDataModel: ActionExecutorImpl: ACTION_RESPONSE_QUEUED_CountryCodeDetectorAction\n11-26 06:52:24.257  3434  4463 I BugleDataModel: ParticipantRefresh: ContactContentObserver created\n11-26 06:52:24.260  3434  4463 I BugleDataModel: ParticipantFullRefresh: Start participant refresh. refreshMode: SELF_ONLY\n11-26 06:52:24.264  3434  4463 I BugleDataModel: SubscriptionsTracker#refreshSelfParticipantList([1])\n11-26 06:52:24.279  3434  4463 I BugleDataModel: SubscriptionsTracker: insertSelfParticipant. participantId: 2, selfParticipantId: 2, subId: 1\n11-26 06:52:24.284  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.286  3434  4463 I Bugle   : SubscriptionUtils.getCanonicalForSelf: self=redacted-pii[12-chars], country=US [CONTEXT sub_id=1 ]\n11-26 06:52:24.295  3434  4463 I Bugle   : CountryCodeDetector: updateSmsNetworkCountry from default subscription network country. detected country: us\n11-26 06:52:24.301  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.305  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.306  3434  4463 I Bugle   : SubscriptionUtils.getCanonicalForSelf: self=redacted-pii[12-chars], country=US [CONTEXT sub_id=1 ]\n11-26 06:52:24.310  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.332  3434  4463 I BugleDataModel: SubscriptionsTracker bindToTrackingMap bound participants: [ParticipantId=1 subId=-1, ParticipantId=2 subId=1]\n11-26 06:52:24.342  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.343  3434  4463 I Bugle   : SubscriptionUtils.getCanonicalForSelf: self=redacted-pii[12-chars], country=US [CONTEXT sub_id=1 ]\n11-26 06:52:24.363   356   393 I netd    : tetherGetStats() -> {[]} <1.05ms>\n11-26 06:52:24.391  3434  4463 I BugleDataModel: ParticipantRefresh: No match contact, clear contact info\n11-26 06:52:24.396  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.396  3434  4463 I Bugle   : SubscriptionUtils.getCanonicalForSelf: self=redacted-pii[12-chars], country=US [CONTEXT sub_id=1 ]\n11-26 06:52:24.402  3434  4463 I BugleDataModel: ParticipantRefresh: No match contact, clear contact info\n11-26 06:52:24.404  3434  4463 I BugleDataModel: ParticipantFullRefresh: Number of participants refreshed: 2\n11-26 06:52:24.412  3434  4463 I BugleDataModel: ActionExecutorImpl: ACTION_RESPONSE_QUEUED_SelfParticipantsRefreshAction\n11-26 06:52:24.413  3434  3574 I BugleDataModel: ActionExecutorImpl: Stopping ActionService\n11-26 06:52:24.416  3434  4463 I Bugle   : getRawTelephonyPhoneNumber redacted-pii[12-chars] [CONTEXT sub_id=1 ]\n11-26 06:52:24.416  3434  4463 I Bugle   : SubscriptionUtils.getCanonicalForSelf: self=redacted-pii[12-chars], country=US [CONTEXT sub_id=1 ]\n11-26 06:52:24.422  3434  4463 I BugleSelfIdentity: Create new MyIdentity 2fd5d412-9d51-489b-9d1a-053c1bcfe1e5, existing identities on SIM 0 [CONTEXT sub_id=1 ]\n11-26 06:52:24.870   558   684 D ActivityManager: freezing 1645 com.google.android.gms\n11-26 06:52:25.272   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.273   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.273   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.273   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.273   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.274   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.275  1247  1943 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl\n11-26 06:52:25.275  1247  1943 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1\n11-26 06:52:25.276   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.276   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:25.277  3750  3801 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix=\"RcsEngineImpl[DUAL_REG]:[e9a932a7-9c33]>Handler\" thread_id=65 ]\n11-26 06:52:25.278  3750  3789 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]\n11-26 06:52:25.281  3750  3801 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix=\"ProvisioningEngineDataRetriever\" thread_id=65 ]\n11-26 06:52:26.410  3434  3434 I BugleDataModel: ActionExecutorImpl: Starting ActionService\n11-26 06:52:26.411   558  1579 D OomAdjuster: Not killing cached processes\n11-26 06:52:26.412  3434  3434 I BugleDataModel: ActionExecutorImpl: ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.413  3434  4463 I BugleDataModel: ExecuteActionRunnable: running action GenericWorkerQueueAction\n11-26 06:52:26.413  3434  4463 I BugleDataModel: ActionExecutorImpl: ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.418  3434  4464 I BugleJobs: GenericWorkerQueueAction: Work found\n11-26 06:52:26.421  3434  3574 I BugleJobs: GenericWorkerQueueAction: Rescheduling immediately to continue processing since we didn't yet reach the end.\n11-26 06:52:26.422  3434  3574 W JobInfo : Job 'com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionJobService#302' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.\n11-26 06:52:26.422   558  1579 W JobInfo : Job 'com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionJobService#302' has a deadline with no functional constraints. The deadline won't improve job execution latency. Consider removing the deadline.\n11-26 06:52:26.428  3434  4464 I BugleDataModel: ActionExecutorImpl: ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.431  3434  3574 I BugleDataModel: ActionExecutorImpl: Stopping ActionService\n11-26 06:52:26.440  3434  3434 I BugleDataModel: ActionExecutorImpl: Starting ActionService\n11-26 06:52:26.443  3434  3434 I BugleDataModel: ActionExecutorImpl: ACTION_EXECUTE_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.444  3434  3574 I BugleDataModel: ExecuteActionRunnable: running action GenericWorkerQueueAction\n11-26 06:52:26.445  3434  3574 I BugleDataModel: ActionExecutorImpl: ACTION_BACKGROUND_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.448  3434  4463 I BugleJobs: GenericWorkerQueueAction: Bailing early, no work found, no failed work found\n11-26 06:52:26.452  3434  3574 I BugleDataModel: ActionExecutorImpl: Stopping ActionService\n11-26 06:52:26.452  3434  4463 I BugleDataModel: ActionExecutorImpl: ACTION_RESPONSE_QUEUED_GenericWorkerQueueAction\n11-26 06:52:26.528   558   576 I system_server: Background concurrent mark compact GC freed 26MB AllocSpace bytes, 41(912KB) LOS objects, 47% free, 26MB/50MB, paused 673us,1.552ms total 105.680ms\n11-26 06:52:26.528   558   577 I BpBinder: onLastStrongRef automatically unlinking death recipients: \n11-26 06:52:26.529   558   577 I BpBinder: onLastStrongRef automatically unlinking death recipients: \n11-26 06:52:26.535   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/InputDevices/InputDevices.apk' with 1 weak references\n11-26 06:52:26.535   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references\n11-26 06:52:26.535   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk' with 1 weak references\n11-26 06:52:26.536   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references\n11-26 06:52:26.536   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references\n11-26 06:52:26.536   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Drive/Drive.apk' with 1 weak references\n11-26 06:52:26.536   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references\n11-26 06:52:26.537   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/app/AccessibilityMenu/AccessibilityMenu.apk' with 1 weak references\n11-26 06:52:26.537   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '/product/overlay/AccessibilityMenu__sdk_gphone64_x86_64__auto_generated_rro_product.apk' with 1 weak references\n11-26 06:52:26.537   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references\n11-26 06:52:26.537   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references\n11-26 06:52:26.537   558   578 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Velvet/Velvet.apk' with 1 weak references\n11-26 06:52:26.545  3434  3445 I .apps.messaging: Compiler allocated 5704KB to compile java.lang.Object aflc.d()\n11-26 06:52:29.097   558   684 D ActivityManager: freezing 1882 com.google.android.as.oss\n11-26 06:52:29.099   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n11-26 06:52:29.099   558   850 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n11-26 06:52:29.099   558   850 D InetDiagMessage: Destroyed live tcp sockets for uids={10130} in 1ms\n11-26 06:52:30.439   356   393 I netd    : tetherGetStats() -> {[]} <0.36ms>\n11-26 06:52:35.737   558  1300 D OomAdjuster: Not killing cached processes\n11-26 06:52:35.751   356   393 I netd    : tetherGetStats() -> {[]} <0.34ms>\n11-26 06:52:36.877     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a\n11-26 06:52:44.101   930  1064 D EGL_emulation: app_time_stats: avg=29999.93ms min=29999.93ms max=29999.93ms count=1\n11-26 06:52:55.315   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.316   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.316   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.316   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.316   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.316   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.317   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.317   558   850 W IPCThreadState: Sending oneway calls to frozen process.\n11-26 06:52:55.318  3750  3789 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=60 ]\n11-26 06:52:55.319  3750  3801 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix=\"RcsEngineImpl[DUAL_REG]:[e9a932a7-9c33]>Handler\" thread_id=65 ]\n11-26 06:52:55.320   558  1959 D OomAdjuster: Not killing cached processes\n11-26 06:52:55.321  1247  1943 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl\n11-26 06:52:55.321  1247  1943 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1\n11-26 06:52:55.324  3750  3801 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix=\"ProvisioningEngineDataRetriever\" thread_id=65 ]\n"
+}
