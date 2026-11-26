@@ -40,6 +40,7 @@ jobs:
 
       - name: 도구
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q websocket-client requests
 
       - name: 에뮬레이터에서 검사

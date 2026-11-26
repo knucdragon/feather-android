@@ -215,13 +215,13 @@ def main():
     screen_on()
     adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
     # 앱은 http(평문)를 막으므로 공개 https 예제 영상(소리 있음)으로
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'https://example.com/', PKG)
+    serve()  # 검사용 빌드만 http 허용 (app/src/debug/AndroidManifest.xml)
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8000/index.html', PKG)
     time.sleep(10)
     shot('01-start')
     c = Cdp()
-    note('붙음', c.connect('example.com'))
-    step(lambda: note('영상 넣기', c.ev("(()=>{const v=document.createElement('video');v.src='" + SAMPLE + "';v.controls=true;v.playsInline=true;v.style.width='100%';document.body.prepend(v);return 'ok'})()")))
-    time.sleep(3)
+    note('붙음', c.connect('localhost:8000'))
+    time.sleep(2)
 
     # 1) 일반 영상: 재생 → 화면 끔·홈
     step(lambda: note('재생 시작', c.ev(PLAY, gesture=True, wait=False)))
