@@ -53,3 +53,4 @@ html:has(body[data-page="reader"]), body[data-page="reader"] { background: var(-
 .row.col textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 12.5px; }
 .fb-warn h1 { color: #c62828; }
 .fb-warn .card p { line-height: 1.6; }
+.muted.warn { color: var(--warn); }

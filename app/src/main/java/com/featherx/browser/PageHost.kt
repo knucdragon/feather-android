@@ -137,6 +137,7 @@ object PageHost {
 
             // ── 설정 ──
             "settings.get" -> a.send(t, settingsJson(a))
+            "autofill.open" -> Autofill.open(a)
             "settings.set" -> {
                 val err = setSetting(a, s("key"), s("value"))
                 if (err != null) a.send(t, JSONObject().put("t", "toast").put("text", err))
@@ -326,7 +327,7 @@ object PageHost {
         val buttons = JSONArray()
         Bar.BUTTONS.forEach { (k, v) -> buttons.put(JSONObject().put("id", k).put("label", v.second)) }
         return JSONObject().put("t", "settings").put("s", s).put("version", version).put("engine", engine)
-            .put("isDefault", a.isDefaultBrowser()).put("gmailInstalled", External.gmailInstalled(a))
+            .put("isDefault", a.isDefaultBrowser()).put("gmailInstalled", External.gmailInstalled(a)).put("autofill", Autofill.json(a))
             .put("blockedTotal", p.blockedTotal + running).put("shieldOff", JSONArray(p.shieldOff.sorted())).put("consentTotal", p.consentTotal)
             .put("shieldStamp", sh?.stamp ?: 0L).put("shieldDevice", sh?.fromDevice == true)
             .put("engines", engines).put("lists", lists).put("buttons", buttons)

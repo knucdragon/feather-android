@@ -150,6 +150,10 @@
     $('blocked').textContent = st.blockedTotal > 0 ? `지금까지 ${st.blockedTotal.toLocaleString('ko-KR')}개 막음` : '아직 막은 것 없음';
     $('stamp').textContent = st.shieldStamp ? `목록: ${new Date(st.shieldStamp).toLocaleDateString('ko-KR')} ${st.shieldDevice ? '(이 폰에서 갱신)' : '(앱에 든 것)'}` : '';
     $('defstate').textContent = st.isDefault ? '깃털이 기본 브라우저임' : '다른 브라우저가 기본으로 설정돼 있음';
+    const af = st.autofill || {};
+    $('afstate').textContent = af.supported === false ? '이 휴대폰은 자동 입력을 지원하지 않음'
+      : af.on ? `켜짐 · ${af.service || '자동 입력 서비스'}` : "꺼짐 — '휴대폰 설정'에서 Google이나 삼성 패스를 고름";
+    $('afstate').classList.toggle('warn', af.supported !== false && !af.on);
     $('setdef').classList.toggle('hidden', !!st.isDefault);
     if (document.activeElement !== $('mailurl')) $('mailurl').value = st.s.mail_url;
     $('gmailrow').classList.toggle('hidden', !st.gmailInstalled);
@@ -198,6 +202,7 @@
   $('customsave').addEventListener('click', () => send({ t: 'shield.custom', value: $('customlists').value }));
   $('bmexport').addEventListener('click', () => send({ t: 'bm.export' }));
   $('bmimport').addEventListener('click', () => send({ t: 'bm.import' }));
+  $('afopen').addEventListener('click', () => send({ t: 'autofill.open' }));
   $('engadd').addEventListener('click', () => {
     send({ t: 'engine.add', name: $('engname').value.trim(), kw: $('engkw').value.trim(), url: $('engurl').value.trim() });
     $('engname').value = ''; $('engkw').value = ''; $('engurl').value = '';

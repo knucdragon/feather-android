@@ -1217,6 +1217,8 @@ class MainActivity : Activity() {
         active?.view?.onResume()
         updateUi()
         if (webReady && !appLocked) Updater.checkOnStart(this)
+        // 휴대폰 설정(기본 브라우저·자동 입력)에서 돌아오면 설정 화면의 상태를 새로
+        if (tabs.any { it.port != null && Urls.internalPage(it.url) == "settings" }) sendToPages("settings", PageHost.settingsJson(this))
     }
 
     private val playingBehind get() = prefs.bgPlay && active?.mediaPlaying == true

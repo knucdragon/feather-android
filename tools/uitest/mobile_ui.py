@@ -112,7 +112,7 @@ async def main():
             st = {"t": "settings", "s": sv, "consentTotal": 42, "version": "0.3.0", "engine": "142.0.7444.0", "isDefault": False, "gmailInstalled": True, "blockedTotal": 12345, "shieldOff": ["a.com"],
                   "shieldStamp": 1795590000000, "shieldDevice": True, "engines": [{"name": "쿠팡", "kw": "c", "url": "https://www.coupang.com/np/search?q=%s"}],
                   "lists": {"js_off": ["bad.com"], "desktop_sites": [], "forget": [], "http_ok": [], "site_zoom": [], "hidden": ["news.com (2)"], "cookie_ok": ["pay.example.com"]},
-                  "buttons": [{"id": "home", "label": "첫 화면"}, {"id": "share", "label": "공유"}, {"id": "none", "label": "없음"}], "can": {"secret": True, "scripts": True, "pip": True}}
+                  "autofill": {"supported": True, "on": True, "service": "삼성 패스"}, "buttons": [{"id": "home", "label": "첫 화면"}, {"id": "share", "label": "공유"}, {"id": "none", "label": "없음"}], "can": {"secret": True, "scripts": True, "pip": True}}
             await pg.evaluate(f'window.__host({json.dumps(st)})'); await pg.wait_for_timeout(120)
             assert '12,345' in await pg.inner_text('#blocked')
             await pg.click('.seg[data-key=engine] button[data-v=google]')
@@ -125,6 +125,9 @@ async def main():
             assert await pg.is_visible('#offrow')
             assert '42번' in await pg.inner_text('#consent') and 'pay.example.com' in await pg.inner_text('#sitelists')
             assert await pg.locator('.seg[data-key=fire_after] button.on').get_attribute('data-v') == '15'
+            assert await pg.inner_text('#afstate') == '켜짐 · 삼성 패스', await pg.inner_text('#afstate')
+            await pg.click('#afopen'); await pg.wait_for_timeout(60)
+            assert {'t': 'autofill.open'} in await pg.evaluate('window.__sent')
             assert await pg.locator('.seg[data-key=saver] button.on').get_attribute('data-v') == 'metered'
             await pg.click('.seg[data-key=saver] button[data-v=on]'); await pg.wait_for_timeout(60)
             assert {'t': 'settings.set', 'key': 'saver', 'value': 'on'} in await pg.evaluate('window.__sent')

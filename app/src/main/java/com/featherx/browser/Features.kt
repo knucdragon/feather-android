@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 
 /** 메뉴의 작은 기능들 — 번역 · 다운로드 · 글자 크기 · 홈 화면에 추가 · 읽기 목록 · Tor */
 object Features {
@@ -119,3 +120,61 @@ object Features {
         }
     }
 }
+
+/**
+ * 비밀번호 자동 입력 — 깃털은 비밀번호를 따로 저장하지 않음
+ * 웹 페이지의 로그인 칸은 안드로이드 자동 입력에 열려 있어 휴대폰의 자동 입력 서비스(구글·삼성 패스 등)가 채움
+ * 지문 확인은 그 서비스 설정을 따름 — 여기서는 상태를 보여 주고 휴대폰 설정으로 안내만 함
+ */
+object Autofill {
+    private val KNOWN = mapOf(
+        "com.google.android.gms" to "Google",
+        "com.samsung.android.samsungpass" to "삼성 패스",
+        "com.samsung.android.samsungpassautofill" to "삼성 패스",
+        "com.x8bit.bitwarden" to "Bitwarden",
+        "com.agilebits.onepassword" to "1Password",
+        "com.lastpass.lpandroid" to "LastPass",
+        "proton.android.pass" to "Proton Pass",
+        "com.dashlane" to "Dashlane",
+        "com.kunzisoft.keepass.free" to "KeePassDX",
+        "com.kunzisoft.keepass.libre" to "KeePassDX",
+    )
+
+    /** 설정 화면에 보낼 상태: 지원 여부·켜짐·서비스 이름 */
+    fun json(ctx: android.content.Context): org.json.JSONObject {
+        val o = org.json.JSONObject()
+        val am = try { ctx.getSystemService(android.view.autofill.AutofillManager::class.java) } catch (_: Exception) { null }
+        val supported = try { am?.isAutofillSupported == true } catch (_: Exception) { false }
+        o.put("supported", supported)
+        if (am == null || !supported) return o
+        o.put("on", try { am.isEnabled } catch (_: Exception) { false })
+        val pkg = try { am.autofillServiceComponentName?.packageName } catch (_: Exception) { null }
+        if (pkg != null) o.put("service", name(ctx, pkg))
+        return o
+    }
+
+    private fun name(ctx: android.content.Context, pkg: String): String = KNOWN[pkg] ?: try {
+        val pm = ctx.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: Exception) {
+        pkg
+    }
+
+    /** 휴대폰의 '비밀번호·패스키·자동 입력' 설정 (안드로이드 14 이상), 아니면 설정 첫 화면과 길 안내 */
+    fun open(a: MainActivity) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                a.startActivity(Intent(android.provider.Settings.ACTION_CREDENTIAL_PROVIDER))
+                return
+            } catch (_: Exception) {
+            }
+        }
+        try {
+            a.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+            a.toast("설정 › 일반(또는 시스템) › 비밀번호 및 자동 입력에서 고름")
+        } catch (_: Exception) {
+            a.toast("휴대폰 설정을 열지 못함")
+        }
+    }
+}
+
