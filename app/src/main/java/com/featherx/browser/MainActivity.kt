@@ -579,7 +579,11 @@ class MainActivity : Activity() {
         }
         Pull.attach(this, t, v, pull)
         // 재생 상태 알림 통로는 늘 열어 둠 — 설정을 켜자마자 지금 페이지에도 적용되게 (보내는 쪽은 Inject.BG_PLAY)
-        Wk.addListener(v, "fbMedia", setOf("*")) { d, _, _ -> t.mediaPlaying = d == "1" }
+        Wk.addListener(v, "fbMedia", setOf("*")) { d, _, _ ->
+            t.mediaPlaying = d == "1"
+            // 화면이 꺼진 채 재생이 멈추면(알림의 멈춤 등) 웹 엔진에도 원래대로 '가려짐'을 알려 배터리를 아낌
+            if (!t.mediaPlaying && !shown) (t.view as? FWebView)?.keepAlive = false
+        }
         val iso = t.world != null
         if (!Wk.addListenerIn(v, Consent.NAME, setOf("*"), t.world) { d, o, main, reply -> Consent.onMessage(this, t, v, d, o, main, reply, iso) } && iso) {
             t.world = null // 깃털 공간에 통로를 못 열면 페이지 공간에서
@@ -1194,7 +1198,8 @@ class MainActivity : Activity() {
         super.onStart()
         // 배포판은 끔 — 검사용(디버그) 빌드만 에뮬레이터 자동 검사가 페이지 상태를 읽을 수 있게 켬
         WebView.setWebContentsDebuggingEnabled((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
-        tabs.forEach { it.view?.resumeTimers() }
+        shown = true
+        tabs.forEach { it.view?.resumeTimers(); (it.view as? FWebView)?.keepAlive = false }
         MediaService.stop(this)
         active?.view?.let { priority(it, true) }
         checkShieldUpdate()
@@ -1225,6 +1230,8 @@ class MainActivity : Activity() {
     }
 
     private val playingBehind get() = prefs.bgPlay && active?.mediaPlaying == true
+    /** 앱 화면이 보이는 중 (onStart~onStop) */
+    @Volatile private var shown = true
 
     override fun onPause() {
         super.onPause()
@@ -1234,6 +1241,8 @@ class MainActivity : Activity() {
             MediaService.start(this, active?.title ?: "")
             // 화면이 꺼져도 이 탭의 렌더러가 '보이지 않음'으로 밀려 멈추거나 정리되지 않게
             active?.view?.let { v -> try { v.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false) } catch (_: Exception) {} }
+            // 창이 가려져도 웹 엔진이 영상을 멈추지 않게 (FWebView.keepAlive)
+            (active?.view as? FWebView)?.keepAlive = true
             return
         }
         active?.view?.onPause()
@@ -1241,6 +1250,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        shown = false
         prefs.flushStats()
         saveSession()
         leftAt = SystemClock.uptimeMillis()

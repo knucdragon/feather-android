@@ -11,6 +11,24 @@ import android.widget.ProgressBar
 class FWebView(ctx: Context) : WebView(ctx) {
     var onTopOverscroll: (() -> Unit)? = null
 
+    /**
+     * 뒤에서 재생 중 — 화면이 꺼지거나 홈으로 나가 창이 가려져도 웹 엔진에는 '보이는 창'으로 알림
+     * 웹뷰(크로미움)는 창이 가려지면 페이지를 숨김 처리하고 영상을 멈췄다가, 다시 보이면 이어 틂
+     * (2026.11 에뮬레이터 검사로 확인: 앱·알림·깨우기 잠금은 정상인데 화면을 끄면 영상만 멈춤)
+     */
+    var keepAlive = false
+        set(on) {
+            if (field == on) return
+            field = on
+            if (!on && realVis != View.VISIBLE) super.onWindowVisibilityChanged(realVis) // 재생을 멈췄으면 원래대로 숨김
+        }
+    private var realVis = View.VISIBLE
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        realVis = visibility
+        super.onWindowVisibilityChanged(if (keepAlive && visibility != View.VISIBLE) View.VISIBLE else visibility)
+    }
+
     override fun onOverScrolled(scrollX: Int, scrollY: Int, clampedX: Boolean, clampedY: Boolean) {
         super.onOverScrolled(scrollX, scrollY, clampedX, clampedY)
         if (clampedY && scrollY <= 0) onTopOverscroll?.invoke()
