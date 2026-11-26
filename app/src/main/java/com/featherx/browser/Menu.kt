@@ -32,6 +32,7 @@ object Menu {
         a.hideKeyboard()
         val web = Urls.isHttp(t.url)
         val top = a.prefs.barPos == "top"
+        Summary.checkLater(a) // 일주일에 한 번, 뒤에서 (기기 안 AI 요약을 쓸 수 있는지)
 
         val scrim = FrameLayout(a)
         scrim.setBackgroundColor(a.getColor(R.color.scrim))
@@ -76,7 +77,9 @@ object Menu {
         item("⬇️ 다운로드") { Features.downloads(a) }
         if (a.closed.isNotEmpty()) item("↩️ 닫은 탭 다시 열기") { a.reopenClosed() }
         if (web) {
+            if (a.saverOn && t.imagesSite != t.pageHost?.let { Urls.site(it) }) item("🖼️ 이미지 보기") { a.showImages(t) }
             item("🔍 페이지에서 찾기") { a.openFind() }
+            if (Summary.shown(a)) item("✨ AI 요약") { Summary.run(a, t) }
             item("📖 읽기 모드") { Reader.open(a, t) }
             item("🔊 읽어 주기") { Reader.open(a, t, speak = true) }
             item("🌐 번역") { Features.translate(a, t) }
@@ -86,11 +89,15 @@ object Menu {
             item("🅰️ 글자 크기") { Features.zoomDialog(a, t) }
             item("📌 홈 화면에 추가") { Features.addToHome(a, t) }
             item("📚 읽기 목록에 추가") { Features.addReading(a, t) }
+            if (!t.secret) item("📥 오프라인 저장") { Offline.save(a, t) }
+            item("🖨️ PDF 저장·인쇄") { Offline.print(a, t) }
+            item("🔳 QR 코드") { Qr.show(a, t) }
             item("🔗 깨끗한 링크 복사") { a.copy(LinkClean.clean(t.url)) }
             item("🛡️ 사이트 설정 · ${t.blocked.get()}개 막음") { a.showSiteInfo() }
             item("🧭 다른 브라우저로 열기") { External.openCustomTab(a, t.url, a.getColor(R.color.bar)) }
             if (Features.torInstalled(a)) item("🧅 Tor 브라우저로 열기") { Features.openTor(a, t.url) }
         }
+        if (!t.secret) item(if (t.pinned) "📍 탭 고정 풀기" else "📍 탭 고정") { a.togglePin(t) }
         item("🔥 모두 지우기") { a.fire() }
         item("⚙️ 설정") { a.go(t, "${Urls.INTERNAL}/settings") }
         item("⏻ 종료") { a.exitApp() }

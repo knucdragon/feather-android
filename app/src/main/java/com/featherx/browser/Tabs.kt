@@ -59,7 +59,7 @@ object Tabs {
     private fun fill(a: MainActivity, l: LinearLayout) {
         l.removeAllViews()
         val q = query
-        val shown = a.tabs.filter { q.isEmpty() || it.title.contains(q, true) || it.url.contains(q, true) }
+        val shown = a.tabs.filter { q.isEmpty() || it.title.contains(q, true) || it.url.contains(q, true) }.sortedByDescending { it.pinned }
         for (t in shown) l.addView(card(a, t))
         if (shown.isEmpty()) l.addView(label(a, if (q.isEmpty()) "열린 탭이 없음" else "'$q'에 맞는 탭이 없음"))
         if (q.isEmpty() && a.closed.isNotEmpty()) {
@@ -98,7 +98,7 @@ object Tabs {
         val col = LinearLayout(a)
         col.orientation = LinearLayout.VERTICAL
         val title = TextView(a)
-        title.text = (if (t.secret) "🕶️ " else "") + t.title.ifEmpty { "새 탭" }
+        title.text = (if (t.pinned) "📍 " else "") + (if (t.secret) "🕶️ " else "") + t.title.ifEmpty { "새 탭" }
         title.typeface = a.fontSemi
         title.textSize = 15f
         title.setTextColor(a.getColor(R.color.text))
@@ -119,18 +119,26 @@ object Tabs {
         x.background = a.getDrawable(a.selectableBorderless())
         x.contentDescription = "탭 닫기"
         x.setOnClickListener { a.closeTab(t) }
+        // 고정한 탭은 닫기 단추 대신 길게 눌러 '고정 풀기'
+        if (t.pinned) {
+            x.setImageResource(R.drawable.ic_pin)
+            x.contentDescription = "고정한 탭 (누르면 고정 풀기)"
+            x.setOnClickListener { a.togglePin(t) }
+        }
         card.addView(x, LinearLayout.LayoutParams(a.dp(44), a.dp(44)))
         card.setOnClickListener { a.hideTabs(); a.activate(t) }
         card.setOnLongClickListener { v ->
             val pm = PopupMenu(a, v)
             pm.menu.add(0, 1, 0, "탭 복제")
-            if (a.tabs.size > 1) pm.menu.add(0, 2, 1, "다른 탭 모두 닫기")
-            pm.menu.add(0, 3, 2, "탭 닫기")
+            if (!t.secret) pm.menu.add(0, 4, 1, if (t.pinned) "고정 풀기" else "탭 고정")
+            if (a.tabs.size > 1) pm.menu.add(0, 2, 2, "다른 탭 모두 닫기 (고정 탭 빼고)")
+            pm.menu.add(0, 3, 3, "탭 닫기")
             pm.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     1 -> { a.hideTabs(); a.openTab(t.url, parent = t, secret = t.secret) }
-                    2 -> a.tabs.filter { it !== t }.forEach { a.closeTab(it) }
+                    2 -> a.tabs.filter { it !== t && !it.pinned }.forEach { a.closeTab(it) }
                     3 -> a.closeTab(t)
+                    4 -> a.togglePin(t)
                 }
                 true
             }
@@ -160,7 +168,10 @@ object Tabs {
                     if (!drag) return@setOnTouchListener false
                     drag = false
                     val dx = ev.rawX - x0
-                    if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > v.width / 3f) {
+                    if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > v.width / 3f && t.pinned) {
+                        a.toast("고정한 탭 — 길게 눌러 고정을 풀고 닫음")
+                        v.animate().translationX(0f).alpha(1f).setDuration(120).start()
+                    } else if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > v.width / 3f) {
                         v.animate().translationX(if (dx > 0) v.width.toFloat() else -v.width.toFloat()).alpha(0f).setDuration(120)
                             .withEndAction { a.closeTab(t) }.start()
                     } else v.animate().translationX(0f).alpha(1f).setDuration(120).start()

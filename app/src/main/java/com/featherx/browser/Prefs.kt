@@ -102,6 +102,10 @@ class Prefs(ctx: Context) {
             .apply()
     }
     var prefetch by bool("prefetch", true)
+    /** 사이트가 알려 주는 다음 페이지 미리 그리기 (Speculation Rules) */
+    var speculate by bool("speculate", true)
+    /** 데이터 절약: off · metered(모바일 데이터에서만) · on(늘) */
+    var saver by str("saver", "off")
     /** 스크립트(자바스크립트)를 끈 사이트 */
     var jsOff by set("js_off")
     /** 항상 PC 버전으로 여는 사이트 */

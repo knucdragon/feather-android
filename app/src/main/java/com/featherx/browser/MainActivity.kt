@@ -62,6 +62,12 @@ class MainActivity : Activity() {
     @Volatile internal var shield: ShieldSet? = null
     /** 요청마다 읽으므로 설정을 바꿀 때만 새로 만듦 */
     @Volatile internal var shieldOpts = ShieldSet.Opts(true, false, false)
+
+    // ── 데이터 절약 ──
+    /** 지금 쓰는 망이 요금제 데이터(모바일 데이터·핫스팟)인지 — '모바일 데이터에서만'일 때만 지켜봄 */
+    @Volatile internal var metered = false
+    private var netCb: android.net.ConnectivityManager.NetworkCallback? = null
+    internal val saverOn: Boolean get() = when (prefs.saver) { "on" -> true; "metered" -> metered; else -> false }
     internal val io = Executors.newSingleThreadExecutor()
     /** 검색어 추천만 — 사람이 기다리는 일이라 느린 받기(아이콘·DNS·업데이트) 뒤에 줄 서지 않게 */
     internal val net = Executors.newSingleThreadExecutor()
@@ -155,6 +161,8 @@ class MainActivity : Activity() {
             defaultUa = try { WebSettings.getDefaultUserAgent(this) } catch (_: Exception) { "" }
             if (savedInstanceState == null) Wk.dropSecret() // 지난번 비밀 탭의 흔적
             Wk.gpcHeader(prefs.gpc)
+            if (prefs.saver != "off") { watchNetwork(); Wk.saveDataHeader(saverOn) }
+            Wk.quicHints()
             if (!(fired && "tabs" in prefs.clearWhat)) restoreSession(savedInstanceState)
             handleIntent(pendingIntent ?: intent, cold = true)
             pendingIntent = null
@@ -208,6 +216,7 @@ class MainActivity : Activity() {
             } else {
                 suggestBox.visibility = View.GONE
                 updateUrlBar()
+                Suggest.dropPrerenderLater(this)
             }
         }
         urlBar.addTextChangedListener(object : TextWatcher {
@@ -355,7 +364,7 @@ class MainActivity : Activity() {
                 .setPositiveButton("확인", null).show()
             return
         }
-        if (tabs.none { it.secret }) Wk.gpcHeader(prefs.gpc, Wk.SECRET)
+        if (tabs.none { it.secret }) { Wk.gpcHeader(prefs.gpc, Wk.SECRET); if (saverOn) Wk.saveDataHeader(true, Wk.SECRET) }
         openTab(url, background = background, secret = true)
     }
 
@@ -449,7 +458,7 @@ class MainActivity : Activity() {
         val days = prefs.autoCloseDays
         if (days <= 0) return
         val cut = System.currentTimeMillis() - days * 86_400_000L
-        val old = tabs.filter { it !== active && it.seenAt < cut }
+        val old = tabs.filter { it !== active && !it.pinned && it.seenAt < cut }
         if (old.isEmpty()) return
         old.forEach { tabs.remove(it); destroyView(it) }
         updateTabCount()
@@ -554,6 +563,7 @@ class MainActivity : Activity() {
         if (t.secret) s.cacheMode = WebSettings.LOAD_DEFAULT
         Wk.backForwardCache(s)
         Wk.passkeys(s)
+        applySaverTo(t, v)
         applyDark(v)
         CookieManager.getInstance().setAcceptThirdPartyCookies(v, !prefs.block3pCookies)
         t.world = Wk.world(v)
@@ -799,7 +809,11 @@ class MainActivity : Activity() {
         val t = active ?: return
         if (!urlBar.hasFocus()) {
             // 같은 글자를 다시 넣으면 주소창을 매번 다시 재고 그림 (페이지를 여는 동안 여러 번 불림)
-            val text = if (prefs.fullUrl && Urls.isHttp(t.url)) t.url else Urls.display(t.url)
+            val text = when {
+                Offline.isOffline(this, t.url) -> "📥 저장본 · " + t.title
+                prefs.fullUrl && Urls.isHttp(t.url) -> t.url
+                else -> Urls.display(t.url)
+            }
             if (!android.text.TextUtils.equals(urlBar.text, text)) urlBar.setText(text)
         }
         val icon = when {
@@ -882,9 +896,10 @@ class MainActivity : Activity() {
                 addSuggest("🔍", first, "", target)
                 Suggest.engineChips(this, text)
                 Suggest.preconnect(this, target)
-                hist.firstOrNull()?.url?.let { top ->
+                hist.firstOrNull()?.let { e ->
+                    val top = e.url
                     val h = Urls.hostOf(top)?.removePrefix("www.") ?: return@let
-                    if (!secret && text.length >= 2 && h.startsWith(text.lowercase())) Suggest.prefetchLater(this, top, text)
+                    if (!secret && text.length >= 2 && h.startsWith(text.lowercase())) Suggest.prefetchLater(this, top, text, strong = e.typed >= 2 || e.visits >= 5)
                 }
                 val seen = HashSet<String>()
                 for (b in bm) if (seen.add(b.url)) addSuggest("⭐", b.title, b.url, b.url)
@@ -945,6 +960,60 @@ class MainActivity : Activity() {
         tabsPanel.visibility = View.VISIBLE
         tabsPanel.bringToFront()
         bar.view.bringToFront()
+    }
+
+    /** '모바일 데이터에서만'이면 망이 바뀌는 것을 지켜봄 (아니면 지켜보지 않아 시작 비용 없음) */
+    internal fun watchNetwork() {
+        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        if (prefs.saver != "metered") {
+            netCb?.let { try { cm.unregisterNetworkCallback(it) } catch (_: Exception) {} }
+            netCb = null
+            return
+        }
+        if (netCb != null) return
+        metered = try { cm.isActiveNetworkMetered } catch (_: Exception) { false }
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(n: android.net.Network, c: android.net.NetworkCapabilities) {
+                val m = !c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                ui.post { if (m != metered) { metered = m; applySaver() } }
+            }
+        }
+        try { cm.registerDefaultNetworkCallback(cb); netCb = cb } catch (_: Exception) {}
+    }
+
+    /** 데이터 절약 켜고 끄기를 모든 탭에 (머리글·이미지·미리 불러오기) */
+    internal fun applySaver() {
+        val on = saverOn
+        Wk.saveDataHeader(on)
+        if (tabs.any { it.secret }) Wk.saveDataHeader(on, Wk.SECRET)
+        for (t in tabs) t.view?.let { applySaverTo(t, it); Inject.apply(this, t) }
+    }
+
+    /** 탭 하나에: 데이터 절약이면 이미지를 받지 않음 (이 사이트만 '이미지 보기'를 누른 곳은 예외) */
+    internal fun applySaverTo(t: Tab, v: WebView) {
+        val on = saverOn
+        val block = on && t.imagesSite != t.pageHost?.let { Urls.site(it) }
+        if (v.settings.blockNetworkImage != block) v.settings.blockNetworkImage = block
+        Wk.speculate(v.settings, prefs.speculate && !on)
+    }
+
+    /** 데이터 절약 중 이 사이트만 이미지 보기 */
+    internal fun showImages(t: Tab) {
+        val v = t.view ?: return
+        t.imagesSite = t.pageHost?.let { Urls.site(it) }
+        applySaverTo(t, v)
+    }
+
+    /** 탭 고정·풀기 — 고정한 탭은 목록 맨 위로 */
+    internal fun togglePin(t: Tab) {
+        t.pinned = !t.pinned
+        if (t.pinned) {
+            tabs.remove(t)
+            tabs.add(tabs.count { it.pinned }, t)
+        }
+        toast(if (t.pinned) "탭을 고정함 — 밀어도 닫히지 않음" else "탭 고정을 풀었음")
+        saveSession()
+        if (tabsPanel.visibility == View.VISIBLE) renderTabs()
     }
 
     internal fun hideTabs() {
@@ -1081,6 +1150,7 @@ class MainActivity : Activity() {
                 val t = newTab(url)
                 t.title = x.optString("title").ifEmpty { t.title }
                 t.desktop = x.optBoolean("desktop")
+                t.pinned = x.optBoolean("pinned")
                 t.seenAt = x.optLong("seen", System.currentTimeMillis())
                 tabs.add(t)
             }
@@ -1100,7 +1170,7 @@ class MainActivity : Activity() {
         if (!webReady) return
         val a = JSONArray()
         val keep = tabs.filter { !it.secret }
-        for (t in keep) a.put(JSONObject().put("url", t.url).put("title", t.title).put("desktop", t.desktop).put("seen", t.seenAt))
+        for (t in keep) a.put(JSONObject().put("url", t.url).put("title", t.title).put("desktop", t.desktop).put("seen", t.seenAt).apply { if (t.pinned) put("pinned", true) })
         val o = JSONObject().put("tabs", a).put("active", maxOf(0, keep.indexOf(active)))
         writeFile("session.json", o.toString())
     }
@@ -1204,6 +1274,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         ui.removeCallbacks(sleeper)
+        netCb?.let { cb -> try { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (_: Exception) {} }
+        netCb = null
         speaker.shutdown()
         MediaService.stop(this)
         tabs.forEach { t -> closePort(t); t.view?.destroy(); t.view = null }

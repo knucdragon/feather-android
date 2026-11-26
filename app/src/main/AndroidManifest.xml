@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 데이터 절약 '모바일 데이터에서만': 지금 망이 요금제 데이터인지 알기 (묻지 않는 일반 권한) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 웹사이트가 요청할 때만 물어봄 (지도·영상 통화·QR 등) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -109,6 +111,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- 오프라인 저장본(MHTML)을 웹 엔진에 넘김 (읽기만, 밖에 공개 안 함) -->
+        <provider
+            android:name=".OfflinePages"
+            android:authorities="${applicationId}.offline"
+            android:exported="false" />
         <!-- 앱이 직접 설치하지 못할 때 새 버전 APK를 휴대폰 설치 화면에 넘김 (읽기만, 밖에 공개 안 함) -->
         <provider
             android:name=".UpdateFiles"

@@ -36,7 +36,7 @@ object Suggest {
 
     /** 곧 열 주소를 미리 받아 둠 (방문한 적 있는 https 주소만, 같은 주소는 1분에 한 번) — 설정 '미리 불러오기' */
     fun prefetch(a: MainActivity, url: String) {
-        if (!a.prefs.prefetch || a.active?.secret == true || !url.startsWith("https://")) return
+        if (!a.prefs.prefetch || a.saverOn || a.active?.secret == true || !url.startsWith("https://")) return
         val now = System.currentTimeMillis()
         if ((fetched[url] ?: 0) > now - 60_000) return
         fetched[url] = now
@@ -44,10 +44,43 @@ object Suggest {
         if (!Wk.prefetch(url, false)) preconnect(a, url)
     }
 
-    /** 주소창에서 손을 멈추면(0.4초) 맨 위 방문 기록 주소를 미리 받음 */
-    fun prefetchLater(a: MainActivity, url: String, typed: String) {
+    /**
+     * 주소창에서 손을 멈추면(0.4초) 맨 위 방문 기록 주소를 미리 받음
+     * 자주 가는 곳(직접 친 적 2번↑ 또는 방문 5번↑)이면 이 탭 뒤에서 미리 그려 둠 → 누르는 순간 바뀜
+     */
+    fun prefetchLater(a: MainActivity, url: String, typed: String, strong: Boolean = false) {
         later?.let { a.ui.removeCallbacks(it) }
-        later = Runnable { if (a.urlBar.hasFocus() && a.urlBar.text.toString().trim() == typed) prefetch(a, url) }.also { a.ui.postDelayed(it, 400) }
+        later = Runnable {
+            if (!a.urlBar.hasFocus() || a.urlBar.text.toString().trim() != typed) return@Runnable
+            if (strong && prerender(a, url)) return@Runnable
+            prefetch(a, url)
+        }.also { a.ui.postDelayed(it, 400) }
+    }
+
+    private var pre: Pair<String, android.os.CancellationSignal>? = null
+
+    private fun prerender(a: MainActivity, url: String): Boolean {
+        val t = a.active ?: return false
+        val v = t.view ?: return false
+        if (!a.prefs.prefetch || a.saverOn || t.secret || !url.startsWith("https://")) return false
+        if (pre?.first == url) return true
+        cancelPrerender()
+        val c = Wk.prerender(v, url) ?: return false
+        pre = url to c
+        // 주소창을 닫고도 그 주소로 가지 않으면 그려 둔 것을 버림 (메모리)
+        return true
+    }
+
+    /** 미리 그린 것 버리기 — 같은 주소를 열었으면 이미 화면이 된 뒤라 영향 없음 */
+    fun cancelPrerender() {
+        pre?.second?.let { try { it.cancel() } catch (_: Exception) {} }
+        pre = null
+    }
+
+    /** 주소창을 닫은 뒤 다른 곳으로 갔거나 아무 데도 안 갔으면 버림 */
+    fun dropPrerenderLater(a: MainActivity) {
+        val p = pre ?: return
+        a.ui.postDelayed({ if (pre === p && a.active?.url != p.first) cancelPrerender() }, 5_000)
     }
 
     /** 첫 줄 아래에 검색 엔진 칩 (네이버·구글·유튜브·나무위키 … + 사용자가 더한 엔진) */

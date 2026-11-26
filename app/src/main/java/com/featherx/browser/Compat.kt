@@ -10,6 +10,8 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.NavigationListener
 import androidx.webkit.Page
 import androidx.webkit.PrefetchException
+import androidx.webkit.PrerenderException
+import androidx.webkit.PrerenderOperationCallback
 import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
 import androidx.webkit.ScriptHandler
@@ -208,6 +210,71 @@ object Wk {
         } catch (_: Throwable) {
         }
     }
+
+    /** 데이터 절약: 사이트에 'Save-Data: on' 머리글을 보내 가벼운 페이지를 받음 (반응하는 사이트만) */
+    fun saveDataHeader(on: Boolean, name: String = Profile.DEFAULT_PROFILE_NAME) {
+        if (!headers) return
+        val p = profile(name) ?: return
+        try {
+            p.clearCustomHeader("Save-Data")
+            if (on) p.addCustomHeader(CustomHeader("Save-Data", "on", setOf("*")))
+        } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * 사이트가 페이지에 적어 둔 '다음 페이지 미리 그리기'(Speculation Rules)를 따름
+     * 워드프레스·쇼핑몰·검색 결과 등이 쓰고, 누르는 순간 다음 페이지가 뜸 — 데이터 절약 때는 끔
+     */
+    @SuppressLint("RequiresFeature")
+    @androidx.annotation.OptIn(markerClass = [WebSettingsCompat.ExperimentalSpeculativeLoading::class])
+    fun speculate(s: WebSettings, on: Boolean) {
+        if (!has(WebViewFeature.SPECULATIVE_LOADING)) return
+        try {
+            WebSettingsCompat.setSpeculativeLoadingStatus(s, if (on) WebSettingsCompat.SPECULATIVE_LOADING_PRERENDER_ENABLED else WebSettingsCompat.SPECULATIVE_LOADING_DISABLED)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * 주소를 이 탭 뒤에서 미리 그려 둠 — 같은 주소를 loadUrl 하면 그려 둔 화면으로 바로 바뀜
+     * 취소 신호를 돌려줌 (지원 안 하면 null)
+     */
+    @SuppressLint("RequiresFeature")
+    fun prerender(v: WebView, url: String): android.os.CancellationSignal? {
+        if (!has(WebViewFeature.PRERENDER_WITH_URL) || !url.startsWith("https://")) return null
+        val c = android.os.CancellationSignal()
+        return try {
+            WebViewCompat.prerenderUrlAsync(v, url, c, v.context.mainExecutor, object : PrerenderOperationCallback {
+                override fun onPrerenderActivated() {}
+                override fun onError(e: PrerenderException) {}
+            })
+            c
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * HTTP/3(QUIC)를 지원한다고 알려진 곳은 처음부터 HTTP/3로 연결 (첫 연결 왕복을 줄임)
+     * 웹 엔진이 다른 곳은 스스로 배워 둠(Alt-Svc) — 여기선 자주 가고 확실한 곳만
+     */
+    @SuppressLint("RequiresFeature")
+    @androidx.annotation.OptIn(markerClass = [Profile.ExperimentalAddQuicHints::class])
+    fun quicHints() {
+        if (!has(WebViewFeature.ADD_QUIC_HINTS_V1)) return
+        val p = profile(Profile.DEFAULT_PROFILE_NAME) ?: return
+        try {
+            p.preferQuicFor(QUIC)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private val QUIC = setOf(
+        "https://www.google.com", "https://www.google.co.kr", "https://www.gstatic.com", "https://fonts.gstatic.com", "https://fonts.googleapis.com",
+        "https://www.youtube.com", "https://m.youtube.com", "https://i.ytimg.com", "https://www.googleapis.com", "https://lh3.googleusercontent.com",
+        "https://www.facebook.com", "https://m.facebook.com", "https://www.instagram.com",
+    )
 
     /** 누르기 직전 미리 연결 (DNS·TLS) — 지원 안 하면 false */
     @SuppressLint("RequiresFeature")

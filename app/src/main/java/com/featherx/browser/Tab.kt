@@ -27,6 +27,10 @@ class Tab(val id: Int) {
     var typedNext = false
     /** 비밀 탭 — 따로 떨어진 쿠키·저장소, 기록·세션을 남기지 않음 */
     var secret = false
+    /** 고정한 탭 — 목록 맨 위, 밀어 닫기·오래된 탭 자동 닫기·'다른 탭 모두 닫기'에서 빠짐 */
+    var pinned = false
+    /** 데이터 절약 중에도 이미지를 보기로 한 사이트 (이 탭에서만) */
+    @Volatile var imagesSite: String? = null
 
     /** 아래 값들은 요청 가로채기(다른 스레드)에서 읽음 */
     @Volatile var pageHost: String? = null

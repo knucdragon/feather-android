@@ -99,13 +99,20 @@
     const list = $('rllist');
     on('rl.list', (d) => {
       list.textContent = '';
-      if (!d.items.length) { list.append(el('p', { class: 'muted', text: '아직 없음 — 읽고 싶은 페이지에서 메뉴 › 읽기 목록에 추가' })); return; }
+      if (!d.items.length) { list.append(el('p', { class: 'muted', text: '아직 없음 — 읽고 싶은 페이지에서 메뉴 › 읽기 목록에 추가 (📥 오프라인 저장이면 인터넷 없이도 열림)' })); return; }
       for (const it of d.items) {
         const main = el('div', { class: 'main' }, el('div', { class: 'title', text: it.title }), el('div', { class: 'url muted', text: it.url.replace(/^https?:\/\//, '') }));
         main.addEventListener('click', () => send({ t: 'open', url: it.url }));
         const del = el('button', { class: 'btn sm', text: '다 읽음' });
         del.addEventListener('click', () => send({ t: 'rl.remove', id: it.id }));
-        list.append(el('div', { class: 'item' }, main, el('div', { class: 'acts' }, del)));
+        const acts = el('div', { class: 'acts' });
+        if (it.offline > 0) {
+          const off = el('button', { class: 'btn sm', text: '📥 저장본', title: '인터넷 없이 열기 (' + (it.offline / 1048576).toFixed(1) + 'MB)' });
+          off.addEventListener('click', () => send({ t: 'rl.offline', id: it.id }));
+          acts.append(off);
+        }
+        acts.append(del);
+        list.append(el('div', { class: 'item' }, main, acts));
       }
     });
     send({ t: 'rl.list' });

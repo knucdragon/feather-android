@@ -111,4 +111,45 @@ class FeatureTest {
         assertNull(Updater.parse(j.replace("firebasestorage.googleapis.com", "evil.example.com"), 300)) // 다른 곳 주소
         assertNull(Updater.parse("not json", 300))
     }
+
+    /** QR: 판·길이를 바꿔 가며 만들어 /tmp/qr 에 남김 (OpenCV로 읽어 확인) + 판 고르기·용량 */
+    @Test
+    fun qrEncode() {
+        assertEquals(16, Qr.dataCodewords(1))
+        assertEquals(28, Qr.dataCodewords(2))
+        assertEquals(2334, Qr.dataCodewords(40)) // 바이트로는 2331자
+        val dir = java.io.File("/tmp/qr").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val base = "https://www.example.co.kr/뉴스/기사?id=12345&ref=feather-"
+        val lens = listOf(1, 10, 14, 20, 26, 40, 60, 90, 130, 200, 300, 450, 700, 1000, 1500, 2300)
+        for ((k, n) in lens.withIndex()) {
+            val text = (base + "x".repeat(maxOf(0, n))).take(maxOf(1, n))
+            val m = Qr.encode(text, forceMask = if (k % 3 == 0) k % 8 else -1)!!
+            val sb = StringBuilder()
+            for (row in m) { for (c in row) sb.append(if (c) '1' else '0'); sb.append('\n') }
+            java.io.File(dir, "q$k.txt").writeText(sb.toString())
+            java.io.File(dir, "q$k.src").writeBytes(text.toByteArray(Charsets.UTF_8))
+        }
+        // 판마다 한 개씩 (가장 긴 글), 무늬 8가지 돌아가며 + 1판은 무늬 8가지 모두
+        var idx = 100
+        for (ver in 1..40) {
+            val cap = Qr.dataCodewords(ver) - (if (ver <= 9) 2 else 3)
+            val text = ("https://example.com/p?q=" + "a1B2-_.~".repeat(400)).take(cap)
+            val m = Qr.encode(text, forceMask = ver % 8)!!
+            assertEquals("판 $ver", ver * 4 + 17, m.size)
+            val sb = StringBuilder()
+            for (row in m) { for (c in row) sb.append(if (c) '1' else '0'); sb.append('\n') }
+            java.io.File(dir, "q${idx}.txt").writeText(sb.toString())
+            java.io.File(dir, "q${idx}.src").writeBytes(text.toByteArray(Charsets.UTF_8))
+            idx++
+        }
+        for (k in 0 until 8) {
+            val m = Qr.encode("https://naver.com", forceMask = k)!!
+            val sb = StringBuilder()
+            for (row in m) { for (c in row) sb.append(if (c) '1' else '0'); sb.append('\n') }
+            java.io.File(dir, "q${200 + k}.txt").writeText(sb.toString())
+            java.io.File(dir, "q${200 + k}.src").writeText("https://naver.com")
+        }
+        assertTrue(Qr.encode("a".repeat(2400)) == null)
+    }
 }

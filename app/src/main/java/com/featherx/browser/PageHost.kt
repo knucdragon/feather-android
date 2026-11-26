@@ -82,7 +82,9 @@ object PageHost {
 
             // ── 읽기 목록 ──
             "rl.list" -> a.send(t, readingJson(a))
+            "rl.offline" -> Offline.open(a, t, s("id"))
             "rl.remove" -> {
+                Offline.remove(a, s("id"))
                 a.reading.remove(s("id"))
                 a.saveReading()
                 a.sendToPages("reading", readingJson(a))
@@ -244,7 +246,7 @@ object PageHost {
 
     fun readingJson(a: MainActivity): JSONObject {
         val items = JSONArray()
-        a.reading.items.forEach { items.put(JSONObject().put("id", it.id).put("title", it.title).put("url", it.url)) }
+        a.reading.items.forEach { items.put(JSONObject().put("id", it.id).put("title", it.title).put("url", it.url).put("offline", Offline.size(a, it.id))) }
         return JSONObject().put("t", "rl.list").put("items", items)
     }
 
@@ -306,7 +308,7 @@ object PageHost {
             .put("text_zoom", p.textZoom).put("web_dark", p.webDark).put("gmail_app", p.gmailApp).put("mail_url", p.mailUrl)
         for ((k, v) in BOOLS) s.put(k, v.get(p))
         s.put("bar_pos", p.barPos).put("bar_button", p.barButton).put("auto_close_days", p.autoCloseDays).put("clear_what", JSONArray(p.clearWhat.toList()))
-            .put("fire_after", p.fireAfter).put("custom_lists", p.customLists)
+            .put("fire_after", p.fireAfter).put("custom_lists", p.customLists).put("saver", p.saver)
         val version = try {
             a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: ""
         } catch (_: Exception) {
@@ -352,6 +354,7 @@ object PageHost {
         "one_tap" to B({ it.oneTap }, { p, v -> p.oneTap = v }),
         "app_lock" to B({ it.appLock }, { p, v -> p.appLock = v }),
         "prefetch" to B({ it.prefetch }, { p, v -> p.prefetch = v }),
+        "speculate" to B({ it.speculate }, { p, v -> p.speculate = v }),
         "block_app_redirect" to B({ it.blockAppRedirect }, { p, v -> p.blockAppRedirect = v }),
         "ask_app" to B({ it.askApp }, { p, v -> p.askApp = v }),
         "secret_lock" to B({ it.secretLock }, { p, v -> p.secretLock = v }),
@@ -407,6 +410,7 @@ object PageHost {
             "bar_button" -> if (value in Bar.BUTTONS) { p.barButton = value; a.bar.setButton(value); a.updateUrlBar() }
             "auto_close_days" -> value.toIntOrNull()?.takeIf { it in setOf(0, 1, 7, 30) }?.let { p.autoCloseDays = it }
             "fire_after" -> value.toIntOrNull()?.takeIf { it in setOf(0, 5, 15, 60) }?.let { p.fireAfter = it }
+            "saver" -> if (value in setOf("off", "metered", "on")) { p.saver = value; a.watchNetwork(); a.applySaver() }
             "clear_what" -> p.clearWhat = value.split(',').filter { it in setOf("history", "cache", "cookies", "tabs") }.toSet()
         }
         return null
@@ -420,12 +424,14 @@ object PageHost {
                 a.shieldOpts = p.shieldOpts()
                 // 기기에 아직 없는 묶음(SNS·강력 차단)은 지금 받아 만듦
                 if (v && (key != "annoy")) ShieldJob.runNow(a)
+                if (key == "strict") a.tabs.forEach { Inject.apply(a, it) } // 지문 수집 흐리기
                 a.tabs.forEach { it.view?.reload() }
             }
             "bar_hide" -> a.placeBar()
             "auto_update" -> ShieldJob.schedule(a, v)
             "gpc" -> { Wk.gpcHeader(v); if (a.tabs.any { it.secret }) Wk.gpcHeader(v, Wk.SECRET); a.tabs.forEach { Inject.apply(a, it) } }
             "yt_shorts", "yt_related", "prefetch", "force_zoom", "link_clean", "cookie_auto", "one_tap" -> a.tabs.forEach { Inject.apply(a, it) }
+            "speculate" -> a.tabs.forEach { t -> t.view?.let { a.applySaverTo(t, it) } }
             "app_lock" -> if (v && !Secret.canLock(a)) { p.appLock = false; a.toast("화면 잠금(지문·PIN)을 먼저 설정해 주세요") }
             "bg_play" -> {
                 a.tabs.forEach { Inject.apply(a, it) }

@@ -103,11 +103,11 @@ async def main():
             await pg.goto('https://feather.internal/settings')
             await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)
             assert {'t': 'settings.get'} in await pg.evaluate('window.__sent')
-            bools = ['bar_hide', 'annoy', 'social', 'strict', 'yt_shorts', 'yt_related', 'auto_update', 'link_clean', 'https_up', 'gpc', 'safe_browsing',
+            bools = ['bar_hide', 'annoy', 'social', 'strict', 'speculate', 'yt_shorts', 'yt_related', 'auto_update', 'link_clean', 'https_up', 'gpc', 'safe_browsing',
                      'block_3p_cookies', 'prefetch', 'block_app_redirect', 'ask_app', 'secret_lock', 'clear_on_exit', 'pip', 'bg_play', 'video_gestures',
                      'suggest', 'full_url', 'force_zoom', 'hide_status', 'pull_refresh', 'scroll_buttons', 'bad_sites', 'cookie_auto', 'one_tap', 'app_lock']
             sv = {"engine": "naver", "startup": "restore", "shield": True, "sleep_min": 10, "text_zoom": 100, "web_dark": False, "gmail_app": True, "mail_url": "https://mail.google.com/",
-                  "bar_pos": "bottom", "bar_button": "home", "auto_close_days": 0, "clear_what": ["history", "cache", "tabs"], "fire_after": 15, "custom_lists": "https://lists.example.com/a.txt"}
+                  "bar_pos": "bottom", "bar_button": "home", "auto_close_days": 0, "clear_what": ["history", "cache", "tabs"], "fire_after": 15, "custom_lists": "https://lists.example.com/a.txt", "saver": "metered"}
             sv.update({k: k in ('bar_hide', 'annoy', 'link_clean', 'https_up', 'gpc', 'safe_browsing', 'prefetch') for k in bools})
             st = {"t": "settings", "s": sv, "consentTotal": 42, "version": "0.3.0", "engine": "142.0.7444.0", "isDefault": False, "gmailInstalled": True, "blockedTotal": 12345, "shieldOff": ["a.com"],
                   "shieldStamp": 1795590000000, "shieldDevice": True, "engines": [{"name": "쿠팡", "kw": "c", "url": "https://www.coupang.com/np/search?q=%s"}],
@@ -125,6 +125,12 @@ async def main():
             assert await pg.is_visible('#offrow')
             assert '42번' in await pg.inner_text('#consent') and 'pay.example.com' in await pg.inner_text('#sitelists')
             assert await pg.locator('.seg[data-key=fire_after] button.on').get_attribute('data-v') == '15'
+            assert await pg.locator('.seg[data-key=saver] button.on').get_attribute('data-v') == 'metered'
+            await pg.click('.seg[data-key=saver] button[data-v=on]'); await pg.wait_for_timeout(60)
+            assert {'t': 'settings.set', 'key': 'saver', 'value': 'on'} in await pg.evaluate('window.__sent')
+            # 세 칸 단추가 줄 밖으로 넘치지 않음
+            ov = await pg.evaluate("(() => { const s = document.querySelector('.seg[data-key=saver]'); const r = s.getBoundingClientRect(); return r.right <= document.documentElement.clientWidth + 1; })()")
+            assert ov, 'saver seg overflow'
             assert await pg.input_value('#customlists') == 'https://lists.example.com/a.txt'
             await pg.fill('#customlists', 'https://lists.example.com/b.txt'); await pg.click('#customsave'); await pg.wait_for_timeout(60)
             assert {'t': 'shield.custom', 'value': 'https://lists.example.com/b.txt'} in await pg.evaluate('window.__sent')
@@ -156,6 +162,13 @@ async def main():
             await pg.evaluate(f'window.__host({json.dumps({"t": "rl.list", "items": [{"id": "r1", "title": "나중에 읽을 글", "url": "https://blog.example.com/a"}]})})'); await pg.wait_for_timeout(80)
             await pg.click('#rllist .btn'); await pg.wait_for_timeout(60)
             assert {'t': 'rl.remove', 'id': 'r1'} in await pg.evaluate('window.__sent')
+            # 저장본이 있는 항목: '📥 저장본' 단추가 먼저, 누르면 rl.offline
+            await pg.evaluate(f'window.__host({json.dumps({"t": "rl.list", "items": [{"id": "r2", "title": "저장해 둔 글", "url": "https://news.example.com/b", "offline": 2097152}]})})'); await pg.wait_for_timeout(80)
+            btns = await pg.locator('#rllist .btn').all_inner_texts()
+            assert btns == ['📥 저장본', '다 읽음'], btns
+            await pg.click('#rllist .btn >> nth=0'); await pg.wait_for_timeout(60)
+            assert {'t': 'rl.offline', 'id': 'r2'} in await pg.evaluate('window.__sent')
+            await pg.screenshot(path=str(OUT / f'reading-{scheme}.png'))
             # 위험 사이트 경고
             await pg.goto('https://feather.internal/warn?u=' + 'https%3A%2F%2Fphish.example.com%2Flogin%3Fa%3D1')
             await pg.evaluate('window.__connect()'); await pg.wait_for_timeout(100)

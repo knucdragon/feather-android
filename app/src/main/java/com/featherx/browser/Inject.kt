@@ -27,11 +27,47 @@ object Inject {
         if (p.shield && p.oneTap) iso(style("fb-onetap", ONE_TAP_CSS), ALL)
         if (p.shield && p.cookieAuto) Consent.detector.takeIf { it.isNotEmpty() }?.let { iso(it, ALL) }
         if (p.gpc) add(GPC, ALL)
+        // 강력 차단: 지문 수집(캔버스·WebGL·오디오)에 사이트마다 다른 값 — 페이지 공간, 모든 틀에
+        if (p.shield && p.strict) add(offGuard(p.shieldOff) + antiFp(), ALL)
         if (p.linkClean) iso(DEAMP, ALL)
-        if (p.prefetch) iso(PREFETCH, ALL)
+        if (p.prefetch && !a.saverOn) iso(PREFETCH, ALL)
         if (p.forceZoom) iso(ZOOM, ALL)
         if (p.bgPlay) add(BG_PLAY, ALL)
     }
+
+    /** 앱을 켤 때마다 새로 정하는 값 — 지문 값이 사이트마다·실행마다 달라 사이트끼리 같은 사람인지 맞춰 보지 못함 */
+    private val salt = java.security.SecureRandom().nextInt()
+
+    fun antiFp() = "(function(){var S=$salt;" + ANTI_FP
+
+    /**
+     * 지문 수집 흐리기 (브레이브의 farbling과 같은 생각)
+     * - 캔버스를 읽을 때 화소 몇 개의 가장 낮은 비트만 바꿈 (눈에 안 보임, 같은 사이트·같은 실행에서는 늘 같은 값)
+     * - WebGL 그래픽 칩 이름을 일반 이름으로, 오디오 값을 귀에 안 들리게(0.02% 이하) 아주 조금 키움
+     * - 값은 맨 위 사이트(eTLD+1) 기준 — 광고 틀이 여러 사이트에서 같은 값을 얻지 못함
+     * - 큰 캔버스(100만 화소 넘음)는 건드리지 않음 (사진 편집 등 느려지지 않게)
+     */
+    private const val ANTI_FP =
+        "var ao=location.ancestorOrigins,o=(ao&&ao.length)?ao[ao.length-1]:location.origin,h='';try{h=new URL(o).hostname;}catch(e){h=location.hostname;}" +
+        "var p=h.split('.'),k=(p.length>2&&p[p.length-1].length==2&&/^(co|or|go|ac|ne|re|pe|com|net|org|edu|gov|mil|kg|es|hs|ms|sc)$/.test(p[p.length-2]))?3:2;h=p.slice(-k).join('.');" +
+        "var B=S>>>0;for(var i=0;i<h.length;i++)B=Math.imul(B^h.charCodeAt(i),16777619)>>>0;if(!B)B=1;" +
+        "function nx(r){r^=r<<13;r>>>=0;r^=r>>>17;r^=r<<5;return r>>>0;}" +
+        "function far(d){var n=d.length>>2;if(!n||n>1e6)return;var r=B;for(var j=0;j<6;j++){r=nx(r);var q=(r%n)*4+(r>>>8)%3;d[q]=d[q]^1;}}" +
+        "function def(o,n,f){try{var od=Object.getOwnPropertyDescriptor(o,n);if(!od||typeof od.value!=='function')return;var g=od.value;" +
+        "var w={[n]:function(){return f.call(this,g,arguments);}}[n];Object.defineProperty(o,n,{value:w,writable:true,configurable:true,enumerable:od.enumerable});}catch(e){}}" +
+        "var C2=window.CanvasRenderingContext2D,gid=C2&&C2.prototype.getImageData;" +
+        "if(C2)def(C2.prototype,'getImageData',function(g,a){var im=g.apply(this,a);try{far(im.data);}catch(e){}return im;});" +
+        "if(window.OffscreenCanvasRenderingContext2D)def(OffscreenCanvasRenderingContext2D.prototype,'getImageData',function(g,a){var im=g.apply(this,a);try{far(im.data);}catch(e){}return im;});" +
+        "function copy(c){var w=c.width,hh=c.height;if(!w||!hh||w*hh>1e6||!gid)return null;var x=document.createElement('canvas');x.width=w;x.height=hh;var t=x.getContext('2d');" +
+        "t.drawImage(c,0,0);var im=gid.call(t,0,0,w,hh);far(im.data);t.putImageData(im,0,0);return x;}" +
+        "var HC=window.HTMLCanvasElement;if(HC){" +
+        "def(HC.prototype,'toDataURL',function(g,a){var x=null;try{x=copy(this);}catch(e){}return g.apply(x||this,a);});" +
+        "def(HC.prototype,'toBlob',function(g,a){var x=null;try{x=copy(this);}catch(e){}return g.apply(x||this,a);});}" +
+        "function gl(P){if(!P)return;def(P,'getParameter',function(g,a){var r=g.apply(this,a),v=a[0];if(r!=null&&v===37445)return 'Google Inc.';if(r!=null&&v===37446)return 'ANGLE (Google, Vulkan)';return r;});}" +
+        "gl(window.WebGLRenderingContext&&WebGLRenderingContext.prototype);gl(window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype);" +
+        "var AB=window.AudioBuffer;if(AB&&window.WeakSet){var seen=new WeakSet();def(AB.prototype,'getChannelData',function(g,a){var d=g.apply(this,a);" +
+        "try{if(!seen.has(d)){seen.add(d);var f=1+((B%1000)+1)*2e-7;for(var j=0,n=d.length;j<n;j++)d[j]*=f;}}catch(e){}return d;});}" +
+        "})();"
 
     /** 구글 로그인 팝업(One Tap) — 구글이 아닌 사이트에서 저절로 뜨는 창 (로그인 버튼은 그대로) */
     private const val ONE_TAP_CSS = "#credential_picker_container,#credential_picker_iframe,iframe[src*=\"accounts.google.com/gsi/iframe/select\"]{display:none!important}"

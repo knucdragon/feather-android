@@ -42,6 +42,17 @@ object Reader {
         }
     }
 
+    /** 본문 뽑기 (읽기 화면이면 이미 뽑아 둔 글) — 요약 등에 씀 */
+    fun extract(a: MainActivity, t: Tab, done: (JSONObject?) -> Unit) {
+        if (Urls.internalPage(t.url) == "reader") return done(t.reader)
+        val v = t.view ?: return done(null)
+        if (!Urls.isHttp(t.url)) return done(null)
+        v.evaluateJavascript(script(a)) { res ->
+            val s = try { JSONArray("[$res]").optString(0, "") } catch (_: Exception) { "" }
+            done(try { if (s.isEmpty()) null else JSONObject(s) } catch (_: Exception) { null })
+        }
+    }
+
     /** 읽기 화면에 보낼 글 */
     fun json(t: Tab): JSONObject {
         val r = t.reader ?: return JSONObject().put("t", "reader").put("empty", true)
