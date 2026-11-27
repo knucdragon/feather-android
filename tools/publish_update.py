@@ -5,8 +5,9 @@
 2) feather/update.json 에 새 버전 정보를 적음 (고정 열쇠 — 앱 Updater.kt INFO_TOKEN과 같은 값)
    → 앱이 열릴 때 '새 버전이 있어요' 창
 3) 예전 APK는 최근 3개만 남기고 지움
+4) feather/feather-latest.apk 를 새 APK로 덮어씀 (고정 열쇠 LATEST_TOKEN — 설치 안내 페이지의 '최신 버전 받기' 주소가 바뀌지 않음)
 
-필요한 환경값: TOKEN(구글 액세스 토큰), BUCKET, INFO_TOKEN, CODE(versionCode), NAME(versionName)
+필요한 환경값: TOKEN(구글 액세스 토큰), BUCKET, INFO_TOKEN, CODE(versionCode), NAME(versionName), LATEST_TOKEN(없으면 4 건너뜀)
 쓰는 법: python3 tools/publish_update.py <apk 파일>
 """
 import hashlib
@@ -78,6 +79,13 @@ def main():
     upload(bucket, PREFIX + "update.json", json.dumps(info, ensure_ascii=False).encode(), "application/json; charset=utf-8",
            os.environ["INFO_TOKEN"], {"cacheControl": "no-cache, max-age=0"})
     print(f"새 버전 알림 등록: {name} (번호 {code}) — {notes}")
+
+    # 설치 안내 페이지용 고정 주소 — 매번 같은 이름·열쇠로 덮어써서 링크 하나로 항상 최신 버전
+    latest_token = os.environ.get("LATEST_TOKEN", "")
+    if latest_token:
+        upload(bucket, PREFIX + "feather-latest.apk", data, "application/vnd.android.package-archive", latest_token,
+               {"contentDisposition": 'attachment; filename="feather-browser.apk"', "cacheControl": "no-cache, max-age=0"})
+        print(f"최신 버전 고정 주소 갱신: {PREFIX}feather-latest.apk ({name})")
 
     for old in drop:
         try:

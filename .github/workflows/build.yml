@@ -117,6 +117,8 @@ jobs:
           TOKEN: ${{ steps.gauth.outputs.access_token }}
           BUCKET: feather-updates-b6447
           INFO_TOKEN: 09d1a0af-4de9-4079-ae8f-2f2fb455cf30
+          # 설치 안내 페이지 '최신 버전 받기' 고정 주소의 열쇠 (feather/feather-latest.apk)
+          LATEST_TOKEN: 41a7297c-7996-431c-b6aa-051c68c18325
         run: |
           B=$(grep -oP 'featherVersion = "\K[^"]+' app/build.gradle.kts)
           N=$(( ${{ github.run_number }} > 999 ? 999 : ${{ github.run_number }} ))
@@ -133,6 +135,13 @@ jobs:
           curl -fsS -o "$RUNNER_TEMP/check.apk" "$A" || { echo "::warning title=앱 안 업데이트::설치 파일을 받지 못함"; exit 0; }
           if [ "$(sha256sum "$RUNNER_TEMP/check.apk" | cut -d' ' -f1)" = "$S" ]; then echo "::notice title=앱 안 업데이트::$(echo "$J" | python3 -c "import json,sys;print(json.load(sys.stdin)['versionName'])") 받기 확인"; else echo "::warning title=앱 안 업데이트::받은 파일 지문이 다름"; fi
           curl -s -o /dev/null -w "열쇠 없이 버전 정보: %{http_code}\n" "https://firebasestorage.googleapis.com/v0/b/$BUCKET/o/feather%2Fupdate.json?alt=media"
+          # 설치 안내 페이지의 고정 주소로 받은 파일이 방금 올린 버전과 같은지
+          L="https://firebasestorage.googleapis.com/v0/b/$BUCKET/o/feather%2Ffeather-latest.apk?alt=media&token=$LATEST_TOKEN"
+          if curl -fsS -o "$RUNNER_TEMP/latest.apk" "$L" && [ "$(sha256sum "$RUNNER_TEMP/latest.apk" | cut -d' ' -f1)" = "$S" ]; then
+            echo "::notice title=설치 안내 고정 주소::최신 버전과 같음"; echo "설치 안내 고정 주소: 최신 버전과 같음" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=설치 안내 고정 주소::받지 못했거나 최신 버전과 다름"
+          fi
 
       - name: 앱 안 업데이트 안내
         if: success() && github.ref == 'refs/heads/main' && steps.gauth.outcome != 'success'
