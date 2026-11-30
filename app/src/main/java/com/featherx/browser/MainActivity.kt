@@ -129,6 +129,7 @@ class MainActivity : Activity() {
     // ── 시작 ─────────────────────────────────────────
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Crash.install(this) // 꺼지기 직전 오류 내용을 남김 (다음에 켤 때 알림)
         prefs = Prefs(this)
         shieldOpts = prefs.shieldOpts()
         pages = InternalPages(assets, filesDir)
@@ -147,6 +148,12 @@ class MainActivity : Activity() {
         // 첫 탭에 넣을 스크립트(스크립트릿 150KB·동의창 감지기)는 웹 엔진이 뜨는 동안 뒤에서 미리 읽음
         val first = shield
         io.execute { first?.script; Consent.detector; history.prune() }
+        // 지난번에 비정상 종료됐으면 한 번 알림 (내용은 메뉴 › 🩺 오류 기록 복사)
+        if (savedInstanceState == null) io.execute {
+            if (try { Crash.collect(this) } catch (_: Exception) { false }) ui.post {
+                if (!isFinishing) Toast.makeText(this, "지난번 깃털이 갑자기 꺼졌어요 — 메뉴 › 🩺 오류 기록 복사로 보내 주면 원인을 찾을 수 있어요", Toast.LENGTH_LONG).show()
+            }
+        }
         ShieldJob.schedule(this, prefs.autoUpdate)
         ShieldJob.scheduleDaily(this, prefs.autoUpdate)
         Updater.schedule(this)
@@ -380,6 +387,7 @@ class MainActivity : Activity() {
             p.view?.let { v -> v.onPause(); holder.removeView(v); priority(v, false) }
         }
         active = t
+        Crash.host = if (t.secret) null else t.pageHost
         t.lastUsed = SystemClock.uptimeMillis()
         t.seenAt = System.currentTimeMillis()
         if (t.view == null) wake(t)
@@ -420,9 +428,21 @@ class MainActivity : Activity() {
         val v = t.view ?: return
         if (t === active) return
         if (t.mediaPlaying && prefs.bgPlay) return
+        // 로그인 팝업과 그 팝업을 연 탭은 함께 살려 둠 — 인증번호를 보러 다른 앱에 다녀와도 로그인 결과(window.opener)가 이어지게
+        if (pairedPopup(t)) return
         t.state = Wk.saveState(v)
         destroyView(t)
         t.loading = false
+    }
+
+    /** 살아 있는 팝업을 열어 둔 탭이거나, 여는 탭이 살아 있는 팝업인지 */
+    internal fun pairedPopup(t: Tab): Boolean =
+        tabs.any { it.openerId == t.id && it.live } || (t.openerId != 0 && tabs.any { it.id == t.openerId && it.live })
+
+    /** 창 띄우기 — 화면이 이미 닫히는 중이면 띄우지 않음 (null) */
+    internal fun showSafe(b: android.app.AlertDialog.Builder): android.app.AlertDialog? {
+        if (isFinishing || isDestroyed) return null
+        return try { b.show() } catch (_: WindowManager.BadTokenException) { null } catch (_: IllegalStateException) { null }
     }
 
     private fun destroyView(t: Tab) {
@@ -562,7 +582,7 @@ class MainActivity : Activity() {
         s.userAgentString = if (t.desktop) desktopUa() else null
         if (t.secret) s.cacheMode = WebSettings.LOAD_DEFAULT
         Wk.backForwardCache(s)
-        Wk.passkeys(s)
+        // 패스키(WebAuthn)는 켜지 않음 — 아무 사이트용(브라우저 모드)은 비밀번호 관리자가 승인한 브라우저만 가능해 깃털에선 동작하지 않고, 로그인 화면에서 앱이 꺼질 위험만 있음
         applySaverTo(t, v)
         applyDark(v)
         CookieManager.getInstance().setAcceptThirdPartyCookies(v, !prefs.block3pCookies)

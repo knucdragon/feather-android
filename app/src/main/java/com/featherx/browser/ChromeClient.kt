@@ -49,6 +49,9 @@ class ChromeClient(private val a: MainActivity, private val t: Tab) : WebChromeC
         }
         val nt = a.newTab("")
         nt.parentId = t.id
+        // 로그인 팝업은 여는 탭과 같은 프로필이어야 함 — 비밀 탭의 팝업이 일반 쿠키로 열리거나 웹 엔진이 거부하지 않게
+        nt.secret = t.secret
+        nt.openerId = t.id
         nt.title = "새 탭"
         val i = a.tabs.indexOf(t)
         a.tabs.add(if (i < 0) a.tabs.size else i + 1, nt)
@@ -99,13 +102,13 @@ class ChromeClient(private val a: MainActivity, private val t: Tab) : WebChromeC
     // ── 권한 (위치·카메라·마이크) — 사이트가 요청할 때마다 물어봄 ──
     override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
         val host = Uri.parse(origin).host ?: origin
-        AlertDialog.Builder(a).setTitle(host).setMessage("이 사이트가 내 위치를 쓰려고 함")
+        val b = AlertDialog.Builder(a).setTitle(host).setMessage("이 사이트가 내 위치를 쓰려고 함")
             .setPositiveButton("허용") { _, _ ->
                 need(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) { ok -> callback.invoke(origin, ok, false) }
             }
             .setNegativeButton("거부") { _, _ -> callback.invoke(origin, false, false) }
             .setOnCancelListener { callback.invoke(origin, false, false) }
-            .show()
+        if (a.showSafe(b) == null) callback.invoke(origin, false, false)
     }
 
     override fun onPermissionRequest(request: PermissionRequest) {
@@ -116,11 +119,11 @@ class ChromeClient(private val a: MainActivity, private val t: Tab) : WebChromeC
         }
         val what = res.joinToString("·") { if (it == PermissionRequest.RESOURCE_VIDEO_CAPTURE) "카메라" else "마이크" }
         val perms = res.map { if (it == PermissionRequest.RESOURCE_VIDEO_CAPTURE) Manifest.permission.CAMERA else Manifest.permission.RECORD_AUDIO }.toTypedArray()
-        AlertDialog.Builder(a).setTitle(request.origin.host ?: "").setMessage("이 사이트가 ${what}를 쓰려고 함")
+        val b = AlertDialog.Builder(a).setTitle(request.origin.host ?: "").setMessage("이 사이트가 ${what}를 쓰려고 함")
             .setPositiveButton("허용") { _, _ -> need(perms) { ok -> if (ok) request.grant(res.toTypedArray()) else request.deny() } }
             .setNegativeButton("거부") { _, _ -> request.deny() }
             .setOnCancelListener { request.deny() }
-            .show()
+        if (a.showSafe(b) == null) request.deny()
     }
 
     private fun need(perms: Array<String>, done: (Boolean) -> Unit) {

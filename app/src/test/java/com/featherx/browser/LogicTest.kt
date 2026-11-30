@@ -231,3 +231,30 @@ class ShieldTest {
         assertTrue(Shield.cosmKeys("www.google.co.kr").contains("google.*"))
     }
 }
+
+class CrashTest {
+    @Test
+    fun exitKinds() {
+        val fg = 100 // IMPORTANCE_FOREGROUND
+        val bg = 400 // IMPORTANCE_CACHED 근처 (뒤에 있을 때)
+        assertEquals("앱 오류", Crash.exitKind(4, bg))
+        assertEquals("웹 엔진·시스템 내부 오류(네이티브)", Crash.exitKind(5, bg))
+        assertEquals("응답 없음(ANR)", Crash.exitKind(6, fg))
+        // 화면에 있을 때 메모리 부족으로 꺼진 것만 알림 (뒤에서 정리된 것은 정상)
+        assertEquals("메모리 부족으로 강제 종료", Crash.exitKind(3, fg))
+        assertNull(Crash.exitKind(3, bg))
+        // 스스로 종료·사용자가 끈 것·업데이트는 알리지 않음
+        assertNull(Crash.exitKind(1, fg))
+        assertNull(Crash.exitKind(10, fg))
+        assertNull(Crash.exitKind(16, fg))
+    }
+
+    @Test
+    fun entryFormat() {
+        val e = Crash.entry(0L, "앱 오류", "nid.naver.com", "java.lang.IllegalStateException: x\n\tat a.b(C.kt:1)\n\n")
+        assertTrue(e.startsWith("■ "))
+        assertTrue(e.contains("· 앱 오류 · 사이트 nid.naver.com\n"))
+        assertTrue(e.endsWith("(C.kt:1)\n"))
+        assertTrue(Crash.entry(0L, "응답 없음(ANR)", null, "x").contains("사이트 -"))
+    }
+}

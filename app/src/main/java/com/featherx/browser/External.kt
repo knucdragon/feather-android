@@ -23,9 +23,13 @@ object External {
         val prefs = (a as? MainActivity)?.prefs
         // 사용자가 누르지 않았는데 다른 앱을 열려고 하면 먼저 물어봄 (설정)
         if (ask && prefs?.askApp == true && !url.startsWith("market:", true) && isApp(url)) {
-            android.app.AlertDialog.Builder(a).setMessage("이 페이지가 다른 앱을 열려고 함 — 열까요?")
-                .setPositiveButton("열기") { _, _ -> openScheme(a, url, true, false, fallback) }
-                .setNegativeButton("취소", null).show()
+            if (a.isFinishing || a.isDestroyed) return true
+            try {
+                android.app.AlertDialog.Builder(a).setMessage("이 페이지가 다른 앱을 열려고 함 — 열까요?")
+                    .setPositiveButton("열기") { _, _ -> openScheme(a, url, true, false, fallback) }
+                    .setNegativeButton("취소", null).show()
+            } catch (_: Exception) {
+            }
             return true
         }
         val lower = url.lowercase()
@@ -55,8 +59,8 @@ object External {
                     intent.`package` != null && fromUser -> market(a, intent.`package`!!)
                 }
                 true
-            } catch (_: SecurityException) {
-                true
+            } catch (_: Exception) {
+                true // 보안 예외·잘못된 앱 실행 주소 등 — 앱이 꺼지지 않게
             }
         }
         if (lower.startsWith("market:")) {

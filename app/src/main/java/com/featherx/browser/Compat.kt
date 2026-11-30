@@ -26,7 +26,7 @@ import androidx.webkit.WebViewStartupException
 /**
  * androidx.webkit 기능 모음 — 폰의 웹 엔진(WebView)이 지원할 때만 씀 (오래된 엔진이면 조용히 건너뜀)
  * 뒤로 가기 캐시·문서 시작 스크립트·비밀 탭용 프로필·미리 연결·요청 헤더
- * 따로 떨어진 실행 공간(isolated world)·첫 화면 시간·웹 엔진 미리 띄우기·미리 받기·패스키
+ * 따로 떨어진 실행 공간(isolated world)·첫 화면 시간·웹 엔진 미리 띄우기·미리 받기
  */
 object Wk {
     private fun has(f: String) = try { WebViewFeature.isFeatureSupported(f) } catch (_: Throwable) { false }
@@ -152,16 +152,6 @@ object Wk {
             true
         } catch (_: Throwable) {
             false
-        }
-    }
-
-    /** 패스키(WebAuthn) — 브라우저로서 비밀번호 관리자·구글 계정의 패스키를 씀 */
-    @SuppressLint("RequiresFeature")
-    fun passkeys(s: WebSettings) {
-        if (!has(WebViewFeature.WEB_AUTHENTICATION)) return
-        try {
-            WebSettingsCompat.setWebAuthenticationSupport(s, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)
-        } catch (_: Throwable) {
         }
     }
 

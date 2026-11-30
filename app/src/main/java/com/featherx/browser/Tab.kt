@@ -21,6 +21,8 @@ class Tab(val id: Int) {
     var fromApp = false
     /** 팝업으로 열린 탭의 원래 탭 */
     var parentId = 0
+    /** window.open으로 이 탭을 연 탭 (로그인 팝업 — 결과를 여는 탭에 돌려줌) */
+    var openerId = 0
     var desktop = false
     var progress = 100
     var loading = false
