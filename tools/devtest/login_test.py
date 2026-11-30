@@ -170,8 +170,9 @@ def login_page(c, url, host):
                 typed.append(key)
                 if not pid():
                     break
-        adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')  # 자판 닫기
-        time.sleep(2)
+        if 'mInputShown=true' in adb('shell', 'dumpsys', 'input_method'):
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')  # 자판만 닫기 (페이지 뒤로 가기가 되지 않게)
+            time.sleep(2)
     shot('login-' + host + '-typed')
     ok = alive_check('로그인 화면 ' + host, p0)
     R['steps'][-1]['로그인 화면 ' + host].update({'fields': f, 'typed': typed})
@@ -236,9 +237,8 @@ def t_popup(c):
     open_url('http://localhost:8000/opener.html', 6)
     c.connect('opener.html')
     born = c.ev('window.__born')
-    box = webview_box()
-    btn = c.ev("(()=>{const r=document.getElementById('b').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,devicePixelRatio]})()")
-    tap_css(box, btn[2], btn[:2])
+    # 사용자가 누른 것과 같은 조건(사용자 동작)으로 버튼 누름 — 화면 좌표에 기대지 않음
+    c.ev("document.getElementById('b').click()", gesture=True)
     time.sleep(5)
     shot('popup-open')
     pages = [p.get('url', '') for p in c.pages()]
@@ -285,15 +285,21 @@ def t_renderer_kill():
 
 
 def t_crash_record():
-    adb('shell', 'am', 'crash', PKG)
-    time.sleep(4)
-    gone = not pid()
+    gone = None
+    if LABEL != 'rec':  # rec: 패스키 단계에서 이미 실제로 꺼짐 — 그 기록을 확인
+        p0 = pid()
+        adb('root')
+        time.sleep(3)
+        adb('shell', 'kill', '-6', p0)  # 네이티브 오류(SIGABRT) 흉내 — 안드로이드 종료 사유 기록 경로
+        time.sleep(5)
+        gone = pid() != p0
     crashes()
     adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity')
     time.sleep(8)
     shot('crash-relaunch')
     rep = adb('shell', 'run-as', PKG, 'cat', 'files/crash-report.txt')
-    note('오류 기록', {'killed': gone, 'report': rep[:1200] if rep else None, 'ok': '깃털 오류 기록' in rep})
+    want = 'CREDENTIAL_MANAGER_SET_ORIGIN' if LABEL == 'rec' else '네이티브'
+    note('오류 기록', {'killed': gone, 'report': rep[:1500] if rep else None, 'ok': '깃털 오류 기록' in rep and want in rep})
 
 
 def main():

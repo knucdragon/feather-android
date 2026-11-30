@@ -25,6 +25,8 @@ jobs:
             ref: cc1a3b7
           - name: fix
             ref: ''
+          - name: rec
+            ref: ''
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +35,12 @@ jobs:
       - name: 기준판이면 앱 코드만 배포본으로 되돌림 (검사 도구는 그대로)
         if: matrix.ref != ''
         run: git checkout ${{ matrix.ref }} -- app
+
+      - name: rec — 오류 기록 확인용으로 패스키(브라우저 모드)를 일부러 다시 켬 (실제로 꺼지는 원인)
+        if: matrix.name == 'rec'
+        run: |
+          sed -i 's|^\(\s*\)// 패스키(WebAuthn)는 켜지 않음.*|\1androidx.webkit.WebSettingsCompat.setWebAuthenticationSupport(s, androidx.webkit.WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER)|' app/src/main/java/com/featherx/browser/MainActivity.kt
+          grep -n "WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER" app/src/main/java/com/featherx/browser/MainActivity.kt
 
       - uses: actions/setup-java@v4
         with:
