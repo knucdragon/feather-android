@@ -1,0 +1,79 @@
+name: logintest
+
+# 로그인 화면 비정상 종료 검사 — 기준판(지금 배포본)과 수정판을 같은 에뮬레이터 조건에서 비교 (배포는 하지 않음)
+on:
+  push:
+    branches: [logintest]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: logintest
+  cancel-in-progress: true
+
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: base
+            ref: cc1a3b7
+          - name: fix
+            ref: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 기준판이면 앱 코드만 배포본으로 되돌림 (검사 도구는 그대로)
+        if: matrix.ref != ''
+        run: git checkout ${{ matrix.ref }} -- app
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: 검사용(디버그) APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: KVM 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 도구
+        run: pip install -q websocket-client requests
+
+      - name: 에뮬레이터에서 검사
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QEMU_AUDIO_DRV: none
+          LABEL: ${{ matrix.name }}
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          script: python3 tools/devtest/login_test.py
+
+      - name: 결과를 logintest-out-${{ matrix.name }} 브랜치에 올림
+        if: always()
+        run: |
+          mkdir -p devtest-out && cd devtest-out
+          git init -q -b out
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "logintest ${{ matrix.name }} ${GITHUB_RUN_ID} (${GITHUB_SHA::7})" || exit 0
+          for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:logintest-out-${{ matrix.name }} && exit 0; sleep 20; done; exit 1

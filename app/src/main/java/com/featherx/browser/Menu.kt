@@ -99,6 +99,8 @@ object Menu {
             if (Features.torInstalled(a)) item("🧅 Tor 브라우저로 열기") { Features.openTor(a, t.url) }
         }
         if (!t.secret) item(if (t.pinned) "📍 탭 고정 풀기" else "📍 탭 고정") { a.togglePin(t) }
+        // 지난번 비정상 종료 기록 (최근 2주) — 붙여 주면 원인을 정확히 찾음
+        Crash.report(a)?.let { r -> item("🩺 오류 기록 복사") { a.copy(r); a.toast("오류 기록을 복사했어요 — Claude 대화창에 붙여넣어 주세요") } }
         item("🔥 모두 지우기") { a.fire() }
         item("⚙️ 설정") { a.go(t, "${Urls.INTERNAL}/settings") }
         item("⏻ 종료") { a.exitApp() }

@@ -131,6 +131,7 @@ class WebClient(private val a: MainActivity, private val t: Tab) : WebViewClient
         t.consentDone = false
         val host = if (internal) null else Urls.hostOf(url)
         t.pageHost = host
+        if (t === a.active) Crash.host = if (t.secret) null else host
         // 저장본(앱 안 파일)을 연 탭만 잠깐 파일 열기를 허용 — 다른 페이지로 가면 바로 닫음
         if (view.settings.allowContentAccess && !Offline.isOffline(a, url)) view.settings.allowContentAccess = false
         if (a.saverOn) a.applySaverTo(t, view)
