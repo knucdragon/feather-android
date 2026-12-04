@@ -25,6 +25,8 @@ public final class RouteProbe {
         int none = route(null);
         int pref = route(spk);
         System.out.println("PROBE none=" + none + " preferred=" + pref + " speaker=" + (spk != null));
+        System.out.flush();
+        System.exit(0);
     }
 
     private static int route(AudioDeviceInfo pref) throws Exception {

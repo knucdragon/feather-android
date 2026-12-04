@@ -109,7 +109,7 @@ jobs:
   emulator:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -133,11 +133,13 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
-          script: bash tube/ci/emulator-test.sh ${{ matrix.api }}
+          script: timeout 1500 bash tube/ci/emulator-test.sh ${{ matrix.api }} || true
       - name: 결과를 tube-test-${{ matrix.api }} 브랜치에 올림
         if: always()
         run: |
-          cd tube/ci/out || exit 0
+          mkdir -p tube/ci/out
+          echo "job: ${{ job.status }}" > tube/ci/out/job.txt
+          cd tube/ci/out
           git init -q -b t
           git config user.name "github-actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

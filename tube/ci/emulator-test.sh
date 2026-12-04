@@ -17,12 +17,13 @@ adb install -r -g out/tubeprobe.apk
 APP=com.featherx.tube
 PROBE_APK=$(adb shell pm path com.featherx.tubeprobe | head -n1 | cut -d: -f2 | tr -d '\r')
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
+echo "$(date +%T) start" > "$OUT/progress.txt"
 adb shell cmd deviceidle whitelist +$APP || true
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
-ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui_$1.xml" >/dev/null 2>&1; }
+shot() { timeout 20 adb exec-out screencap -p > "$OUT/$1.png"; echo "$(date +%T) $1" >> "$OUT/progress.txt"; }
+ui() { timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; timeout 15 adb pull /sdcard/ui.xml "$OUT/ui_$1.xml" >/dev/null 2>&1; }
 tap_text() {
   ui "$2"
   XY=$(python3 tube/ci/find.py "$OUT/ui_$2.xml" "$1")
@@ -30,13 +31,13 @@ tap_text() {
 }
 
 # ── 1) 소리 길 ──
-adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_noaa.txt"
-adb shell "CLASSPATH=$PROBE_APK nohup app_process /system/bin --nice-name=fakeaa com.featherx.tubeprobe.FakeAndroidAuto > /data/local/tmp/fakeaa.log 2>&1 &"
+timeout 30 adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_noaa.txt"
+timeout 15 adb shell "CLASSPATH=$PROBE_APK nohup app_process /system/bin --nice-name=fakeaa com.featherx.tubeprobe.FakeAndroidAuto > /data/local/tmp/fakeaa.log 2>&1 &" || true
 for i in $(seq 1 30); do adb shell cat /data/local/tmp/fakeaa.log 2>/dev/null | grep -q "FAKEAA sink" && break; sleep 1; done
 adb shell cat /data/local/tmp/fakeaa.log | tee "$OUT/fakeaa.txt"
 sleep 2
-adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_aa.txt"
-adb shell pkill -f fakeaa || adb shell "kill \$(pidof fakeaa)" || true
+timeout 30 adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_aa.txt"
+timeout 10 adb shell pkill -f fakeaa || true
 sleep 1
 
 # ── 2·3) 화면·재생 ──
@@ -46,7 +47,7 @@ shot 01_home
 adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
 sleep 30
 shot 02_watch
-adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
+timeout 20 adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
 grep -E "state=PlaybackState|metadata" "$OUT/media_session.txt" | head -20 > "$OUT/playback_state.txt" || true
 adb shell input swipe 540 1600 540 900 300
 sleep 2
@@ -85,7 +86,7 @@ sleep 6
 shot 10_landscape
 adb shell settings put system user_rotation 0
 
-adb logcat -d > "$OUT/logcat_full.txt"
+timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0
