@@ -383,7 +383,8 @@ class HomePage(private val a: MainActivity) {
             mix.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
         }
         if (subs.isEmpty() && mix.isEmpty()) {
-            list.addView(Rows.state(a, "👋", "깃튜브에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n위 검색이나 아래 인기 영상부터 시작해 보세요."))
+            val next = if (pop.isNullOrEmpty()) "위 검색이나 음악·게임 칩부터 시작해 보세요." else "위 검색이나 아래 인기 영상부터 시작해 보세요."
+            list.addView(Rows.state(a, "👋", "깃튜브에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n$next"))
             if (!pop.isNullOrEmpty()) {
                 list.addView(Rows.section(a, "🔥", "지금 인기 음악"))
                 pop.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
