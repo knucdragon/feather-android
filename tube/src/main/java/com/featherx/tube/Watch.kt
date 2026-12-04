@@ -486,11 +486,20 @@ class Watch(private val a: MainActivity) {
     private fun showError(e: Throwable) {
         errorBox.visibility = View.VISIBLE
         spinner.visibility = View.GONE
-        val msg = when (e) {
-            is PlaybackException -> e.errorCodeName
-            else -> e.message ?: e.javaClass.simpleName
+        val raw = (e.cause?.message ?: "") + " " + (e.message ?: "") + " " + e.javaClass.simpleName
+        errorText.text = when {
+            raw.contains("bot", true) || raw.contains("SignInConfirm") -> "유튜브가 이 인터넷 연결을 잠시 막았어요.\n웹 플레이어로 보거나 조금 뒤에 다시 시도해 주세요."
+            raw.contains("AgeRestricted") -> "나이 확인이 필요한 영상이라 웹 플레이어로 봐야 해요"
+            raw.contains("Private") -> "비공개 영상이에요"
+            raw.contains("Paid") || raw.contains("Premium") -> "유료(프리미엄) 영상이라 열 수 없어요"
+            raw.contains("Geographic") || raw.contains("country", true) -> "이 나라에서는 볼 수 없는 영상이에요"
+            e is PlaybackException -> "재생 중 문제가 생겼어요 · ${e.errorCodeName}"
+            else -> "유튜브가 재생 정보를 주지 않았어요 · ${(e.message ?: e.javaClass.simpleName).take(60)}"
         }
-        errorText.text = "유튜브가 재생 정보를 주지 않았어요 · ${msg.take(80)}"
+        if (si == null) {
+            titleTv.text = cur?.title?.ifEmpty { null } ?: "영상 정보를 못 불러왔어요"
+            relCol.removeAllViews()
+        }
     }
 
     // ── 펼치기·접기·전체 화면 ──

@@ -4,6 +4,7 @@ import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.feed.FeedInfo
+import org.schabi.newpipe.extractor.kiosk.KioskInfo
 import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.AudioTrackType
@@ -143,6 +144,66 @@ object Yt {
 
     fun clearFeed() {
         feedCache = null
+    }
+
+    // ── 홈: 인기(키오스크)·맞춤 추천 ──
+    /** 유튜브 인기 목록 종류 (실시간·음악·게임·팟캐스트·영화) — 없어진 '인기 급상승'은 뺌 */
+    fun kiosks(): List<String> = try {
+        ServiceList.YouTube.kioskList.availableKiosks.filter { !it.equals("Trending", true) }
+            .sortedBy { k -> listOf("music", "gaming", "live", "podcast", "movie").indexOfFirst { k.contains(it, true) }.let { if (it < 0) 9 else it } }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    fun kioskLabel(id: String): Pair<String, String> = when {
+        id.contains("music", true) -> "🎵" to "음악"
+        id.contains("gaming", true) -> "🎮" to "게임"
+        id.contains("live", true) -> "🔴" to "실시간"
+        id.contains("podcast", true) -> "🎙️" to "팟캐스트"
+        id.contains("movie", true) -> "🎬" to "영화·예고편"
+        else -> "📺" to id
+    }
+
+    private val kioskCache = HashMap<String, Pair<Long, List<Vid>>>()
+
+    fun kiosk(id: String, fresh: Boolean = false): List<Vid> {
+        synchronized(kioskCache) { kioskCache[id]?.let { if (!fresh && System.currentTimeMillis() - it.first < 30 * 60_000) return it.second } }
+        val yt = ServiceList.YouTube
+        val url = yt.kioskList.getListLinkHandlerFactoryByType(id).fromId(id).url
+        val l = KioskInfo.getInfo(yt, url).relatedItems.orEmpty().filterIsInstance<StreamInfoItem>().mapNotNull { vid(it) }.filter { !it.short }
+        synchronized(kioskCache) { kioskCache[id] = System.currentTimeMillis() to l }
+        return l
+    }
+
+    private var forYouCache: Pair<Long, List<Vid>>? = null
+
+    fun forYouCached(): List<Vid>? = forYouCache?.takeIf { System.currentTimeMillis() - it.first < 10 * 60_000 }?.second
+
+    /** 맞춤 추천: 최근 본 영상들의 '다음 동영상'을 번갈아 섞음 (이미 본 영상은 뺌) */
+    fun forYou(fresh: Boolean = false): List<Vid> {
+        if (!fresh) forYouCached()?.let { return it }
+        val hist = Prefs.history()
+        if (hist.isEmpty()) return emptyList()
+        val seen = hist.map { it.id }.toHashSet()
+        val jobs = hist.take(4).map { h -> feedPool.submit<List<Vid>> { try { related(info(h.id)) } catch (_: Throwable) { emptyList() } } }
+        val lists = jobs.map { j -> try { j.get(25, TimeUnit.SECONDS) } catch (_: Throwable) { emptyList() } }
+        val out = LinkedHashMap<String, Vid>()
+        var i = 0
+        while (out.size < 60) {
+            var any = false
+            for (l in lists) {
+                if (i < l.size) {
+                    any = true
+                    val v = l[i]
+                    if (v.id !in seen) out.putIfAbsent(v.id, v)
+                }
+            }
+            if (!any) break
+            i++
+        }
+        val r = out.values.toList()
+        forYouCache = System.currentTimeMillis() to r
+        return r
     }
 
     // ── 재생 계획: 어떤 영상·소리 주소를 받을지 ──

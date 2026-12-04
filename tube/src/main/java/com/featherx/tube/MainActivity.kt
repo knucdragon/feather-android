@@ -71,6 +71,7 @@ open class MainActivity : Activity() {
         private set
     lateinit var watch: Watch
         private set
+    private var homePage: HomePage? = null
     private var subsPage: SubsPage? = null
     private var mePage: MePage? = null
     private var tab = Tab.HOME
@@ -93,7 +94,8 @@ open class MainActivity : Activity() {
         Hub.player(this)
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
         CarState.listeners.add(onCar)
-        if (!handleIntent(intent)) web.load(Web.HOME)
+        selectTab(Tab.HOME, false)
+        handleIntent(intent)
         // 이미 재생 중(오토에서 고른 영상 등)이면 작은 플레이어로
         if (Hub.peek()?.currentMediaItem != null) watch.syncFromPlayer(isCar)
     }
@@ -141,10 +143,8 @@ open class MainActivity : Activity() {
             background = Ui.rect(Ui.soft, Ui.dp(this@MainActivity, 20).toFloat())
             setPadding(Ui.dp(this@MainActivity, 16), 0, Ui.dp(this@MainActivity, 16), 0)
             setOnEditorActionListener { _, id, ev ->
-                if (id == EditorInfo.IME_ACTION_SEARCH || ev?.keyCode == KeyEvent.KEYCODE_ENTER) {
-                    submitSearch(text.toString())
-                    true
-                } else false
+                if (ev == null || ev.action == KeyEvent.ACTION_DOWN) submitSearch(text.toString())
+                true
             }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -302,16 +302,16 @@ open class MainActivity : Activity() {
         closeSearch()
         when (t) {
             Tab.HOME -> {
-                pagesHost.visibility = View.GONE
-                web.view.visibility = View.VISIBLE
-                if (prev == Tab.HOME && user) web.load(Web.HOME)
-                else if (prev == Tab.SHORTS || web.url().contains("/shorts")) web.load(Web.HOME)
+                web.pauseMedia()
+                val p = homePage ?: HomePage(this).also { homePage = it }
+                val again = prev == Tab.HOME && user && pagesHost.visibility == View.VISIBLE
+                showPage(p.view)
+                if (again) p.toTop() else p.show()
             }
             Tab.SHORTS -> {
                 Hub.peek()?.pause()
-                pagesHost.visibility = View.GONE
-                web.view.visibility = View.VISIBLE
-                if (prev != Tab.SHORTS || user) web.load(Web.SHORTS)
+                showWeb()
+                if (prev != Tab.SHORTS || user || !web.url().contains("/shorts")) web.load(Web.SHORTS)
             }
             Tab.SUBS -> {
                 web.pauseMedia()
@@ -328,6 +328,12 @@ open class MainActivity : Activity() {
         }
         if (prev == Tab.SHORTS && t != Tab.SHORTS) web.pauseMedia()
         updateNav()
+    }
+
+    /** 유튜브 웹 보이기 (쇼츠·검색 결과·채널) */
+    private fun showWeb() {
+        pagesHost.visibility = View.GONE
+        web.view.visibility = View.VISIBLE
     }
 
     private fun showPage(v: View) {
@@ -370,14 +376,20 @@ open class MainActivity : Activity() {
     /** 유튜브 웹 플레이어로 보기 */
     fun openInWeb(id: String, startMs: Long) {
         web.webWatchId = id
-        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        if (tab == Tab.SHORTS) {
+            tab = Tab.HOME
+            updateNav()
+        }
+        showWeb()
         val t = if (startMs > 1000) "&t=${startMs / 1000}s" else ""
         web.load(Yt.mwebWatch(id) + t)
     }
 
     fun openChannel(url: String) {
         if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) watch.collapse()
-        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        tab = Tab.HOME
+        updateNav()
+        showWeb()
         val u = Uri.parse(url)
         web.load("https://m.youtube.com" + (u.path ?: "/"))
     }
@@ -499,7 +511,10 @@ open class MainActivity : Activity() {
             openVideo(it, 0, null)
             return
         }
-        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        tab = Tab.HOME
+        updateNav()
+        showWeb()
+        web.pauseMedia()
         web.load("https://m.youtube.com/results?search_query=" + Uri.encode(q.trim()))
     }
 
@@ -593,7 +608,7 @@ open class MainActivity : Activity() {
         if (i.getBooleanExtra("expand", false)) {
             i.removeExtra("expand")
             watch.syncFromPlayer(true)
-            return Hub.peek()?.currentMediaItem != null && web.url().isNotEmpty()
+            return Hub.peek()?.currentMediaItem != null
         }
         val text = when (i.action) {
             Intent.ACTION_VIEW -> i.dataString
@@ -602,7 +617,6 @@ open class MainActivity : Activity() {
         } ?: return false
         val url = Regex("https?://\\S+").find(text)?.value ?: text
         val id = Yt.idOf(url)
-        if (web.url().isEmpty()) web.load(Web.HOME)
         if (id != null && (url.contains("youtu") || url.length == 11)) {
             val t = Uri.parse(url).getQueryParameter("t")?.filter { it.isDigit() }?.toLongOrNull() ?: 0L
             openVideo(id, t * 1000, null)
@@ -610,6 +624,7 @@ open class MainActivity : Activity() {
         }
         val u = Uri.parse(url)
         if ((u.host ?: "").contains("youtube.com")) {
+            showWeb()
             web.load("https://m.youtube.com" + (u.encodedPath ?: "/") + (u.encodedQuery?.let { "?$it" } ?: ""))
             return true
         }
@@ -627,6 +642,7 @@ open class MainActivity : Activity() {
         updateRouteChip()
         updateMini()
         tick()
+        if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
         if (tab == Tab.SUBS) subsPage?.show()
         if (tab == Tab.ME) mePage?.show()
     }
@@ -683,8 +699,9 @@ open class MainActivity : Activity() {
             watch.mode == Watch.Mode.FULL -> watch.exitFull()
             watch.mode == Watch.Mode.EXPANDED -> watch.collapse()
             topSearch.visibility == View.VISIBLE -> closeSearch()
-            tab == Tab.SUBS || tab == Tab.ME -> selectTab(Tab.HOME, false)
-            web.view.canGoBack() -> web.view.goBack()
+            tab == Tab.SUBS || tab == Tab.ME || tab == Tab.SHORTS -> selectTab(Tab.HOME, false)
+            web.view.visibility == View.VISIBLE && web.view.canGoBack() -> web.view.goBack()
+            web.view.visibility == View.VISIBLE -> selectTab(Tab.HOME, false)
             Hub.peek()?.isPlaying == true -> moveTaskToBack(true)
             else -> super.onBackPressed()
         }

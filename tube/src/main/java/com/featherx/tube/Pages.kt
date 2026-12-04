@@ -264,3 +264,134 @@ class MePage(private val a: MainActivity) {
         return r
     }
 }
+
+/**
+ * [홈] — 유튜브 웹 홈은 로그인·시청 기록이 없으면 비어 있어서 깃튜브가 직접 만듦
+ * 칩: 전체(구독 새 영상 + 맞춤 추천) · 음악 · 게임 · 실시간 · 팟캐스트 · 영화 (유튜브 인기 목록)
+ */
+class HomePage(private val a: MainActivity) {
+    val view = FrameLayout(a)
+    private val scroll = ScrollView(a)
+    private val col = Ui.lin(a)
+    private val chipRow = Ui.lin(a, false, Gravity.CENTER_VERTICAL)
+    private val list = Ui.lin(a)
+    private var key = ALL
+    private var token = 0
+    private var shown = false
+
+    init {
+        scroll.isVerticalScrollBarEnabled = false
+        val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        chipRow.setPadding(Ui.dp(a, 12), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 12))
+        hs.addView(chipRow)
+        col.addView(hs)
+        col.addView(list)
+        scroll.addView(col)
+        view.addView(scroll, Ui.flp(-1, -1))
+    }
+
+    fun show() {
+        if (!shown) {
+            shown = true
+            renderChips(Yt.kiosks())
+            Yt.io.execute {
+                val k = Yt.kiosks()
+                a.runOnUiThread { renderChips(k) }
+            }
+        }
+        load(key, false)
+    }
+
+    fun toTop() {
+        scroll.smoothScrollTo(0, 0)
+    }
+
+    private fun renderChips(kiosks: List<String>) {
+        chipRow.removeAllViews()
+        chip("전체", ALL)
+        kiosks.forEach { id ->
+            val (e, label) = Yt.kioskLabel(id)
+            chip("$e $label", id)
+        }
+    }
+
+    private fun chip(label: String, k: String) {
+        val on = k == key
+        val tv = Ui.tv(a, label, 14f, if (on) Ui.bg else Ui.fg, Ui.semi(a)).apply {
+            gravity = Gravity.CENTER
+            setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 14), 0)
+            Ui.press(this, Ui.rect(if (on) Ui.fg else Ui.soft, Ui.dp(a, 10).toFloat()), Ui.dp(a, 10).toFloat())
+            setOnClickListener {
+                if (key == k) load(k, true) else {
+                    key = k
+                    renderChips(Yt.kiosks())
+                    load(k, false)
+                }
+            }
+        }
+        chipRow.addView(tv, Ui.lp(-2, Ui.dp(a, 34)).apply { marginEnd = Ui.dp(a, 8) })
+    }
+
+    fun load(k: String, fresh: Boolean) {
+        val t = ++token
+        val cachedAll = if (k == ALL) Yt.forYouCached() else null
+        if (k == ALL && cachedAll != null && !fresh) {
+            renderAll(Yt.feedCached().orEmpty(), cachedAll, null)
+        } else {
+            list.removeAllViews()
+            list.addView(Rows.state(a, "⏳", "영상을 고르는 중이에요", if (k == ALL) "최근 본 영상과 구독한 채널을 둘러보고 있어요" else "유튜브 인기 목록을 받고 있어요"))
+        }
+        Yt.io.execute {
+            if (k == ALL) {
+                val subs = try { Yt.feed(Prefs.subs(), fresh).take(12) } catch (_: Throwable) { emptyList() }
+                val mix = try { Yt.forYou(fresh) } catch (_: Throwable) { emptyList() }
+                val pop = if (subs.isEmpty() && mix.isEmpty()) {
+                    val m = Yt.kiosks().firstOrNull { it.contains("music", true) } ?: Yt.kiosks().firstOrNull()
+                    try { m?.let { Yt.kiosk(it) } } catch (_: Throwable) { null }
+                } else null
+                a.runOnUiThread { if (t == token) renderAll(subs, mix, pop) }
+            } else {
+                val r = runCatching { Yt.kiosk(k, fresh) }
+                a.runOnUiThread {
+                    if (t != token) return@runOnUiThread
+                    list.removeAllViews()
+                    r.onSuccess { l ->
+                        if (l.isEmpty()) list.addView(Rows.state(a, "🌱", "지금은 목록이 비어 있어요", "조금 뒤에 다시 와 주세요"))
+                        else l.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+                    }.onFailure { e -> list.addView(fail(e)) }
+                }
+            }
+        }
+    }
+
+    private fun fail(e: Throwable): View = if ((e.message ?: "").contains("bot", true))
+        Rows.state(a, "🚧", "유튜브가 잠시 막았어요", "이 인터넷 연결에서 요청이 많았대요.\n조금 뒤에 다시 시도해 주세요")
+    else Rows.state(a, "📡", "목록을 못 가져왔어요", "인터넷 연결을 확인하고 칩을 한 번 더 눌러 주세요")
+
+    private fun renderAll(subs: List<Vid>, mix: List<Vid>, pop: List<Vid>?) {
+        list.removeAllViews()
+        if (subs.isNotEmpty()) {
+            list.addView(Rows.section(a, "📺", "구독 새 영상", Rows.textBtn(a, "모두 보기") { a.selectTab(MainActivity.Tab.SUBS, true) }))
+            val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+            val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), Ui.dp(a, 6)) }
+            subs.forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+            hs.addView(row)
+            list.addView(hs)
+        }
+        if (mix.isNotEmpty()) {
+            list.addView(Rows.section(a, "✨", "맞춤 추천", Rows.textBtn(a, "새로 고침") { load(ALL, true) }))
+            mix.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+        }
+        if (subs.isEmpty() && mix.isEmpty()) {
+            list.addView(Rows.state(a, "👋", "깃튜브에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n위 검색이나 아래 인기 영상부터 시작해 보세요."))
+            if (!pop.isNullOrEmpty()) {
+                list.addView(Rows.section(a, "🔥", "지금 인기 음악"))
+                pop.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+            }
+        }
+    }
+
+    companion object {
+        const val ALL = "all"
+    }
+}

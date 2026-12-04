@@ -76,7 +76,12 @@ shot 08_search
 adb shell input keyevent KEYCODE_ENTER
 sleep 12
 shot 09_results
-adb shell input keyevent KEYCODE_BACK
+tap_text "쇼츠" shorts
+sleep 12
+shot 11_shorts
+tap_text "홈" home2
+sleep 3
+shot 12_home_again
 # 가로 (오토·태블릿 배치 확인용)
 adb shell settings put system accelerometer_rotation 0
 adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
