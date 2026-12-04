@@ -57,7 +57,7 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain :tube:assembleVideoRelease :tube:assembleGameRelease 2>&1 | tee build.log
+          gradle --no-daemon --console=plain :tube:assembleVideoRelease :tube:assembleGameRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
 
       - name: 키 파일 지우기
         if: always()
@@ -91,12 +91,56 @@ jobs:
           git commit -qm "tube ${{ github.run_number }} ${{ steps.build.outcome }} (${GITHUB_SHA::7})"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tube-apk
 
+      - name: 시험용 파일 모음
+        if: success()
+        run: |
+          mkdir -p out
+          cp dist/gittube.apk out/
+          cp tubeprobe/build/outputs/apk/debug/*.apk out/tubeprobe.apk
+
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: success()
         with:
-          name: gittube
-          path: |
-            dist/*.apk
-            dist/report.md
-          if-no-files-found: warn
-          retention-days: 14
+          name: apks
+          path: out
+          retention-days: 3
+
+  # 에뮬레이터: 오토 흉내가 켜진 채 고른 기기로 소리가 빠져나오는지 + 화면 캡처 + 실제 재생
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: out
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          script: bash tube/ci/emulator-test.sh ${{ matrix.api }}
+      - name: 결과를 tube-test-${{ matrix.api }} 브랜치에 올림
+        if: always()
+        run: |
+          cd tube/ci/out || exit 0
+          git init -q -b t
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "tube test api ${{ matrix.api }} (${GITHUB_SHA::7})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" t:tube-test-${{ matrix.api }}

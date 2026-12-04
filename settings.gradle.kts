@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 rootProject.name = "feather-android"
 include(":app")
 include(":tube")
+include(":tubeprobe")

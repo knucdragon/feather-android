@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# 깃튜브 에뮬레이터 시험
+#  1) 소리 길: 오토 흉내(미디어 소리를 REMOTE_SUBMIX로 가로챔)가 켜진 채로
+#     앱이 고른 기기(이어폰 대신 폰 스피커)로 소리가 빠져나오는지 — 깃튜브 이어폰 우선의 바탕
+#  2) 화면: 홈(유튜브 웹) · 영상 보기 · 작은 플레이어 · 구독 · 내 페이지 · 설정 캡처
+#  3) 재생: 유튜브 링크를 열어 깃튜브 플레이어가 실제로 재생되는지 (GitHub 서버 IP는 유튜브가 막을 수 있음)
+API="$1"
+OUT=tube/ci/out
+mkdir -p "$OUT"
+set -x
+
+adb wait-for-device
+adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'
+adb shell settings put global package_verifier_enable 0 || true
+adb install -r -g out/gittube.apk
+adb install -r -g out/tubeprobe.apk
+APP=com.featherx.tube
+PROBE_APK=$(adb shell pm path com.featherx.tubeprobe | head -n1 | cut -d: -f2 | tr -d '\r')
+adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
+adb shell cmd deviceidle whitelist +$APP || true
+adb shell pm grant $APP android.permission.POST_NOTIFICATIONS || true
+adb logcat -c
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+ui() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui_$1.xml" >/dev/null 2>&1; }
+tap_text() {
+  ui "$2"
+  XY=$(python3 tube/ci/find.py "$OUT/ui_$2.xml" "$1")
+  if [ -n "$XY" ]; then adb shell input tap $XY; else echo "못 찾음: $1"; fi
+}
+
+# ── 1) 소리 길 ──
+adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_noaa.txt"
+adb shell "CLASSPATH=$PROBE_APK nohup app_process /system/bin --nice-name=fakeaa com.featherx.tubeprobe.FakeAndroidAuto > /data/local/tmp/fakeaa.log 2>&1 &"
+for i in $(seq 1 30); do adb shell cat /data/local/tmp/fakeaa.log 2>/dev/null | grep -q "FAKEAA sink" && break; sleep 1; done
+adb shell cat /data/local/tmp/fakeaa.log | tee "$OUT/fakeaa.txt"
+sleep 2
+adb shell "CLASSPATH=$PROBE_APK app_process /system/bin com.featherx.tubeprobe.RouteProbe" | tee "$OUT/probe_aa.txt"
+adb shell pkill -f fakeaa || adb shell "kill \$(pidof fakeaa)" || true
+sleep 1
+
+# ── 2·3) 화면·재생 ──
+adb shell am start -n $APP/.MainActivity
+sleep 20
+shot 01_home
+adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
+sleep 30
+shot 02_watch
+adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
+grep -E "state=PlaybackState|metadata" "$OUT/media_session.txt" | head -20 > "$OUT/playback_state.txt" || true
+adb shell input swipe 540 1600 540 900 300
+sleep 2
+shot 03_watch_scrolled
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+shot 04_mini
+tap_text "구독" subs
+sleep 3
+shot 05_subs
+tap_text "내 페이지" me
+sleep 3
+shot 06_me
+tap_text "설정" settings
+sleep 3
+shot 07_settings
+adb shell input keyevent KEYCODE_BACK
+sleep 1
+tap_text "홈" home
+sleep 2
+tap_text "검색" search
+sleep 1
+adb shell input text "lofi"
+sleep 4
+shot 08_search
+adb shell input keyevent KEYCODE_ENTER
+sleep 12
+shot 09_results
+adb shell input keyevent KEYCODE_BACK
+# 가로 (오토·태블릿 배치 확인용)
+adb shell settings put system accelerometer_rotation 0
+adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
+sleep 6
+adb shell settings put system user_rotation 1
+sleep 6
+shot 10_landscape
+adb shell settings put system user_rotation 0
+
+adb logcat -d > "$OUT/logcat_full.txt"
+grep -E "AndroidRuntime|FATAL|com.featherx.tube|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
+adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
+exit 0
