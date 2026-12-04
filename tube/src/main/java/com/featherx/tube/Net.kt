@@ -1,0 +1,82 @@
+package com.featherx.tube
+
+import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.downloader.Request
+import org.schabi.newpipe.extractor.downloader.Response
+import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.zip.GZIPInputStream
+
+/** 인터넷 받기 (앱 기본 부품만 — 따로 라이브러리를 넣지 않음) */
+object Net {
+    /** 재생 정보를 물을 때 쓰는 PC 브라우저 이름 (NewPipe와 같은 방식) */
+    const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
+
+    fun open(url: String, timeout: Int = 15_000): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = timeout
+            readTimeout = timeout + 10_000
+            setRequestProperty("User-Agent", UA)
+        }
+
+    fun bytes(url: String, limit: Int = 8 shl 20): ByteArray? = try {
+        val c = open(url)
+        try {
+            if (c.responseCode !in 200..299) null
+            else c.inputStream.use { s ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                var total = 0
+                while (true) {
+                    val n = s.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > limit) return null
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            }
+        } finally {
+            c.disconnect()
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    fun text(url: String): String? = bytes(url, 2 shl 20)?.toString(Charsets.UTF_8)
+}
+
+/** NewPipe Extractor가 유튜브에 물을 때 쓰는 통로 */
+object NpDownloader : Downloader() {
+    override fun execute(request: Request): Response {
+        val c = URL(request.url()).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 15_000
+            c.readTimeout = 30_000
+            c.requestMethod = request.httpMethod()
+            c.instanceFollowRedirects = true
+            c.setRequestProperty("User-Agent", Net.UA)
+            request.headers()?.forEach { (k, vs) ->
+                if (k != null && vs != null) vs.forEachIndexed { n, v -> if (n == 0) c.setRequestProperty(k, v) else c.addRequestProperty(k, v) }
+            }
+            val body = request.dataToSend()
+            if (body != null) {
+                c.doOutput = true
+                c.setFixedLengthStreamingMode(body.size)
+                c.outputStream.use { it.write(body) }
+            }
+            val code = c.responseCode
+            if (code == 429) throw ReCaptchaException("reCaptcha Challenge requested", request.url())
+            val raw: InputStream? = try { if (code >= 400) c.errorStream else c.inputStream } catch (_: Exception) { null }
+            val stream = if (raw != null && "gzip".equals(c.contentEncoding, ignoreCase = true)) GZIPInputStream(raw) else raw
+            val text = stream?.use { String(it.readBytes(), Charsets.UTF_8) } ?: ""
+            val headers = HashMap<String, List<String>>()
+            c.headerFields?.forEach { (k, v) -> if (k != null && v != null) headers[k] = v }
+            return Response(code, c.responseMessage ?: "", headers, text, c.url.toString())
+        } finally {
+            c.disconnect()
+        }
+    }
+}

@@ -1,0 +1,250 @@
+package com.featherx.tube
+
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.LibraryParams
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
+import androidx.media3.session.MediaSession
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
+
+/**
+ * 재생 서비스 — 알림·잠금 화면·블루투스 버튼, 그리고 안드로이드 오토 '미디어' 화면(1단계)
+ * 오토 목록: 최근 본 영상 / 구독 새 영상 / 이어서 볼 영상 + 음성·글자 검색
+ * 오토 화면에서 고른 영상은 화면이 없으면 소리만 받음 (데이터 절약, 폰이나 오토 영상 화면을 열면 영상까지)
+ */
+class PlaybackService : MediaLibraryService() {
+    private var session: MediaLibrarySession? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    /** 오토 목록에 보여 준 영상 (고른 영상부터 목록 끝까지 이어서 재생하려고) */
+    private val shown = HashMap<String, List<Vid>>()
+    private val searches = HashMap<String, List<Vid>>()
+
+    override fun onCreate() {
+        super.onCreate()
+        val pl = Hub.player(this)
+        val open = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("expand", true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        session = MediaLibrarySession.Builder(this, pl, Cb()).setSessionActivity(open).build()
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val p = session?.player
+        if (p == null || !p.playWhenReady || p.mediaItemCount == 0 || p.playbackState == Player.STATE_ENDED) stopSelf()
+    }
+
+    override fun onDestroy() {
+        session?.let {
+            it.player.release()
+            it.release()
+        }
+        session = null
+        Hub.released()
+        super.onDestroy()
+    }
+
+    private fun folder(id: String, title: String, sub: String): MediaItem = MediaItem.Builder()
+        .setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(title)
+                .setSubtitle(sub)
+                .setIsBrowsable(true)
+                .setIsPlayable(false)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
+                .build(),
+        )
+        .build()
+
+    private fun audioOnlyNow() = Hub.surfaces == 0
+
+    private fun items(l: List<Vid>): ImmutableList<MediaItem> = ImmutableList.copyOf(l.map { Hub.item(it, audioOnlyNow()) })
+
+    private fun find(id: String): Vid? {
+        shown.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
+        searches.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
+        return Prefs.history().firstOrNull { it.id == id }
+    }
+
+    private fun <T> later(work: () -> T): ListenableFuture<T> {
+        val f = SettableFuture.create<T>()
+        Yt.io.execute {
+            try {
+                f.set(work())
+            } catch (e: Throwable) {
+                f.setException(e)
+            }
+        }
+        return f
+    }
+
+    private inner class Cb : MediaLibrarySession.Callback {
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val extras = Bundle().apply {
+                // 오토: 폴더는 목록, 영상은 큰 썸네일 격자 + 검색 가능
+                putInt("android.media.browse.CONTENT_STYLE_BROWSABLE_HINT", 1)
+                putInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT", 2)
+                putBoolean("android.media.browse.SEARCH_SUPPORTED", true)
+            }
+            val root = folder(ROOT, "깃튜브", "")
+            return Futures.immediateFuture(LibraryResult.ofItem(root, LibraryParams.Builder().setExtras(extras).build()))
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            if (page > 0) return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+            return when (parentId) {
+                ROOT -> Futures.immediateFuture(
+                    LibraryResult.ofItemList(
+                        ImmutableList.of(
+                            folder(RECENT, "🕘 최근 본 영상", "이어서 보기"),
+                            folder(SUBS, "📺 구독 새 영상", "구독한 채널의 새 영상"),
+                            folder(NEXT, "✨ 이어서 볼 영상", "마지막으로 본 영상과 비슷한 영상"),
+                        ),
+                        params,
+                    ),
+                )
+                RECENT -> {
+                    val l = Prefs.history().take(40)
+                    shown[RECENT] = l
+                    Futures.immediateFuture(LibraryResult.ofItemList(items(l), params))
+                }
+                SUBS -> later {
+                    val l = Yt.feed(Prefs.subs()).take(60)
+                    main.post { shown[SUBS] = l }
+                    LibraryResult.ofItemList(items(l), params)
+                }
+                NEXT -> later {
+                    val last = Prefs.history().firstOrNull()
+                    val l = if (last == null) emptyList() else Yt.related(Yt.info(last.id)).take(30)
+                    main.post { shown[NEXT] = l }
+                    LibraryResult.ofItemList(items(l), params)
+                }
+                else -> Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+            }
+        }
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String,
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val v = find(mediaId) ?: return Futures.immediateFuture(LibraryResult.ofError(-3))
+            return Futures.immediateFuture(LibraryResult.ofItem(Hub.item(v, audioOnlyNow()), null))
+        }
+
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> {
+            Yt.io.execute {
+                val l = try { Yt.search(query).take(30) } catch (_: Throwable) { emptyList() }
+                main.post {
+                    searches.clear()
+                    searches[query] = l
+                    session.notifySearchResultChanged(browser, query, l.size, params)
+                }
+            }
+            return Futures.immediateFuture(LibraryResult.ofVoid())
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            if (page > 0) return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+            searches[query]?.let { return Futures.immediateFuture(LibraryResult.ofItemList(items(it), params)) }
+            return later {
+                val l = Yt.search(query).take(30)
+                main.post { searches[query] = l }
+                LibraryResult.ofItemList(items(l), params)
+            }
+        }
+
+        /** 오토(또는 블루투스 등)에서 고른 영상 → 깃튜브 재생 항목으로 */
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val out = mediaItems.mapNotNull { m ->
+                if (m.localConfiguration != null) m
+                else (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 }?.let { Hub.item(it, audioOnlyNow()) }
+            }.toMutableList()
+            return Futures.immediateFuture(out)
+        }
+
+        /** 목록에서 하나를 고르면 그 아래 영상들도 이어서 */
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // "OK 구글, 깃튜브에서 ○○ 틀어 줘" — 검색해서 첫 영상부터
+            val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
+            if (mediaItems.size == 1 && !q.isNullOrBlank()) {
+                return later {
+                    val l = Yt.search(q).take(25)
+                    main.post { searches[q] = l }
+                    MediaSession.MediaItemsWithStartPosition(items(l), 0, C.TIME_UNSET)
+                }
+            }
+            if (mediaItems.size == 1 && mediaItems[0].localConfiguration == null) {
+                val id = mediaItems[0].mediaId
+                val list = (shown.values + searches.values).firstOrNull { l -> l.any { it.id == id } }
+                if (list != null) {
+                    val idx = list.indexOfFirst { it.id == id }
+                    val tail = list.subList(idx, minOf(list.size, idx + 25))
+                    return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items(tail), 0, C.TIME_UNSET))
+                }
+            }
+            val out = mediaItems.mapNotNull { m ->
+                if (m.localConfiguration != null) m
+                else (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 }?.let { Hub.item(it, audioOnlyNow()) }
+            }
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(out, startIndex.coerceIn(0, maxOf(0, out.size - 1)), startPositionMs))
+        }
+    }
+
+    companion object {
+        const val ROOT = "root"
+        const val RECENT = "recent"
+        const val SUBS = "subs"
+        const val NEXT = "next"
+    }
+}

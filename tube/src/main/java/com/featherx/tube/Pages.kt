@@ -1,0 +1,266 @@
+package com.featherx.tube
+
+import android.graphics.Color
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+/** 영상 목록 한 줄 — 유튜브 앱 모양 + 우리 글꼴 */
+object Rows {
+    private fun badge(a: MainActivity, v: Vid): TextView? {
+        val live = v.live
+        val t = if (live) "실시간" else Fmt.dur(v.duration)
+        if (t.isEmpty()) return null
+        return Ui.tv(a, t, 11.5f, Color.WHITE, Ui.semi(a)).apply {
+            background = Ui.rect(if (live) Ui.RED else 0xCC000000.toInt(), Ui.dp(a, 4).toFloat())
+            setPadding(Ui.dp(a, 5), Ui.dp(a, 2), Ui.dp(a, 5), Ui.dp(a, 2))
+        }
+    }
+
+    fun avatar(a: MainActivity, url: String, name: String, size: Int): View {
+        if (url.isNotEmpty()) {
+            return ImageView(a).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                Ui.clipCircle(this)
+                Img.load(this, url, size * 3)
+            }
+        }
+        return Ui.tv(a, name.take(1).ifEmpty { "?" }, size / 2.6f, Ui.fg2, Ui.semi(a)).apply {
+            gravity = Gravity.CENTER
+            background = Ui.oval(Ui.soft)
+        }
+    }
+
+    private fun thumb(a: MainActivity, v: Vid, radius: Int, maxW: Int): FrameLayout {
+        val box = Ratio(a)
+        Ui.clip(box, Ui.dp(a, radius).toFloat())
+        val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        box.addView(img, Ui.flp(-1, -1))
+        badge(a, v)?.let { box.addView(it, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, Ui.dp(a, 6), Ui.dp(a, 6)) }) }
+        Img.load(img, v.thumb.ifEmpty { Yt.thumb(v.id) }, maxW)
+        return box
+    }
+
+    /** 큰 썸네일 (홈·구독·다음 동영상 세로 화면) */
+    fun big(a: MainActivity, v: Vid, open: (Vid) -> Unit): View {
+        val box = Ui.lin(a).apply { setPadding(0, 0, 0, Ui.dp(a, 18)) }
+        box.addView(thumb(a, v, 12, 720), Ui.lp(-1, -2).apply { setMargins(Ui.dp(a, 12), 0, Ui.dp(a, 12), 0) })
+        val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), 0) }
+        row.addView(avatar(a, v.avatar, v.channel, 36), Ui.lp(Ui.dp(a, 36), Ui.dp(a, 36)))
+        val txt = Ui.lin(a)
+        txt.addView(Ui.tv(a, v.title, 15f, Ui.fg, Ui.semi(a), 2).apply { setLineSpacing(0f, 1.15f) })
+        txt.addView(Ui.tv(a, Fmt.meta(v), 12.5f, Ui.fg2, null, 2).apply { setPadding(0, Ui.dp(a, 4), 0, 0) })
+        row.addView(txt, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 12) })
+        box.addView(row)
+        Ui.press(box, null, 0f)
+        box.setOnClickListener { open(v) }
+        return box
+    }
+
+    /** 왼쪽 썸네일 + 오른쪽 글 (넓은 화면의 다음 동영상) */
+    fun compact(a: MainActivity, v: Vid, open: (Vid) -> Unit): View {
+        val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 12), Ui.dp(a, 6), Ui.dp(a, 12), Ui.dp(a, 6)) }
+        row.addView(thumb(a, v, 8, 360), Ui.lp(Ui.dp(a, 160), Ui.dp(a, 90)))
+        val txt = Ui.lin(a)
+        txt.addView(Ui.tv(a, v.title, 13.5f, Ui.fg, Ui.semi(a), 2).apply { setLineSpacing(0f, 1.12f) })
+        txt.addView(Ui.tv(a, v.channel, 11.5f, Ui.fg2, null, 1).apply { setPadding(0, Ui.dp(a, 4), 0, 0) })
+        txt.addView(Ui.tv(a, Fmt.meta(v, false), 11.5f, Ui.fg2, null, 1))
+        row.addView(txt, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 10) })
+        Ui.press(row, null, 0f)
+        row.setOnClickListener { open(v) }
+        return row
+    }
+
+    /** 가로로 넘기는 작은 카드 (내 페이지 기록) */
+    fun card(a: MainActivity, v: Vid, open: (Vid) -> Unit): View {
+        val box = Ui.lin(a)
+        box.addView(thumb(a, v, 10, 360), Ui.lp(Ui.dp(a, 168), Ui.dp(a, 94)))
+        box.addView(Ui.tv(a, v.title, 13f, Ui.fg, Ui.semi(a), 2).apply { setPadding(0, Ui.dp(a, 8), 0, 0); setLineSpacing(0f, 1.1f) }, Ui.lp(Ui.dp(a, 168), -2))
+        box.addView(Ui.tv(a, v.channel, 11.5f, Ui.fg2, null, 1).apply { setPadding(0, Ui.dp(a, 3), 0, 0) }, Ui.lp(Ui.dp(a, 168), -2))
+        Ui.press(box, null, Ui.dp(a, 10).toFloat())
+        box.setOnClickListener { open(v) }
+        return box
+    }
+
+    /** 비었을 때·불러올 때 (토스페이스 그림 + 말) */
+    fun state(a: MainActivity, emoji: String, title: String, sub: String): View {
+        val box = Ui.lin(a, true, Gravity.CENTER).apply { setPadding(Ui.dp(a, 24), Ui.dp(a, 60), Ui.dp(a, 24), Ui.dp(a, 60)) }
+        box.addView(Ui.emo(a, emoji, 44f))
+        box.addView(Ui.tv(a, title, 17f, Ui.fg, Ui.titleM(a)).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dp(a, 14), 0, Ui.dp(a, 6)) })
+        box.addView(Ui.tv(a, sub, 13.5f, Ui.fg2, null).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.25f) })
+        return box
+    }
+
+    fun header(a: MainActivity, title: String, right: View? = null): LinearLayout {
+        val row = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 14), Ui.dp(a, 8), Ui.dp(a, 10)) }
+        row.addView(Ui.tv(a, title, 22f, Ui.fg, Ui.title(a)), Ui.lp(0, -2, 1f))
+        right?.let { row.addView(it) }
+        return row
+    }
+
+    fun section(a: MainActivity, emoji: String, title: String, right: View? = null): LinearLayout {
+        val row = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 22), Ui.dp(a, 12), Ui.dp(a, 10)) }
+        row.addView(Ui.emo(a, emoji, 17f))
+        row.addView(Ui.tv(a, title, 17f, Ui.fg, Ui.titleM(a)), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 8) })
+        right?.let { row.addView(it) }
+        return row
+    }
+
+    fun textBtn(a: MainActivity, label: String, color: Int = Ui.BLUE, onClick: (View) -> Unit): TextView =
+        Ui.tv(a, label, 13.5f, color, Ui.semi(a)).apply {
+            setPadding(Ui.dp(a, 10), Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8))
+            Ui.press(this, null, Ui.dp(a, 8).toFloat())
+            setOnClickListener(onClick)
+        }
+}
+
+/** [구독] 탭 — 로그인 없이 이 폰에 구독한 채널들의 새 영상 */
+class SubsPage(private val a: MainActivity) {
+    val view = FrameLayout(a)
+    private val scroll = ScrollView(a)
+    private val col = Ui.lin(a)
+    private var loading = false
+
+    init {
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.addView(col)
+        view.addView(scroll, Ui.flp(-1, -1))
+    }
+
+    fun show() {
+        val cached = Yt.feedCached()
+        render(cached, cached == null)
+        if (cached == null) refresh(false)
+    }
+
+    fun refresh(fresh: Boolean) {
+        if (loading) return
+        val subs = Prefs.subs()
+        if (subs.isEmpty()) {
+            render(emptyList(), false)
+            return
+        }
+        loading = true
+        if (fresh) render(Yt.feedCached(), true)
+        Yt.io.execute {
+            val l = try { Yt.feed(subs, fresh) } catch (_: Throwable) { null }
+            a.runOnUiThread {
+                loading = false
+                render(l, false, l == null)
+            }
+        }
+    }
+
+    private fun render(list: List<Vid>?, busy: Boolean, failed: Boolean = false) {
+        col.removeAllViews()
+        col.addView(Rows.header(a, "구독", Ui.icon(a, R.drawable.ic_refresh, Ui.fg, desc = "새로 고침") { refresh(true) }))
+        val subs = Prefs.subs()
+        if (subs.isNotEmpty()) {
+            val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+            val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 10), 0, Ui.dp(a, 10), Ui.dp(a, 12)) }
+            subs.forEach { c ->
+                val item = Ui.lin(a, true, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dp(a, 6), Ui.dp(a, 4), Ui.dp(a, 6), Ui.dp(a, 4)) }
+                item.addView(Rows.avatar(a, c.avatar, c.name, 56), Ui.lp(Ui.dp(a, 56), Ui.dp(a, 56)))
+                item.addView(Ui.tv(a, c.name, 11.5f, Ui.fg2, null, 1).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dp(a, 6), 0, 0) }, Ui.lp(Ui.dp(a, 68), -2))
+                Ui.press(item, null, Ui.dp(a, 12).toFloat())
+                item.setOnClickListener { a.openChannel(c.url) }
+                row.addView(item)
+            }
+            hs.addView(row)
+            col.addView(hs)
+            col.addView(View(a).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+            col.addView(View(a), Ui.lp(-1, Ui.dp(a, 12)))
+        }
+        when {
+            subs.isEmpty() -> col.addView(Rows.state(a, "📭", "구독한 채널이 없어요", "영상 화면의 [구독]을 누르면\n그 채널의 새 영상이 여기에 모여요.\n로그인 없이 이 폰에만 저장해요."))
+            list == null && busy -> col.addView(Rows.state(a, "⏳", "새 영상을 모으는 중이에요", "채널 ${subs.size}곳을 둘러보고 있어요"))
+            failed -> col.addView(Rows.state(a, "📡", "새 영상을 못 가져왔어요", "인터넷 연결을 확인하고 위 새로 고침을 눌러 주세요"))
+            list.isNullOrEmpty() -> col.addView(Rows.state(a, "🌱", "아직 새 영상이 없어요", "조금 뒤에 다시 와 주세요"))
+            else -> list?.forEach { v -> col.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+        }
+    }
+}
+
+/** [내 페이지] — 최근 본 영상 · 구독한 채널 · 설정 */
+class MePage(private val a: MainActivity) {
+    val view = FrameLayout(a)
+    private val scroll = ScrollView(a)
+    private val col = Ui.lin(a)
+
+    init {
+        scroll.isVerticalScrollBarEnabled = false
+        scroll.addView(col)
+        view.addView(scroll, Ui.flp(-1, -1))
+    }
+
+    fun show() {
+        col.removeAllViews()
+        // 프로필
+        val prof = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 18), Ui.dp(a, 16), Ui.dp(a, 6)) }
+        prof.addView(Ui.emo(a, "😊", 34f).apply { background = Ui.oval(Ui.soft) }, Ui.lp(Ui.dp(a, 64), Ui.dp(a, 64)))
+        val t = Ui.lin(a)
+        t.addView(Ui.tv(a, "내 깃튜브", 22f, Ui.fg, Ui.title(a)))
+        t.addView(Ui.tv(a, "로그인 없이 기록과 구독을 이 폰에만 저장해요", 12.5f, Ui.fg2, null, 2).apply { setPadding(0, Ui.dp(a, 5), 0, 0) })
+        prof.addView(t, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 14) })
+        col.addView(prof)
+
+        // 최근 본 영상
+        val hist = Prefs.history()
+        col.addView(Rows.section(a, "🕘", "최근 본 영상", if (hist.isEmpty()) null else Rows.textBtn(a, "모두 지우기", Ui.fg2) {
+            Prefs.clearHistory()
+            show()
+        }))
+        if (hist.isEmpty()) {
+            col.addView(Ui.tv(a, "아직 본 영상이 없어요", 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
+        } else {
+            val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+            val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), 0) }
+            hist.take(20).forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+            hs.addView(row)
+            col.addView(hs)
+        }
+
+        // 구독한 채널
+        val subs = Prefs.subs()
+        col.addView(Rows.section(a, "📺", "구독한 채널 ${subs.size}"))
+        if (subs.isEmpty()) {
+            col.addView(Ui.tv(a, "영상 화면에서 [구독]을 누르면 여기에 생겨요", 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
+        }
+        subs.forEach { c ->
+            val r = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8)) }
+            r.addView(Rows.avatar(a, c.avatar, c.name, 40), Ui.lp(Ui.dp(a, 40), Ui.dp(a, 40)))
+            r.addView(Ui.tv(a, c.name, 15f, Ui.fg, Ui.semi(a), 1), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 12) })
+            r.addView(Rows.textBtn(a, "구독 취소", Ui.fg2) {
+                Prefs.toggleSub(c)
+                Yt.clearFeed()
+                show()
+            })
+            Ui.press(r, null, 0f)
+            r.setOnClickListener { a.openChannel(c.url) }
+            col.addView(r)
+        }
+
+        // 설정
+        col.addView(Rows.section(a, "⚙️", "설정"))
+        col.addView(menu("🎧", "이어폰·소리", AudioOut.route().third) { a.openSettings() })
+        col.addView(menu("🚗", "안드로이드 오토에서 쓰기", "오토 화면에 깃튜브를 띄우는 방법") { Settings.carHelp(a) })
+        col.addView(View(a), Ui.lp(-1, Ui.dp(a, 30)))
+    }
+
+    private fun menu(emoji: String, title: String, sub: String, onClick: () -> Unit): View {
+        val r = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 12), Ui.dp(a, 16), Ui.dp(a, 12)) }
+        r.addView(Ui.emo(a, emoji, 20f).apply { background = Ui.oval(Ui.soft) }, Ui.lp(Ui.dp(a, 40), Ui.dp(a, 40)))
+        val t = Ui.lin(a)
+        t.addView(Ui.tv(a, title, 15f, Ui.fg, Ui.semi(a)))
+        t.addView(Ui.tv(a, sub, 12.5f, Ui.fg2, null, 2).apply { setPadding(0, Ui.dp(a, 3), 0, 0) })
+        r.addView(t, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 12) })
+        Ui.press(r, null, 0f)
+        r.setOnClickListener { onClick() }
+        return r
+    }
+}

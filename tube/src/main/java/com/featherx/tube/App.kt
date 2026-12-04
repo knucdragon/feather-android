@@ -1,0 +1,87 @@
+package com.featherx.tube
+
+import android.app.Application
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.localization.ContentCountry
+import org.schabi.newpipe.extractor.localization.Localization
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.PrintWriter
+import java.io.StringWriter
+import java.security.MessageDigest
+
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val w = StringWriter()
+                e.printStackTrace(PrintWriter(w))
+                File(filesDir, "crash.txt").writeText("${System.currentTimeMillis()} ${t.name}\n$w")
+            } catch (_: Throwable) {
+            }
+            prev?.uncaughtException(t, e)
+        }
+        Prefs.init(this)
+        Ui.init(this)
+        // 유튜브에 한국어·한국으로 물음 (제목·'3일 전' 같은 글이 한국어로)
+        NewPipe.init(NpDownloader, Localization("ko", "KR"), ContentCountry("KR"))
+        CarState.start(this)
+    }
+
+    fun crashLog(): String? = File(filesDir, "crash.txt").takeIf { it.exists() }?.readText()
+    fun clearCrash() {
+        File(filesDir, "crash.txt").delete()
+    }
+}
+
+/**
+ * 오토 목록 썸네일: 오토는 인터넷 주소 그림을 못 열어서 앱이 받아 파일로 건넴
+ * 유튜브 그림 서버 주소만 받음 (다른 주소는 거절)
+ */
+class ArtProvider : ContentProvider() {
+    override fun onCreate() = true
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
+    override fun getType(uri: Uri): String = "image/jpeg"
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
+
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
+        val src = uri.getQueryParameter("u") ?: throw FileNotFoundException()
+        val host = Uri.parse(src).host ?: throw FileNotFoundException()
+        if (!src.startsWith("https://") || ALLOWED.none { host == it || host.endsWith(".$it") }) throw FileNotFoundException(host)
+        val dir = File(context!!.cacheDir, "art").apply { mkdirs() }
+        val f = File(dir, sha1(src) + ".jpg")
+        if (!f.exists() || f.length() == 0L) {
+            val bytes = Net.bytes(src, 2 shl 20) ?: throw FileNotFoundException(src)
+            val tmp = File(dir, f.name + ".tmp")
+            tmp.writeBytes(bytes)
+            tmp.renameTo(f)
+            trim(dir)
+        }
+        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    private fun trim(dir: File) {
+        val fs = dir.listFiles() ?: return
+        if (fs.size < 400) return
+        fs.sortedBy { it.lastModified() }.take(fs.size - 300).forEach { it.delete() }
+    }
+
+    companion object {
+        const val AUTH = "com.featherx.tube.art"
+        private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com")
+
+        fun uri(url: String): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url).build()
+
+        private fun sha1(s: String): String =
+            MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+    }
+}

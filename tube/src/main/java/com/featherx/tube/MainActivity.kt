@@ -1,0 +1,697 @@
+package com.featherx.tube
+
+import android.app.Activity
+import android.app.PictureInPictureParams
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Rational
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.webkit.WebChromeClient
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+
+/**
+ * 깃튜브 첫 화면
+ * 위: 로고·소리 나가는 곳·검색·설정 / 가운데: 유튜브 웹(홈·쇼츠) 또는 깃튜브 화면(구독·내 페이지)
+ * 아래: 작은 플레이어 + 탭(홈·쇼츠·구독·내 페이지) / 그 위에 영상 보기 화면
+ */
+open class MainActivity : Activity() {
+    enum class Tab { HOME, SHORTS, SUBS, ME }
+
+    /** 안드로이드 오토 화면에서 뜬 깃튜브인지 */
+    open val isCar: Boolean get() = false
+
+    private val main = Handler(Looper.getMainLooper())
+    private lateinit var root: FrameLayout
+    private lateinit var col: LinearLayout
+    private lateinit var topNormal: LinearLayout
+    private lateinit var topSearch: LinearLayout
+    private lateinit var searchBox: EditText
+    private lateinit var body: FrameLayout
+    private lateinit var pagesHost: FrameLayout
+    private lateinit var suggestScroll: ScrollView
+    private lateinit var suggestCol: LinearLayout
+    private lateinit var miniWrap: LinearLayout
+    lateinit var miniVideo: FrameLayout
+        private set
+    private lateinit var miniPoster: ImageView
+    private lateinit var miniTitle: TextView
+    private lateinit var miniSub: TextView
+    private lateinit var miniPlay: ImageView
+    private lateinit var miniBar: View
+    private lateinit var nav: LinearLayout
+    private lateinit var routeChip: LinearLayout
+    private lateinit var routeEmoji: TextView
+    private lateinit var routeLabel: TextView
+    lateinit var web: Web
+        private set
+    lateinit var watch: Watch
+        private set
+    private var subsPage: SubsPage? = null
+    private var mePage: MePage? = null
+    private var tab = Tab.HOME
+    private var controller: ListenableFuture<MediaController>? = null
+    private var custom: View? = null
+    private var customCb: WebChromeClient.CustomViewCallback? = null
+    private var started = false
+    private var insetTop = 0
+    private var insetBottom = 0
+    private var suggestToken = 0
+    private val navItems = ArrayList<Triple<Tab, ImageView, TextView>>()
+    private val onCar: () -> Unit = { runOnUiThread { updateRouteChip() } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Ui.init(this)
+        edgeToEdge()
+        build()
+        setContentView(root)
+        Hub.player(this)
+        controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
+        CarState.listeners.add(onCar)
+        if (!handleIntent(intent)) web.load(Web.HOME)
+        // 이미 재생 중(오토에서 고른 영상 등)이면 작은 플레이어로
+        if (Hub.peek()?.currentMediaItem != null) watch.syncFromPlayer(isCar)
+    }
+
+    // ── 화면 짜기 ──
+    private fun build() {
+        root = FrameLayout(this)
+        root.setBackgroundColor(Ui.bg)
+        col = Ui.lin(this)
+        root.addView(col, Ui.flp(-1, -1))
+
+        // 위 막대
+        val top = FrameLayout(this)
+        topNormal = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 14), 0, Ui.dp(this@MainActivity, 4), 0) }
+        val logo = ImageView(this).apply { setImageResource(R.drawable.logo_mark) }
+        topNormal.addView(logo, Ui.lp(Ui.dp(this, 32), Ui.dp(this, 23)))
+        topNormal.addView(Ui.tv(this, "깃튜브", 20f, Ui.fg, Ui.title(this)).apply { letterSpacing = -0.03f }, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 6) })
+        topNormal.setOnClickListener { selectTab(Tab.HOME, true) }
+        topNormal.addView(View(this), Ui.lp(0, 1, 1f))
+        routeChip = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
+            setPadding(Ui.dp(this@MainActivity, 10), 0, Ui.dp(this@MainActivity, 12), 0)
+            minimumHeight = Ui.dp(this@MainActivity, 32)
+            Ui.press(this, Ui.rect(Ui.soft, Ui.dp(this@MainActivity, 16).toFloat()), Ui.dp(this@MainActivity, 16).toFloat())
+            setOnClickListener { openSettings() }
+        }
+        routeEmoji = Ui.emo(this, "🎧", 14f)
+        routeLabel = Ui.tv(this, "", 12.5f, Ui.fg, Ui.semi(this))
+        routeChip.addView(routeEmoji)
+        routeChip.addView(routeLabel, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 5) })
+        topNormal.addView(routeChip, Ui.lp(-2, Ui.dp(this, 32)).apply { marginEnd = Ui.dp(this@MainActivity, 4) })
+        topNormal.addView(Ui.icon(this, R.drawable.ic_search, Ui.fg, desc = "검색") { openSearch() })
+        topNormal.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg, desc = "설정") { openSettings() })
+        top.addView(topNormal, Ui.flp(-1, -1))
+
+        topSearch = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 4), 0, Ui.dp(this@MainActivity, 4), 0); visibility = View.GONE }
+        topSearch.addView(Ui.icon(this, R.drawable.ic_back, Ui.fg, desc = "닫기") { closeSearch() })
+        searchBox = EditText(this).apply {
+            hint = "유튜브 검색"
+            setHintTextColor(Ui.fg3)
+            setTextColor(Ui.fg)
+            textSize = 16f
+            typeface = Ui.reg(this@MainActivity)
+            setSingleLine(true)
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            background = Ui.rect(Ui.soft, Ui.dp(this@MainActivity, 20).toFloat())
+            setPadding(Ui.dp(this@MainActivity, 16), 0, Ui.dp(this@MainActivity, 16), 0)
+            setOnEditorActionListener { _, id, ev ->
+                if (id == EditorInfo.IME_ACTION_SEARCH || ev?.keyCode == KeyEvent.KEYCODE_ENTER) {
+                    submitSearch(text.toString())
+                    true
+                } else false
+            }
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    if (topSearch.visibility == View.VISIBLE) suggest(s?.toString() ?: "")
+                }
+            })
+        }
+        topSearch.addView(searchBox, Ui.lp(0, Ui.dp(this, 40), 1f))
+        topSearch.addView(Ui.icon(this, R.drawable.ic_close, Ui.fg2, desc = "지우기") { searchBox.setText("") })
+        top.addView(topSearch, Ui.flp(-1, -1))
+        col.addView(top, Ui.lp(-1, Ui.dp(this, 56)))
+
+        // 가운데
+        body = FrameLayout(this)
+        web = Web(this)
+        body.addView(web.view, Ui.flp(-1, -1))
+        pagesHost = FrameLayout(this).apply { visibility = View.GONE; setBackgroundColor(Ui.bg) }
+        body.addView(pagesHost, Ui.flp(-1, -1))
+        suggestCol = Ui.lin(this)
+        suggestScroll = ScrollView(this).apply { visibility = View.GONE; setBackgroundColor(Ui.bg); addView(suggestCol) }
+        body.addView(suggestScroll, Ui.flp(-1, -1))
+        col.addView(body, Ui.lp(-1, 0, 1f))
+
+        // 작은 플레이어
+        miniWrap = Ui.lin(this).apply { visibility = View.GONE; setBackgroundColor(Ui.bg) }
+        miniBar = View(this).apply { setBackgroundColor(Ui.RED) }
+        val barBox = FrameLayout(this).apply { setBackgroundColor(Ui.line) }
+        barBox.addView(miniBar, Ui.flp(0, -1))
+        miniWrap.addView(barBox, Ui.lp(-1, Ui.dp(this, 2)))
+        val mini = Ui.lin(this, false, Gravity.CENTER_VERTICAL)
+        miniVideo = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        miniPoster = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        miniVideo.addView(miniPoster, Ui.flp(-1, -1))
+        mini.addView(miniVideo, Ui.lp(Ui.dp(this, 112), Ui.dp(this, 63)))
+        val mt = Ui.lin(this)
+        miniTitle = Ui.tv(this, "", 13.5f, Ui.fg, Ui.semi(this), 1)
+        miniSub = Ui.tv(this, "", 12f, Ui.fg2, null, 1).apply { setPadding(0, Ui.dp(this@MainActivity, 4), 0, 0) }
+        mt.addView(miniTitle)
+        mt.addView(miniSub)
+        mini.addView(mt, Ui.lp(0, -2, 1f).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 4), 0) })
+        miniPlay = Ui.icon(this, R.drawable.ic_pause, Ui.fg, desc = "재생/멈춤") {
+            Hub.peek()?.let { p -> if (p.isPlaying) p.pause() else { if (p.playbackState == androidx.media3.common.Player.STATE_ENDED) p.seekTo(0); p.play() } }
+        }
+        mini.addView(miniPlay)
+        mini.addView(Ui.icon(this, R.drawable.ic_close, Ui.fg, desc = "닫기") { watch.close() })
+        mini.setOnClickListener { watch.expand() }
+        miniWrap.addView(mini, Ui.lp(-1, Ui.dp(this, 63)))
+        miniWrap.addView(View(this).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+        col.addView(miniWrap, Ui.lp(-1, -2))
+
+        // 아래 탭
+        nav = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setBackgroundColor(Ui.bg) }
+        col.addView(View(this).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+        addNav(Tab.HOME, "홈")
+        addNav(Tab.SHORTS, "쇼츠")
+        addNav(Tab.SUBS, "구독")
+        addNav(Tab.ME, "내 페이지")
+        col.addView(nav, Ui.lp(-1, -2))
+
+        // 영상 보기 화면 (맨 위)
+        watch = Watch(this)
+        root.addView(watch.root, Ui.flp(-1, -1))
+
+        root.setOnApplyWindowInsetsListener { _, ins -> applyInsets(ins); ins }
+        updateNav()
+        updateRouteChip()
+    }
+
+    private fun addNav(t: Tab, label: String) {
+        val item = Ui.lin(this, true, Gravity.CENTER)
+        val ic = ImageView(this)
+        val tv = Ui.tv(this, label, 10.5f, Ui.fg, null)
+        item.addView(ic, Ui.lp(Ui.dp(this, 24), Ui.dp(this, 24)))
+        item.addView(tv, Ui.lp(-2, -2).apply { topMargin = Ui.dp(this@MainActivity, 3) })
+        Ui.press(item, null, Ui.dp(this, 24).toFloat())
+        item.setOnClickListener { selectTab(t, true) }
+        nav.addView(item, Ui.lp(0, Ui.dp(this, 56), 1f))
+        navItems.add(Triple(t, ic, tv))
+    }
+
+    private fun updateNav() {
+        navItems.forEach { (t, ic, tv) ->
+            val on = t == tab
+            ic.setImageResource(
+                when (t) {
+                    Tab.HOME -> if (on) R.drawable.ic_home else R.drawable.ic_home_o
+                    Tab.SHORTS -> if (on) R.drawable.ic_bolt else R.drawable.ic_bolt_o
+                    Tab.SUBS -> if (on) R.drawable.ic_subs else R.drawable.ic_subs_o
+                    Tab.ME -> if (on) R.drawable.ic_me else R.drawable.ic_me_o
+                },
+            )
+            ic.imageTintList = android.content.res.ColorStateList.valueOf(Ui.fg)
+            tv.typeface = if (on) Ui.semi(this) else Ui.reg(this)
+            tv.setTextColor(if (on) Ui.fg else Ui.fg2)
+        }
+    }
+
+    // ── 가장자리까지 그리기·여백 ──
+    @Suppress("DEPRECATION")
+    private fun edgeToEdge() {
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+            (if (Ui.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyInsets(ins: WindowInsets) {
+        val top: Int
+        val bottom: Int
+        val left: Int
+        val right: Int
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val ime = ins.getInsets(WindowInsets.Type.ime())
+            top = bars.top
+            bottom = maxOf(bars.bottom, ime.bottom)
+            left = bars.left
+            right = bars.right
+        } else {
+            top = ins.systemWindowInsetTop
+            bottom = ins.systemWindowInsetBottom
+            left = ins.systemWindowInsetLeft
+            right = ins.systemWindowInsetRight
+        }
+        insetTop = top
+        insetBottom = bottom
+        col.setPadding(left, top, right, bottom)
+        watch.setInsets(top, bottom)
+    }
+
+    /** 전체 화면: 상태·탐색 막대 숨김 */
+    @Suppress("DEPRECATION")
+    fun immersive(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            val c = window.insetsController ?: return
+            if (on) {
+                c.hide(WindowInsets.Type.systemBars())
+                c.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            } else {
+                c.show(WindowInsets.Type.systemBars())
+            }
+        } else {
+            val base = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            window.decorView.systemUiVisibility = if (on) base or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            else base or (if (Ui.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+        }
+    }
+
+    // ── 탭 ──
+    fun selectTab(t: Tab, user: Boolean) {
+        val prev = tab
+        tab = t
+        closeSearch()
+        when (t) {
+            Tab.HOME -> {
+                pagesHost.visibility = View.GONE
+                web.view.visibility = View.VISIBLE
+                if (prev == Tab.HOME && user) web.load(Web.HOME)
+                else if (prev == Tab.SHORTS || web.url().contains("/shorts")) web.load(Web.HOME)
+            }
+            Tab.SHORTS -> {
+                Hub.peek()?.pause()
+                pagesHost.visibility = View.GONE
+                web.view.visibility = View.VISIBLE
+                if (prev != Tab.SHORTS || user) web.load(Web.SHORTS)
+            }
+            Tab.SUBS -> {
+                web.pauseMedia()
+                val p = subsPage ?: SubsPage(this).also { subsPage = it }
+                showPage(p.view)
+                p.show()
+            }
+            Tab.ME -> {
+                web.pauseMedia()
+                val p = mePage ?: MePage(this).also { mePage = it }
+                showPage(p.view)
+                p.show()
+            }
+        }
+        if (prev == Tab.SHORTS && t != Tab.SHORTS) web.pauseMedia()
+        updateNav()
+    }
+
+    private fun showPage(v: View) {
+        pagesHost.removeAllViews()
+        Ui.detach(v)
+        pagesHost.addView(v, Ui.flp(-1, -1))
+        pagesHost.visibility = View.VISIBLE
+        web.view.visibility = View.GONE
+    }
+
+    /** 웹 안에서 주소가 바뀜 → 아래 탭 표시, 놓친 영상 주소는 깃튜브 플레이어로 */
+    fun onWebNav(url: String) {
+        val u = Uri.parse(url)
+        val id = web.watchId(u)
+        if (id != null && Prefs.nativePlayer && id != web.webWatchId) {
+            web.pauseMedia()
+            if (web.view.canGoBack()) web.view.goBack() else web.load(Web.HOME)
+            openVideo(id, 0, null)
+            return
+        }
+        if (pagesHost.visibility == View.VISIBLE) return
+        val t = if ((u.path ?: "").startsWith("/shorts")) Tab.SHORTS else Tab.HOME
+        if (t != tab) {
+            tab = t
+            updateNav()
+        }
+    }
+
+    // ── 영상 ──
+    fun openVideo(id: String, startMs: Long, hint: Vid?) {
+        closeSearch()
+        if (!Prefs.nativePlayer) {
+            openInWeb(id, startMs)
+            return
+        }
+        web.pauseMedia()
+        watch.open(id, startMs, hint)
+    }
+
+    /** 유튜브 웹 플레이어로 보기 */
+    fun openInWeb(id: String, startMs: Long) {
+        web.webWatchId = id
+        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        val t = if (startMs > 1000) "&t=${startMs / 1000}s" else ""
+        web.load(Yt.mwebWatch(id) + t)
+    }
+
+    fun openChannel(url: String) {
+        if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) watch.collapse()
+        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        val u = Uri.parse(url)
+        web.load("https://m.youtube.com" + (u.path ?: "/"))
+    }
+
+    fun openExternal(u: Uri) {
+        val i = Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)
+        try {
+            startActivity(Intent(i).setPackage("com.featherx.browser"))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(i)
+            } catch (_: Exception) {
+                snack("열 수 있는 앱이 없어요", "🤔")
+            }
+        }
+    }
+
+    fun openSettings() = Settings.show(this)
+
+    fun reloadWeb() {
+        web.install()
+        web.view.reload()
+    }
+
+    fun recreateWeb() {
+        val url = web.url().ifEmpty { Web.HOME }
+        web.destroy()
+        web = Web(this)
+        body.addView(web.view, 0, Ui.flp(-1, -1))
+        web.load(url)
+    }
+
+    // ── 작은 플레이어 ──
+    fun showMini(on: Boolean) {
+        miniWrap.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) updateMini()
+        tick()
+    }
+
+    fun updateMini() {
+        if (miniWrap.visibility != View.VISIBLE) return
+        val p = Hub.peek()
+        val m = p?.currentMediaItem
+        val v = m?.let { Hub.vidOf(it) } ?: watch.cur
+        miniTitle.text = v?.title ?: ""
+        miniSub.text = v?.channel ?: ""
+        Img.load(miniPoster, v?.let { it.thumb.ifEmpty { Yt.thumb(it.id) } }, 320)
+        miniPoster.visibility = if (p != null && p.videoSize.width > 0 && Hub.surfaces > 0) View.GONE else View.VISIBLE
+        miniPlay.setImageResource(if (p?.isPlaying == true) R.drawable.ic_pause else R.drawable.ic_play)
+    }
+
+    private val ticker = object : Runnable {
+        override fun run() {
+            val p = Hub.peek()
+            if (miniWrap.visibility == View.VISIBLE && p != null && started) {
+                val d = p.duration
+                val frac = if (d > 0) (p.currentPosition.toFloat() / d).coerceIn(0f, 1f) else 0f
+                val w = (miniWrap.width * frac).toInt()
+                val lp = miniBar.layoutParams
+                if (lp.width != w) {
+                    lp.width = w
+                    miniBar.layoutParams = lp
+                }
+                main.postDelayed(this, 500)
+            }
+        }
+    }
+
+    private fun tick() {
+        main.removeCallbacks(ticker)
+        main.post(ticker)
+    }
+
+    fun onWatchShown(expanded: Boolean) {
+        statusIcons()
+        if (!expanded) updateMini()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun statusIcons() {
+        val light = !Ui.dark
+        if (Build.VERSION.SDK_INT >= 30) {
+            val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (light) mask else 0, mask)
+        }
+    }
+
+    // ── 소리 나가는 곳 칩 ──
+    fun updateRouteChip() {
+        val (e, short, _) = AudioOut.route()
+        val show = AudioOut.current != null || CarState.connected
+        routeChip.visibility = if (show) View.VISIBLE else View.GONE
+        routeEmoji.text = e
+        routeLabel.text = short
+    }
+
+    // ── 검색 ──
+    private fun openSearch() {
+        topNormal.visibility = View.GONE
+        topSearch.visibility = View.VISIBLE
+        searchBox.requestFocus()
+        searchBox.selectAll()
+        getSystemService(InputMethodManager::class.java)?.showSoftInput(searchBox, InputMethodManager.SHOW_IMPLICIT)
+        suggest(searchBox.text.toString())
+    }
+
+    private fun closeSearch() {
+        if (!::topSearch.isInitialized || topSearch.visibility != View.VISIBLE) return
+        topSearch.visibility = View.GONE
+        topNormal.visibility = View.VISIBLE
+        suggestScroll.visibility = View.GONE
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(searchBox.windowToken, 0)
+    }
+
+    private fun submitSearch(q: String) {
+        if (q.isBlank()) return
+        closeSearch()
+        Yt.idOf(q.trim())?.takeIf { q.contains("youtu") }?.let {
+            openVideo(it, 0, null)
+            return
+        }
+        if (tab != Tab.HOME) selectTab(Tab.HOME, false)
+        web.load("https://m.youtube.com/results?search_query=" + Uri.encode(q.trim()))
+    }
+
+    private fun suggest(q: String) {
+        val t = ++suggestToken
+        suggestScroll.visibility = View.VISIBLE
+        if (q.isBlank()) {
+            renderSuggest(Prefs.history().take(0).map { it.title }, true)
+            return
+        }
+        main.postDelayed({
+            if (t != suggestToken) return@postDelayed
+            Yt.io.execute {
+                val l = Yt.suggest(q)
+                runOnUiThread { if (t == suggestToken) renderSuggest(l, false) }
+            }
+        }, 150)
+    }
+
+    private fun renderSuggest(l: List<String>, empty: Boolean) {
+        suggestCol.removeAllViews()
+        if (empty || l.isEmpty()) {
+            suggestCol.addView(Rows.state(this, "🔍", "무엇을 볼까요?", "검색어를 넣거나 유튜브 주소를 붙여 넣어도 돼요"))
+            return
+        }
+        l.forEach { s ->
+            val r = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 12)) }
+            r.addView(ImageView(this).apply {
+                setImageResource(R.drawable.ic_search)
+                imageTintList = android.content.res.ColorStateList.valueOf(Ui.fg2)
+            }, Ui.lp(Ui.dp(this, 20), Ui.dp(this, 20)))
+            r.addView(Ui.tv(this, s, 15f, Ui.fg, null, 1), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(this@MainActivity, 14) })
+            Ui.press(r, null, 0f)
+            r.setOnClickListener { submitSearch(s) }
+            suggestCol.addView(r)
+        }
+    }
+
+    // ── 알림(토스트) ──
+    fun snack(msg: String, emoji: String? = null) {
+        val box = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
+            background = Ui.rect(0xF2191F28.toInt(), Ui.dp(this@MainActivity, 14).toFloat())
+            setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 18), Ui.dp(this@MainActivity, 12))
+            elevation = Ui.dp(this@MainActivity, 6).toFloat()
+        }
+        if (emoji != null) box.addView(Ui.emo(this, emoji, 17f), Ui.lp(-2, -2).apply { marginEnd = Ui.dp(this@MainActivity, 8) })
+        box.addView(Ui.tv(this, msg, 14f, Color.WHITE, Ui.semi(this), 2))
+        val navH = if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) 0 else Ui.dp(this, 57) + (if (miniWrap.visibility == View.VISIBLE) Ui.dp(this, 66) else 0)
+        root.addView(box, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = insetBottom + navH + Ui.dp(this@MainActivity, 14)
+            leftMargin = Ui.dp(this@MainActivity, 16)
+            rightMargin = Ui.dp(this@MainActivity, 16)
+        })
+        box.alpha = 0f
+        box.translationY = Ui.dp(this, 12).toFloat()
+        box.animate().alpha(1f).translationY(0f).setDuration(180).start()
+        main.postDelayed({
+            box.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(box) }.start()
+        }, 2600)
+    }
+
+    // ── 웹 플레이어 전체 화면 ──
+    fun showCustom(v: View, cb: WebChromeClient.CustomViewCallback?) {
+        hideCustom()
+        custom = v
+        customCb = cb
+        root.addView(v, Ui.flp(-1, -1))
+        v.setBackgroundColor(Color.BLACK)
+        immersive(true)
+    }
+
+    fun hideCustom() {
+        val v = custom ?: return
+        root.removeView(v)
+        custom = null
+        customCb?.onCustomViewHidden()
+        customCb = null
+        immersive(false)
+    }
+
+    // ── 들어온 링크 ──
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** @return 무엇을 열었으면 true */
+    private fun handleIntent(i: Intent?): Boolean {
+        if (i == null) return false
+        if (i.getBooleanExtra("expand", false)) {
+            i.removeExtra("expand")
+            watch.syncFromPlayer(true)
+            return Hub.peek()?.currentMediaItem != null && web.url().isNotEmpty()
+        }
+        val text = when (i.action) {
+            Intent.ACTION_VIEW -> i.dataString
+            Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)
+            else -> null
+        } ?: return false
+        val url = Regex("https?://\\S+").find(text)?.value ?: text
+        val id = Yt.idOf(url)
+        if (web.url().isEmpty()) web.load(Web.HOME)
+        if (id != null && (url.contains("youtu") || url.length == 11)) {
+            val t = Uri.parse(url).getQueryParameter("t")?.filter { it.isDigit() }?.toLongOrNull() ?: 0L
+            openVideo(id, t * 1000, null)
+            return true
+        }
+        val u = Uri.parse(url)
+        if ((u.host ?: "").contains("youtube.com")) {
+            web.load("https://m.youtube.com" + (u.encodedPath ?: "/") + (u.encodedQuery?.let { "?$it" } ?: ""))
+            return true
+        }
+        return false
+    }
+
+    // ── 생명 주기 ──
+    override fun onStart() {
+        super.onStart()
+        started = true
+        Hub.surfaceOn()
+        watch.attach()
+        if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL || isCar) Hub.upgradeToVideo()
+        if (watch.mode == Watch.Mode.HIDDEN && Hub.peek()?.currentMediaItem != null) watch.syncFromPlayer(isCar)
+        updateRouteChip()
+        updateMini()
+        tick()
+        if (tab == Tab.SUBS) subsPage?.show()
+        if (tab == Tab.ME) mePage?.show()
+    }
+
+    override fun onStop() {
+        val wasPip = isInPictureInPictureMode
+        started = false
+        watch.detach()
+        Hub.surfaceOff()
+        val p = Hub.peek()
+        // 작은 화면(PIP)을 닫으면 멈춤, 그 밖에는 '화면 꺼도 재생' 설정·오토 연결에 따라
+        if (wasPip || (!Prefs.bgPlay && !CarState.connected)) p?.pause()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        CarState.listeners.remove(onCar)
+        controller?.let { MediaController.releaseFuture(it) }
+        main.removeCallbacksAndMessages(null)
+        web.destroy()
+        super.onDestroy()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (!isCar && watch.mode != Watch.Mode.HIDDEN && watch.mode != Watch.Mode.MINI && watch.isPlaying() && Hub.surfaces > 0) {
+            try {
+                enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        col.visibility = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
+        watch.pip(isInPictureInPictureMode)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val dark = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        if (dark != Ui.dark) {
+            recreate()
+            return
+        }
+        if (!isInPictureInPictureMode) watch.onConfig()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        when {
+            custom != null -> hideCustom()
+            watch.mode == Watch.Mode.FULL -> watch.exitFull()
+            watch.mode == Watch.Mode.EXPANDED -> watch.collapse()
+            topSearch.visibility == View.VISIBLE -> closeSearch()
+            tab == Tab.SUBS || tab == Tab.ME -> selectTab(Tab.HOME, false)
+            web.view.canGoBack() -> web.view.goBack()
+            Hub.peek()?.isPlaying == true -> moveTaskToBack(true)
+            else -> super.onBackPressed()
+        }
+    }
+}
+
+/** 안드로이드 오토 화면의 깃튜브 (주차 중 영상) — 넓은 화면 배치, 재생 중이면 바로 영상 */
+class CarActivity : MainActivity() {
+    override val isCar: Boolean get() = true
+}

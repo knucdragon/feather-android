@@ -1,0 +1,213 @@
+package com.featherx.tube
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.Timeline
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.TransferListener
+import androidx.media3.exoplayer.dash.DashMediaSource
+import androidx.media3.exoplayer.dash.manifest.DashManifestParser
+import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.CompositeMediaSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.ForwardingTimeline
+import androidx.media3.exoplayer.source.MediaPeriod
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.upstream.Allocator
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
+import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeOtfDashManifestCreator
+import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeProgressiveDashManifestCreator
+import org.schabi.newpipe.extractor.stream.DeliveryMethod
+import org.schabi.newpipe.extractor.stream.Stream
+import org.schabi.newpipe.extractor.stream.StreamInfo
+import java.io.ByteArrayInputStream
+import java.io.IOException
+
+/**
+ * 유튜브 영상 주소(videoplayback) 받기 — NewPipe 플레이어와 같은 방식
+ * - 범위를 주소에 붙이고(&range=) 요청 번호(&rn=)를 붙여 POST로 받음 (유튜브 앱처럼)
+ * - 주소를 만든 쪽(visionOS 등)에 맞는 이름표(User-Agent)
+ */
+class YtDataSource(private val up: HttpDataSource, private val rangeParam: Boolean) : DataSource {
+    private var rn = 0L
+
+    override fun addTransferListener(transferListener: TransferListener) = up.addTransferListener(transferListener)
+
+    override fun open(dataSpec: DataSpec): Long {
+        val uri = dataSpec.uri
+        val s = uri.toString()
+        if (uri.path?.startsWith("/videoplayback") != true) return up.open(dataSpec)
+        val b = StringBuilder(s)
+        if (!s.contains("&rn=") && !s.contains("?rn=")) b.append("&rn=").append(rn++)
+        val pos = dataSpec.position
+        val len = dataSpec.length
+        val unset = C.LENGTH_UNSET.toLong()
+        val ranged = rangeParam && (pos != 0L || len != unset)
+        if (ranged) {
+            b.append("&range=").append(pos).append('-')
+            if (len != unset) b.append(pos + len - 1)
+        }
+        val headers = HashMap(dataSpec.httpRequestHeaders)
+        headers["User-Agent"] = if (YoutubeParsingHelper.isVisionOsStreamingUrl(s)) YoutubeParsingHelper.getVisionOsUserAgent(null) else Net.UA
+        if (YoutubeParsingHelper.isWebStreamingUrl(s)) {
+            headers["Origin"] = "https://www.youtube.com"
+            headers["Referer"] = "https://www.youtube.com/"
+        }
+        val spec = dataSpec.buildUpon()
+            .setUri(Uri.parse(b.toString()))
+            .apply { if (ranged) setPosition(0).setLength(unset) }
+            .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+            .setHttpBody(byteArrayOf(0x78, 0))
+            .setHttpRequestHeaders(headers)
+            .build()
+        val n = up.open(spec)
+        return if (ranged && len != unset) len else n
+    }
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = up.read(buffer, offset, length)
+    override fun getUri(): Uri? = up.uri
+    override fun getResponseHeaders(): Map<String, List<String>> = up.responseHeaders
+    override fun close() = up.close()
+}
+
+/** 바꾼 미디어 정보(제목·썸네일)를 그대로 유지 */
+private class ItemTimeline(t: Timeline, private val item: MediaItem) : ForwardingTimeline(t) {
+    override fun getWindow(windowIndex: Int, window: Timeline.Window, defaultPositionProjectionUs: Long): Timeline.Window {
+        super.getWindow(windowIndex, window, defaultPositionProjectionUs)
+        window.mediaItem = item
+        return window
+    }
+}
+
+/**
+ * tube://영상ID — 재생할 차례가 되면 그때 주소를 풀어 붙임
+ * (재생 주소는 몇 시간 뒤 만료되므로 미리 풀어 두지 않음. 자동재생·오토 재생 목록도 같은 방식)
+ */
+class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) : CompositeMediaSource<Int>() {
+    private var child: MediaSource? = null
+    private var error: IOException? = null
+    private var gen = 0
+
+    override fun getMediaItem(): MediaItem = item
+
+    override fun prepareSourceInternal(mediaTransferListener: TransferListener?) {
+        super.prepareSourceInternal(mediaTransferListener)
+        val h = Handler(Looper.myLooper() ?: Looper.getMainLooper())
+        val g = ++gen
+        val id = item.mediaId
+        val audioOnly = item.localConfiguration?.uri?.getQueryParameter("m") == "a"
+        Yt.io.execute {
+            val r = runCatching {
+                val i = Yt.info(id)
+                f.build(i, Yt.plan(i, audioOnly, Hub.maxHeight()), item)
+            }
+            h.post {
+                if (g != gen) return@post
+                r.onSuccess { c ->
+                    child = c
+                    prepareChildSource(0, c)
+                }.onFailure { e ->
+                    Hub.noteError(id, e)
+                    error = e as? IOException ?: IOException(e.message ?: e.javaClass.simpleName, e)
+                }
+            }
+        }
+    }
+
+    override fun maybeThrowSourceInfoRefreshError() {
+        error?.let { throw it }
+        super.maybeThrowSourceInfoRefreshError()
+    }
+
+    override fun onChildSourceInfoRefreshed(childSourceId: Int?, mediaSource: MediaSource, newTimeline: Timeline) {
+        refreshSourceInfo(ItemTimeline(newTimeline, item))
+    }
+
+    override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod =
+        child?.createPeriod(id, allocator, startPositionUs) ?: throw IllegalStateException("not prepared")
+
+    override fun releasePeriod(mediaPeriod: MediaPeriod) {
+        child?.releasePeriod(mediaPeriod)
+    }
+
+    override fun releaseSourceInternal() {
+        gen++
+        child = null
+        error = null
+        super.releaseSourceInternal()
+    }
+}
+
+/** 플레이어가 미디어를 만들 때: tube:// 은 깃튜브 방식, 나머지는 기본 */
+class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
+    private val http: DefaultHttpDataSource.Factory = DefaultHttpDataSource.Factory()
+        .setDefaultRequestProperties(mapOf("User-Agent" to Net.UA))
+        .setConnectTimeoutMs(15_000)
+        .setReadTimeoutMs(20_000)
+        .setAllowCrossProtocolRedirects(true)
+        .setKeepPostFor302Redirects(true)
+    private val dashDs = DataSource.Factory { YtDataSource(http.createDataSource(), true) }
+    private val progDs = DataSource.Factory { YtDataSource(http.createDataSource(), false) }
+    private val dash = DashMediaSource.Factory(dashDs)
+    private val prog = ProgressiveMediaSource.Factory(progDs)
+    private val hls = HlsMediaSource.Factory(http).setAllowChunklessPreparation(true)
+    private val fallback = DefaultMediaSourceFactory(ctx)
+
+    override fun setDrmSessionManagerProvider(drmSessionManagerProvider: DrmSessionManagerProvider): MediaSource.Factory {
+        fallback.setDrmSessionManagerProvider(drmSessionManagerProvider)
+        return this
+    }
+
+    override fun setLoadErrorHandlingPolicy(loadErrorHandlingPolicy: LoadErrorHandlingPolicy): MediaSource.Factory {
+        fallback.setLoadErrorHandlingPolicy(loadErrorHandlingPolicy)
+        return this
+    }
+
+    override fun getSupportedTypes(): IntArray = fallback.supportedTypes
+
+    override fun createMediaSource(mediaItem: MediaItem): MediaSource =
+        if (mediaItem.localConfiguration?.uri?.scheme == "tube") LazySource(mediaItem, this) else fallback.createMediaSource(mediaItem)
+
+    /** 재생 계획 → 실제 미디어 (다른 스레드에서) */
+    fun build(i: StreamInfo, p: Yt.Plan, item: MediaItem): MediaSource {
+        p.hls?.let { u ->
+            return hls.createMediaSource(item.buildUpon().setUri(u).setMimeType(MimeTypes.APPLICATION_M3U8).build())
+        }
+        val parts = ArrayList<MediaSource>()
+        p.video?.let { parts += part(it, i.duration, item) }
+        p.audio?.let { parts += part(it, i.duration, if (parts.isEmpty()) item else null) }
+        if (parts.isEmpty()) p.muxed?.let { parts += prog.createMediaSource(item.buildUpon().setUri(it.content).setMimeType(null).build()) }
+        if (parts.isEmpty()) throw IOException("재생할 수 있는 형식을 찾지 못했어요")
+        return if (parts.size == 1) parts[0] else MergingMediaSource(true, true, *parts.toTypedArray())
+    }
+
+    private fun part(s: Stream, dur: Long, item: MediaItem?): MediaSource {
+        val base = (item?.buildUpon() ?: MediaItem.Builder()).setUri(s.content)
+        val itag = s.itagItem ?: return prog.createMediaSource(base.setMimeType(null).build())
+        val manifest: String? = try {
+            when (s.deliveryMethod) {
+                DeliveryMethod.PROGRESSIVE_HTTP -> YoutubeProgressiveDashManifestCreator.fromProgressiveStreamingUrl(s.content, itag, dur)
+                DeliveryMethod.DASH -> YoutubeOtfDashManifestCreator.fromOtfStreamingUrl(s.content, itag, dur)
+                else -> null
+            }
+        } catch (e: Exception) {
+            if (s.deliveryMethod == DeliveryMethod.DASH) throw IOException("OTF 정보를 만들지 못했어요", e)
+            null
+        }
+        if (manifest == null) return prog.createMediaSource(base.setMimeType(null).build())
+        val m = DashManifestParser().parse(Uri.parse(s.content), ByteArrayInputStream(manifest.toByteArray(Charsets.UTF_8)))
+        return dash.createMediaSource(m, base.setMimeType(MimeTypes.APPLICATION_MPD).build())
+    }
+}

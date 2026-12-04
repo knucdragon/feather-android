@@ -1,0 +1,209 @@
+package com.featherx.tube
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+
+/**
+ * 플레이어는 하나 — 폰 화면·오토 화면·알림·오토 목록이 모두 같은 플레이어를 씀
+ * (재생 서비스가 세션을 열고, 화면은 영상만 붙였다 뗌)
+ */
+object Hub {
+    private var p: ExoPlayer? = null
+    private val main = Handler(Looper.getMainLooper())
+    private lateinit var appCtx: Context
+
+    /** 영상을 그릴 화면 수 (폰·오토) — 0이면 소리만 받아 데이터를 아낌 */
+    var surfaces = 0
+        private set
+
+    /** 마지막 재생 오류 (진단 복사용) */
+    var lastError: String? = null
+        private set
+    val errorListeners = ArrayList<(String, Throwable) -> Unit>()
+
+    fun player(ctx: Context): ExoPlayer = p ?: create(ctx.applicationContext).also { p = it }
+    fun peek(): ExoPlayer? = p
+
+    fun released() {
+        AudioOut.detach()
+        p = null
+    }
+
+    private fun create(ctx: Context): ExoPlayer {
+        appCtx = ctx
+        val pl = ExoPlayer.Builder(ctx)
+            .setMediaSourceFactory(TubeSourceFactory(ctx))
+            .setAudioAttributes(
+                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
+                true,
+            )
+            .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setSeekBackIncrementMs(10_000)
+            .setSeekForwardIncrementMs(10_000)
+            .build()
+        pl.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                mediaItem?.let { Prefs.addHistory(vidOf(it)) }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                val id = pl.currentMediaItem?.mediaId ?: ""
+                lastError = "${error.errorCodeName}: ${error.cause?.message ?: error.message}"
+                errorListeners.toList().forEach { it(id, error) }
+            }
+        })
+        AudioOut.attach(ctx, pl)
+        applyVideo(pl)
+        return pl
+    }
+
+    fun noteError(id: String, e: Throwable) {
+        lastError = "[$id] ${e.javaClass.simpleName}: ${e.message}"
+    }
+
+    // ── 미디어 항목 ──
+    fun item(v: Vid, audioOnly: Boolean = false): MediaItem {
+        val extras = Bundle().apply {
+            putString("cu", v.channelUrl)
+            putString("th", v.thumb)
+            putString("a", v.avatar)
+            putLong("d", v.duration)
+            putLong("v", v.views)
+            putString("dt", v.date)
+        }
+        val art = v.thumb.ifEmpty { Yt.thumb(v.id) }
+        return MediaItem.Builder()
+            .setMediaId(v.id)
+            .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(v.title)
+                    .setArtist(v.channel)
+                    .setDisplayTitle(v.title)
+                    .setSubtitle(v.channel)
+                    .setArtworkUri(ArtProvider.uri(art))
+                    .setIsPlayable(true)
+                    .setIsBrowsable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
+                    .setExtras(extras)
+                    .build(),
+            )
+            .build()
+    }
+
+    fun vidOf(m: MediaItem): Vid {
+        val md = m.mediaMetadata
+        val x = md.extras
+        return Vid(
+            id = m.mediaId,
+            title = md.title?.toString() ?: "",
+            channel = md.artist?.toString() ?: "",
+            channelUrl = x?.getString("cu") ?: "",
+            thumb = x?.getString("th") ?: "",
+            avatar = x?.getString("a") ?: "",
+            duration = x?.getLong("d", -1) ?: -1,
+            views = x?.getLong("v", -1) ?: -1,
+            date = x?.getString("dt") ?: "",
+        )
+    }
+
+    fun isAudioOnly(m: MediaItem?): Boolean = m?.localConfiguration?.uri?.getQueryParameter("m") == "a"
+
+    /** 지금 바로 재생 (뒤에 이어 볼 영상들) */
+    fun play(ctx: Context, v: Vid, next: List<Vid> = emptyList(), startMs: Long = 0) {
+        val pl = player(ctx)
+        val items = ArrayList<MediaItem>()
+        items.add(item(v))
+        next.filter { it.id != v.id }.take(1).mapTo(items) { item(it) }
+        pl.setMediaItems(items, 0, if (startMs > 0) startMs else C.TIME_UNSET)
+        pl.prepare()
+        pl.play()
+    }
+
+    /** 자동재생: 지금 영상이 마지막이면 다음 동영상 하나를 뒤에 붙임 */
+    fun ensureNext(nowId: String, next: Vid?) {
+        val pl = p ?: return
+        if (next == null || !Prefs.autoplay) return
+        if (pl.currentMediaItem?.mediaId != nowId) return
+        val idx = pl.currentMediaItemIndex
+        if (idx == pl.mediaItemCount - 1) pl.addMediaItem(item(next, isAudioOnly(pl.currentMediaItem)))
+        else if (idx + 1 < pl.mediaItemCount && pl.getMediaItemAt(idx + 1).mediaId != next.id && idx + 2 == pl.mediaItemCount) {
+            pl.replaceMediaItem(idx + 1, item(next, isAudioOnly(pl.currentMediaItem)))
+        }
+    }
+
+    /** 자동재생을 끄면 뒤에 붙은 영상을 뺌 */
+    fun trimNext() {
+        val pl = p ?: return
+        val idx = pl.currentMediaItemIndex
+        if (idx >= 0 && idx + 1 < pl.mediaItemCount) pl.removeMediaItems(idx + 1, pl.mediaItemCount)
+    }
+
+    // ── 화질·영상 켜기 ──
+    fun maxHeight(): Int {
+        val q = Prefs.quality
+        if (!Prefs.saver) return q
+        return try {
+            val cm = appCtx.getSystemService(ConnectivityManager::class.java)
+            val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+            val metered = caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+            if (metered) minOf(q, 720) else q
+        } catch (_: Exception) {
+            q
+        }
+    }
+
+    fun surfaceOn() {
+        surfaces++
+        p?.let { applyVideo(it) }
+    }
+
+    fun surfaceOff() {
+        surfaces = maxOf(0, surfaces - 1)
+        p?.let { applyVideo(it) }
+    }
+
+    /** 보는 화면이 없으면 영상 트랙을 꺼서 소리만 받음 (다시 보면 그 자리부터 영상) */
+    private fun applyVideo(pl: ExoPlayer) {
+        val off = surfaces == 0
+        val cur = pl.trackSelectionParameters
+        if (cur.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
+        pl.trackSelectionParameters = cur.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
+    }
+
+    /** 소리만 받던 영상(오토에서 고른 것)을 화면에서 보면 영상까지 다시 받음 */
+    fun upgradeToVideo() {
+        val pl = p ?: return
+        val m = pl.currentMediaItem ?: return
+        if (!isAudioOnly(m)) return
+        val pos = pl.currentPosition
+        val idx = pl.currentMediaItemIndex
+        val v = vidOf(m)
+        pl.replaceMediaItem(idx, item(v, false))
+        pl.seekTo(idx, pos)
+        pl.prepare()
+    }
+
+    fun stop() {
+        p?.let {
+            it.stop()
+            it.clearMediaItems()
+        }
+    }
+
+    fun post(r: () -> Unit) {
+        main.post(r)
+    }
+}
