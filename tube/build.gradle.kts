@@ -7,7 +7,7 @@ plugins {
 
 // 깃튜브 — 깃털 브라우저(안드로이드)의 유튜브 전용 스핀오프
 // 판 번호: tubeVersion만 바꾸면 됨 (GitHub 빌드 번호를 붙임 0.1.0 + 빌드 7 → 0.1.0.7)
-val tubeVersion = "0.2.0"
+val tubeVersion = "0.2.1"
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0).coerceIn(0, 999)
 val tubeCode = tubeVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val tubeName = if (buildNo > 0) "$tubeVersion.$buildNo" else tubeVersion
@@ -25,8 +25,10 @@ android {
         resourceConfigurations += listOf("ko", "en")
     }
 
-    // 안드로이드 오토 '주차 중 영상' 칸
-    // video: 정식 영상 앱 칸 (구글 베타) / game: 오토가 이미 여는 주차 앱 칸 — 영상 칸이 안 열릴 때 시험용
+    // 안드로이드 오토 판 (오토는 지금 '주차 중 앱'으로 게임 칸만 열어 줌)
+    // video: 미디어 앱(소리만) + 영상 칸(구글이 열면 주차 중 영상)
+    // game: 미디어 앱(소리만) + 게임 칸(주차 중 영상)
+    // screen: 게임 칸만 (미디어 앱 신고를 빼서 오토가 주차 중 화면으로만 열게)
     flavorDimensions += "car"
     productFlavors {
         create("video") {
@@ -38,6 +40,15 @@ android {
             manifestPlaceholders["carCategory"] = "game"
             versionNameSuffix = "-g"
         }
+        create("screen") {
+            dimension = "car"
+            manifestPlaceholders["carCategory"] = "game"
+            versionNameSuffix = "-s"
+        }
+    }
+    sourceSets {
+        getByName("video").manifest.srcFile("src/carmedia/AndroidManifest.xml")
+        getByName("game").manifest.srcFile("src/carmedia/AndroidManifest.xml")
     }
 
     signingConfigs {

@@ -36,10 +36,7 @@
         android:theme="@style/Theme.Tube"
         tools:targetApi="35">
 
-        <!-- 안드로이드 오토: 미디어 앱(오토 화면 목록·검색·재생) -->
-        <meta-data
-            android:name="com.google.android.gms.car.application"
-            android:resource="@xml/automotive_app_desc" />
+        <!-- 안드로이드 오토 '미디어 앱' 신고는 판(video·game)별 설명서에 (주차영상전용 판은 뺌) -->
 
         <activity
             android:name=".MainActivity"
@@ -95,7 +92,6 @@
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaLibraryService" />
-                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
 
