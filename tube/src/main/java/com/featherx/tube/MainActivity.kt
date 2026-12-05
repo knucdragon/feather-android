@@ -83,7 +83,10 @@ open class MainActivity : Activity() {
     private var insetBottom = 0
     private var suggestToken = 0
     private val navItems = ArrayList<Triple<Tab, ImageView, TextView>>()
-    private val onCar: () -> Unit = { runOnUiThread { updateRouteChip() } }
+    private val onCar: () -> Unit = { runOnUiThread { updateRouteChip(); updatePassenger() } }
+    private lateinit var passBar: LinearLayout
+    private lateinit var passText: TextView
+    private var passengerOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -158,6 +161,18 @@ open class MainActivity : Activity() {
         topSearch.addView(Ui.icon(this, R.drawable.ic_close, Ui.fg2, desc = "지우기") { searchBox.setText("") })
         top.addView(topSearch, Ui.flp(-1, -1))
         col.addView(top, Ui.lp(-1, Ui.dp(this, 56)))
+
+        // 동승자 모드 안내 막대 (오토 연결 중 폰 깃튜브)
+        passBar = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
+            visibility = View.GONE
+            background = Ui.rect(Ui.blueSoft, Ui.dp(this@MainActivity, 12).toFloat())
+            setPadding(Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 8))
+            setOnClickListener { openSettings() }
+        }
+        passBar.addView(Ui.emo(this, "🛋️", 16f))
+        passText = Ui.tv(this, "", 13f, Ui.fg, Ui.semi(this), 2)
+        passBar.addView(passText, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(this@MainActivity, 8) })
+        col.addView(passBar, Ui.lp(-1, -2).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 6)) })
 
         // 가운데
         body = FrameLayout(this)
@@ -477,6 +492,24 @@ open class MainActivity : Activity() {
         }
     }
 
+    // ── 동승자 모드 ──
+    /** 오토가 연결되면 폰 깃튜브는 동승자용: 안내 막대·큰 재생 버튼·영상 열면 바로 전체 화면·이어폰 빠지면 멈춤 */
+    fun updatePassenger() {
+        val on = CarState.connected && !isCar && Prefs.passenger
+        passBar.visibility = if (on) View.VISIBLE else View.GONE
+        passText.text = "동승자 모드 · 영상은 동승자만 봐 주세요 · 소리 ${AudioOut.route().first} ${AudioOut.route().second}"
+        watch.setPassenger(on)
+        if (on && !passengerOn && started) snack("오토에 연결돼 동승자 모드로 바꿨어요", "🛋️")
+        passengerOn = on
+    }
+
+    /** 오토 화면이 가려져 영상이 이 화면으로 돌아옴 */
+    fun reclaimVideo() {
+        if (!started) return
+        watch.reattach()
+        if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL || watch.mode == Watch.Mode.MINI) Hub.upgradeToVideo()
+    }
+
     // ── 소리 나가는 곳 칩 ──
     fun updateRouteChip() {
         val (e, short, _) = AudioOut.route()
@@ -484,6 +517,9 @@ open class MainActivity : Activity() {
         routeChip.visibility = if (show) View.VISIBLE else View.GONE
         routeEmoji.text = e
         routeLabel.text = short
+        if (::passText.isInitialized && passBar.visibility == View.VISIBLE) {
+            passText.text = "동승자 모드 · 영상은 동승자만 봐 주세요 · 소리 $e $short"
+        }
     }
 
     // ── 검색 ──
@@ -636,7 +672,10 @@ open class MainActivity : Activity() {
         super.onStart()
         started = true
         Hub.surfaceOn()
+        Hub.screenStarted(this)
         watch.attach()
+        AudioOut.notice = { msg, e -> runOnUiThread { if (started) snack(msg, e) } }
+        updatePassenger()
         if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL || isCar) Hub.upgradeToVideo()
         if (watch.mode == Watch.Mode.HIDDEN && Hub.peek()?.currentMediaItem != null) watch.syncFromPlayer(isCar)
         updateRouteChip()
@@ -652,6 +691,7 @@ open class MainActivity : Activity() {
         started = false
         watch.detach()
         Hub.surfaceOff()
+        Hub.screenStopped(this)
         val p = Hub.peek()
         // 작은 화면(PIP)을 닫으면 멈춤, 그 밖에는 '화면 꺼도 재생' 설정·오토 연결에 따라
         if (wasPip || (!Prefs.bgPlay && !CarState.connected)) p?.pause()

@@ -82,6 +82,20 @@ shot 11_shorts
 tap_text "홈" home2
 sleep 3
 shot 12_home_again
+# 동승자 모드 (오토 연결 흉내)
+adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $APP/.TestReceiver --ez on true
+sleep 3
+shot 13_passenger_home
+adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
+sleep 10
+shot 14_passenger_watch
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+shot 15_passenger_back
+adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $APP/.TestReceiver --ez on false
+sleep 2
 # 가로 (오토·태블릿 배치 확인용)
 adb shell settings put system accelerometer_rotation 0
 adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP

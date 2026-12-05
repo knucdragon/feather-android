@@ -91,6 +91,7 @@ class Watch(private val a: MainActivity) {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            pv.keepScreenOn = isPlaying
             a.updateMini()
             if (isPlaying) errorBox.visibility = View.GONE
         }
@@ -308,6 +309,8 @@ class Watch(private val a: MainActivity) {
         related = emptyList()
         audioMode = false
         expand()
+        // 동승자 모드: 바로 전체 화면 (폰을 돌려도 그대로)
+        if (passenger && !a.isCar) enterFull(false)
         renderHead()
         errorBox.visibility = View.GONE
         if (same) {
@@ -609,6 +612,26 @@ class Watch(private val a: MainActivity) {
         if (!Hub.errorListeners.contains(onError)) Hub.errorListeners.add(onError)
         if (!AudioOut.listeners.contains(onRoute)) AudioOut.listeners.add(onRoute)
         updateRoute()
+    }
+
+    /** 다른 화면(오토)이 가져갔던 영상을 다시 이 화면으로 */
+    fun reattach() {
+        pv.player = null
+        attach()
+    }
+
+    /** 동승자 모드: 가운데 재생 버튼을 크게 */
+    var passenger = false
+        private set
+
+    fun setPassenger(on: Boolean) {
+        passenger = on
+        val id = a.resources.getIdentifier("exo_center_controls", "id", a.packageName)
+        if (id != 0) pv.findViewById<View>(id)?.let {
+            val s = if (on) 1.4f else 1f
+            it.scaleX = s
+            it.scaleY = s
+        }
     }
 
     fun detach() {

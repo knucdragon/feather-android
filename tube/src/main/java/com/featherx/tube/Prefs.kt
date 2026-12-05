@@ -68,6 +68,8 @@ object Prefs {
     var autoplay: Boolean get() = flag("autoplay", true); set(v) = put("autoplay", v)
     /** 깃튜브 플레이어(이어폰 우선·오토 지원) — 끄면 유튜브 웹 플레이어 */
     var nativePlayer: Boolean get() = flag("native", true); set(v) = put("native", v)
+    /** 오토 연결 중 폰 깃튜브는 동승자용으로 (큰 버튼·바로 전체 화면·이어폰 빠지면 멈춤) */
+    var passenger: Boolean get() = flag("passenger", true); set(v) = put("passenger", v)
     /** 모바일 데이터에서는 720p까지 */
     var saver: Boolean get() = flag("saver", true); set(v) = put("saver", v)
     var quality: Int

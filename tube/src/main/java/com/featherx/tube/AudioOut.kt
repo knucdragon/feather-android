@@ -28,6 +28,9 @@ object AudioOut {
         private set
     val listeners = ArrayList<() -> Unit>()
 
+    /** 화면에 짧게 알릴 말 (보이는 화면이 받음) */
+    var notice: ((String, String) -> Unit)? = null
+
     private val cb = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
             addedDevices?.forEach { learn(it) }
@@ -35,7 +38,13 @@ object AudioOut {
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+            val was = current
             apply()
+            // 동승자가 보던 중 이어폰이 빠지면 멈춤 (소리가 운전석 쪽 차 스피커로 나가지 않게)
+            if (was != null && current == null && removedDevices?.any { it.id == was.id } == true && Hub.passengerWatching()) {
+                player?.pause()
+                notice?.invoke("이어폰이 빠져서 멈췄어요. 차 스피커로 소리가 나가지 않게요", "⏸️")
+            }
         }
     }
 
@@ -129,15 +138,22 @@ object CarState {
 
     fun start(app: Application) {
         try {
-            CarConnection(app).type.observeForever { t ->
-                val c = t == CarConnection.CONNECTION_TYPE_PROJECTION
-                if (c != connected) {
-                    connected = c
-                    AudioOut.apply()
-                    listeners.toList().forEach { it() }
-                }
-            }
+            CarConnection(app).type.observeForever { t -> set(t == CarConnection.CONNECTION_TYPE_PROJECTION) }
         } catch (_: Throwable) {
         }
+    }
+
+    fun set(c: Boolean) {
+        if (c == connected) return
+        connected = c
+        AudioOut.apply()
+        listeners.toList().forEach { it() }
+    }
+}
+
+/** 시험용 (셸·시스템만 보낼 수 있음): 오토 연결 흉내 — 에뮬레이터에서 동승자 모드 확인 */
+class TestReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        if (intent.action == "com.featherx.tube.TEST_CAR") CarState.set(intent.getBooleanExtra("on", true))
     }
 }

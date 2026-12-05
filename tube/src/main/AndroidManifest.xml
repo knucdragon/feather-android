@@ -99,6 +99,16 @@
             </intent-filter>
         </service>
 
+        <!-- 시험용: 셸(에뮬레이터 시험)만 보낼 수 있는 오토 연결 흉내 -->
+        <receiver
+            android:name=".TestReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.featherx.tube.TEST_CAR" />
+            </intent-filter>
+        </receiver>
+
         <!-- 오토 목록의 썸네일 (유튜브 이미지 서버 주소만 받아 줌) -->
         <provider
             android:name=".ArtProvider"

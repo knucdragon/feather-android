@@ -203,6 +203,25 @@ object Hub {
         }
     }
 
+    // ── 영상을 그리는 화면들 (폰·오토, 나중에 보인 화면이 영상을 가져감) ──
+    private val screens = ArrayList<MainActivity>()
+
+    fun screenStarted(a: MainActivity) {
+        screens.remove(a)
+        screens.add(a)
+    }
+
+    /** 화면이 가려지면 (예: 출발해서 오토가 깃튜브를 가림) 남은 화면이 영상을 이어받음 */
+    fun screenStopped(a: MainActivity) {
+        val wasTop = screens.lastOrNull() === a
+        screens.remove(a)
+        if (wasTop) screens.lastOrNull()?.reclaimVideo()
+    }
+
+    /** 오토 연결 중 폰에서 영상을 크게 보고 있음 = 동승자가 보는 중 */
+    fun passengerWatching(): Boolean = CarState.connected && Prefs.passenger &&
+        screens.any { !it.isCar && (it.watch.mode == Watch.Mode.EXPANDED || it.watch.mode == Watch.Mode.FULL) }
+
     fun post(r: () -> Unit) {
         main.post(r)
     }
