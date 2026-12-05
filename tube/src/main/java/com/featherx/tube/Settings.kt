@@ -82,6 +82,10 @@ object Settings {
         toggle(a, col, "📶", "모바일 데이터에선 720p까지", "와이파이가 아닐 때 데이터를 아껴요.", Prefs.saver) { Prefs.saver = it }
 
         group(a, col, "구독 (로그인 없이 이 폰에)")
+        toggle(a, col, "🔔", "새 영상 알림", "구독한 채널에 새 영상이 올라오면 3시간 안에 알려 드려요. [구독] 탭 '새 영상'에도 모여요.", Prefs.newAlert) {
+            Prefs.newAlert = it
+            if (it) a.onSubscribed() else NewVideos.schedule(a)
+        }
         row(a, col, "📥", "유튜브 구독 목록 가져오기", "구글 테이크아웃으로 받은 내 구독 목록, NewPipe 구독 파일") { d.dismiss(); a.importGuide() }
         row(a, col, "📤", "구독 목록 내보내기", "다른 폰 깃튜브·NewPipe로 옮길 파일 (${Prefs.subs().size}개)") { d.dismiss(); a.exportSubs() }
 

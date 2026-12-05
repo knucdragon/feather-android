@@ -441,6 +441,7 @@ class Watch(private val a: MainActivity) {
         val on = Prefs.toggleSub(Chan(v.channelUrl, v.channel, v.avatar))
         Yt.clearFeed()
         updateSubBtn()
+        if (on) a.onSubscribed() else NewVideos.schedule(a)
         a.snack(if (on) "구독했어요. [구독] 탭에 새 영상이 모여요" else "구독을 취소했어요", if (on) "🔔" else "👋")
     }
 

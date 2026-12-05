@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 구독 채널 새 영상 확인을 껐다 켜도 이어서 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- 오토가 주차 앱으로 열고, 출발하면 소리만 이어서 (베타 기능, 없는 차에서도 설치되게) -->
     <uses-feature
@@ -94,6 +96,12 @@
                 <action android:name="androidx.media3.session.MediaLibraryService" />
             </intent-filter>
         </service>
+
+        <!-- 구독 채널 새 영상 확인 (3시간마다) -->
+        <service
+            android:name=".FeedJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- 시험용: 셸(에뮬레이터 시험)만 보낼 수 있는 오토 연결 흉내 -->
         <receiver

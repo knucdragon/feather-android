@@ -130,7 +130,7 @@ object Yt {
                     FeedInfo.getInfo(ServiceList.YouTube, c.url).relatedItems.orEmpty().take(15).mapNotNull { s ->
                         val v = vid(s) ?: return@mapNotNull null
                         val at = try { s.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() ?: 0L } catch (_: Throwable) { 0L }
-                        at to v.copy(channel = v.channel.ifEmpty { c.name }, channelUrl = v.channelUrl.ifEmpty { c.url }, avatar = v.avatar.ifEmpty { c.avatar })
+                        at to v.copy(channel = v.channel.ifEmpty { c.name }, channelUrl = c.url, avatar = v.avatar.ifEmpty { c.avatar }, at = if (at > 0) at else -1)
                     }
                 } catch (_: Throwable) {
                     emptyList()

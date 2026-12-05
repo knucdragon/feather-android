@@ -83,6 +83,7 @@ open class MainActivity : Activity() {
     private var insetBottom = 0
     private var suggestToken = 0
     private val navItems = ArrayList<Triple<Tab, ImageView, TextView>>()
+    private var subsBadge: TextView? = null
     private val onCar: () -> Unit = { runOnUiThread { updateRouteChip(); updatePassenger() } }
     private lateinit var passBar: LinearLayout
     private lateinit var passText: TextView
@@ -234,7 +235,21 @@ open class MainActivity : Activity() {
         val item = Ui.lin(this, true, Gravity.CENTER)
         val ic = ImageView(this)
         val tv = Ui.tv(this, label, 10.5f, Ui.fg, null)
-        item.addView(ic, Ui.lp(Ui.dp(this, 24), Ui.dp(this, 24)))
+        val icBox = FrameLayout(this)
+        icBox.addView(ic, Ui.flp(Ui.dp(this, 24), Ui.dp(this, 24), Gravity.CENTER))
+        if (t == Tab.SUBS) {
+            // 구독 채널 새 영상 수
+            val b = Ui.tv(this, "", 9.5f, Color.WHITE, Ui.semi(this)).apply {
+                gravity = Gravity.CENTER
+                background = Ui.rect(Ui.RED, Ui.dp(this@MainActivity, 8).toFloat())
+                setPadding(Ui.dp(this@MainActivity, 4), 0, Ui.dp(this@MainActivity, 4), 0)
+                minWidth = Ui.dp(this@MainActivity, 16)
+                visibility = View.GONE
+            }
+            icBox.addView(b, Ui.flp(-2, Ui.dp(this, 16), Gravity.TOP or Gravity.END))
+            subsBadge = b
+        }
+        item.addView(icBox, Ui.lp(Ui.dp(this, 44), Ui.dp(this, 26)))
         item.addView(tv, Ui.lp(-2, -2).apply { topMargin = Ui.dp(this@MainActivity, 3) })
         Ui.press(item, null, Ui.dp(this, 24).toFloat())
         item.setOnClickListener { selectTab(t, true) }
@@ -492,6 +507,34 @@ open class MainActivity : Activity() {
         }
     }
 
+    // ── 구독 채널 새 영상 ──
+    fun updateSubsBadge() {
+        val n = NewVideos.count()
+        subsBadge?.let {
+            it.text = if (n > 99) "99+" else n.toString()
+            it.visibility = if (n > 0) View.VISIBLE else View.GONE
+        }
+    }
+
+    fun openSubsNew() {
+        val p = subsPage ?: SubsPage(this).also { subsPage = it }
+        if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) watch.collapse()
+        selectTab(Tab.SUBS, false)
+        p.showNew()
+        NewVideos.clearNotification(this)
+    }
+
+    /** 구독이 생기면: 새 영상 알림 권한 묻기 + 주기 확인 켜기 */
+    fun onSubscribed() {
+        NewVideos.schedule(this)
+        if (Prefs.newAlert && Build.VERSION.SDK_INT >= 33 && !NewVideos.canNotify(this)) {
+            try {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 51)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     // ── 구독 (로그인 없이) ──
     /** 채널 주소로 구독/취소 — 웹 [구독] 버튼·길게 누르기·채널 링크 공유 */
     fun subscribeChannel(url: String, nameHint: String) {
@@ -502,6 +545,7 @@ open class MainActivity : Activity() {
                 val on = Prefs.toggleSub(c)
                 Yt.clearFeed()
                 watch.refreshSub()
+                if (on) onSubscribed() else NewVideos.schedule(this)
                 if (tab == Tab.SUBS) subsPage?.show()
                 if (tab == Tab.ME) mePage?.show()
                 snack(if (on) "${c.name.ifEmpty { "채널" }} 구독했어요 (이 폰에만)" else "${c.name.ifEmpty { "채널" }} 구독을 취소했어요", if (on) "🔔" else "👋")
@@ -587,6 +631,7 @@ open class MainActivity : Activity() {
                         else {
                             val n = Prefs.addSubs(l)
                             Yt.clearFeed()
+                            if (n > 0) onSubscribed()
                             if (tab == Tab.SUBS) subsPage?.show()
                             if (tab == Tab.ME) mePage?.show()
                             snack("구독 ${l.size}개 중 ${n}개를 새로 가져왔어요", "📥")
@@ -749,6 +794,11 @@ open class MainActivity : Activity() {
     /** @return 무엇을 열었으면 true */
     private fun handleIntent(i: Intent?): Boolean {
         if (i == null) return false
+        if (i.getStringExtra("open") == "subs_new") {
+            i.removeExtra("open")
+            openSubsNew()
+            return true
+        }
         if (i.getBooleanExtra("expand", false)) {
             i.removeExtra("expand")
             watch.syncFromPlayer(true)
@@ -800,6 +850,12 @@ open class MainActivity : Activity() {
         updateRouteChip()
         updateMini()
         tick()
+        NewVideos.schedule(this)
+        updateSubsBadge()
+        if (Prefs.subs().isNotEmpty() && Yt.feedCached() == null) Yt.io.execute {
+            try { Yt.feed(Prefs.subs()) } catch (_: Throwable) {}
+            runOnUiThread { updateSubsBadge() }
+        }
         if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
         if (tab == Tab.SUBS) subsPage?.show()
         if (tab == Tab.ME) mePage?.show()

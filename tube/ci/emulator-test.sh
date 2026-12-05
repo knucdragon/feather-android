@@ -86,8 +86,16 @@ shot 12_home_again
 adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/@YouTube" $APP
 sleep 8
 shot 16_channel_share
-adb shell input keyevent KEYCODE_BACK
-sleep 1
+tap_text "구독" dlg
+sleep 8
+tap_text "구독" subs2
+sleep 12
+shot 17_subs_after
+tap_text "전체 최근 영상" subs_all
+sleep 3
+shot 18_subs_all
+tap_text "홈" home3
+sleep 2
 # 동승자 모드 (오토 연결 흉내)
 adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $APP/.TestReceiver --ez on true
 sleep 3

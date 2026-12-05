@@ -18,10 +18,12 @@ data class Vid(
     val date: String = "",
     val live: Boolean = false,
     val short: Boolean = false,
+    /** 올린 시각 (ms, 모르면 -1) — 구독 새 영상 가리기 */
+    val at: Long = -1,
 ) {
     fun json(): JSONObject = JSONObject()
         .put("id", id).put("t", title).put("c", channel).put("cu", channelUrl)
-        .put("th", thumb).put("a", avatar).put("d", duration).put("v", views).put("dt", date).put("l", live)
+        .put("th", thumb).put("a", avatar).put("d", duration).put("v", views).put("dt", date).put("l", live).put("at", at)
 
     companion object {
         fun of(o: JSONObject): Vid? {
@@ -29,18 +31,18 @@ data class Vid(
             if (id.length != 11) return null
             return Vid(
                 id, o.optString("t"), o.optString("c"), o.optString("cu"), o.optString("th"), o.optString("a"),
-                o.optLong("d", -1), o.optLong("v", -1), o.optString("dt"), o.optBoolean("l"),
+                o.optLong("d", -1), o.optLong("v", -1), o.optString("dt"), o.optBoolean("l"), false, o.optLong("at", -1),
             )
         }
     }
 }
 
 /** 구독한 채널 (로그인 없이 이 폰에만) */
-data class Chan(val url: String, val name: String, val avatar: String = "") {
-    fun json(): JSONObject = JSONObject().put("u", url).put("n", name).put("a", avatar)
+data class Chan(val url: String, val name: String, val avatar: String = "", val since: Long = 0) {
+    fun json(): JSONObject = JSONObject().put("u", url).put("n", name).put("a", avatar).put("s", since)
 
     companion object {
-        fun of(o: JSONObject): Chan? = o.optString("u").takeIf { it.isNotEmpty() }?.let { Chan(it, o.optString("n"), o.optString("a")) }
+        fun of(o: JSONObject): Chan? = o.optString("u").takeIf { it.isNotEmpty() }?.let { Chan(it, o.optString("n"), o.optString("a"), o.optLong("s", 0)) }
     }
 }
 
@@ -70,6 +72,31 @@ object Prefs {
     var nativePlayer: Boolean get() = flag("native", true); set(v) = put("native", v)
     /** 오토 연결 중 폰 깃튜브는 동승자용으로 (큰 버튼·바로 전체 화면·이어폰 빠지면 멈춤) */
     var passenger: Boolean get() = flag("passenger", true); set(v) = put("passenger", v)
+    /** 구독 채널 새 영상 알림 (3시간마다 확인) */
+    var newAlert: Boolean get() = flag("newAlert", true); set(v) = put("newAlert", v)
+
+    /** [모두 봤어요]를 누른 시각 — 처음엔 이 기능이 생긴 때부터 */
+    var newClearedAt: Long
+        get() {
+            val v = sp.getLong("newClearedAt", 0)
+            if (v > 0) return v
+            val now = System.currentTimeMillis()
+            sp.edit().putLong("newClearedAt", now).apply()
+            return now
+        }
+        set(v) {
+            sp.edit().putLong("newClearedAt", v).apply()
+            listeners.toList().forEach { it() }
+        }
+
+    /** 이미 알림을 보낸 영상 */
+    var notified: Set<String>
+        get() = sp.getStringSet("notified", emptySet())?.toSet() ?: emptySet()
+        set(v) = sp.edit().putStringSet("notified", HashSet(v)).apply()
+
+    /** 그 채널을 구독한 시각 (전부터 있던 구독은 0) */
+    fun sinceOf(url: String, subs: List<Chan> = subs()): Long = subs.firstOrNull { same(it.url, url) }?.since ?: 0
+
     /** 모바일 데이터에서는 720p까지 */
     var saver: Boolean get() = flag("saver", true); set(v) = put("saver", v)
     var quality: Int
@@ -111,7 +138,7 @@ object Prefs {
     fun toggleSub(c: Chan): Boolean {
         val l = subs().toMutableList()
         val had = l.removeAll { same(it.url, c.url) }
-        if (!had) l.add(0, c)
+        if (!had) l.add(0, c.copy(since = System.currentTimeMillis()))
         save("subs", l.map { it.json() })
         listeners.toList().forEach { it() }
         return !had
@@ -121,7 +148,8 @@ object Prefs {
     fun addSubs(add: List<Chan>): Int {
         val l = subs().toMutableList()
         var n = 0
-        add.forEach { c -> if (c.url.isNotEmpty() && l.none { same(it.url, c.url) }) { l.add(c); n++ } }
+        val now = System.currentTimeMillis()
+        add.forEach { c -> if (c.url.isNotEmpty() && l.none { same(it.url, c.url) }) { l.add(c.copy(since = now)); n++ } }
         save("subs", l.map { it.json() })
         listeners.toList().forEach { it() }
         return n

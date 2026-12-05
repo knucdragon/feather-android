@@ -47,9 +47,14 @@ object Rows {
     }
 
     /** 큰 썸네일 (홈·구독·다음 동영상 세로 화면) */
-    fun big(a: MainActivity, v: Vid, open: (Vid) -> Unit): View {
+    fun big(a: MainActivity, v: Vid, isNew: Boolean = false, open: (Vid) -> Unit): View {
         val box = Ui.lin(a).apply { setPadding(0, 0, 0, Ui.dp(a, 18)) }
-        box.addView(thumb(a, v, 12, 720), Ui.lp(-1, -2).apply { setMargins(Ui.dp(a, 12), 0, Ui.dp(a, 12), 0) })
+        val th = thumb(a, v, 12, 720)
+        if (isNew) th.addView(Ui.tv(a, "새 영상", 11.5f, Color.WHITE, Ui.semi(a)).apply {
+            background = Ui.rect(Ui.RED, Ui.dp(a, 4).toFloat())
+            setPadding(Ui.dp(a, 6), Ui.dp(a, 2), Ui.dp(a, 6), Ui.dp(a, 2))
+        }, Ui.flp(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(Ui.dp(a, 8), Ui.dp(a, 8), 0, 0) })
+        box.addView(th, Ui.lp(-1, -2).apply { setMargins(Ui.dp(a, 12), 0, Ui.dp(a, 12), 0) })
         val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 12), Ui.dp(a, 10), Ui.dp(a, 12), 0) }
         row.addView(avatar(a, v.avatar, v.channel, 36), Ui.lp(Ui.dp(a, 36), Ui.dp(a, 36)))
         val txt = Ui.lin(a)
@@ -128,6 +133,16 @@ class SubsPage(private val a: MainActivity) {
     private val scroll = ScrollView(a)
     private val col = Ui.lin(a)
     private var loading = false
+    /** true: 새 영상만 / false: 전체 최근 영상 */
+    private var onlyNew = true
+    private var userPicked = false
+
+    /** 알림·홈에서 '새 영상'으로 바로 */
+    fun showNew() {
+        onlyNew = true
+        userPicked = true
+        show()
+    }
 
     init {
         scroll.isVerticalScrollBarEnabled = false
@@ -186,8 +201,45 @@ class SubsPage(private val a: MainActivity) {
             }
             list == null && busy -> col.addView(Rows.state(a, "⏳", "새 영상을 모으는 중이에요", "채널 ${subs.size}곳을 둘러보고 있어요"))
             failed -> col.addView(Rows.state(a, "📡", "새 영상을 못 가져왔어요", "인터넷 연결을 확인하고 위 새로 고침을 눌러 주세요"))
-            list.isNullOrEmpty() -> col.addView(Rows.state(a, "🌱", "아직 새 영상이 없어요", "조금 뒤에 다시 와 주세요"))
-            else -> list?.forEach { v -> col.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+            list.isNullOrEmpty() -> col.addView(Rows.state(a, "🌱", "아직 올라온 영상이 없어요", "조금 뒤에 다시 와 주세요"))
+            else -> renderList(list ?: emptyList())
+        }
+        a.updateSubsBadge()
+    }
+
+    private fun renderList(list: List<Vid>) {
+        val fresh = NewVideos.of(list)
+        if (!userPicked) onlyNew = fresh.isNotEmpty()
+        // 칩: 새 영상 N / 전체
+        val chips = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 12), 0, Ui.dp(a, 12), Ui.dp(a, 12)) }
+        fun chip(label: String, on: Boolean, click: () -> Unit) {
+            chips.addView(Ui.tv(a, label, 14f, if (on) Ui.bg else Ui.fg, Ui.semi(a)).apply {
+                gravity = Gravity.CENTER
+                setPadding(Ui.dp(a, 14), 0, Ui.dp(a, 14), 0)
+                Ui.press(this, Ui.rect(if (on) Ui.fg else Ui.soft, Ui.dp(a, 10).toFloat()), Ui.dp(a, 10).toFloat())
+                setOnClickListener { click() }
+            }, Ui.lp(-2, Ui.dp(a, 34)).apply { marginEnd = Ui.dp(a, 8) })
+        }
+        chip(if (fresh.isEmpty()) "🆕 새 영상" else "🆕 새 영상 ${fresh.size}", onlyNew) { onlyNew = true; userPicked = true; render(list, false) }
+        chip("전체 최근 영상", !onlyNew) { onlyNew = false; userPicked = true; render(list, false) }
+        chips.addView(View(a), Ui.lp(0, 1, 1f))
+        if (onlyNew && fresh.isNotEmpty()) chips.addView(Rows.textBtn(a, "모두 봤어요") {
+            NewVideos.markAllSeen()
+            NewVideos.clearNotification(a)
+            a.snack("새 영상을 모두 봤어요로 표시했어요", "✅")
+            render(list, false)
+        })
+        col.addView(chips)
+        if (onlyNew) {
+            if (fresh.isEmpty()) {
+                col.addView(Rows.state(a, "🎉", "새 영상을 다 봤어요", "구독한 채널에 새 영상이 올라오면 여기에 모이고\n알림으로도 알려 드려요."))
+                col.addView(Ui.pill(a, null, "전체 최근 영상 보기") { onlyNew = false; userPicked = true; render(list, false) }, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            } else {
+                fresh.forEach { v -> col.addView(Rows.big(a, v, true) { a.openVideo(it.id, 0, it) }) }
+            }
+        } else {
+            val ids = fresh.map { it.id }.toHashSet()
+            list.forEach { v -> col.addView(Rows.big(a, v, v.id in ids) { a.openVideo(it.id, 0, it) }) }
         }
     }
 }
@@ -349,13 +401,16 @@ class HomePage(private val a: MainActivity) {
         }
         Yt.io.execute {
             if (k == ALL) {
-                val subs = try { Yt.feed(Prefs.subs(), fresh).take(12) } catch (_: Throwable) { emptyList() }
+                val subs = try { Yt.feed(Prefs.subs(), fresh).take(30) } catch (_: Throwable) { emptyList() }
                 val mix = try { Yt.forYou(fresh) } catch (_: Throwable) { emptyList() }
                 val pop = if (subs.isEmpty() && mix.isEmpty()) {
                     val m = Yt.kiosks().firstOrNull { it.contains("music", true) } ?: Yt.kiosks().firstOrNull()
                     try { m?.let { Yt.kiosk(it) } } catch (_: Throwable) { null }
                 } else null
-                a.runOnUiThread { if (t == token) renderAll(subs, mix, pop) }
+                a.runOnUiThread {
+                    a.updateSubsBadge()
+                    if (t == token) renderAll(subs, mix, pop)
+                }
             } else {
                 val r = runCatching { Yt.kiosk(k, fresh) }
                 a.runOnUiThread {
@@ -377,10 +432,15 @@ class HomePage(private val a: MainActivity) {
     private fun renderAll(subs: List<Vid>, mix: List<Vid>, pop: List<Vid>?) {
         list.removeAllViews()
         if (subs.isNotEmpty()) {
-            list.addView(Rows.section(a, "📺", "구독 새 영상", Rows.textBtn(a, "모두 보기") { a.selectTab(MainActivity.Tab.SUBS, true) }))
+            val fresh = NewVideos.of(subs)
+            val show = if (fresh.isNotEmpty()) fresh else subs
+            list.addView(
+                if (fresh.isNotEmpty()) Rows.section(a, "🆕", "구독 채널 새 영상 ${fresh.size}", Rows.textBtn(a, "모두 보기") { a.openSubsNew() })
+                else Rows.section(a, "📺", "구독 최근 영상", Rows.textBtn(a, "모두 보기") { a.selectTab(MainActivity.Tab.SUBS, true) }),
+            )
             val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
             val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), Ui.dp(a, 6)) }
-            subs.forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+            show.forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
             hs.addView(row)
             list.addView(hs)
         }
