@@ -497,7 +497,7 @@ open class MainActivity : Activity() {
     fun updatePassenger() {
         val on = CarState.connected && !isCar && Prefs.passenger
         passBar.visibility = if (on) View.VISIBLE else View.GONE
-        passText.text = "동승자 모드 · 영상은 동승자만 봐 주세요 · 소리 ${AudioOut.route().first} ${AudioOut.route().second}"
+        passText.text = "동승자 모드 · 영상은 동승자만 봐 주세요"
         watch.setPassenger(on)
         if (on && !passengerOn && started) snack("오토에 연결돼 동승자 모드로 바꿨어요", "🛋️")
         passengerOn = on
@@ -517,9 +517,6 @@ open class MainActivity : Activity() {
         routeChip.visibility = if (show) View.VISIBLE else View.GONE
         routeEmoji.text = e
         routeLabel.text = short
-        if (::passText.isInitialized && passBar.visibility == View.VISIBLE) {
-            passText.text = "동승자 모드 · 영상은 동승자만 봐 주세요 · 소리 $e $short"
-        }
     }
 
     // ── 검색 ──
