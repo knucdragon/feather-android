@@ -129,6 +129,14 @@ class Web(private val a: MainActivity) {
         "window.addEventListener('click',function(e){var B=window.TubeBridge;if(!B||!B.useNative())return;" +
         "var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var r=vid(a.href);if(!r||!r[0]||r[0].length!==11)return;" +
         "e.preventDefault();e.stopImmediatePropagation();B.open(r[0],r[1]);},true);" +
+        // 유튜브 웹의 [구독] 버튼(로그인 필요) → 깃튜브 구독(로그인 없이 이 폰에)
+        "function chan(el){var p=location.pathname,m=/^\\/(@[^\\/]+|channel\\/[^\\/]+|c\\/[^\\/]+|user\\/[^\\/]+)/.exec(p);" +
+        "if(m){var mt=document.querySelector('meta[property=\"og:title\"]');var t=(mt&&mt.content)||document.title.replace(/ - YouTube$/,'');return[location.origin+'/'+m[1],t];}" +
+        "var n=el;for(var i=0;i<12&&n;i++){n=n.parentElement;if(!n)break;var a=n.querySelector('a[href^=\"/@\"],a[href^=\"/channel/\"],a[href*=\"youtube.com/@\"],a[href*=\"youtube.com/channel/\"]');" +
+        "if(a)return[a.href,(a.textContent||a.getAttribute('aria-label')||'').trim()];}return null;}" +
+        "window.addEventListener('click',function(e){var B=window.TubeBridge;if(!B)return;var s=e.target&&e.target.closest&&e.target.closest(" +
+        "'ytm-subscribe-button-renderer,yt-subscribe-button-view-model,ytm-subscribe-button-view-model,.ytSubscribeButtonViewModelHost,.subscribe-button,button[aria-label*=\"구독\"],button[aria-label^=\"Subscribe\"],button[aria-label^=\"subscribe\"]');" +
+        "if(!s||s.closest('ytm-pivot-bar-renderer'))return;e.preventDefault();e.stopImmediatePropagation();var c=chan(s);B.subscribe(c?c[0]:'',c?c[1]:'');},true);" +
         // 웹 안 이동 알림 (아래 탭 표시·놓친 영상 가로채기)
         "function nav(){try{window.TubeBridge&&TubeBridge.nav(location.href);}catch(e){}}" +
         "['pushState','replaceState'].forEach(function(k){var o=history[k];if(typeof o!=='function')return;" +
@@ -143,6 +151,14 @@ class Web(private val a: MainActivity) {
         fun open(id: String, t: Int) {
             if (Yt.idOf(id) != id) return
             a.runOnUiThread { a.openVideo(id, t * 1000L, null) }
+        }
+
+        @JavascriptInterface
+        fun subscribe(url: String, name: String) {
+            a.runOnUiThread {
+                if (url.isEmpty()) a.snack("채널을 찾지 못했어요. 영상 화면의 [구독]을 눌러 주세요", "🤔")
+                else a.subscribeChannel(url, name)
+            }
         }
 
         @JavascriptInterface

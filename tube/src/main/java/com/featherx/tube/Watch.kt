@@ -58,6 +58,7 @@ class Watch(private val a: MainActivity) {
     private val routeText = Ui.tv(a, "", 13f, Ui.fg, Ui.semi(a), 2)
     private val descTv = Ui.tv(a, "", 13.5f, Ui.fg, null)
     private val autoSw = Switch(a)
+    private val gestures = PlayerGestures(a, pv)
 
     var mode = Mode.HIDDEN
         private set
@@ -131,6 +132,7 @@ class Watch(private val a: MainActivity) {
         spinner.visibility = View.GONE
         buildError()
         playerBox.addView(pv, Ui.flp(-1, -1))
+        playerBox.addView(gestures, Ui.flp(-1, -1))
         playerBox.addView(poster, Ui.flp(-1, -1))
         playerBox.addView(spinner, Ui.flp(Ui.dp(a, 40), Ui.dp(a, 40), Gravity.CENTER))
         playerBox.addView(errorBox, Ui.flp(-1, -1))
@@ -431,6 +433,8 @@ class Watch(private val a: MainActivity) {
         subBtn.visibility = if (url.isEmpty()) View.GONE else View.VISIBLE
     }
 
+    fun refreshSub() = updateSubBtn()
+
     private fun toggleSub() {
         val v = cur ?: return
         if (v.channelUrl.isEmpty()) return
@@ -513,6 +517,7 @@ class Watch(private val a: MainActivity) {
         Ui.detach(pv)
         playerBox.addView(pv, 0, Ui.flp(-1, -1))
         pv.useController = true
+        gestures.visibility = View.VISIBLE
         root.visibility = View.VISIBLE
         layoutKey = ""
         relayout()
@@ -531,6 +536,7 @@ class Watch(private val a: MainActivity) {
         mode = Mode.MINI
         root.visibility = View.GONE
         layoutKey = ""
+        gestures.resetBrightness()
         Ui.detach(pv)
         pv.useController = false
         a.miniVideo.addView(pv, 0, Ui.flp(-1, -1))
@@ -543,6 +549,7 @@ class Watch(private val a: MainActivity) {
         mode = Mode.HIDDEN
         root.visibility = View.GONE
         layoutKey = ""
+        gestures.resetBrightness()
         a.showMini(false)
         a.onWatchShown(false)
         token++
@@ -590,6 +597,7 @@ class Watch(private val a: MainActivity) {
     /** 작은 화면(PIP): 플레이어만 */
     fun pip(on: Boolean) {
         pv.useController = !on
+        gestures.visibility = if (on) View.GONE else View.VISIBLE
         if (on) {
             layoutKey = ""
             val prev = mode

@@ -81,6 +81,10 @@ object Settings {
         }
         toggle(a, col, "📶", "모바일 데이터에선 720p까지", "와이파이가 아닐 때 데이터를 아껴요.", Prefs.saver) { Prefs.saver = it }
 
+        group(a, col, "구독 (로그인 없이 이 폰에)")
+        row(a, col, "📥", "유튜브 구독 목록 가져오기", "구글 테이크아웃으로 받은 내 구독 목록, NewPipe 구독 파일") { d.dismiss(); a.importGuide() }
+        row(a, col, "📤", "구독 목록 내보내기", "다른 폰 깃튜브·NewPipe로 옮길 파일 (${Prefs.subs().size}개)") { d.dismiss(); a.exportSubs() }
+
         group(a, col, "광고·화면")
         toggle(a, col, "🛡️", "광고 차단", "홈·검색의 광고 칸을 숨기고, 쇼츠·웹 플레이어도 광고 없이 (깃털 방패)", Prefs.adBlock) {
             Prefs.adBlock = it

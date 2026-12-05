@@ -3,6 +3,7 @@ package com.featherx.tube
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.extractor.MediaFormat
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.channel.ChannelInfo
 import org.schabi.newpipe.extractor.feed.FeedInfo
 import org.schabi.newpipe.extractor.kiosk.KioskInfo
 import org.schabi.newpipe.extractor.search.SearchInfo
@@ -145,6 +146,20 @@ object Yt {
     fun clearFeed() {
         feedCache = null
     }
+
+    /** 채널 주소(@핸들·/c/·/user/ 등)를 구독용 정식 주소(/channel/UC…)·이름·프로필로 (다른 스레드에서) */
+    fun channel(url: String, nameHint: String = ""): Chan {
+        val u = if (url.startsWith("/")) "https://www.youtube.com$url" else url
+        return try {
+            val i = ChannelInfo.getInfo(ServiceList.YouTube, u)
+            val id = i.id ?: ""
+            Chan(if (id.startsWith("UC")) "https://www.youtube.com/channel/$id" else (i.url ?: u), i.name ?: nameHint, image(i.avatars, 88))
+        } catch (_: Throwable) {
+            Chan(u, nameHint)
+        }
+    }
+
+    fun isChannelUrl(u: String): Boolean = Regex("youtube\\.com/(@[^/?#]+|channel/UC[\\w-]+|c/[^/?#]+|user/[^/?#]+)").containsMatchIn(u)
 
     // ── 홈: 인기(키오스크)·맞춤 추천 ──
     /** 유튜브 인기 목록 종류 (실시간·음악·게임·팟캐스트·영화) — 없어진 '인기 급상승'은 뺌 */

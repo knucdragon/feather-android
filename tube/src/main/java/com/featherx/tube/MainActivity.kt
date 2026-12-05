@@ -492,6 +492,117 @@ open class MainActivity : Activity() {
         }
     }
 
+    // ── 구독 (로그인 없이) ──
+    /** 채널 주소로 구독/취소 — 웹 [구독] 버튼·길게 누르기·채널 링크 공유 */
+    fun subscribeChannel(url: String, nameHint: String) {
+        snack("채널을 확인하는 중이에요", "🔎")
+        Yt.io.execute {
+            val c = Yt.channel(url, nameHint)
+            runOnUiThread {
+                val on = Prefs.toggleSub(c)
+                Yt.clearFeed()
+                watch.refreshSub()
+                if (tab == Tab.SUBS) subsPage?.show()
+                if (tab == Tab.ME) mePage?.show()
+                snack(if (on) "${c.name.ifEmpty { "채널" }} 구독했어요 (이 폰에만)" else "${c.name.ifEmpty { "채널" }} 구독을 취소했어요", if (on) "🔔" else "👋")
+            }
+        }
+    }
+
+    /** 영상 길게 누르기 메뉴 */
+    fun videoMenu(v: Vid) {
+        val subbed = Prefs.isSub(v.channelUrl)
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (v.channelUrl.isNotEmpty()) items += (if (subbed) "👋  ${v.channel} 구독 취소" else "🔔  ${v.channel} 구독") to { subscribeChannel(v.channelUrl, v.channel) }
+        items += "▶️  바로 보기" to { openVideo(v.id, 0, v) }
+        items += "🔗  공유" to {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://youtu.be/${v.id}"), "공유"))
+        }
+        if (v.channelUrl.isNotEmpty()) items += "📺  채널 보기" to { openChannel(v.channelUrl) }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(v.title.take(60))
+            .setItems(items.map { it.first }.toTypedArray()) { _, n -> items[n].second() }
+            .show()
+    }
+
+    /** 유튜브 구독 목록 가져오기 안내 (구글 테이크아웃) */
+    fun importGuide() {
+        val text = """
+            로그인 없이 내 유튜브 구독 목록을 한 번에 가져와요.
+
+            1. takeout.google.com 열기 (구글 로그인)
+            2. '모두 선택 해제' → 'YouTube 및 YouTube Music'만 체크
+            3. '모든 YouTube 데이터 포함됨' → '구독정보'만 체크
+            4. 내보내기 만들기 → 메일로 온 zip 받기
+            5. 아래 [파일 고르기]에서 그 zip(또는 안의 csv) 고르기
+
+            NewPipe에서 내보낸 구독 파일(json), 다른 폰 깃튜브에서 내보낸 파일도 돼요.
+        """.trimIndent()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("📥 유튜브 구독 가져오기")
+            .setMessage(text)
+            .setPositiveButton("파일 고르기") { _, _ -> pickImport() }
+            .setNeutralButton("테이크아웃 열기") { _, _ -> openExternal(Uri.parse("https://takeout.google.com/takeout/custom/youtube")) }
+            .setNegativeButton("닫기", null)
+            .show()
+    }
+
+    private fun pickImport() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "text/csv", "text/comma-separated-values", "application/json", "text/plain", "application/octet-stream"))
+        try {
+            startActivityForResult(i, REQ_IMPORT)
+        } catch (_: Exception) {
+            snack("파일 고르기를 열 수 없어요", "🤔")
+        }
+    }
+
+    fun exportSubs() {
+        if (Prefs.subs().isEmpty()) {
+            snack("내보낼 구독이 없어요", "📭")
+            return
+        }
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, "깃튜브-구독.json")
+        try {
+            startActivityForResult(i, REQ_EXPORT)
+        } catch (_: Exception) {
+            snack("저장 화면을 열 수 없어요", "🤔")
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            REQ_IMPORT -> Yt.io.execute {
+                val r = runCatching {
+                    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+                    SubsIO.parse(bytes)
+                }
+                runOnUiThread {
+                    r.onSuccess { l ->
+                        if (l.isEmpty()) snack("파일에서 구독 채널을 찾지 못했어요", "🤔")
+                        else {
+                            val n = Prefs.addSubs(l)
+                            Yt.clearFeed()
+                            if (tab == Tab.SUBS) subsPage?.show()
+                            if (tab == Tab.ME) mePage?.show()
+                            snack("구독 ${l.size}개 중 ${n}개를 새로 가져왔어요", "📥")
+                        }
+                    }.onFailure { snack("파일을 읽지 못했어요", "😥") }
+                }
+            }
+            REQ_EXPORT -> Yt.io.execute {
+                val ok = runCatching {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(SubsIO.export(Prefs.subs()).toByteArray()) }
+                }.isSuccess
+                runOnUiThread { snack(if (ok) "구독 목록을 저장했어요" else "저장하지 못했어요", if (ok) "📤" else "😥") }
+            }
+        }
+    }
+
     // ── 동승자 모드 ──
     /** 오토가 연결되면 폰 깃튜브는 동승자용: 안내 막대·큰 재생 버튼·영상 열면 바로 전체 화면·이어폰 빠지면 멈춤 */
     fun updatePassenger() {
@@ -656,6 +767,17 @@ open class MainActivity : Activity() {
             return true
         }
         val u = Uri.parse(url)
+        if (Yt.isChannelUrl(url)) {
+            showWeb()
+            web.load("https://m.youtube.com" + (u.encodedPath ?: "/"))
+            android.app.AlertDialog.Builder(this)
+                .setTitle("📺 이 채널을 구독할까요?")
+                .setMessage("로그인 없이 이 폰에만 저장해요. [구독] 탭에 새 영상이 모여요.")
+                .setPositiveButton("구독") { _, _ -> subscribeChannel(url, "") }
+                .setNegativeButton("보기만", null)
+                .show()
+            return true
+        }
         if ((u.host ?: "").contains("youtube.com")) {
             showWeb()
             web.load("https://m.youtube.com" + (u.encodedPath ?: "/") + (u.encodedQuery?.let { "?$it" } ?: ""))
@@ -744,6 +866,9 @@ open class MainActivity : Activity() {
         }
     }
 }
+
+private const val REQ_IMPORT = 41
+private const val REQ_EXPORT = 42
 
 /** 안드로이드 오토 화면의 깃튜브 (주차 중 영상) — 넓은 화면 배치, 재생 중이면 바로 영상 */
 class CarActivity : MainActivity() {

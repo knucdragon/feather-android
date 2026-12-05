@@ -117,6 +117,16 @@ object Prefs {
         return !had
     }
 
+    /** 여러 채널을 한꺼번에 (가져오기) — @return 새로 더한 수 */
+    fun addSubs(add: List<Chan>): Int {
+        val l = subs().toMutableList()
+        var n = 0
+        add.forEach { c -> if (c.url.isNotEmpty() && l.none { same(it.url, c.url) }) { l.add(c); n++ } }
+        save("subs", l.map { it.json() })
+        listeners.toList().forEach { it() }
+        return n
+    }
+
     private fun same(a: String, b: String) = a.substringAfterLast('/') == b.substringAfterLast('/')
 
     private fun list(k: String): List<JSONObject> = try {

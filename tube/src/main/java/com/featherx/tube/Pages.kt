@@ -59,6 +59,7 @@ object Rows {
         box.addView(row)
         Ui.press(box, null, 0f)
         box.setOnClickListener { open(v) }
+        box.setOnLongClickListener { a.videoMenu(v); true }
         return box
     }
 
@@ -73,6 +74,7 @@ object Rows {
         row.addView(txt, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 10) })
         Ui.press(row, null, 0f)
         row.setOnClickListener { open(v) }
+        row.setOnLongClickListener { a.videoMenu(v); true }
         return row
     }
 
@@ -84,6 +86,7 @@ object Rows {
         box.addView(Ui.tv(a, v.channel, 11.5f, Ui.fg2, null, 1).apply { setPadding(0, Ui.dp(a, 3), 0, 0) }, Ui.lp(Ui.dp(a, 168), -2))
         Ui.press(box, null, Ui.dp(a, 10).toFloat())
         box.setOnClickListener { open(v) }
+        box.setOnLongClickListener { a.videoMenu(v); true }
         return box
     }
 
@@ -177,7 +180,10 @@ class SubsPage(private val a: MainActivity) {
             col.addView(View(a), Ui.lp(-1, Ui.dp(a, 12)))
         }
         when {
-            subs.isEmpty() -> col.addView(Rows.state(a, "📭", "구독한 채널이 없어요", "영상 화면의 [구독]을 누르면\n그 채널의 새 영상이 여기에 모여요.\n로그인 없이 이 폰에만 저장해요."))
+            subs.isEmpty() -> {
+                col.addView(Rows.state(a, "📭", "구독한 채널이 없어요", "영상 화면·채널 화면의 [구독]을 누르거나\n영상을 길게 눌러 구독하면 여기에 모여요.\n로그인 없이 이 폰에만 저장해요."))
+                col.addView(Ui.pill(a, "📥", "유튜브 구독 목록 가져오기") { a.importGuide() }, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            }
             list == null && busy -> col.addView(Rows.state(a, "⏳", "새 영상을 모으는 중이에요", "채널 ${subs.size}곳을 둘러보고 있어요"))
             failed -> col.addView(Rows.state(a, "📡", "새 영상을 못 가져왔어요", "인터넷 연결을 확인하고 위 새로 고침을 눌러 주세요"))
             list.isNullOrEmpty() -> col.addView(Rows.state(a, "🌱", "아직 새 영상이 없어요", "조금 뒤에 다시 와 주세요"))
@@ -227,7 +233,7 @@ class MePage(private val a: MainActivity) {
 
         // 구독한 채널
         val subs = Prefs.subs()
-        col.addView(Rows.section(a, "📺", "구독한 채널 ${subs.size}"))
+        col.addView(Rows.section(a, "📺", "구독한 채널 ${subs.size}", Rows.textBtn(a, "가져오기") { a.importGuide() }))
         if (subs.isEmpty()) {
             col.addView(Ui.tv(a, "영상 화면에서 [구독]을 누르면 여기에 생겨요", 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
         }
