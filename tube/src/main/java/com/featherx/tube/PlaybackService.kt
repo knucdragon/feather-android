@@ -127,6 +127,7 @@ class PlaybackService : MediaLibraryService() {
                             folder(RECENT, "🕘 최근 본 영상", "이어서 보기"),
                             folder(SUBS, "📺 구독 새 영상", "구독한 채널의 새 영상"),
                             folder(NEXT, "✨ 이어서 볼 영상", "마지막으로 본 영상과 비슷한 영상"),
+                            folder(LATER, "💾 나중에 볼 동영상", "영상 화면에서 [저장]한 영상"),
                         ),
                         params,
                     ),
@@ -146,6 +147,11 @@ class PlaybackService : MediaLibraryService() {
                     val l = if (last == null) emptyList() else Yt.related(Yt.info(last.id)).take(30)
                     main.post { shown[NEXT] = l }
                     LibraryResult.ofItemList(items(l), params)
+                }
+                LATER -> {
+                    val l = Prefs.later().take(60)
+                    shown[LATER] = l
+                    Futures.immediateFuture(LibraryResult.ofItemList(items(l), params))
                 }
                 else -> Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
             }
@@ -243,6 +249,7 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         const val ROOT = "root"
+        const val LATER = "later"
         const val RECENT = "recent"
         const val SUBS = "subs"
         const val NEXT = "next"

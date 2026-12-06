@@ -40,6 +40,22 @@ object Hub {
         private set
     val frameListeners = ArrayList<(String) -> Unit>()
 
+    /** 직접 고른 화질 (0 = 자동) */
+    var manualHeight = 0
+
+    /** 자막을 받아 붙였을 때 (영상 ID, 자막 이름 — 못 받았으면 null) */
+    var subNotice: ((String, String?) -> Unit)? = null
+
+    /** 잠자기 타이머: 멈출 시각 (0 = 없음) / 이 영상 끝나면 멈춤 */
+    var sleepAt = 0L
+        private set
+    var sleepAtEnd = false
+        private set
+    private val sleepRun = Runnable {
+        p?.pause()
+        sleepAt = 0
+    }
+
     /** [소리만] 모드 (화면이 있어도 영상 트랙을 받지 않음) */
     var audioOnlyMode = false
         private set
@@ -80,6 +96,14 @@ object Hub {
                 activeAt = System.currentTimeMillis()
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                // 잠자기 타이머 '이 영상 끝나면': 한 번 멈추면 풀어 줌
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM && sleepAtEnd) {
+                    sleepAtEnd = false
+                    pl.pauseAtEndOfMediaItems = false
+                }
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: ""
                 lastError = "${error.errorCodeName}: ${error.cause?.message ?: error.message}"
@@ -98,6 +122,7 @@ object Hub {
         })
         AudioOut.attach(ctx, pl)
         applyVideo(pl)
+        applyText(pl)
         return pl
     }
 
@@ -106,7 +131,8 @@ object Hub {
     }
 
     // ── 미디어 항목 ──
-    fun item(v: Vid, audioOnly: Boolean = false): MediaItem {
+    /** @param fresh 같은 영상이라도 새로 풀게 (화질·자막을 바꿨을 때) */
+    fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false): MediaItem {
         val extras = Bundle().apply {
             putString("cu", v.channelUrl)
             putString("th", v.thumb)
@@ -118,7 +144,7 @@ object Hub {
         val art = v.thumb.ifEmpty { Yt.thumb(v.id) }
         return MediaItem.Builder()
             .setMediaId(v.id)
-            .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}")
+            .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}" + if (fresh) "&r=${System.nanoTime()}" else "")
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(v.title)
@@ -188,6 +214,7 @@ object Hub {
 
     // ── 화질·영상 켜기 ──
     fun maxHeight(): Int {
+        if (manualHeight > 0) return manualHeight
         val q = Prefs.quality
         if (!Prefs.saver) return q
         return try {
@@ -240,6 +267,57 @@ object Hub {
         pl.replaceMediaItem(idx, item(v, false))
         pl.seekTo(idx, pos)
         pl.prepare()
+    }
+
+    /** 지금 영상을 그 자리에서 다시 풀어 붙임 (화질·자막을 바꿨을 때, 뒤에 붙은 영상도) */
+    fun reload() {
+        val pl = p ?: return
+        val m = pl.currentMediaItem ?: return
+        val idx = pl.currentMediaItemIndex
+        val pos = pl.currentPosition
+        if (idx + 1 < pl.mediaItemCount) {
+            val n = pl.getMediaItemAt(idx + 1)
+            pl.replaceMediaItem(idx + 1, item(vidOf(n), isAudioOnly(n), true))
+        }
+        pl.replaceMediaItem(idx, item(vidOf(m), isAudioOnly(m), true))
+        pl.seekTo(idx, pos)
+        pl.prepare()
+    }
+
+    /** 자막 켜기·끄기 (끌 때는 다시 받지 않고 숨기기만) */
+    fun applyText(pl: ExoPlayer? = p) {
+        pl ?: return
+        val off = Prefs.cc.isEmpty()
+        val cur = pl.trackSelectionParameters
+        if (cur.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT) == off) return
+        pl.trackSelectionParameters = cur.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, off).build()
+    }
+
+    fun hasText(): Boolean = p?.currentTracks?.containsType(C.TRACK_TYPE_TEXT) == true
+
+    /** 동영상 반복 */
+    var loop: Boolean
+        get() = p?.repeatMode == Player.REPEAT_MODE_ONE
+        set(v) {
+            p?.repeatMode = if (v) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        }
+
+    /** 잠자기 타이머: 분(0 끔, -1 이 영상 끝나면) */
+    fun setSleep(minutes: Int) {
+        main.removeCallbacks(sleepRun)
+        sleepAt = 0
+        sleepAtEnd = false
+        p?.pauseAtEndOfMediaItems = false
+        when {
+            minutes > 0 -> {
+                sleepAt = System.currentTimeMillis() + minutes * 60_000L
+                main.postDelayed(sleepRun, minutes * 60_000L)
+            }
+            minutes == -1 -> {
+                sleepAtEnd = true
+                p?.pauseAtEndOfMediaItems = true
+            }
+        }
     }
 
     fun stop() {

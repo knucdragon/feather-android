@@ -560,6 +560,14 @@ open class MainActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         if (v.channelUrl.isNotEmpty()) items += (if (subbed) "👋  ${v.channel} 구독 취소" else "🔔  ${v.channel} 구독") to { subscribeChannel(v.channelUrl, v.channel) }
         items += "▶️  바로 보기" to { openVideo(v.id, 0, v) }
+        if (v.title.isNotEmpty()) {
+            val later = Prefs.isLater(v.id)
+            items += (if (later) "🗑️  나중에 볼 동영상에서 빼기" else "💾  나중에 볼 동영상에 저장") to {
+                Prefs.toggleLater(v)
+                snack(if (later) "목록에서 뺐어요" else "나중에 볼 동영상에 저장했어요", if (later) "👋" else "💾")
+                if (tab == Tab.ME) mePage?.show()
+            }
+        }
         items += "🔗  공유" to {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://youtu.be/${v.id}"), "공유"))
         }

@@ -71,7 +71,7 @@ object Prefs {
 
     // ── 깃튜브 ↔ 카튜브 맞추기 ──
     private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver")
-    private val STRS = listOf("subs", "history")
+    private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast")
     private val LONGS = listOf("newClearedAt")
     private val INTS = listOf("quality")
     private val SETS = listOf("excludedBt", "seenBt")
@@ -193,6 +193,41 @@ object Prefs {
 
     fun clearHistory() {
         sp.edit().remove("history").apply()
+        touched()
+        listeners.toList().forEach { it() }
+    }
+
+    // ── 자막 (Captions 참고: "" 끔, "ko" 한국어 우선 …) ──
+    var cc: String
+        get() = sp.getString("cc", "") ?: ""
+        set(v) {
+            sp.edit().putString("cc", v).also { e -> if (v.isNotEmpty()) e.putString("ccLast", v) }.apply()
+            touched()
+        }
+    /** 자막을 다시 켤 때 쓸 마지막 언어 */
+    val ccLast: String get() = sp.getString("ccLast", "ko")?.ifEmpty { "ko" } ?: "ko"
+
+    // ── 좋아요·나중에 볼 동영상 (로그인 없이 이 폰에) ──
+    fun liked(): List<Vid> = list("liked").mapNotNull { Vid.of(it) }
+    fun isLiked(id: String) = liked().any { it.id == id }
+    fun toggleLike(v: Vid): Boolean = toggleIn("liked", v)
+    fun later(): List<Vid> = list("later").mapNotNull { Vid.of(it) }
+    fun isLater(id: String) = later().any { it.id == id }
+    fun toggleLater(v: Vid): Boolean = toggleIn("later", v)
+
+    /** @return 목록에 들어갔으면 true */
+    private fun toggleIn(k: String, v: Vid): Boolean {
+        val l = list(k).mapNotNull { Vid.of(it) }.toMutableList()
+        val had = l.removeAll { it.id == v.id }
+        if (!had) l.add(0, v)
+        save(k, l.take(500).map { it.json() })
+        touched()
+        listeners.toList().forEach { it() }
+        return !had
+    }
+
+    fun clearList(k: String) {
+        sp.edit().remove(k).apply()
         touched()
         listeners.toList().forEach { it() }
     }

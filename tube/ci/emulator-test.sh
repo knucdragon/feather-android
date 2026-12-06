@@ -56,6 +56,14 @@ sleep 4
 shot 02c_comments_more
 adb shell input keyevent KEYCODE_BACK
 sleep 2
+# 플레이어 ⚙ 메뉴 (화질·자막·속도·반복·잠자기)
+adb shell input tap 540 330
+sleep 1
+tap_text "플레이어 설정" gear
+sleep 2
+shot 02d_player_menu
+adb shell input keyevent KEYCODE_BACK
+sleep 1
 timeout 20 adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
 grep -E "state=PlaybackState|metadata" "$OUT/media_session.txt" | head -20 > "$OUT/playback_state.txt" || true
 adb shell input swipe 540 1600 540 900 300

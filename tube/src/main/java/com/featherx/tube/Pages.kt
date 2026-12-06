@@ -283,6 +283,10 @@ class MePage(private val a: MainActivity) {
             col.addView(hs)
         }
 
+        // 나중에 볼 동영상 · 좋아요 표시한 동영상 (유튜브 '내 페이지' 재생목록처럼)
+        shelf("💾", "나중에 볼 동영상", "later", Prefs.later(), "영상 화면의 [저장]을 누르면 여기에 모여요")
+        shelf("👍", "좋아요 표시한 동영상", "liked", Prefs.liked(), "영상 화면의 [👍]를 누르면 여기에 모여요")
+
         // 구독한 채널
         val subs = Prefs.subs()
         col.addView(Rows.section(a, "📺", "구독한 채널 ${subs.size}", Rows.textBtn(a, "가져오기") { a.importGuide() }))
@@ -308,6 +312,28 @@ class MePage(private val a: MainActivity) {
         col.addView(menu("🎧", "이어폰·소리", AudioOut.route().third) { a.openSettings() })
         col.addView(menu("🚗", "안드로이드 오토에서 쓰기", "카튜브로 오토 화면에 영상 띄우기") { Settings.carHelp(a) })
         col.addView(View(a), Ui.lp(-1, Ui.dp(a, 30)))
+    }
+
+    private fun shelf(emoji: String, title: String, key: String, list: List<Vid>, empty: String) {
+        col.addView(Rows.section(a, emoji, if (list.isEmpty()) title else "$title ${list.size}", if (list.isEmpty()) null else Rows.textBtn(a, "모두 지우기", Ui.fg2) {
+            android.app.AlertDialog.Builder(a)
+                .setMessage("$title 목록을 모두 지울까요?")
+                .setPositiveButton("지우기") { _, _ ->
+                    Prefs.clearList(key)
+                    show()
+                }
+                .setNegativeButton("취소", null)
+                .show()
+        }))
+        if (list.isEmpty()) {
+            col.addView(Ui.tv(a, empty, 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
+            return
+        }
+        val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), 0) }
+        list.take(50).forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+        hs.addView(row)
+        col.addView(hs)
     }
 
     private fun menu(emoji: String, title: String, sub: String, onClick: () -> Unit): View {

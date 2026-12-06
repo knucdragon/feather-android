@@ -22,8 +22,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
+import org.schabi.newpipe.extractor.stream.StreamSegment
 import org.schabi.newpipe.extractor.stream.Description
 import org.schabi.newpipe.extractor.stream.StreamInfo
 
@@ -60,6 +63,16 @@ class Watch(private val a: MainActivity) {
     private val autoSw = Switch(a)
     private val gestures = PlayerGestures(a, pv)
     private val comments = Comments(a, { onLink(it) }, { seekTo(it) }, { placeComments() }, {})
+    // 플레이어 위 막대 (유튜브처럼: ⌄ 접기 · 전체 화면 제목 · CC · ⚙)
+    private val topBar = Ui.lin(a, false, Gravity.CENTER_VERTICAL)
+    private val topDown = Ui.icon(a, R.drawable.ic_down, Color.WHITE, desc = "접기") { if (mode == Mode.FULL) exitFull() else collapse() }
+    private val topTitle = Ui.tv(a, "", 15f, Color.WHITE, Ui.semi(a), 1)
+    private val ccIcon = Ui.icon(a, R.drawable.ic_cc, Color.WHITE, desc = "자막") { toggleCc() }
+    private val ccBar = View(a)
+    private val chapBox = Ui.lin(a)
+    private var chapters: List<StreamSegment> = emptyList()
+    /** 자막을 막 켰거나 바꿈 → 받아 붙으면 알려 줌 */
+    private var ccAsked = false
 
     var mode = Mode.HIDDEN
         private set
@@ -71,7 +84,6 @@ class Watch(private val a: MainActivity) {
     private var fullByRotate = false
     private var layoutKey = ""
     private var audioMode = false
-    private var speedIdx = 0
     private var insetTop = 0
     private var insetBottom = 0
 
@@ -98,6 +110,12 @@ class Watch(private val a: MainActivity) {
         if (id == cur?.id) {
             if (!audioMode) poster.visibility = View.GONE
             spinner.visibility = View.GONE
+        }
+    }
+    private val onSub: (String, String?) -> Unit = { id, label ->
+        if (ccAsked && id == cur?.id) {
+            ccAsked = false
+            a.snack(if (label != null) "자막: $label" else "이 영상은 자막을 받지 못했어요", "💬")
         }
     }
     private val onError: (String, Throwable) -> Unit = { id, e -> a.runOnUiThread { if (id == cur?.id) showError(e) } }
@@ -127,7 +145,23 @@ class Watch(private val a: MainActivity) {
             setScrubberColor(Ui.RED)
             setBufferedColor(0x66FFFFFF)
             setUnplayedColor(0x33FFFFFF)
+            // 챕터 나눔 표시
+            setAdMarkerColor(0xCCFFFFFF.toInt())
+            setPlayedAdMarkerColor(0x99FFFFFF.toInt())
         }
+        // 기본 ⚙(속도·트랙)은 숨기고 위 막대 ⚙ 하나로
+        pv.findViewById<View>(androidx.media3.ui.R.id.exo_settings)?.visibility = View.GONE
+        // 자막 모양: 프리텐다드, 반투명 검은 바탕
+        pv.subtitleView?.apply {
+            setApplyEmbeddedStyles(false)
+            setApplyEmbeddedFontSizes(false)
+            setStyle(CaptionStyleCompat(Color.WHITE, 0xB3000000.toInt(), Color.TRANSPARENT, CaptionStyleCompat.EDGE_TYPE_NONE, Color.TRANSPARENT, Ui.semi(a)))
+            setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.05f)
+        }
+        buildTopBar()
+        pv.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v ->
+            topBar.visibility = if (pv.useController && layoutKey != "pip") v else View.GONE
+        })
 
         playerBox.setBackgroundColor(Color.BLACK)
         poster.scaleType = ImageView.ScaleType.CENTER_CROP
@@ -139,12 +173,42 @@ class Watch(private val a: MainActivity) {
         playerBox.addView(poster, Ui.flp(-1, -1))
         playerBox.addView(spinner, Ui.flp(Ui.dp(a, 40), Ui.dp(a, 40), Gravity.CENTER))
         playerBox.addView(errorBox, Ui.flp(-1, -1))
+        playerBox.addView(topBar, Ui.flp(-1, Ui.dp(a, 52), Gravity.TOP))
 
         buildInfo()
         buildRelHeader()
     }
 
     // ── 화면 짜기 ──
+    private fun buildTopBar() {
+        topBar.visibility = View.GONE
+        topBar.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0x88000000.toInt(), 0x00000000),
+        )
+        topBar.setPadding(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0)
+        topBar.addView(topDown)
+        topBar.addView(topTitle, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 4); marginEnd = Ui.dp(a, 8) })
+        val cc = android.widget.FrameLayout(a)
+        cc.addView(ccIcon)
+        ccBar.background = Ui.rect(Ui.RED, Ui.dp(a, 1).toFloat())
+        cc.addView(ccBar, Ui.flp(Ui.dp(a, 20), Ui.dp(a, 2), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = Ui.dp(a, 9) })
+        topBar.addView(cc)
+        topBar.addView(Ui.icon(a, R.drawable.ic_gear, Color.WHITE, desc = "플레이어 설정") { playerMenu() })
+        updateCcBtn()
+    }
+
+    private fun updateCcBtn() {
+        val on = Prefs.cc.isNotEmpty()
+        ccIcon.alpha = if (on) 1f else 0.8f
+        ccBar.visibility = if (on) View.VISIBLE else View.GONE
+    }
+
+    private fun updateTop() {
+        topTitle.text = if (mode == Mode.FULL) cur?.title ?: "" else ""
+        topDown.visibility = if (mode == Mode.EXPANDED || mode == Mode.FULL) View.VISIBLE else View.INVISIBLE
+    }
+
     private fun buildError() {
         errorBox.visibility = View.GONE
         errorBox.setBackgroundColor(Color.BLACK)
@@ -194,6 +258,9 @@ class Watch(private val a: MainActivity) {
 
         // 댓글 (누르면 플레이어 아래 댓글 창)
         infoCol.addView(comments.card, Ui.lp(-1, -2).apply { topMargin = Ui.dp(a, 12) })
+        // 챕터
+        chapBox.visibility = View.GONE
+        infoCol.addView(chapBox, Ui.lp(-1, -2).apply { topMargin = Ui.dp(a, 14) })
 
         // 소리 나가는 곳 (이어폰·차·폰)
         routeBox.background = Ui.rect(Ui.soft, Ui.dp(a, 14).toFloat())
@@ -230,10 +297,16 @@ class Watch(private val a: MainActivity) {
         chips.removeAllViews()
         val gap = Ui.dp(a, 8)
         fun add(v: View) = chips.addView(v, Ui.lp(-2, -2).apply { marginEnd = gap })
-        si?.let { i -> if (i.likeCount >= 0) add(Ui.pill(a, "👍", Fmt.num(i.likeCount)) { a.snack("좋아요는 로그인이 필요해서 숫자만 보여 드려요", "🙏") }) }
-        add(Ui.pill(a, if (audioMode) "🎬" else "🎧", if (audioMode) "영상 보기" else "소리만") { setAudioMode(!audioMode) })
-        add(Ui.pill(a, "⏩", speedLabel()) { nextSpeed() })
+        val v = cur
+        val liked = v != null && Prefs.isLiked(v.id)
+        val likes = (si?.likeCount ?: -1L).let { if (it >= 0) it + (if (liked) 1 else 0) else -1L }
+        add(Ui.pill(a, "👍", if (likes >= 0) Fmt.num(likes) else "좋아요", if (liked) Ui.fg else Ui.soft, if (liked) Ui.bg else Ui.fg) { toggleLike() })
         add(Ui.pill(a, "🔗", "공유") { share() })
+        val later = v != null && Prefs.isLater(v.id)
+        add(Ui.pill(a, if (later) "✅" else "💾", if (later) "저장됨" else "저장") { toggleLater() })
+        add(Ui.pill(a, if (audioMode) "🎬" else "🎧", if (audioMode) "영상 보기" else "소리만") { setAudioMode(!audioMode) })
+        add(Ui.pill(a, "⏩", speedLabel()) { pickSpeed() })
+        add(Ui.pill(a, "💬", if (Prefs.cc.isEmpty()) "자막" else "자막 켬") { pickCaptions() })
         add(Ui.pill(a, "🌐", "웹으로 보기") { toWeb() })
         chips.setPadding(0, 0, Ui.dp(a, 6), 0)
     }
@@ -299,6 +372,7 @@ class Watch(private val a: MainActivity) {
         }
         renderRelated()
         placeComments()
+        updateTop()
     }
 
     /** 댓글 창: 폰 세로는 플레이어 아래 전부, 넓은 화면·전체 화면은 오른쪽 */
@@ -342,6 +416,7 @@ class Watch(private val a: MainActivity) {
             Hub.setAudioOnly(false)
         }
         if (comments.isOpen && cur?.id != id) comments.close()
+        if (pl.currentMediaItem?.mediaId != id) Hub.loop = false
         expand()
         // 동승자 모드: 바로 전체 화면 (폰을 돌려도 그대로)
         if (passenger && !a.isCar) enterFull(false)
@@ -357,12 +432,13 @@ class Watch(private val a: MainActivity) {
             spinner.visibility = View.VISIBLE
         }
         Img.load(poster, cur?.thumb?.ifEmpty { null } ?: Yt.thumb(id), 1280)
-        comments.load(id)
         val t = ++token
         Yt.io.execute {
             val r = runCatching { Yt.info(id) }
             a.runOnUiThread {
                 if (t != token) return@runOnUiThread
+                // 댓글은 재생 정보를 받은 뒤에 (영상 시작을 늦추지 않게)
+                comments.load(id)
                 r.onSuccess { i ->
                     bind(i)
                     if (!same) Hub.play(a, Yt.vid(i), if (Prefs.autoplay) related else emptyList(), startMs)
@@ -384,12 +460,12 @@ class Watch(private val a: MainActivity) {
         // 자동재생: 새 영상 첫 화면이 이미 그려졌으면(넘어감 알림보다 먼저 올 수 있음) 썸네일로 덮지 않음
         poster.visibility = if (audioMode || Hub.framedId != v.id) View.VISIBLE else View.GONE
         Img.load(poster, v.thumb.ifEmpty { Yt.thumb(v.id) }, 1280)
-        if (mode != Mode.HIDDEN) comments.load(v.id)
         val t = ++token
         Yt.io.execute {
             val r = runCatching { Yt.info(v.id) }
             a.runOnUiThread {
                 if (t != token) return@runOnUiThread
+                if (mode != Mode.HIDDEN) comments.load(v.id)
                 r.onSuccess { i ->
                     bind(i)
                     Hub.ensureNext(v.id, related.firstOrNull())
@@ -424,6 +500,9 @@ class Watch(private val a: MainActivity) {
         updateRoute()
         descTv.text = ""
         descTv.visibility = View.GONE
+        chapters = emptyList()
+        renderChapters()
+        updateTop()
         relCol.removeAllViews()
         relCol.addView(Ui.tv(a, "다음 동영상을 찾는 중이에요", 13f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 14), Ui.dp(a, 8), 0, Ui.dp(a, 30)) })
     }
@@ -441,6 +520,9 @@ class Watch(private val a: MainActivity) {
         updateSubBtn()
         renderChips()
         descTv.text = Links.of(i.description, { onLink(it) }, { seekTo(it) })
+        chapters = i.streamSegments.orEmpty().sortedBy { it.startTimeSeconds }
+        renderChapters()
+        updateTop()
         renderRelated()
     }
 
@@ -487,15 +569,188 @@ class Watch(private val a: MainActivity) {
         a.snack(if (on) "소리만 받아요. 데이터를 아껴요" else "영상도 다시 보여 드려요", if (on) "🎧" else "🎬")
     }
 
-    private fun nextSpeed() {
-        speedIdx = (speedIdx + 1) % SPEEDS.size
-        Hub.peek()?.setPlaybackSpeed(SPEEDS[speedIdx].toFloat())
+    private fun speedText(d: Double): String = (if (d == Math.floor(d)) d.toInt().toString() else d.toString()) + "배속"
+
+    private fun speedLabel(): String = speedText((Hub.peek()?.playbackParameters?.speed ?: 1f).toDouble().let { Math.round(it * 100) / 100.0 })
+
+    private fun pickSpeed() {
+        val now = (Hub.peek()?.playbackParameters?.speed ?: 1f).toDouble()
+        Sheet.pick(a, "재생 속도", SPEEDS.map { if (it == 1.0) "보통 (1배속)" else speedText(it) }, SPEEDS.indexOfFirst { Math.abs(it - now) < 0.01 }) { n ->
+            Hub.peek()?.setPlaybackSpeed(SPEEDS[n].toFloat())
+            renderChips()
+        }
+    }
+
+    // ── ⚙ 플레이어 메뉴 (유튜브처럼) ──
+    private fun playerMenu() {
+        Sheet.open(a, null) { col, d ->
+            Sheet.row(a, col, "📺", "화질", qualityLabel()) { d.dismiss(); pickQuality() }
+            Sheet.row(a, col, "💬", "자막", Captions.label(Prefs.cc)) { d.dismiss(); pickCaptions() }
+            Sheet.row(a, col, "⏩", "재생 속도", speedLabel()) { d.dismiss(); pickSpeed() }
+            Sheet.row(a, col, "🔁", "동영상 반복", if (Hub.loop) "켬" else "끔") {
+                d.dismiss()
+                Hub.loop = !Hub.loop
+                a.snack(if (Hub.loop) "이 영상을 반복해요" else "반복을 껐어요", "🔁")
+            }
+            Sheet.row(a, col, "🌙", "잠자기 타이머", sleepLabel()) { d.dismiss(); pickSleep() }
+            Sheet.row(a, col, if (audioMode) "🎬" else "🎧", "소리만 듣기", if (audioMode) "켬" else "끔") { d.dismiss(); setAudioMode(!audioMode) }
+        }
+    }
+
+    private fun heights(): List<Int> =
+        si?.videoOnlyStreams.orEmpty().map { Yt.height(it) }.filter { it in 1..4320 }.distinct().sortedDescending()
+
+    private fun qualityLabel(): String {
+        if (Hub.manualHeight > 0) return "${Hub.manualHeight}p"
+        val h = Hub.peek()?.videoFormat?.height ?: 0
+        return if (h > 0) "자동 (${h}p)" else "자동"
+    }
+
+    private fun pickQuality() {
+        val hs = heights()
+        if (hs.isEmpty()) {
+            a.snack("영상 정보를 불러온 뒤에 고를 수 있어요", "📺")
+            return
+        }
+        val labels = listOf("자동 (추천)") + hs.map { "${it}p" + if (it >= 720) " HD" else "" }
+        val sel = if (Hub.manualHeight <= 0) 0 else hs.indexOf(Hub.manualHeight) + 1
+        Sheet.pick(a, "화질", labels, sel) { n ->
+            Hub.manualHeight = if (n == 0) 0 else hs[n - 1]
+            Hub.reload()
+            a.snack(if (n == 0) "화질: 자동 (화면·데이터에 맞춰요)" else "화질: ${hs[n - 1]}p", "📺")
+        }
+    }
+
+    /** 위 막대 CC: 켜고 끄기 (마지막에 고른 언어, 처음엔 한국어 우선) */
+    private fun toggleCc() {
+        if (Prefs.cc.isEmpty()) {
+            val i = si
+            if (i != null && i.subtitles.isNullOrEmpty()) {
+                a.snack("이 영상은 자막이 없어요", "💬")
+                return
+            }
+            Prefs.cc = Prefs.ccLast
+            Hub.applyText()
+            if (Hub.hasText()) a.snack("자막을 켰어요", "💬")
+            else {
+                ccAsked = true
+                Hub.reload()
+            }
+        } else {
+            Prefs.cc = ""
+            Hub.applyText()
+            a.snack("자막을 껐어요", "💬")
+        }
+        updateCcBtn()
         renderChips()
     }
 
-    private fun speedLabel(): String {
-        val d = SPEEDS[speedIdx]
-        return (if (d == Math.floor(d)) d.toInt().toString() else d.toString()) + "배속"
+    private fun pickCaptions() {
+        val i = si
+        if (i == null) {
+            a.snack("영상 정보를 불러온 뒤에 고를 수 있어요", "💬")
+            return
+        }
+        val opts = Captions.options(i)
+        if (opts.isEmpty()) {
+            a.snack("이 영상은 자막이 없어요", "💬")
+            return
+        }
+        val keys = listOf("", "ko") + opts.map { it.key }
+        val labels = listOf("끔", "자동 (한국어 우선)") + opts.map { it.label }
+        Sheet.pick(a, "자막", labels, keys.indexOf(Prefs.cc).coerceAtLeast(0)) { n ->
+            val k = keys[n]
+            Prefs.cc = k
+            Hub.applyText()
+            if (k.isNotEmpty()) {
+                ccAsked = true
+                Hub.reload()
+            } else {
+                a.snack("자막을 껐어요", "💬")
+            }
+            updateCcBtn()
+            renderChips()
+        }
+    }
+
+    private fun sleepLabel(): String = when {
+        Hub.sleepAtEnd -> "이 영상 끝나면"
+        Hub.sleepAt > 0 -> "${((Hub.sleepAt - System.currentTimeMillis()) / 60_000 + 1).coerceAtLeast(1)}분 남음"
+        else -> "끔"
+    }
+
+    private fun pickSleep() {
+        val mins = listOf(0, 10, 15, 20, 30, 45, 60, 90, -1)
+        val labels = mins.map { if (it == 0) "끔" else if (it == -1) "이 영상 끝나면" else "${it}분" }
+        val sel = if (Hub.sleepAtEnd) mins.size - 1 else if (Hub.sleepAt > 0) -1 else 0
+        Sheet.pick(a, "잠자기 타이머", labels, sel) { n ->
+            Hub.setSleep(mins[n])
+            a.snack(
+                when {
+                    mins[n] == 0 -> "잠자기 타이머를 껐어요"
+                    mins[n] == -1 -> "이 영상이 끝나면 멈춰요"
+                    else -> "${mins[n]}분 뒤에 멈춰요"
+                },
+                "🌙",
+            )
+        }
+    }
+
+    // ── 좋아요·저장 (로그인 없이 이 폰에) ──
+    private fun toggleLike() {
+        val v = cur ?: return
+        if (v.title.isEmpty()) return
+        val on = Prefs.toggleLike(v)
+        renderChips()
+        a.snack(if (on) "좋아요 표시한 동영상에 넣었어요 (내 페이지)" else "좋아요를 취소했어요", if (on) "👍" else "👋")
+    }
+
+    private fun toggleLater() {
+        val v = cur ?: return
+        if (v.title.isEmpty()) return
+        val on = Prefs.toggleLater(v)
+        renderChips()
+        a.snack(if (on) "나중에 볼 동영상에 저장했어요 (내 페이지)" else "저장을 취소했어요", if (on) "💾" else "👋")
+    }
+
+    // ── 챕터 ──
+    private fun renderChapters() {
+        chapBox.removeAllViews()
+        val pl = pv
+        val marks = chapters.map { it.startTimeSeconds * 1000L }.filter { it > 0 }
+        if (marks.isEmpty()) pl.setExtraAdGroupMarkers(null, null) else pl.setExtraAdGroupMarkers(marks.toLongArray(), BooleanArray(marks.size))
+        if (chapters.size < 2) {
+            chapBox.visibility = View.GONE
+            return
+        }
+        chapBox.visibility = View.VISIBLE
+        val head = Ui.lin(a, false, Gravity.CENTER_VERTICAL)
+        head.addView(Ui.emo(a, "📑", 15f))
+        head.addView(Ui.tv(a, "챕터 ${chapters.size}개", 14.5f, Ui.fg, Ui.semi(a)), Ui.lp(-2, -2).apply { marginStart = Ui.dp(a, 6) })
+        chapBox.addView(head)
+        val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        val row = Ui.lin(a, false)
+        val thumbFallback = cur?.thumb?.ifEmpty { null } ?: cur?.let { Yt.thumb(it.id) }
+        chapters.forEach { seg ->
+            val c = Ui.lin(a)
+            val box = FrameLayout(a)
+            val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+            Ui.clip(img, Ui.dp(a, 10).toFloat())
+            box.addView(img, Ui.flp(-1, -1))
+            Img.load(img, seg.previewUrl?.ifEmpty { null } ?: thumbFallback, 320)
+            val t = Ui.tv(a, Fmt.dur(seg.startTimeSeconds.toLong()).ifEmpty { "0:00" }, 11.5f, Color.WHITE, Ui.semi(a)).apply {
+                background = Ui.rect(0xCC000000.toInt(), Ui.dp(a, 4).toFloat())
+                setPadding(Ui.dp(a, 5), Ui.dp(a, 2), Ui.dp(a, 5), Ui.dp(a, 2))
+            }
+            box.addView(t, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(Ui.dp(a, 6), 0, 0, Ui.dp(a, 6)) })
+            c.addView(box, Ui.lp(Ui.dp(a, 150), Ui.dp(a, 84)))
+            c.addView(Ui.tv(a, seg.title ?: "", 13f, Ui.fg, Ui.semi(a), 2).apply { setPadding(0, Ui.dp(a, 6), 0, 0) }, Ui.lp(Ui.dp(a, 150), -2))
+            Ui.press(c, null, Ui.dp(a, 10).toFloat())
+            c.setOnClickListener { seekTo(seg.startTimeSeconds * 1000L) }
+            row.addView(c, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) })
+        }
+        hs.addView(row)
+        chapBox.addView(hs, Ui.lp(-1, -2).apply { topMargin = Ui.dp(a, 8) })
     }
 
     private fun share() {
@@ -653,6 +908,7 @@ class Watch(private val a: MainActivity) {
     /** 작은 화면(PIP): 플레이어만 */
     fun pip(on: Boolean) {
         if (on) comments.close()
+        if (on) topBar.visibility = View.GONE
         pv.useController = !on
         gestures.visibility = if (on) View.GONE else View.VISIBLE
         if (on) {
@@ -676,6 +932,8 @@ class Watch(private val a: MainActivity) {
         pv.player = pl
         if (!Hub.errorListeners.contains(onError)) Hub.errorListeners.add(onError)
         if (!Hub.frameListeners.contains(onFrame)) Hub.frameListeners.add(onFrame)
+        Hub.subNotice = onSub
+        updateCcBtn()
         if (!AudioOut.listeners.contains(onRoute)) AudioOut.listeners.add(onRoute)
         updateRoute()
     }
@@ -711,7 +969,7 @@ class Watch(private val a: MainActivity) {
     fun isPlaying() = Hub.peek()?.isPlaying == true
 
     companion object {
-        private val SPEEDS = listOf(1.0, 1.25, 1.5, 2.0, 0.75)
+        private val SPEEDS = listOf(0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
     }
 }
 

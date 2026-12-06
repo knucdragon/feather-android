@@ -5,9 +5,11 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Timeline
+import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -26,6 +28,10 @@ import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.ExtractorsFactory
+import androidx.media3.extractor.text.DefaultSubtitleParserFactory
+import androidx.media3.extractor.text.SubtitleExtractor
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeOtfDashManifestCreator
 import org.schabi.newpipe.extractor.services.youtube.dashmanifestcreators.YoutubeProgressiveDashManifestCreator
@@ -109,12 +115,17 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
         val id = item.mediaId
         val audioOnly = item.localConfiguration?.uri?.getQueryParameter("m") == "a"
         Yt.io.execute {
+            // 자막은 켰을 때만 받음 (못 받으면 자막 없이 재생)
+            val cc = if (audioOnly) "" else Prefs.cc
+            var sub: Captions.Track? = null
             val r = runCatching {
                 val i = Yt.info(id)
-                f.build(i, Yt.plan(i, audioOnly, Hub.maxHeight()), item)
+                if (cc.isNotEmpty()) sub = try { Captions.fetch(i, cc) } catch (_: Throwable) { null }
+                f.build(i, Yt.plan(i, audioOnly, Hub.maxHeight()), item, sub)
             }
             h.post {
                 if (g != gen) return@post
+                if (cc.isNotEmpty() && r.isSuccess) Hub.post { Hub.subNotice?.invoke(id, sub?.label) }
                 r.onSuccess { c ->
                     child = c
                     prepareChildSource(0, c)
@@ -164,6 +175,7 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
     private val prog = ProgressiveMediaSource.Factory(progDs)
     private val hls = HlsMediaSource.Factory(http).setAllowChunklessPreparation(true)
     private val fallback = DefaultMediaSourceFactory(ctx)
+    private val subParsers = DefaultSubtitleParserFactory()
 
     override fun setDrmSessionManagerProvider(drmSessionManagerProvider: DrmSessionManagerProvider): MediaSource.Factory {
         fallback.setDrmSessionManagerProvider(drmSessionManagerProvider)
@@ -181,7 +193,28 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
         if (mediaItem.localConfiguration?.uri?.scheme == "tube") LazySource(mediaItem, this) else fallback.createMediaSource(mediaItem)
 
     /** 재생 계획 → 실제 미디어 (다른 스레드에서) */
-    fun build(i: StreamInfo, p: Yt.Plan, item: MediaItem): MediaSource {
+    fun build(i: StreamInfo, p: Yt.Plan, item: MediaItem, sub: Captions.Track? = null): MediaSource {
+        val base = media(i, p, item)
+        if (sub == null) return base
+        // 자막: 영상 길이는 영상 쪽(앞) 기준, 자막은 덧붙이기만
+        return MergingMediaSource(false, false, base, subSource(sub))
+    }
+
+    /** 받아 둔 자막(WebVTT)을 읽으며 바로 풀어 붙임 */
+    private fun subSource(t: Captions.Track): MediaSource {
+        val fmt = Format.Builder()
+            .setSampleMimeType(MimeTypes.TEXT_VTT)
+            .setLanguage(t.lang)
+            .setLabel(t.label)
+            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+            .build()
+        val ef = ExtractorsFactory { arrayOf<Extractor>(SubtitleExtractor(subParsers.create(fmt), fmt)) }
+        val bytes = t.bytes
+        return ProgressiveMediaSource.Factory({ ByteArrayDataSource(bytes) }, ef)
+            .createMediaSource(MediaItem.fromUri("https://tube.sub/${t.lang}.vtt"))
+    }
+
+    private fun media(i: StreamInfo, p: Yt.Plan, item: MediaItem): MediaSource {
         p.hls?.let { u ->
             return hls.createMediaSource(item.buildUpon().setUri(u).setMimeType(MimeTypes.APPLICATION_M3U8).build())
         }
