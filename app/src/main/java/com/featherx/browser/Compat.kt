@@ -5,6 +5,7 @@ import android.net.Uri
 import android.webkit.WebSettings
 import android.webkit.WebView
 import androidx.webkit.CustomHeader
+import androidx.webkit.JavaScriptExecutionException
 import androidx.webkit.JavaScriptExecutionWorld
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.NavigationListener
@@ -87,12 +88,19 @@ object Wk {
         }
     }
 
+    /** 실행 결과를 쓰지 않을 때 넘기는 빈 받을 곳 */
+    private val NO_RESULT = object : WebViewOutcomeReceiver<String?, JavaScriptExecutionException> {
+        override fun onResult(r: String?) {}
+        override fun onError(e: JavaScriptExecutionException) {}
+    }
+
     /** 메시지를 보낸 틀·공간에서 스크립트 실행 (지원 안 하면 false) */
     @SuppressLint("RequiresFeature")
     fun runIn(reply: JavaScriptReplyProxy, js: String): Boolean {
         if (!worlds) return false
         return try {
-            reply.executeJavaScript(js, null)
+            // 결과 받을 곳을 비워 두면(null) 웹뷰 158이 확인 없이 불러 앱이 꺼짐 — 빈 받을 곳을 꼭 넘김
+            reply.executeJavaScript(js, NO_RESULT)
             true
         } catch (_: Throwable) {
             false
