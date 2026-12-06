@@ -709,6 +709,7 @@ open class MainActivity : Activity() {
             openVideo(it, 0, null)
             return
         }
+        Prefs.addSearch(q)
         tab = Tab.HOME
         updateNav()
         showWeb()
@@ -720,7 +721,9 @@ open class MainActivity : Activity() {
         val t = ++suggestToken
         suggestScroll.visibility = View.VISIBLE
         if (q.isBlank()) {
-            renderSuggest(Prefs.history().take(0).map { it.title }, true)
+            // 빈 칸: 최근 검색어 (유튜브처럼)
+            val recent = Prefs.searches()
+            renderSuggest(recent.take(15), recent.isEmpty(), recent = true)
             return
         }
         main.postDelayed({
@@ -732,7 +735,7 @@ open class MainActivity : Activity() {
         }, 150)
     }
 
-    private fun renderSuggest(l: List<String>, empty: Boolean) {
+    private fun renderSuggest(l: List<String>, empty: Boolean, recent: Boolean = false) {
         suggestCol.removeAllViews()
         if (empty || l.isEmpty()) {
             suggestCol.addView(Rows.state(this, "🔍", "무엇을 볼까요?", "검색어를 넣거나 유튜브 주소를 붙여 넣어도 돼요"))
@@ -741,10 +744,14 @@ open class MainActivity : Activity() {
         l.forEach { s ->
             val r = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 8), Ui.dp(this@MainActivity, 12)) }
             r.addView(ImageView(this).apply {
-                setImageResource(R.drawable.ic_search)
+                setImageResource(if (recent) R.drawable.ic_refresh else R.drawable.ic_search)
                 imageTintList = android.content.res.ColorStateList.valueOf(Ui.fg2)
             }, Ui.lp(Ui.dp(this, 20), Ui.dp(this, 20)))
             r.addView(Ui.tv(this, s, 15f, Ui.fg, null, 1), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(this@MainActivity, 14) })
+            if (recent) r.addView(Ui.icon(this, R.drawable.ic_close, Ui.fg3, size = 36, pad = 9, desc = "지우기") {
+                Prefs.removeSearch(s)
+                suggest("")
+            })
             Ui.press(r, null, 0f)
             r.setOnClickListener { submitSearch(s) }
             suggestCol.addView(r)

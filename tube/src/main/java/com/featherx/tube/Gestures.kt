@@ -9,12 +9,14 @@ import android.provider.Settings as SysSettings
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -61,6 +63,32 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
         }
     })
 
+    // 두 손가락 벌리기: 화면에 꽉 채우기 / 오므리기: 원래 크기 (유튜브 전체 화면처럼)
+    private var scale = 1f
+    private val scaler = ScaleGestureDetector(a, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+            scale = 1f
+            return true
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            scale *= detector.scaleFactor
+            return true
+        }
+
+        override fun onScaleEnd(detector: ScaleGestureDetector) {
+            val zoom = when {
+                scale > 1.08f -> true
+                scale < 0.92f -> false
+                else -> return
+            }
+            val mode = if (zoom) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            if (pv.resizeMode == mode) return
+            pv.resizeMode = mode
+            a.snack(if (zoom) "화면에 꽉 채워요" else "원래 크기로 봐요", if (zoom) "🔍" else "🖼️")
+        }
+    })
+
     init {
         hud.visibility = View.GONE
         hud.background = Ui.rect(0xB3000000.toInt(), Ui.dp(a, 20).toFloat())
@@ -99,6 +127,15 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        scaler.onTouchEvent(e)
+        // 두 번째 손가락이 닿으면 다른 손동작은 멈추고 확대·축소만
+        if (e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+            if (g == G.PASS) cancelPlayer(e)
+            if (g == G.BRIGHT || g == G.VOLUME) end()
+            g = G.EAT
+            tapSeek = false
+            return true
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x

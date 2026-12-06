@@ -42,6 +42,14 @@ object Rows {
         val img = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         box.addView(img, Ui.flp(-1, -1))
         badge(a, v)?.let { box.addView(it, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, Ui.dp(a, 6), Ui.dp(a, 6)) }) }
+        // 보다 만 영상: 아래 빨간 막대 (유튜브처럼)
+        val f = Prefs.progressOf(v.id)
+        if (f > 0.01f) {
+            val bar = Ui.lin(a, false).apply { setBackgroundColor(0x66FFFFFF) }
+            bar.addView(View(a).apply { setBackgroundColor(Ui.RED) }, Ui.lp(0, -1, f))
+            bar.addView(View(a), Ui.lp(0, -1, 1f - f))
+            box.addView(bar, Ui.flp(-1, Ui.dp(a, 3), Gravity.BOTTOM))
+        }
         Img.load(img, v.thumb.ifEmpty { Yt.thumb(v.id) }, maxW)
         return box
     }

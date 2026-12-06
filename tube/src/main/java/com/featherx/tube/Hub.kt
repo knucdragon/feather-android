@@ -46,6 +46,24 @@ object Hub {
     /** 자막을 받아 붙였을 때 (영상 ID, 자막 이름 — 못 받았으면 null) */
     var subNotice: ((String, String?) -> Unit)? = null
 
+    // ── 이어 보기 위치 저장 (재생 중 10초마다, 멈출 때) ──
+    private var lastId: String? = null
+    private val saver: Runnable = object : Runnable {
+        override fun run() {
+            savePos()
+            if (p?.isPlaying == true) main.postDelayed(this, 10_000)
+        }
+    }
+
+    fun savePos() {
+        val pl = p ?: return
+        val m = pl.currentMediaItem ?: return
+        if (pl.isCurrentMediaItemLive) return
+        val d = pl.duration
+        if (d <= 0 || d == C.TIME_UNSET) return
+        Prefs.savePos(m.mediaId, pl.currentPosition, d)
+    }
+
     /** 잠자기 타이머: 멈출 시각 (0 = 없음) / 이 영상 끝나면 멈춤 */
     var sleepAt = 0L
         private set
@@ -87,6 +105,9 @@ object Hub {
             .build()
         pl.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                // 끝까지 보고 넘어간 영상은 이어 보기 위치를 지움
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) lastId?.let { Prefs.clearPos(it) }
+                lastId = mediaItem?.mediaId
                 mediaItem?.let { Prefs.addHistory(vidOf(it)) }
                 // 소리만 받던 항목(오토 목록에서 넣은 것 등)으로 넘어갔는데 화면에서 보는 중이면 영상까지
                 if (mediaItem != null && isAudioOnly(mediaItem) && surfaces > 0 && !audioOnlyMode) main.post { upgradeToVideo() }
@@ -94,6 +115,12 @@ object Hub {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 activeAt = System.currentTimeMillis()
+                main.removeCallbacks(saver)
+                if (isPlaying) main.postDelayed(saver, 10_000) else savePos()
+            }
+
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_ENDED) pl.currentMediaItem?.let { Prefs.clearPos(it.mediaId) }
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {

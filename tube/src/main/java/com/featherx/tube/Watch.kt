@@ -405,8 +405,11 @@ class Watch(private val a: MainActivity) {
 
     // ── 열기 ──
     /** 영상 열기 (웹에서 누른 것·다음 동영상·외부 링크) */
-    fun open(id: String, startMs: Long, hint: Vid?) {
+    fun open(id: String, startMs0: Long, hint: Vid?) {
         val pl = Hub.player(a)
+        // 지난번에 보다 만 영상은 그 자리부터 (유튜브처럼)
+        val resume = if (startMs0 <= 0 && pl.currentMediaItem?.mediaId != id) Prefs.posOf(id) else 0L
+        val startMs = if (startMs0 > 0) startMs0 else resume
         val same = pl.currentMediaItem?.mediaId == id && pl.mediaItemCount > 0 && pl.playbackState != Player.STATE_IDLE
         cur = hint ?: Hub.peek()?.currentMediaItem?.takeIf { it.mediaId == id }?.let { Hub.vidOf(it) } ?: Vid(id, "")
         si = null
@@ -432,6 +435,7 @@ class Watch(private val a: MainActivity) {
             spinner.visibility = View.VISIBLE
         }
         Img.load(poster, cur?.thumb?.ifEmpty { null } ?: Yt.thumb(id), 1280)
+        if (resume > 0) a.snack("지난번 본 ${Fmt.dur(resume / 1000)}부터 이어서 재생해요", "⏯️")
         val t = ++token
         Yt.io.execute {
             val r = runCatching { Yt.info(id) }
@@ -753,12 +757,26 @@ class Watch(private val a: MainActivity) {
         chapBox.addView(hs, Ui.lp(-1, -2).apply { topMargin = Ui.dp(a, 8) })
     }
 
+    /** 공유: 링크 · 지금 시간부터 · 링크 복사 (유튜브 공유처럼) */
     private fun share() {
         val v = cur ?: return
-        val i = Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, v.title)
-            .putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://youtu.be/${v.id}")
-        a.startActivity(Intent.createChooser(i, "공유"))
+        val pos = Hub.peek()?.takeIf { it.currentMediaItem?.mediaId == v.id }?.currentPosition ?: 0L
+        val link = "https://youtu.be/${v.id}"
+        fun send(u: String) {
+            val i = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, v.title)
+                .putExtra(Intent.EXTRA_TEXT, "${v.title}\n$u")
+            a.startActivity(Intent.createChooser(i, "공유"))
+        }
+        Sheet.open(a, "공유") { col, d ->
+            Sheet.row(a, col, "🔗", "링크 공유", "youtu.be") { d.dismiss(); send(link) }
+            if (pos >= 1000) Sheet.row(a, col, "⏱️", "지금 시간부터 공유", Fmt.dur(pos / 1000)) { d.dismiss(); send("$link?t=${pos / 1000}") }
+            Sheet.row(a, col, "📋", "링크 복사", "") {
+                d.dismiss()
+                a.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText(v.title, link))
+                a.snack("링크를 복사했어요", "📋")
+            }
+        }
     }
 
     /** 설명·댓글 속 링크: 같은 영상 시간이면 그 자리로, 다른 영상·채널은 깃튜브에서, 나머지는 브라우저 */
@@ -888,6 +906,7 @@ class Watch(private val a: MainActivity) {
     fun exitFull() {
         if (mode != Mode.FULL) return
         mode = Mode.EXPANDED
+        pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         a.immersive(false)
         if (!fullByRotate && !a.isCar) a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         fullByRotate = false

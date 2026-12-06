@@ -71,7 +71,7 @@ object Prefs {
 
     // ── 깃튜브 ↔ 카튜브 맞추기 ──
     private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver")
-    private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast")
+    private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast", "searches")
     private val LONGS = listOf("newClearedAt")
     private val INTS = listOf("quality")
     private val SETS = listOf("excludedBt", "seenBt")
@@ -206,6 +206,61 @@ object Prefs {
         }
     /** 자막을 다시 켤 때 쓸 마지막 언어 */
     val ccLast: String get() = sp.getString("ccLast", "ko")?.ifEmpty { "ko" } ?: "ko"
+
+    // ── 최근 검색어 ──
+    fun searches(): List<String> = try {
+        val a = JSONArray(sp.getString("searches", "[]"))
+        (0 until a.length()).mapNotNull { a.optString(it).takeIf { s -> s.isNotBlank() } }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    fun addSearch(q: String) {
+        val t = q.trim()
+        if (t.isEmpty()) return
+        val l = ArrayList<String>()
+        l.add(t)
+        searches().filterTo(l) { it != t }
+        sp.edit().putString("searches", JSONArray(l.take(30)).toString()).apply()
+        touched()
+    }
+
+    fun removeSearch(q: String) {
+        sp.edit().putString("searches", JSONArray(searches().filter { it != q }).toString()).apply()
+        touched()
+    }
+
+    // ── 이어 보기 (영상별 마지막 위치 · 썸네일 빨간 막대) — 자주 바뀌어서 짝 앱과 맞추지 않음 ──
+    @Volatile
+    private var resumeCache: JSONObject? = null
+
+    private fun resume(): JSONObject = resumeCache ?: (try { JSONObject(sp.getString("resume", "{}") ?: "{}") } catch (_: Exception) { JSONObject() }).also { resumeCache = it }
+
+    /** 이어서 볼 위치 (ms, 없으면 0) */
+    fun posOf(id: String): Long = resume().optJSONArray(id)?.optLong(0) ?: 0L
+
+    /** 본 만큼 (0~1, 다 봤거나 안 봤으면 0) */
+    fun progressOf(id: String): Float = (resume().optJSONArray(id)?.optInt(1) ?: 0) / 1000f
+
+    @Synchronized
+    fun savePos(id: String, pos: Long, dur: Long) {
+        if (id.isEmpty() || dur <= 0) return
+        val o = JSONObject(resume().toString())
+        o.remove(id)
+        // 앞 10초·끝 20초는 기록 안 함 (처음부터·다 본 영상)
+        if (pos >= 10_000 && pos < dur - 20_000) o.put(id, JSONArray().put(pos).put((pos * 1000 / dur).toInt()))
+        // 오래된 것부터 300개만
+        if (o.length() > 300) {
+            val keys = o.keys().asSequence().toList()
+            keys.take(o.length() - 300).forEach { o.remove(it) }
+        }
+        resumeCache = o
+        sp.edit().putString("resume", o.toString()).apply()
+    }
+
+    fun clearPos(id: String) {
+        if (resume().has(id)) savePos(id, 0, 1)
+    }
 
     // ── 좋아요·나중에 볼 동영상 (로그인 없이 이 폰에) ──
     fun liked(): List<Vid> = list("liked").mapNotNull { Vid.of(it) }
