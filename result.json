@@ -1,0 +1,260 @@
+{
+ "label": "base",
+ "steps": [
+  {
+   "기기": {
+    "sdk": "36",
+    "webview": [
+     "133.0.6943.137"
+    ]
+   }
+  },
+  {
+   "패스키 조건부 호출(페이지 열 때)": {
+    "ok": true,
+    "pid": "2306",
+    "pid0": "2306",
+    "crash": []
+   }
+  },
+  {
+   "로그인 화면 nid.naver.com": {
+    "ok": false,
+    "pid": "3243",
+    "pid0": "",
+    "crash": [
+     "12-06 23:54:13.646  2306  2306 E AndroidRuntime: FATAL EXCEPTION: main",
+     "12-06 23:54:13.646  2306  2306 E AndroidRuntime: Process: com.featherx.browser, PID: 2306",
+     "12-06 23:54:13.646  2306  2306 E AndroidRuntime: org.chromium.base.JniAndroid$UncaughtExceptionException: Native stack trace:",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat org.chromium.base.JniAndroid.handleException(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:21)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat J.N._V_JOOOZ(Native Method)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat org.chromium.content.browser.framehost.RenderFrameHostImpl.e(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:26)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.T4.j(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:121)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.k5.A(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:347)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.uL.T(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:29)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.xg.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:38)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.wg.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:12)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat org.chromium.mojo.system.impl.WatcherImpl.onHandleReady(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:3)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.MessageQueue.nativePollOnce(Native Method)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.MessageQueue.nextLegacy(MessageQueue.java:913)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.MessageQueue.next(MessageQueue.java:1025)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Looper.loopOnce(Looper.java:196)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:338)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:9067)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: Caused by: java.lang.SecurityException: uid 10216 does not have android.permission.CREDENTIAL_MANAGER_SET_ORIGIN.",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Parcel.createExceptionOrNull(Parcel.java:3340)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Parcel.createException(Parcel.java:3324)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Parcel.readException(Parcel.java:3307)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.os.Parcel.readException(Parcel.java:3249)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.credentials.ICredentialManager$Stub$Proxy.executeGetCredential(ICredentialManager.java:359)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat android.credentials.CredentialManager.getCredential(CredentialManager.java:235)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.bi.n(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:7)",
+     "12-06 23:54:13.648  2306  2306 E AndroidRuntime: \tat WV.gi.c(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:117)"
+    ],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      142,
+      137.5
+     ],
+     "pw": [
+      122,
+      217.5
+     ],
+     "n": 2,
+     "title": "Sign in - NAVER"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 accounts.kakao.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      166.5
+     ],
+     "pw": [
+      160,
+      215.5
+     ],
+     "n": 3,
+     "title": "Kakao Account"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 github.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      207
+     ],
+     "pw": [
+      160,
+      288
+     ],
+     "n": 3,
+     "title": "Sign in to GitHub · GitHub"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 login.live.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": null,
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 instagram.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      142,
+      220.7421875
+     ],
+     "pw": [
+      142,
+      296.5390625
+     ],
+     "n": 2,
+     "title": "Instagram"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 x.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      377
+     ],
+     "pw": [
+      160,
+      366
+     ],
+     "n": 2,
+     "title": "X - The Everything App / X"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 coupang.com": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160.5,
+      177
+     ],
+     "pw": [
+      160.5,
+      235.40625
+     ],
+     "n": 2,
+     "title": "Sign in"
+    },
+    "typed": []
+   }
+  },
+  {
+   "팝업 열림": {
+    "pages": [
+     "http://localhost:8000/popup.html",
+     "http://localhost:8000/opener.html",
+     "https://login.coupang.com/login/login.pang"
+    ]
+   }
+  },
+  {
+   "팝업 로그인 뒤 앱": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": []
+   }
+  },
+  {
+   "팝업 로그인 결과 전달": {
+    "openerAliveInPopup": false,
+    "openerGot": null,
+    "openerReloaded": true,
+    "ok": false
+   }
+  },
+  {
+   "렌더러 강제 종료 1개": {
+    "ok": true,
+    "pid": "3243",
+    "pid0": "3243",
+    "crash": []
+   }
+  },
+  {
+   "오류 기록": {
+    "killed": true,
+    "report": null,
+    "ok": false
+   }
+  }
+ ],
+ "notes": [
+  "패스키: ~~~~^^\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py\", line 331, in recv_header\n    header = self.recv_strict(2)\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py\", line 420, in recv_strict\n    bytes_ = self.recv(min(16384, shortage))\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py\", line 645, in _recv\n    return recv(self.sock, bufsize)\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py\", line 143, in recv\n    raise WebSocketConnectionClosedException(\"Connection to remote host was lost.\")\nwebsocket._exceptions.WebSocketConnectionClosedException: Connection to remote host was lost.\n",
+  "login.live.com cdp 페이지에 못 붙음: login.live.com"
+ ],
+ "summary": {
+  "패스키 조건부 호출(페이지 열 때)": true,
+  "로그인 화면 nid.naver.com": false,
+  "로그인 화면 accounts.kakao.com": true,
+  "로그인 화면 github.com": true,
+  "로그인 화면 login.live.com": true,
+  "로그인 화면 instagram.com": true,
+  "로그인 화면 x.com": true,
+  "로그인 화면 coupang.com": true,
+  "팝업 로그인 뒤 앱": true,
+  "팝업 로그인 결과 전달": false,
+  "렌더러 강제 종료 1개": true,
+  "오류 기록": false
+ },
+ "exitinfo": "ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)\nLast Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000\n  package: com.featherx.browser\n    Historical Process Exit for uid=10216\n        ApplicationExitInfo #0:\n          timestamp=2026-12-06 23:57:48.282 pid=6072 realUid=99003 packageUid=10216 definingUid=10165 user=0\n          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0\n          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null\n        ApplicationExitInfo #1:\n          timestamp=2026-12-06 23:57:48.183 pid=3243 realUid=10216 packageUid=10216 definingUid=10216 user=0\n          process=com.featherx.browser reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6\n          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null\n        ApplicationExitInfo #2:\n          timestamp=2026-12-06 23:54:14.135 pid=2494 realUid=99000 packageUid=10216 definingUid=10165 user=0\n          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0\n          importance=400 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null\n        ApplicationExitInfo #3:\n          timestamp=2026-12-06 23:54:13.706 pid=2306 realUid=10216 packageUid=10216 definingUid=10216 user=0\n          process=com.featherx.browser reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0\n          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null\n    Historical Process Exit for uid=99001\n        ApplicationExitInfo #0:\n          timestamp=2026-12-06 23:57:38.231 pid=3303 realUid=99001 packageUid=10216 definingUid=10165 user=0\n          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9\n          importance=300 pss=0.00 rss=0.00 description=null state=empty trace=null\n",
+ "logcat": "943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n12-06 23:57:53.583   664   698 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!\n12-06 23:57:53.762     0     0 W servicemanager: Isolated app with UID 99004 requested 'content_capture', but the service is not allowed for isolated apps.\n12-06 23:57:53.584   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.593  6219  6219 I cr_ChildProcessService: Creating new ChildProcessService pid=6219\n12-06 23:57:53.596   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.597   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.602   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.612  1574  1574 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.safetynet.service.START xflg=0x4 pkg=com.google.android.gms }\n12-06 23:57:53.612  1574  1574 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.safetynet.service.START xflg=0x4 pkg=com.google.android.gms }\n12-06 23:57:53.634  6191  6191 I eatherx.browser: AssetManager2(0x717a32917378) locale list changing from [] to [en-US]\n12-06 23:57:53.648  6191  6191 I eatherx.browser: AssetManager2(0x717a3291b1f8) locale list changing from [] to [en-US]\n12-06 23:57:53.651   664   964 D WifiClientModeImpl[67806:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=6 freq=2437 RxLinkSpeed=2\n12-06 23:57:53.654   664   964 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:53.654   664   964 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:53.654   664   964 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:53.654   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:53.654   664   964 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 139856199 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 6Mbps, Tx Link speed: 6Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:53.654   664   964 D WifiScoreCard: txRate: 63 txSpeed: 6\n12-06 23:57:53.654   664   964 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1100486483 RSSI -50 txSpeed 6\n12-06 23:57:53.654   664   964 D WifiClientModeImpl[67806:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=6 tx=62.3, 0.0, 0.0 rx=110.5 bcn=0 [on:0 tx:0 rx:0 period:3003] from screen [on:0 period:1305143926] score=60\n12-06 23:57:53.737   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.767   664  1941 D ActivityManager: sync unfroze 2461 com.google.android.webview:webview_service for 6\n12-06 23:57:53.772   664  1941 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:53.775   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:53.786   457   484 I netd    : tetherGetStats() -> {[]} <0.37ms>\n12-06 23:57:53.798   664  1934 W ProcessStats: Tracking association SourceState{2834dba com.featherx.browser/10216 BTop #5799} whose proc state 2 is better than process ProcessState{7e2b579 com.google.android.webview:webview_service/10165 pkg=com.google.android.webview} proc state 15 (4 skipped)\n12-06 23:57:53.820  6191  6191 D CompatChangeReporter: Compat change id reported: 349153669; UID 10216; state: ENABLED\n12-06 23:57:53.823  6191  6191 W HWUI    : Unknown dataspace 0\n12-06 23:57:53.999     0     0 I servicemanager: Caller(pid=6191,uid=10216,sid=u:r:untrusted_app:s0:c216,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:57:54.008     0     0 I servicemanager: Caller(pid=6191,uid=10216,sid=u:r:untrusted_app:s0:c216,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:57:54.015     0     0 I servicemanager: Caller(pid=6191,uid=10216,sid=u:r:untrusted_app:s0:c216,c256,c512,c768) Found mapper/ranchu in device VINTF manifest.\n12-06 23:57:53.898  6191  6255 I CameraManagerGlobal: Connecting to camera service\n12-06 23:57:53.918   457  6259 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10216 0}\n12-06 23:57:53.924   457  6260 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n12-06 23:57:53.925   457  6260 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751f07150510\n12-06 23:57:53.925   457  6260 I resolv  : doQuery: rcode=0, ancount=2, return value=85\n12-06 23:57:53.925   457  6261 I resolv  : res_nmkquery: (QUERY, IN, A)\n12-06 23:57:53.925   457  6261 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751d57155450\n12-06 23:57:53.925   457  6261 I resolv  : doQuery: rcode=0, ancount=2, return value=61\n12-06 23:57:53.985   606   650 I AttributionAndPermissionUtils: checkPermission (forDataDelivery 0 startDataDelivery 0): Permission hard denied for client attribution [uid 10216, pid 6191, packageName \"<unknown>\"]\n12-06 23:57:53.998   664  1261 D ConnectivityService: requestNetwork for uid/pid:10216/6191 activeRequest: null callbackRequest: 215 [NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|NC|LP\n12-06 23:57:54.001   664   964 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]\n12-06 23:57:54.001   664   964 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]\n12-06 23:57:54.002   664   970 D ConnectivityService: NetReassign [216 : null → 100] [c 0] [a 1] [i 2]\n12-06 23:57:54.002   664   964 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]\n12-06 23:57:54.002   664   964 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]\n12-06 23:57:54.002   664   964 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=216, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10216 RequestorUid: 10216 RequestorPkg: com.featherx.browser UnderlyingNetworks: Null] ]\n12-06 23:57:54.019   664  1261 D CompatChangeReporter: Compat change id reported: 319212206; UID 10216; state: ENABLED\n12-06 23:57:54.021   664   970 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]\n12-06 23:57:54.135  6191  6240 W cr_media: BLUETOOTH_CONNECT permission is missing.\n12-06 23:57:54.136  6219  6236 I cr_LibraryLoader: Successfully loaded native library\n12-06 23:57:54.137  6219  6236 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms, 0 samples were dropped.\n12-06 23:57:54.139  6191  6240 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission\n12-06 23:57:54.139  6191  6240 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission\n12-06 23:57:54.165  6219  6236 W SystemServiceRegistry: No service published for: uimode\n12-06 23:57:54.327     0     0 W servicemanager: Isolated app with UID 99004 requested 'uimode', but the service is not allowed for isolated apps.\n12-06 23:57:54.209  6191  6263 W libc    : Access denied finding property \"vendor.mesa.log\"\n12-06 23:57:54.209  6191  6263 W libc    : Access denied finding property \"vendor.mesa.log.file\"\n12-06 23:57:54.209  6191  6263 E MESA    : Failed to open rendernode: No such file or directory\n12-06 23:57:54.210  6219  6236 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.\n12-06 23:57:54.210  6219  6236 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.\n12-06 23:57:54.210  6219  6236 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.\n12-06 23:57:54.222  6191  6263 W libc    : Access denied finding property \"vendor.mesa.vk.trace.per.submit\"\n12-06 23:57:54.222  6191  6263 W libc    : Access denied finding property \"vendor.mesa.gallium.print.optio\"\n12-06 23:57:54.222  6191  6263 W libc    : Access denied finding property \"vendor.mesa.vk.trace.frame\"\n12-06 23:57:54.228  6191  6263 W libc    : Access denied finding property \"vendor.mesa.vk.wsi.headless.swa\"\n12-06 23:57:54.306  6191  6263 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)\n12-06 23:57:54.336   664  1948 D CoreBackPreview: Window{4836774 u0 com.featherx.browser/com.featherx.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@be1f540, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}\n12-06 23:57:54.360  2885  2947 I FontLog : Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:54.362  2885  2947 I FontLog : Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.365  2885  2947 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.365  2885  2947 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:54.374  2885  2947 I FontLog : Pulling font file for id = 19, cache size = 9 [CONTEXT service_id=132 ]\n12-06 23:57:54.377  2885  2947 I FontLog : Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:54.377  2885  2947 I FontLog : Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.380  2885  2947 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:54.404  2885  2947 I FontLog : Pulling font file for id = 20, cache size = 10 [CONTEXT service_id=132 ]\n12-06 23:57:54.413  2885  2947 I FontLog : Received query name=Google Sans Flex&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:54.414  2885  2947 I FontLog : Query [name=Google Sans Flex&weight=400&besteffort=false] resolved to {Google Sans Flex, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.414  2885  2947 I FontLog : Font PFD returned from cache for {Google Sans Flex, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.414  2885  2947 I FontLog : Fetch {Google Sans Flex, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:54.415   457  6278 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10216 0}\n12-06 23:57:54.417   457  6280 I resolv  : res_nmkquery: (QUERY, IN, A)\n12-06 23:57:54.417   457  6279 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n12-06 23:57:54.417   457  6279 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751ec714f890\n12-06 23:57:54.417   457  6279 I resolv  : doQuery: rcode=0, ancount=8, return value=272\n12-06 23:57:54.425  2885  2947 I FontLog : Pulling font file for id = 21, cache size = 9 [CONTEXT service_id=132 ]\n12-06 23:57:54.453   457  6280 I resolv  : res_nsend: used send_dg 176 terrno: 0\n12-06 23:57:54.453   457  6280 I resolv  : doQuery: rcode=0, ancount=8, return value=176\n12-06 23:57:54.467  2885  2947 I FontLog : Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:54.467  2885  2947 I FontLog : Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.468  2885  2947 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.468  2885  2947 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:54.494  2885  2947 I FontLog : Pulling font file for id = 22, cache size = 10 [CONTEXT service_id=132 ]\n12-06 23:57:54.503  2885  2947 I FontLog : Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:54.503  2885  2947 I FontLog : Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.503  2885  2947 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:54.504  2885  2947 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:54.506  2885  2902 I FontLog : Pulling font file for id = 23, cache size = 6 [CONTEXT service_id=132 ]\n12-06 23:57:55.264   457   484 I netd    : tetherGetStats() -> {[]} <0.35ms>\n12-06 23:57:55.282   457   484 I netd    : bandwidthSetGlobalAlert(2097152) <0.14ms>\n12-06 23:57:55.283   457   484 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.62ms>\n12-06 23:57:55.286   457   484 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.44ms>\n12-06 23:57:55.296   664   962 D NetworkStatsObservers: Registering observer for RequestInfo from pid/uid:664/1000(android) for DataUsageRequest [ requestId=10, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3427982 ] accessLevel:3\n12-06 23:57:55.297   664  1065 D NetworkStatsObservers: Unregistering RequestInfo from pid/uid:664/1000(android) for DataUsageRequest [ requestId=9, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3439753 ] accessLevel:3\n12-06 23:57:55.316   457   484 I netd    : tetherGetStats() -> {[]} <0.31ms>\n12-06 23:57:55.387   457  6285 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10216 0}\n12-06 23:57:55.388   457  6286 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n12-06 23:57:55.388   457  6286 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751da71551b0\n12-06 23:57:55.388   457  6286 I resolv  : doQuery: rcode=0, ancount=1, return value=122\n12-06 23:57:55.391   457  6287 I resolv  : res_nmkquery: (QUERY, IN, A)\n12-06 23:57:55.391   457  6287 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751f07150f90\n12-06 23:57:55.391   457  6287 I resolv  : doQuery: rcode=0, ancount=2, return value=86\n12-06 23:57:55.518  6191  6284 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready\n12-06 23:57:55.532  6191  6284 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready\n12-06 23:57:55.549   664   688 I ActivityTaskManager: Displayed com.featherx.browser/.MainActivity for user 0: +2s898ms\n12-06 23:57:55.592  1067  1140 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@e2e874e\n12-06 23:57:55.592   664  1948 D CoreBackPreview: Window{f141116 u0 Splash Screen com.featherx.browser EXITING}: Setting back callback null\n12-06 23:57:55.594  1376  1376 D BaseDepthController: setSurface:\n12-06 23:57:55.594  1376  1376 D BaseDepthController: \tmWaitingOnSurfaceValidity: false\n12-06 23:57:55.594  1376  1376 D BaseDepthController: \tmBaseSurface: null\n12-06 23:57:55.595  1376  1376 D BaseDepthController: mSurface is null and mCurrentBlur is: 0\n12-06 23:57:55.595  1376  1376 D StateManager: goToState - fromState: Normal, toState: Normal, partial trace:\n12-06 23:57:55.595  1376  1376 D StateManager: \tat com.android.launcher3.statemanager.StateManager.moveToRestState(go/retraceme 43e00d9cd0eb17b3d9dd30fc1741b1c71445c4c0f7c8c9b81300265c86c5b873:4)\n12-06 23:57:55.595  1376  1376 D StateManager: \tat com.android.launcher3.statemanager.StateManager.moveToRestState(go/retraceme 43e00d9cd0eb17b3d9dd30fc1741b1c71445c4c0f7c8c9b81300265c86c5b873:1)\n12-06 23:57:55.595  1376  1376 D StateManager: \tat com.android.launcher3.statemanager.StatefulActivity.onStop(go/retraceme 43e00d9cd0eb17b3d9dd30fc1741b1c71445c4c0f7c8c9b81300265c86c5b873:34)\n12-06 23:57:55.596  1376  1376 D StatsLog: LAUNCHER_ONSTOP\n12-06 23:57:55.597  1376  1376 D StatsLog: LAUNCHER_GOOGLE_SEARCH_RESTORE_LIST_SIZE_AFTER_ACTIVITY_RESTART\n12-06 23:57:55.597   664  1934 I AppWidgetServiceImpl: setAppWidgetHidden() 0\n12-06 23:57:55.636   457   484 I netd    : tetherGetStats() -> {[]} <0.37ms>\n12-06 23:57:55.742   664  1023 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:55.938  6191  6206 I HWUI    : Davey! duration=2075ms; Flags=1, FrameTimelineVsyncId=31665, IntendedVsync=335522781912, Vsync=335956115228, InputEventId=0, HandleInputStart=335964853322, AnimationStart=335964854524, PerformTraversalsStart=335968128656, DrawStart=336196394811, FrameDeadline=335539448578, FrameStartTime=335961862139, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=336213817842, SyncStart=336218639421, IssueDrawCommandsStart=336218809790, SwapBuffers=337253775074, FrameCompleted=337602995407, DequeueBufferDuration=2365, QueueBufferDuration=238445, GpuCompleted=337591375355, SwapBuffersCompleted=337602995407, DisplayPresentTime=0, CommandSubmissionCompleted=337253775074, \n12-06 23:57:56.018  6191  6191 I Choreographer: Skipped 103 frames!  The application may be doing too much work on its main thread.\n12-06 23:57:56.075  6191  6208 I HWUI    : Davey! duration=1765ms; Flags=0, FrameTimelineVsyncId=31701, IntendedVsync=335972781894, Vsync=337689448492, InputEventId=0, HandleInputStart=337699166561, AnimationStart=337699167743, PerformTraversalsStart=337699768073, DrawStart=337704597397, FrameDeadline=337622781828, FrameStartTime=337698602367, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=337715097416, SyncStart=337715190129, IssueDrawCommandsStart=337715251133, SwapBuffers=337722593257, FrameCompleted=337738054629, DequeueBufferDuration=3095, QueueBufferDuration=342138, GpuCompleted=337737927859, SwapBuffersCompleted=337738054629, DisplayPresentTime=0, CommandSubmissionCompleted=337722593257, \n12-06 23:57:56.078  2885  2902 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n12-06 23:57:56.078  2885  2902 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} [CONTEXT service_id=132 ]\n12-06 23:57:56.094  2885  2902 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false}, isVf false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]\n12-06 23:57:56.113  2885  2902 I FontLog : Pulling font file for id = 24, cache size = 7 [CONTEXT service_id=132 ]\n12-06 23:57:56.160  2885  2902 I FontLog : Pulling font file for id = 24, cache size = 7 [CONTEXT service_id=132 ]\n12-06 23:57:56.191   664  3071 E TaskPersister: File error accessing recents directory (directory doesn't exist?).\n12-06 23:57:56.212  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():2043 \n12-06 23:57:56.213   664  1261 I ImeTracker: system_server:3776ca5: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false\n12-06 23:57:56.220   664   691 I ImeTracker: system_server:3776ca5: onCancelled at PHASE_SERVER_SHOULD_HIDE\n12-06 23:57:56.221  1548  1548 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 0, locked = false\n12-06 23:57:56.240  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.featherx.browser, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)\n12-06 23:57:56.250  1548  1548 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 1, locked = false\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: EmojiCompatManager.getEmojiCompatIfLoaded():343 EmojiCompat.init() was never called.\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: java.lang.IllegalStateException: EmojiCompat is not initialized. Please call EmojiCompat.init() first\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat asx.p(PG:6)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat axb.b(PG:13)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat jnr.b(PG:2)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat jnr.c(PG:4)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat jnr.f(PG:3)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat jnx.c(PG:3)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat kif.cz(PG:47)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat lhl.run(PG:1025)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat jaf.execute(PG:12)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat nco.v(PG:13)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat lhn.m(PG:96)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat lhn.k(PG:25)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat kgn.onStartInput(PG:250)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.inputmethodservice.InputMethodService.doStartInput(InputMethodService.java:3521)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.inputmethodservice.InputMethodService$InputMethodImpl.startInput(InputMethodService.java:879)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.inputmethodservice.InputMethodService$InputMethodImpl.dispatchStartInput(InputMethodService.java:908)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.inputmethodservice.IInputMethodWrapper.executeMessage(IInputMethodWrapper.java:201)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:44)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.os.Handler.dispatchMessage(Handler.java:110)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.os.Looper.loopOnce(Looper.java:248)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.os.Looper.loop(Looper.java:338)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat android.app.ActivityThread.main(ActivityThread.java:9067)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat java.lang.reflect.Method.invoke(Native Method)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)\n12-06 23:57:56.254  1548  1548 I EmojiCompatManager: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)\n12-06 23:57:56.255   664  1261 W PackageConfigPersister: App-specific configuration not found for packageName: com.featherx.browser and userId: 0\n12-06 23:57:56.324  2412  2420 I .browser:shield: ThreadFlipBegin blocked for 6.943ms\n12-06 23:57:56.450  1240  1489 D SatelliteController: iisInCarrierRoamingNbIotNtn: satellite is disabled\n12-06 23:57:56.488   664  1934 D CoreBackPreview: Window{2204b59 u0 com.featherx.browser/com.featherx.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@89fa51b, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}\n12-06 23:57:56.584  6191  6245 W eatherx.browser: Long monitor contention with owner ThreadPoolSingl (6272) at java.util.Map android.media.MediaCodecList.getGlobalSettings()(MediaCodecList.java:69) waiters=0 in void android.media.MediaCodecList.initCodecList() for 607ms\n12-06 23:57:56.656   664   964 D WifiClientModeImpl[67806:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=5 freq=2437 RxLinkSpeed=2\n12-06 23:57:56.656   664   964 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:56.656   664   964 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:56.656   664   964 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:56.656   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:56.656   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:56.656   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:56.656   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:56.657   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:56.657   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:56.657   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:56.657   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:56.659   664   964 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 139856199 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 5Mbps, Tx Link speed: 5Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:56.659   664   964 D WifiScoreCard: txRate: 90 txSpeed: 5\n12-06 23:57:56.659   664   964 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1100486483 RSSI -50 txSpeed 5\n12-06 23:57:56.659   664   964 D WifiClientModeImpl[67806:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=5 tx=89.8, 0.0, 0.0 rx=253.3 bcn=0 [on:0 tx:0 rx:0 period:3004] from screen [on:0 period:1305146931] score=60\n12-06 23:57:56.855  2412  2420 W .browser:shield: Suspending all threads took: 8.222ms\n12-06 23:57:57.192  2412  2420 W .browser:shield: Suspending all threads took: 5.216ms\n12-06 23:57:57.235  6191  6205 I HWUI    : Davey! duration=866ms; Flags=1, FrameTimelineVsyncId=31931, IntendedVsync=338039448478, Vsync=338122781808, InputEventId=0, HandleInputStart=338135253342, AnimationStart=338135254254, PerformTraversalsStart=338154626814, DrawStart=338245754636, FrameDeadline=338056115144, FrameStartTime=338135242382, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=338260883445, SyncStart=338261631391, IssueDrawCommandsStart=338261678198, SwapBuffers=338703035986, FrameCompleted=338906352460, DequeueBufferDuration=2775, QueueBufferDuration=128180, GpuCompleted=338906352460, SwapBuffersCompleted=338889368939, DisplayPresentTime=-70583797501576345, CommandSubmissionCompleted=338703035986, \n12-06 23:57:57.600  2412  2420 W .browser:shield: Suspending all threads took: 14.649ms\n12-06 23:57:58.050   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:57:58.050   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:57:58.050   664   970 D InetDiagMessage: Destroyed live tcp sockets for uids={10159} in 10ms\n12-06 23:57:58.050   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:57:58.065   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:57:58.065   664   970 D InetDiagMessage: Destroyed live tcp sockets for uids={20159} in 15ms\n12-06 23:57:58.102  6191  6205 I HWUI    : Davey! duration=1730ms; Flags=1, FrameTimelineVsyncId=31931, IntendedVsync=338039448478, Vsync=338122781808, InputEventId=0, HandleInputStart=338135253342, AnimationStart=338135254254, PerformTraversalsStart=338154626814, DrawStart=338900524184, FrameDeadline=338056115144, FrameStartTime=338135242382, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=338900977670, SyncStart=338904319265, IssueDrawCommandsStart=338904398182, SwapBuffers=339749853263, FrameCompleted=339773186375, DequeueBufferDuration=2374, QueueBufferDuration=143839, GpuCompleted=339773186375, SwapBuffersCompleted=339751574124, DisplayPresentTime=0, CommandSubmissionCompleted=339749853263, \n12-06 23:57:58.127  6191  6191 I Choreographer: Skipped 99 frames!  The application may be doing too much work on its main thread.\n12-06 23:57:58.196  6191  6205 I HWUI    : Davey! duration=1698ms; Flags=0, FrameTimelineVsyncId=31948, IntendedVsync=338156115140, Vsync=339806115074, InputEventId=0, HandleInputStart=339811992274, AnimationStart=339811993577, PerformTraversalsStart=339814826955, DrawStart=339823773133, FrameDeadline=338939448442, FrameStartTime=339808342985, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=339826417489, SyncStart=339829814860, IssueDrawCommandsStart=339832511734, SwapBuffers=339840928507, FrameCompleted=339857986584, DequeueBufferDuration=2334, QueueBufferDuration=100918, GpuCompleted=339857986584, SwapBuffersCompleted=339851995734, DisplayPresentTime=-69631783640468825, CommandSubmissionCompleted=339840928507, \n12-06 23:57:58.657  6191  6294 D ProfileInstaller: Installing profile for com.featherx.browser\n12-06 23:57:58.864   664  1948 D OomAdjuster: Not killing cached processes\n12-06 23:57:59.579  6191  6195 I eatherx.browser: Compiler allocated 5042KB to compile void android.view.ViewRootImpl.performTraversals()\n12-06 23:57:59.665   664   964 D WifiClientModeImpl[67806:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2\n12-06 23:57:59.665   664   964 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:59.665   664   964 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:59.665   664   964 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:59.665   664   964 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:59.665   664   964 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 139856199 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:59.665   664   964 D WifiScoreCard: txRate: 34 txSpeed: 1\n12-06 23:57:59.665   664   964 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1100486483 RSSI -50 txSpeed 1\n12-06 23:57:59.669   664   964 D WifiClientModeImpl[67806:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=1 tx=33.8, 0.0, 0.0 rx=98.5 bcn=0 [on:0 tx:0 rx:0 period:3007] from screen [on:0 period:1305149939] score=60\n12-06 23:57:59.692   457   484 I netd    : tetherGetStats() -> {[]} <0.36ms>\n12-06 23:58:00.598   457  6295 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10216 0}\n12-06 23:58:00.599   457  6296 I resolv  : res_nmkquery: (QUERY, IN, AAAA)\n12-06 23:58:00.599   457  6297 I resolv  : res_nmkquery: (QUERY, IN, A)\n12-06 23:58:00.599   457  6296 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751da71551b0\n12-06 23:58:00.599   457  6296 I resolv  : doQuery: rcode=0, ancount=1, return value=122\n12-06 23:58:00.599   457  6297 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x751f07150f90\n12-06 23:58:00.599   457  6297 I resolv  : doQuery: rcode=0, ancount=2, return value=86\n12-06 23:58:00.977  6300  6300 W screencap: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL\n12-06 23:58:00.979  6300  6300 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.\n12-06 23:58:00.979  6300  6300 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.\n12-06 23:58:00.981   532   587 E HwcComposer: getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '\n12-06 23:58:00.981   532   587 E HWComposer: getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)\n12-06 23:58:01.164     0     0 I servicemanager: Caller(pid=6300,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:58:01.178     0     0 I servicemanager: Caller(pid=6300,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:58:01.180     0     0 I servicemanager: Caller(pid=6300,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.\n12-06 23:58:01.032   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:58:01.033   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:58:01.033   664   970 D InetDiagMessage: Destroyed live tcp sockets for uids={10165} in 2ms\n12-06 23:58:01.033   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:58:01.034   664   970 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:58:01.034   664   970 D InetDiagMessage: Destroyed live tcp sockets for uids={20165} in 0ms\n12-06 23:58:01.237  6304  6304 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: activity\n"
+}
