@@ -31,6 +31,15 @@ class App : Application() {
         Prefs.init(this)
         Sync.init(this)
         Ui.init(this)
+        Yt.init(this)
+        Net.init(this)
+        // 썸네일·채널 그림·RSS를 폰에 잠깐 기억 (다시 열 때 바로 뜨고 데이터를 아낌) — 시작을 늦추지 않게 바탕에서
+        Thread {
+            try {
+                android.net.http.HttpResponseCache.install(File(cacheDir, "http"), 40L shl 20)
+            } catch (_: Throwable) {
+            }
+        }.apply { priority = Thread.MIN_PRIORITY }.start()
         // 유튜브에 한국어·한국으로 물음 (제목·'3일 전' 같은 글이 한국어로)
         NewPipe.init(NpDownloader, Localization("ko", "KR"), ContentCountry("KR"))
         CarState.start(this)

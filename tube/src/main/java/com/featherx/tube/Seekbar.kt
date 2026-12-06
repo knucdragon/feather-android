@@ -104,7 +104,7 @@ class SeekPreview(private val a: MainActivity) : LinearLayout(a) {
 
     /** 이 영상의 장면 모음 — 폭 160px 언저리 것 */
     fun setFrames(list: List<Frameset>?) {
-        frames = list.orEmpty().filter { it.urls.isNotEmpty() && it.durationPerFrame > 0 && it.frameWidth > 0 }
+        frames = list.orEmpty().filter { it.urls.isNotEmpty() && it.durationPerFrame > 0 && it.frameWidth > 0 && it.frameHeight > 0 && it.framesPerPageX > 0 && it.framesPerPageY > 0 }
             .minByOrNull { Math.abs(it.frameWidth - 160) }
         sheet = null
         shownUrl = null

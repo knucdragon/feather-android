@@ -67,6 +67,8 @@ object Settings {
         toggle(a, col, "⏭️", "자동재생", "영상이 끝나면 다음 동영상을 이어서 틀어요.", Prefs.autoplay) {
             Prefs.autoplay = it
             if (!it) Hub.trimNext()
+            // 영상 화면의 자동재생 스위치도 같이 (켜면 다음 영상을 바로 붙임)
+            a.watch.autoplayChanged()
         }
         toggle(a, col, "🌙", "화면 꺼도 계속 재생", "앱을 내리거나 화면을 꺼도 소리는 계속 나와요.", Prefs.bgPlay) { Prefs.bgPlay = it }
         val qLabel = Ui.tv(a, "${Prefs.quality}p", 14f, Ui.BLUE, Ui.semi(a))

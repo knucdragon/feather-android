@@ -36,7 +36,7 @@ object NewVideos {
     }
 
     /** 지금 알고 있는 새 영상 수 (탭 숫자) */
-    fun count(): Int = Yt.feedCached()?.let { of(it).size } ?: 0
+    fun count(): Int = Yt.feedStale()?.let { of(it).size } ?: 0
 
     fun markAllSeen() {
         Prefs.newClearedAt = System.currentTimeMillis()

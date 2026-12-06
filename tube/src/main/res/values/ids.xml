@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 받는 중 표시 (두 번 누름 막기) -->
+    <item name="tube_loading" type="id" />
+    <!-- 긴 목록 조금씩 붙이기 (몇 번째로 붙였는지) -->
+    <item name="tube_fill" type="id" />
+</resources>

@@ -365,11 +365,15 @@ class Comments(
     private fun loadReplies(pg: Page?, box: LinearLayout, btn: TextView) {
         val id = vid ?: return
         if (!Page.isValid(pg)) return
+        // 받는 중에 또 누르면 두 번 붙지 않게
+        if (btn.getTag(R.id.tube_loading) == true) return
+        btn.setTag(R.id.tube_loading, true)
         btn.text = "답글을 불러오는 중…"
         val t = token
         Yt.io.execute {
             val r = runCatching { CommentsInfo.getMoreItems(ServiceList.YouTube, Yt.watchUrl(id), pg) }
             a.runOnUiThread {
+                btn.setTag(R.id.tube_loading, null)
                 if (t != token) return@runOnUiThread
                 r.onSuccess { p ->
                     (0 until box.childCount).map { box.getChildAt(it) }.filter { it.tag == "more" }.forEach { box.removeView(it) }

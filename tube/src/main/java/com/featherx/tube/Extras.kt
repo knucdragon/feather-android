@@ -61,12 +61,15 @@ object Sb {
         "error ${e.message}"
     }
 
-    /** 구간 받기 (다른 스레드에서) — 없으면 빈 목록 */
+    /** 구간 받기 (다른 스레드에서) — 없으면 빈 목록 (인터넷이 안 돼 못 받았으면 기억하지 않고 다음에 다시) */
     fun load(id: String): List<Seg> {
         cache[id]?.let { return it }
         val out = ArrayList<Seg>()
         try {
-            val a = JSONArray(Net.text(url(id)) ?: "[]")
+            val t = Net.text(url(id))
+            // 구간이 하나도 없는 해시는 서버가 404를 줌 → 인터넷이 될 때만 '없음'으로 기억
+            if (t == null && !Net.online()) return out
+            val a = JSONArray(t ?: "[]")
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
                 if (o.optString("videoID") != id) continue
@@ -125,9 +128,10 @@ object Replays {
         val st = ArrayList<Long>()
         val en = ArrayList<Long>()
         val sc = ArrayList<Float>()
-        // 새 형식: macroMarkersListEntity.markersList (markerType HEATMAP) / 옛 형식: heatMarkerRenderer
+        // 새 형식: macroMarkersListEntity.markersList (markerType HEATMAP) / 옛 형식: heatMarkerRenderer 여러 개
+        var done = false
         fun walk(x: Any?, depth: Int) {
-            if (depth > 40 || st.isNotEmpty()) return
+            if (depth > 40 || done) return
             when (x) {
                 is JSONObject -> {
                     val ml = x.optJSONObject("markersList")
@@ -141,7 +145,10 @@ object Replays {
                             en += s + d
                             sc += o.optDouble("intensityScoreNormalized", 0.0).toFloat()
                         }
-                        if (st.isNotEmpty()) return
+                        if (st.isNotEmpty()) {
+                            done = true
+                            return
+                        }
                     }
                     val hm = x.optJSONObject("heatMarkerRenderer")
                     if (hm != null) {
@@ -189,6 +196,9 @@ object AudioFx {
     var failed: String? = null
         private set
 
+    /** 지금 붙어 있는 설정 (세션·목소리·고르게) — 같으면 다시 붙이지 않음 (소리가 끊기지 않게) */
+    private var appliedKey = ""
+
     fun attach(sessionId: Int) {
         if (sessionId == session && dp != null) return
         session = sessionId
@@ -198,6 +208,13 @@ object AudioFx {
     fun release() {
         try { dp?.release() } catch (_: Throwable) {}
         dp = null
+        appliedKey = ""
+    }
+
+    /** 플레이어를 닫음 → 처리기도 떼고 세션을 잊음 */
+    fun detach() {
+        release()
+        session = 0
     }
 
     /** 시험용: 이 세션에 처리기를 만들 수 있는지 (바로 풂) */
@@ -211,9 +228,11 @@ object AudioFx {
 
     /** 설정대로 다시 붙임 (메인 스레드) */
     fun apply() {
-        release()
         val voice = Prefs.voice
         val stable = Prefs.stableVol
+        val key = "$session/$voice/$stable"
+        if (dp != null && key == appliedKey) return
+        release()
         if ((!voice && !stable) || session <= 0 || !supported) return
         try {
             val cut = floatArrayOf(150f, 1000f, 4000f, 20000f)
@@ -233,6 +252,7 @@ object AudioFx {
                 .setLimiterAllChannelsTo(lim)
                 .build()
             dp = DynamicsProcessing(0, session, cfg).apply { enabled = true }
+            appliedKey = key
             failed = null
         } catch (t: Throwable) {
             dp = null

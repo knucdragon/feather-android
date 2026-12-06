@@ -53,6 +53,15 @@ jobs:
             echo "::warning::비밀값 FB_SIGN_PASS가 없어 디버그 키로 서명함"
           fi
 
+      - name: 지난 판 APK (여는 시간·메모리 비교용)
+        run: |
+          git fetch -q --depth 1 origin tube-apk && git show FETCH_HEAD:gittube.apk > "$RUNNER_TEMP/prev.apk" || true
+          ls -la "$RUNNER_TEMP/prev.apk" || true
+
+      - name: 글꼴 줄이기 (코드에 쓴 그림 글자·제목 글자만)
+        run: |
+          python3 -m pip install --quiet fonttools && python3 tube/tools/subset_fonts.py || echo "::warning::글꼴 줄이기를 건너뜀 (저장소에 있는 것 그대로)"
+
       - name: 빌드
         id: build
         run: |
@@ -98,6 +107,7 @@ jobs:
           cp dist/gittube.apk out/
           cp dist/cartube.apk out/
           cp tubeprobe/build/outputs/apk/debug/*.apk out/tubeprobe.apk
+          [ -s "$RUNNER_TEMP/prev.apk" ] && cp "$RUNNER_TEMP/prev.apk" out/prev.apk || true
 
       - uses: actions/upload-artifact@v4
         if: success()

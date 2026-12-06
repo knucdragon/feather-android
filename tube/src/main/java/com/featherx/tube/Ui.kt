@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -146,6 +147,101 @@ object Ui {
 
     fun detach(v: View) {
         (v.parent as? ViewGroup)?.removeView(v)
+    }
+}
+
+/**
+ * 긴 목록은 화면 가까이 올 때 조금씩 붙임 (홈·구독·내 페이지·다음 동영상)
+ * - 처음엔 몇 개만 그리고, 세로는 화면 두 장 아래·가로는 화면 두 장 반 오른쪽까지만 미리 붙여 둠
+ * - 안 보는 영상의 썸네일은 받지도 않음 → 첫 화면이 빨리 뜨고, 스크롤이 부드럽고, 데이터·메모리를 아낌
+ */
+object Fill {
+    fun <T> list(host: LinearLayout, items: List<T>, first: Int, step: Int, make: (T) -> View) {
+        val gen = ((host.getTag(R.id.tube_fill) as? Int) ?: 0) + 1
+        host.setTag(R.id.tube_fill, gen)
+        val f = Filler(host, items, step.coerceAtLeast(1), make, gen)
+        f.add(first.coerceAtLeast(1))
+        if (!f.done()) f.start()
+    }
+
+    private class Filler<T>(
+        val host: LinearLayout,
+        val items: List<T>,
+        val step: Int,
+        val make: (T) -> View,
+        val gen: Int,
+    ) : ViewTreeObserver.OnScrollChangedListener, ViewTreeObserver.OnGlobalLayoutListener, View.OnAttachStateChangeListener {
+        private var n = 0
+        private var last: View? = null
+        private val loc = IntArray(2)
+        private val horizontal = host.orientation == LinearLayout.HORIZONTAL
+        private var vto: ViewTreeObserver? = null
+
+        fun done() = n >= items.size
+
+        fun add(k: Int) {
+            val end = minOf(items.size, n + k)
+            while (n < end) {
+                val v = make(items[n])
+                host.addView(v)
+                last = v
+                n++
+            }
+        }
+
+        fun start() {
+            host.addOnAttachStateChangeListener(this)
+            if (host.isAttachedToWindow) listen()
+        }
+
+        private fun listen() {
+            val o = host.viewTreeObserver
+            if (vto === o && o.isAlive) return
+            unlisten()
+            vto = o
+            o.addOnScrollChangedListener(this)
+            o.addOnGlobalLayoutListener(this)
+        }
+
+        private fun unlisten() {
+            vto?.let {
+                if (it.isAlive) {
+                    it.removeOnScrollChangedListener(this)
+                    it.removeOnGlobalLayoutListener(this)
+                }
+            }
+            vto = null
+        }
+
+        private fun stop() {
+            unlisten()
+            host.removeOnAttachStateChangeListener(this)
+        }
+
+        override fun onViewAttachedToWindow(v: View) {
+            listen()
+            host.post { check() }
+        }
+
+        override fun onViewDetachedFromWindow(v: View) = unlisten()
+        override fun onScrollChanged() = check()
+        override fun onGlobalLayout() = check()
+
+        private fun check() {
+            // 목록을 새로 그렸으면(다른 목록·불러오는 중 표시) 이 목록은 그만 붙임
+            if (host.getTag(R.id.tube_fill) != gen || last?.parent !== host || done()) {
+                stop()
+                return
+            }
+            if (!host.isShown || host.width == 0) return
+            host.getLocationInWindow(loc)
+            val dm = host.resources.displayMetrics
+            val near = if (horizontal) loc[0] + host.width < dm.widthPixels * 2.5f else loc[1] + host.height < dm.heightPixels * 2f
+            if (near) {
+                add(step)
+                if (done()) stop()
+            }
+        }
     }
 }
 

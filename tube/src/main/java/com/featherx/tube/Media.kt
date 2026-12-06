@@ -218,10 +218,11 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
         p.hls?.let { u ->
             return hls.createMediaSource(item.buildUpon().setUri(u).setMimeType(MimeTypes.APPLICATION_M3U8).build())
         }
+        // 영상·소리 중 하나가 따로 없으면 둘이 합쳐진 주소 하나로 (영상만·소리만 나오지 않게)
+        p.muxed?.let { return prog.createMediaSource(item.buildUpon().setUri(it.content).setMimeType(null).build()) }
         val parts = ArrayList<MediaSource>()
         p.video?.let { parts += part(it, i.duration, item) }
         p.audio?.let { parts += part(it, i.duration, if (parts.isEmpty()) item else null) }
-        if (parts.isEmpty()) p.muxed?.let { parts += prog.createMediaSource(item.buildUpon().setUri(it.content).setMimeType(null).build()) }
         if (parts.isEmpty()) throw IOException("재생할 수 있는 형식을 찾지 못했어요")
         return if (parts.size == 1) parts[0] else MergingMediaSource(true, true, *parts.toTypedArray())
     }

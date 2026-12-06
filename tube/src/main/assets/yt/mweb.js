@@ -124,6 +124,7 @@
       patched.add(w);
       if (w.location.hostname && w.location.hostname !== location.hostname) return;
       w.JSON.stringify = JSON.stringify;
+      w.JSON.parse = JSON.parse;
       w.fetch = W.fetch;
       w.Request = W.Request;
       var xp = w.XMLHttpRequest && w.XMLHttpRequest.prototype;
@@ -162,6 +163,15 @@
       setTimeout(function () { load(id, 'fallback'); }, 0);
     }
   }
+  // ── 쇼츠 사이 광고 빼기 (깃털 튜브) — 다음 쇼츠 목록(reel_watch_sequence)에서 광고 항목만 지움 ──
+  function pruneReels(r) {
+    if (!r || typeof r !== 'object' || !Array.isArray(r.entries)) return;
+    var n = r.entries.length;
+    r.entries = r.entries.filter(function (e) {
+      try { var p = e && e.command && e.command.reelWatchEndpoint && e.command.reelWatchEndpoint.adClientParams; return !(p && p.isAd); } catch (x) { return true; }
+    });
+    if (r.entries.length !== n) log('reel-ads', n - r.entries.length);
+  }
   function look(r, how) {
     if (!r || typeof r !== 'object') return;
     if (Array.isArray(r)) { for (var i = 0; i < r.length && i < 6; i++) if (r[i] && r[i].playerResponse) seePr(r[i].playerResponse, how); return; }
@@ -171,6 +181,7 @@
     JSON.parse = mask(new Proxy(nParse, { apply: function (t, self, a) {
       var r = Reflect.apply(t, self, a);
       try { if (r && typeof r === 'object' && typeof a[0] === 'string' && a[0].length > 3000) look(r, 'p'); } catch (e) {}
+      try { if (r && typeof r === 'object' && r.entries) pruneReels(r); } catch (e) {}
       return r;
     } }), nParse);
   } catch (e) {}
@@ -179,6 +190,8 @@
     RP.json = mask(new Proxy(nJson, { apply: function (t, self, a) {
       var p = Reflect.apply(t, self, a);
       try { if (self && IT.test(self.url)) p.then(function (r) { try { look(r, 'j'); } catch (e) {} }, function () {}); } catch (e) {}
+      // 쇼츠 목록은 받은 그 자리에서 광고 항목을 빼서 넘김
+      try { if (self && /\/youtubei\/v1\/reel\//.test(self.url)) return p.then(function (r) { try { pruneReels(r); } catch (e) {} return r; }); } catch (e) {}
       return p;
     } }), nJson);
   } catch (e) {}

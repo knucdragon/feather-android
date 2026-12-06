@@ -1,0 +1,13 @@
+# 깃털 튜브 미리 기계어로 바꿔 둘 부분 (설치 뒤 폰이 쉬는 동안 한 번)
+# 앱 열기·목록 그리기·재생 정보 풀기·플레이어가 처음부터 빨라짐 (안 쓰는 부분은 넣지 않아 용량을 아낌)
+HSPLcom/featherx/tube/**->**(**)**
+Lcom/featherx/tube/**;
+HSPLorg/schabi/newpipe/extractor/services/youtube/**->**(**)**
+HSPLorg/schabi/newpipe/extractor/stream/**->**(**)**
+HSPLorg/schabi/newpipe/extractor/utils/**->**(**)**
+HSPLcom/grack/nanojson/**->**(**)**
+HSPLandroidx/media3/exoplayer/**->**(**)**
+HSPLandroidx/media3/common/**->**(**)**
+HSPLandroidx/media3/ui/**->**(**)**
+HSPLandroidx/media3/extractor/mp4/**->**(**)**
+HSPLandroidx/media3/datasource/**->**(**)**

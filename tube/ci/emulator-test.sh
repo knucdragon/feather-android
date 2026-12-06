@@ -12,9 +12,29 @@ set -x
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 1; done'
 adb shell settings put global package_verifier_enable 0 || true
+APP=com.featherx.tube
+
+# ── 0) 앱 여는 시간(첫 화면까지)·메모리·APK 크기: 지난 판 ↔ 이번 판 (같은 에뮬레이터, 빈 상태에서 5번씩) ──
+measure() {
+  local f="$OUT/startup_$1.txt"
+  echo "## $1 APK $(stat -c %s "$2") bytes" > "$f"
+  adb install -r -g "$2" >/dev/null
+  adb shell am start -W -n $APP/.MainActivity >/dev/null; sleep 12
+  for i in 1 2 3 4 5; do
+    adb shell am force-stop $APP; sleep 3
+    adb shell am start -W -n $APP/.MainActivity | grep -E "TotalTime" | tr -d '\r' >> "$f"
+    sleep 8
+  done
+  sleep 6
+  adb shell dumpsys meminfo $APP | grep -E "TOTAL PSS|TOTAL RSS|TOTAL:" | head -2 | tr -s ' ' >> "$f"
+  adb shell am force-stop $APP
+  adb uninstall $APP >/dev/null || true
+}
+if [ -s out/prev.apk ]; then measure prev out/prev.apk; fi
+measure new out/gittube.apk
+
 adb install -r -g out/gittube.apk
 adb install -r -g out/tubeprobe.apk
-APP=com.featherx.tube
 PROBE_APK=$(adb shell pm path com.featherx.tubeprobe | head -n1 | cut -d: -f2 | tr -d '\r')
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
 echo "$(date +%T) start" > "$OUT/progress.txt"

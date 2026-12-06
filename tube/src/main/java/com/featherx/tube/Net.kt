@@ -14,6 +14,21 @@ object Net {
     /** 재생 정보를 물을 때 쓰는 PC 브라우저 이름 (NewPipe와 같은 방식) */
     const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
 
+    private var app: android.content.Context? = null
+
+    fun init(c: android.content.Context) {
+        app = c.applicationContext
+    }
+
+    /** 인터넷이 되는지 (모르면 된다고 봄) */
+    fun online(): Boolean = try {
+        val cm = app?.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+        cm == null || caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    } catch (_: Throwable) {
+        true
+    }
+
     fun open(url: String, timeout: Int = 15_000): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = timeout
@@ -85,6 +100,8 @@ object NpDownloader : Downloader() {
         try {
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
+            // 재생 정보·RSS는 늘 새로 (폰에 기억하는 건 썸네일 같은 그림만)
+            c.useCaches = false
             c.requestMethod = request.httpMethod()
             c.instanceFollowRedirects = true
             c.setRequestProperty("User-Agent", Net.UA)

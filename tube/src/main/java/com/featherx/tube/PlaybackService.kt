@@ -41,6 +41,8 @@ class PlaybackService : MediaLibraryService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         session = MediaLibrarySession.Builder(this, pl, Cb()).setSessionActivity(open).build()
+        // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
+        Yt.io.execute { Sync.pull(this) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -223,6 +225,8 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             // "OK 구글, 깃털 튜브에서 ○○ 틀어 줘" — 검색해서 첫 영상부터
             val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
+            // 오토·블루투스에서 새로 고른 영상: 폰에서 직접 골랐던 화질은 풀고 자동으로
+            Hub.manualHeight = 0
             if (mediaItems.size == 1 && !q.isNullOrBlank()) {
                 return later {
                     val l = Yt.search(q).take(25)

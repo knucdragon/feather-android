@@ -110,6 +110,8 @@ class Watch(private val a: MainActivity) {
             val m = mediaItem ?: return
             if (mode != Mode.HIDDEN && m.mediaId != cur?.id) follow(Hub.vidOf(m))
             marks.durationMs = Hub.peek()?.duration?.takeIf { it > 0 } ?: 0L
+            // 대기열에서 다음 영상으로 넘어가면 그 영상은 목록에서 뺌
+            renderQueue()
             a.updateMini()
         }
 
@@ -129,7 +131,8 @@ class Watch(private val a: MainActivity) {
         }
 
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
-            renderQueue()
+            // 실시간 방송은 몇 초마다 바뀌므로 목록이 바뀔 때만 대기열을 다시 그림
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) renderQueue()
             marks.durationMs = Hub.peek()?.duration?.takeIf { it > 0 } ?: 0L
         }
     }
@@ -142,7 +145,27 @@ class Watch(private val a: MainActivity) {
         if (id == cur?.id) {
             if (!audioMode) poster.visibility = View.GONE
             spinner.visibility = View.GONE
+            // 영상이 나오기 시작했으니 이제 댓글을 받음
+            loadCommentsNow()
         }
+    }
+
+    // ── 댓글은 영상이 나오기 시작한 뒤에 (영상 시작과 인터넷을 다투지 않게) ──
+    private var commentsFor: String? = null
+    private val commentsLater = Runnable { loadCommentsNow() }
+
+    private fun loadCommentsSoon(id: String) {
+        commentsFor = id
+        root.removeCallbacks(commentsLater)
+        // 첫 화면이 이미 나왔거나 소리만이면 바로, 아니면 첫 화면이 나올 때(늦어도 2.5초 뒤)
+        if (Hub.framedId == id || audioMode) loadCommentsNow() else root.postDelayed(commentsLater, 2500)
+    }
+
+    private fun loadCommentsNow() {
+        val id = commentsFor ?: return
+        commentsFor = null
+        root.removeCallbacks(commentsLater)
+        if (id == cur?.id && (mode == Mode.EXPANDED || mode == Mode.FULL)) comments.load(id)
     }
     private val onSub: (String, String?) -> Unit = { id, label ->
         if (ccAsked && id == cur?.id) {
@@ -481,6 +504,9 @@ class Watch(private val a: MainActivity) {
     /** 영상 열기 (웹에서 누른 것·다음 동영상·외부 링크) */
     fun open(id: String, startMs0: Long, hint: Vid?) {
         val pl = Hub.player(a)
+        // 플레이어를 앱을 연 뒤 한가할 때 만들므로, 그 전에 영상을 열면 여기서 붙임
+        if (pv.player !== pl) bindPlayer(pl)
+        a.ensureSession()
         opening = true
         // 지난번에 보다 만 영상은 그 자리부터 (유튜브처럼)
         val resume = if (startMs0 <= 0 && pl.currentMediaItem?.mediaId != id) Prefs.posOf(id) else 0L
@@ -522,8 +548,8 @@ class Watch(private val a: MainActivity) {
             a.runOnUiThread {
                 if (t != token) return@runOnUiThread
                 opening = false
-                // 댓글은 재생 정보를 받은 뒤에 (영상 시작을 늦추지 않게)
-                comments.load(id)
+                // 댓글은 영상이 나오기 시작한 뒤에 (영상 시작을 늦추지 않게)
+                loadCommentsSoon(id)
                 r.onSuccess { i ->
                     bind(i)
                     if (!same) Hub.play(a, Yt.vid(i), if (Prefs.autoplay) related else emptyList(), startMs)
@@ -552,7 +578,7 @@ class Watch(private val a: MainActivity) {
             val r = runCatching { Yt.info(v.id) }
             a.runOnUiThread {
                 if (t != token) return@runOnUiThread
-                if (mode == Mode.EXPANDED || mode == Mode.FULL) comments.load(v.id)
+                if (mode == Mode.EXPANDED || mode == Mode.FULL) loadCommentsSoon(v.id)
                 r.onSuccess { i ->
                     bind(i)
                     Hub.ensureNext(v.id, related.firstOrNull())
@@ -622,12 +648,13 @@ class Watch(private val a: MainActivity) {
 
     private fun renderRelated() {
         relCol.removeAllViews()
+        relCol.setPadding(0, 0, 0, Ui.dp(a, 24))
         if (related.isEmpty()) return
         val wide = layoutKey == "wide"
-        related.take(30).forEach { v ->
-            relCol.addView(if (wide) Rows.compact(a, v) { open(it.id, 0, it) } else Rows.big(a, v) { open(it.id, 0, it) })
+        // 화면에 가까워질 때 조금씩 (영상이 시작하는 순간에 30개를 한꺼번에 그리지 않게)
+        Fill.list(relCol, related.take(30), if (wide) 8 else 3, 4) { v ->
+            if (wide) Rows.compact(a, v) { open(it.id, 0, it) } else Rows.big(a, v) { open(it.id, 0, it) }
         }
-        relCol.addView(View(a), Ui.lp(-1, Ui.dp(a, 24)))
     }
 
     private fun updateSubBtn() {
@@ -1067,7 +1094,7 @@ class Watch(private val a: MainActivity) {
         val id = Yt.idOf(url)
         val t = Links.timeOf(u.getQueryParameter("t") ?: u.getQueryParameter("start"))
         when {
-            id != null && id == cur?.id -> seekTo(t ?: 0L)
+            id != null && id == cur?.id -> if (t != null) seekTo(t) else a.snack("지금 보고 있는 영상이에요", "📺")
             id != null -> open(id, t ?: 0L, null)
             Yt.isChannelUrl(url) -> a.openChannel(url)
             u.path?.startsWith("/hashtag/") == true || u.path == "/results" -> a.openExternal(u)
@@ -1084,10 +1111,12 @@ class Watch(private val a: MainActivity) {
         a.snack("${Fmt.dur(ms / 1000).ifEmpty { "0:00" }}부터 재생해요", "⏱️")
     }
 
+    /** 다시 시도: 보던 자리부터 (재생 중 오류였으면 그 자리, 처음 열다 실패했으면 이어 보기 위치) */
     private fun retry() {
         val v = cur ?: return
         Yt.forget(v.id)
-        open(v.id, 0, v)
+        val at = Hub.peek()?.takeIf { it.currentMediaItem?.mediaId == v.id }?.currentPosition?.takeIf { it > 1000 } ?: 0L
+        open(v.id, at, v)
     }
 
     /** 깃털 튜브 플레이어 대신 유튜브 웹 플레이어로 (이어폰 우선·오토는 안 됨) */
@@ -1248,11 +1277,9 @@ class Watch(private val a: MainActivity) {
     }
 
     // ── 플레이어 붙이기 ──
+    /** 화면이 보일 때 (플레이어가 아직 없으면 알림만 받아 두고, 플레이어는 만들어지면 붙임) */
     fun attach() {
-        val pl = Hub.player(a)
-        pl.removeListener(listener)
-        pl.addListener(listener)
-        pv.player = pl
+        Hub.peek()?.let { bindPlayer(it) }
         if (!Hub.errorListeners.contains(onError)) Hub.errorListeners.add(onError)
         if (!Hub.frameListeners.contains(onFrame)) Hub.frameListeners.add(onFrame)
         Hub.subNotice = onSub
@@ -1263,10 +1290,21 @@ class Watch(private val a: MainActivity) {
         updateRoute()
     }
 
+    private fun bindPlayer(pl: androidx.media3.exoplayer.ExoPlayer) {
+        pl.removeListener(listener)
+        pl.addListener(listener)
+        pv.player = pl
+    }
+
     /** 다른 화면(오토)이 가져갔던 영상을 다시 이 화면으로 */
     fun reattach() {
         pv.player = null
         attach()
+    }
+
+    /** 설정에서 자동재생을 바꿈 → 이 화면 스위치·다음 영상도 맞춤 */
+    fun autoplayChanged() {
+        if (autoSw.isChecked != Prefs.autoplay) autoSw.isChecked = Prefs.autoplay
     }
 
     /** 동승자 모드: 가운데 재생 버튼을 크게 */

@@ -75,11 +75,44 @@ object Prefs {
     private val LONGS = listOf("newClearedAt")
     private val INTS = listOf("quality")
     private val SETS = listOf("excludedBt", "seenBt", "sbCats")
+    /** 영상을 볼 때마다 바뀌는 목록 — 따로 시각을 둬서, 짝 앱 설정을 받을 때 이쪽에서 더 최근에 본 기록을 덮어쓰지 않음 */
+    private val STAMPED = listOf("history", "searches")
 
-    /** 이쪽에서 바꿈 → 시각 찍고 짝 앱에 보냄 */
-    private fun touched() {
+    private fun stamp(k: String) {
+        sp.edit().putLong("at_$k", System.currentTimeMillis()).apply()
+    }
+
+    /**
+     * 이쪽에서 바꿈 → 시각 찍고 짝 앱에 보냄
+     * @param push false = 시각만 (영상을 볼 때마다 바뀌는 기록은 짝 앱을 깨우지 않고, 짝 앱이 열릴 때 가져감)
+     */
+    private fun touched(push: Boolean = true) {
         sp.edit().putLong("syncAt", System.currentTimeMillis()).apply()
-        Sync.changed()
+        if (push) Sync.changed()
+    }
+
+    // ── 자주 읽는 목록은 한 번 풀어 둠 (칩·목록을 그릴 때마다 JSON을 다시 풀지 않게) ──
+    private val vidCache = HashMap<String, List<Vid>>()
+    private var subsCache: List<Chan>? = null
+    private var cacheVer = 0
+
+    private fun vids(k: String): List<Vid> {
+        val v = synchronized(vidCache) { vidCache[k]?.let { return it }; cacheVer }
+        val l = list(k).mapNotNull { Vid.of(it) }
+        synchronized(vidCache) {
+            if (v == cacheVer) vidCache[k] = l
+            Unit
+        }
+        return l
+    }
+
+    private fun forget(k: String? = null) {
+        synchronized(vidCache) {
+            cacheVer++
+            if (k == null) vidCache.clear() else vidCache.remove(k)
+            if (k == null || k == "subs") subsCache = null
+            Unit
+        }
     }
 
     /** 짝 앱에 건넬 묶음 (at = 마지막으로 바꾼 시각) */
@@ -90,6 +123,7 @@ object Prefs {
         LONGS.forEach { if (sp.contains(it)) o.put(it, sp.getLong(it, 0)) }
         INTS.forEach { if (sp.contains(it)) o.put(it, sp.getInt(it, 0)) }
         SETS.forEach { k -> if (sp.contains(k)) o.put(k, JSONArray().also { a -> sp.getStringSet(k, emptySet())?.forEach { a.put(it) } }) }
+        STAMPED.forEach { o.put("at_$it", sp.getLong("at_$it", 0)) }
         return android.os.Bundle().apply {
             putLong("at", sp.getLong("syncAt", 0))
             putString("data", o.toString())
@@ -104,15 +138,30 @@ object Prefs {
         val oldSubs = sp.getString("subs", "[]")
         val e = sp.edit()
         BOOLS.forEach { if (o.has(it)) e.putBoolean(it, o.optBoolean(it, true)) else e.remove(it) }
-        STRS.forEach { if (o.has(it)) e.putString(it, o.optString(it)) else e.remove(it) }
+        var keptMine = false
+        STRS.forEach { k ->
+            if (k in STAMPED) {
+                // 이쪽에서 더 최근에 본 기록·검색어는 그대로 (짝 앱이 다음에 열릴 때 가져감)
+                val mine = sp.getLong("at_$k", 0)
+                val theirs = o.optLong("at_$k", 0)
+                if (mine > theirs) {
+                    keptMine = true
+                    return@forEach
+                }
+                e.putLong("at_$k", theirs)
+            }
+            if (o.has(k)) e.putString(k, o.optString(k)) else e.remove(k)
+        }
         LONGS.forEach { if (o.has(it)) e.putLong(it, o.optLong(it)) else e.remove(it) }
         INTS.forEach { if (o.has(it)) e.putInt(it, o.optInt(it)) else e.remove(it) }
         SETS.forEach { k ->
             val a = o.optJSONArray(k)
             if (a != null) e.putStringSet(k, (0 until a.length()).map { a.optString(it) }.toHashSet()) else e.remove(k)
         }
-        e.putLong("syncAt", at)
+        // 이쪽 기록을 남겼으면 합친 것이 더 새것 → 짝 앱이 다음에 열 때 받아 감
+        e.putLong("syncAt", if (keptMine) maxOf(at + 1, System.currentTimeMillis()) else at)
         e.commit()
+        forget()
         if (oldSubs != sp.getString("subs", "[]")) Yt.clearFeed()
         Hub.post {
             // 짝 앱에서 바꾼 자막·소리 설정을 플레이어에도 바로 반영
@@ -231,27 +280,34 @@ object Prefs {
         }
 
     // ── 기록 ──
-    fun history(): List<Vid> = list("history").mapNotNull { Vid.of(it) }
+    fun history(): List<Vid> = vids("history")
 
     fun addHistory(v: Vid) {
         if (v.title.isEmpty()) return
+        val old = history()
+        // 같은 영상을 다시 붙이거나 반복할 때는 쓰지 않음
+        if (old.firstOrNull()?.let { it.id == v.id && it.title == v.title && it.thumb == v.thumb } == true) return
         val l = ArrayList<Vid>()
         l.add(v)
-        history().filterTo(l) { it.id != v.id }
+        old.filterTo(l) { it.id != v.id }
         save("history", l.take(100).map { it.json() })
-        touched()
+        stamp("history")
+        touched(push = false)
     }
 
     /** 최근 본 영상에서 하나 빼기 (이어 보기 위치도) */
     fun removeHistory(id: String) {
         save("history", history().filter { it.id != id }.map { it.json() })
         clearPos(id)
+        stamp("history")
         touched()
         listeners.toList().forEach { it() }
     }
 
     fun clearHistory() {
         sp.edit().remove("history").apply()
+        forget("history")
+        stamp("history")
         touched()
         listeners.toList().forEach { it() }
     }
@@ -281,12 +337,14 @@ object Prefs {
         l.add(t)
         searches().filterTo(l) { it != t }
         sp.edit().putString("searches", JSONArray(l.take(30)).toString()).apply()
-        touched()
+        stamp("searches")
+        touched(push = false)
     }
 
     fun removeSearch(q: String) {
         sp.edit().putString("searches", JSONArray(searches().filter { it != q }).toString()).apply()
-        touched()
+        stamp("searches")
+        touched(push = false)
     }
 
     // ── 이어 보기 (영상별 마지막 위치 · 썸네일 빨간 막대) — 자주 바뀌어서 짝 앱과 맞추지 않음 ──
@@ -322,16 +380,16 @@ object Prefs {
     }
 
     // ── 좋아요·나중에 볼 동영상 (로그인 없이 이 폰에) ──
-    fun liked(): List<Vid> = list("liked").mapNotNull { Vid.of(it) }
+    fun liked(): List<Vid> = vids("liked")
     fun isLiked(id: String) = liked().any { it.id == id }
     fun toggleLike(v: Vid): Boolean = toggleIn("liked", v)
-    fun later(): List<Vid> = list("later").mapNotNull { Vid.of(it) }
+    fun later(): List<Vid> = vids("later")
     fun isLater(id: String) = later().any { it.id == id }
     fun toggleLater(v: Vid): Boolean = toggleIn("later", v)
 
     /** @return 목록에 들어갔으면 true */
     private fun toggleIn(k: String, v: Vid): Boolean {
-        val l = list(k).mapNotNull { Vid.of(it) }.toMutableList()
+        val l = vids(k).toMutableList()
         val had = l.removeAll { it.id == v.id }
         if (!had) l.add(0, v)
         save(k, l.take(500).map { it.json() })
@@ -342,12 +400,21 @@ object Prefs {
 
     fun clearList(k: String) {
         sp.edit().remove(k).apply()
+        forget(k)
         touched()
         listeners.toList().forEach { it() }
     }
 
     // ── 구독 ──
-    fun subs(): List<Chan> = list("subs").mapNotNull { Chan.of(it) }
+    fun subs(): List<Chan> {
+        val v = synchronized(vidCache) { subsCache?.let { return it }; cacheVer }
+        val l = list("subs").mapNotNull { Chan.of(it) }
+        synchronized(vidCache) {
+            if (v == cacheVer) subsCache = l
+            Unit
+        }
+        return l
+    }
     fun isSub(url: String): Boolean = url.isNotEmpty() && subs().any { same(it.url, url) }
 
     /** @return 구독 중이 됐으면 true */
@@ -386,5 +453,6 @@ object Prefs {
         val a = JSONArray()
         l.forEach { a.put(it) }
         sp.edit().putString(k, a.toString()).apply()
+        forget(k)
     }
 }

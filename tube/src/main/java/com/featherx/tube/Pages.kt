@@ -158,10 +158,20 @@ class SubsPage(private val a: MainActivity) {
         view.addView(scroll, Ui.flp(-1, -1))
     }
 
+    /** 지금 보여 주는 목록 (같은 목록이면 다시 그리지 않음 → 돌아와도 보던 자리 그대로) */
+    private var shown: List<Vid>? = null
+    private var shownNew = true
+    private var shownMark = ""
+
+    /** 본 영상·구독·[모두 봤어요]가 바뀌면 다시 그림 (새 영상 표시가 맞게) */
+    private fun mark() = "${Prefs.history().firstOrNull()?.id}/${Prefs.subs().size}/${Prefs.newClearedAt}"
+
     fun show() {
-        val cached = Yt.feedCached()
-        render(cached, cached == null)
-        if (cached == null) refresh(false)
+        // 15분 안에 받은 것 → 그대로 / 그보다 오래된 것 → 일단 보여 주고 새로 받음
+        val ready = Yt.feedCached()
+        val stale = ready ?: Yt.feedStale()
+        if (stale == null || stale !== shown || shownNew != onlyNew || shownMark != mark() || col.childCount == 0) render(stale, stale == null)
+        if (ready == null) refresh(false)
     }
 
     fun refresh(fresh: Boolean) {
@@ -172,30 +182,36 @@ class SubsPage(private val a: MainActivity) {
             return
         }
         loading = true
-        if (fresh) render(Yt.feedCached(), true)
+        if (fresh) render(Yt.feedStale(), true)
         Yt.io.execute {
             val l = try { Yt.feed(subs, fresh) } catch (_: Throwable) { null }
             a.runOnUiThread {
                 loading = false
-                render(l, false, l == null)
+                // 오래된 목록을 내려 보는 중이면 갑자기 바꾸지 않음 (다음에 열 때 새 목록)
+                if (!fresh && l != null && shown != null && scroll.scrollY > Ui.dp(a, 40)) return@runOnUiThread
+                if (l == null && shown != null && !fresh) return@runOnUiThread
+                render(l ?: shown, false, l == null)
             }
         }
     }
 
     private fun render(list: List<Vid>?, busy: Boolean, failed: Boolean = false) {
+        shown = list
+        shownNew = onlyNew
+        shownMark = mark()
         col.removeAllViews()
         col.addView(Rows.header(a, "구독", Ui.icon(a, R.drawable.ic_refresh, Ui.fg, desc = "새로 고침") { refresh(true) }))
         val subs = Prefs.subs()
         if (subs.isNotEmpty()) {
             val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
             val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 10), 0, Ui.dp(a, 10), Ui.dp(a, 12)) }
-            subs.forEach { c ->
+            Fill.list(row, subs, 8, 6) { c ->
                 val item = Ui.lin(a, true, Gravity.CENTER_HORIZONTAL).apply { setPadding(Ui.dp(a, 6), Ui.dp(a, 4), Ui.dp(a, 6), Ui.dp(a, 4)) }
                 item.addView(Rows.avatar(a, c.avatar, c.name, 56), Ui.lp(Ui.dp(a, 56), Ui.dp(a, 56)))
                 item.addView(Ui.tv(a, c.name, 11.5f, Ui.fg2, null, 1).apply { gravity = Gravity.CENTER; setPadding(0, Ui.dp(a, 6), 0, 0) }, Ui.lp(Ui.dp(a, 68), -2))
                 Ui.press(item, null, Ui.dp(a, 12).toFloat())
                 item.setOnClickListener { a.openChannel(c.url) }
-                row.addView(item)
+                item
             }
             hs.addView(row)
             col.addView(hs)
@@ -212,6 +228,7 @@ class SubsPage(private val a: MainActivity) {
             list.isNullOrEmpty() -> col.addView(Rows.state(a, "🌱", "아직 올라온 영상이 없어요", "조금 뒤에 다시 와 주세요"))
             else -> renderList(list ?: emptyList())
         }
+        shownNew = onlyNew
         a.updateSubsBadge()
     }
 
@@ -243,11 +260,11 @@ class SubsPage(private val a: MainActivity) {
                 col.addView(Rows.state(a, "🎉", "새 영상을 다 봤어요", "구독한 채널에 새 영상이 올라오면 여기에 모이고\n알림으로도 알려 드려요."))
                 col.addView(Ui.pill(a, null, "전체 최근 영상 보기") { onlyNew = false; userPicked = true; render(list, false) }, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
             } else {
-                fresh.forEach { v -> col.addView(Rows.big(a, v, true) { a.openVideo(it.id, 0, it) }) }
+                Fill.list(col, fresh, 4, 4) { v -> Rows.big(a, v, true) { a.openVideo(it.id, 0, it) } }
             }
         } else {
             val ids = fresh.map { it.id }.toHashSet()
-            list.forEach { v -> col.addView(Rows.big(a, v, v.id in ids) { a.openVideo(it.id, 0, it) }) }
+            Fill.list(col, list, 4, 4) { v -> Rows.big(a, v, v.id in ids) { a.openVideo(it.id, 0, it) } }
         }
     }
 }
@@ -284,11 +301,7 @@ class MePage(private val a: MainActivity) {
         if (hist.isEmpty()) {
             col.addView(Ui.tv(a, "아직 본 영상이 없어요", 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
         } else {
-            val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
-            val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), 0) }
-            hist.take(20).forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
-            hs.addView(row)
-            col.addView(hs)
+            cards(hist.take(20))
         }
 
         // 나중에 볼 동영상 · 좋아요 표시한 동영상 (유튜브 '내 페이지' 재생목록처럼)
@@ -301,7 +314,10 @@ class MePage(private val a: MainActivity) {
         if (subs.isEmpty()) {
             col.addView(Ui.tv(a, "영상 화면에서 [구독]을 누르면 여기에 생겨요", 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
         }
-        subs.forEach { c ->
+        // 구독이 많아도 보이는 만큼만 (아래 설정 칸은 그대로 맨 아래)
+        val subsBox = Ui.lin(a)
+        col.addView(subsBox)
+        Fill.list(subsBox, subs, 12, 10) { c ->
             val r = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 8), Ui.dp(a, 10), Ui.dp(a, 8)) }
             r.addView(Rows.avatar(a, c.avatar, c.name, 40), Ui.lp(Ui.dp(a, 40), Ui.dp(a, 40)))
             r.addView(Ui.tv(a, c.name, 15f, Ui.fg, Ui.semi(a), 1), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 12) })
@@ -312,7 +328,7 @@ class MePage(private val a: MainActivity) {
             })
             Ui.press(r, null, 0f)
             r.setOnClickListener { a.openChannel(c.url) }
-            col.addView(r)
+            r
         }
 
         // 설정
@@ -337,9 +353,14 @@ class MePage(private val a: MainActivity) {
             col.addView(Ui.tv(a, empty, 13.5f, Ui.fg3, null).apply { setPadding(Ui.dp(a, 16), 0, 0, Ui.dp(a, 6)) })
             return
         }
+        cards(list.take(50))
+    }
+
+    /** 가로로 넘기는 카드 줄 (보이는 만큼만 그림) */
+    private fun cards(list: List<Vid>) {
         val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), 0) }
-        list.take(50).forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+        Fill.list(row, list, 4, 4) { v -> Rows.card(a, v) { a.openVideo(it.id, 0, it) }.apply { layoutParams = Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) } } }
         hs.addView(row)
         col.addView(hs)
     }
@@ -426,16 +447,21 @@ class HomePage(private val a: MainActivity) {
 
     fun load(k: String, fresh: Boolean) {
         val t = ++token
-        val cachedAll = if (k == ALL) Yt.forYouCached() else null
-        if (k == ALL && cachedAll != null && !fresh) {
-            renderAll(Yt.feedCached().orEmpty(), cachedAll, null)
+        // 앱을 다시 열면 지난번 홈을 바로 보여 주고(오래됐으면 뒤에서 새로 받음), 처음일 때만 '고르는 중'
+        val stale = if (k == ALL && !fresh) Yt.forYouStale() else null
+        val showedStale = stale != null
+        if (stale != null) {
+            renderAll(Yt.feedStale().orEmpty(), stale, null)
         } else {
+            shownKey = null
             list.removeAllViews()
             list.addView(Rows.state(a, "⏳", "영상을 고르는 중이에요", if (k == ALL) "최근 본 영상과 구독한 채널을 둘러보고 있어요" else "유튜브 인기 목록을 받고 있어요"))
         }
+        // 맞춤 추천·구독 새 영상이 아직 새것이면 유튜브에 다시 묻지 않음
+        if (k == ALL && !fresh && Yt.forYouCached() != null && (Prefs.subs().isEmpty() || Yt.feedCached() != null)) return
         Yt.io.execute {
             if (k == ALL) {
-                val subs = try { Yt.feed(Prefs.subs(), fresh).take(30) } catch (_: Throwable) { emptyList() }
+                val subs = try { Yt.feed(Prefs.subs(), fresh) } catch (_: Throwable) { emptyList() }
                 val mix = try { Yt.forYou(fresh) } catch (_: Throwable) { emptyList() }
                 val pop = if (subs.isEmpty() && mix.isEmpty()) {
                     val m = Yt.kiosks().firstOrNull { it.contains("music", true) } ?: Yt.kiosks().firstOrNull()
@@ -443,16 +469,20 @@ class HomePage(private val a: MainActivity) {
                 } else null
                 a.runOnUiThread {
                     a.updateSubsBadge()
-                    if (t == token) renderAll(subs, mix, pop)
+                    if (t != token) return@runOnUiThread
+                    // 지난번 홈을 내려 보는 중이면 갑자기 바꾸지 않음 (다음에 열 때 새 목록)
+                    if (showedStale && scroll.scrollY > Ui.dp(a, 40)) return@runOnUiThread
+                    renderAll(subs, mix, pop)
                 }
             } else {
                 val r = runCatching { Yt.kiosk(k, fresh) }
                 a.runOnUiThread {
                     if (t != token) return@runOnUiThread
+                    shownKey = null
                     list.removeAllViews()
                     r.onSuccess { l ->
                         if (l.isEmpty()) list.addView(Rows.state(a, "🌱", "지금은 목록이 비어 있어요", "조금 뒤에 다시 와 주세요"))
-                        else l.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+                        else Fill.list(list, l, 3, 4) { v -> Rows.big(a, v) { a.openVideo(it.id, 0, it) } }
                     }.onFailure { e -> list.addView(fail(e)) }
                 }
             }
@@ -463,8 +493,15 @@ class HomePage(private val a: MainActivity) {
         Rows.state(a, "🚧", "유튜브가 잠시 막았어요", "이 인터넷 연결에서 요청이 많았대요.\n조금 뒤에 다시 시도해 주세요")
     else Rows.state(a, "📡", "목록을 못 가져왔어요", "인터넷 연결을 확인하고 칩을 한 번 더 눌러 주세요")
 
-    private fun renderAll(subs: List<Vid>, mix: List<Vid>, pop: List<Vid>?) {
+    /** 지금 그려 둔 홈 (같은 목록이면 다시 그리지 않음 → 앱으로 돌아와도 보던 자리 그대로) */
+    private var shownKey: String? = null
+
+    private fun renderAll(subsAll: List<Vid>, mix: List<Vid>, pop: List<Vid>?) {
+        val key = "${System.identityHashCode(subsAll)}/${System.identityHashCode(mix)}/${pop?.let { System.identityHashCode(it) }}/${Prefs.history().firstOrNull()?.id}/${Prefs.newClearedAt}"
+        if (key == shownKey && list.childCount > 0) return
+        shownKey = key
         list.removeAllViews()
+        val subs = subsAll.take(30)
         if (subs.isNotEmpty()) {
             val fresh = NewVideos.of(subs)
             val show = if (fresh.isNotEmpty()) fresh else subs
@@ -474,20 +511,20 @@ class HomePage(private val a: MainActivity) {
             )
             val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
             val row = Ui.lin(a, false).apply { setPadding(Ui.dp(a, 16), 0, Ui.dp(a, 6), Ui.dp(a, 6)) }
-            show.forEach { v -> row.addView(Rows.card(a, v) { a.openVideo(it.id, 0, it) }, Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) }) }
+            Fill.list(row, show, 4, 4) { v -> Rows.card(a, v) { a.openVideo(it.id, 0, it) }.apply { layoutParams = Ui.lp(-2, -2).apply { marginEnd = Ui.dp(a, 10) } } }
             hs.addView(row)
             list.addView(hs)
         }
         if (mix.isNotEmpty()) {
             list.addView(Rows.section(a, "✨", "맞춤 추천", Rows.textBtn(a, "새로 고침") { load(ALL, true) }))
-            mix.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+            Fill.list(list, mix, 3, 4) { v -> Rows.big(a, v) { a.openVideo(it.id, 0, it) } }
         }
         if (subs.isEmpty() && mix.isEmpty()) {
             val next = if (pop.isNullOrEmpty()) "위 검색이나 음악·게임 칩부터 시작해 보세요." else "위 검색이나 아래 인기 영상부터 시작해 보세요."
             list.addView(Rows.state(a, "👋", "${Brand.name}에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n$next"))
             if (!pop.isNullOrEmpty()) {
                 list.addView(Rows.section(a, "🔥", "지금 인기 음악"))
-                pop.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }
+                Fill.list(list, pop, 3, 4) { v -> Rows.big(a, v) { a.openVideo(it.id, 0, it) } }
             }
         }
     }

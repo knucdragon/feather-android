@@ -76,8 +76,15 @@ open class MainActivity : Activity() {
     private lateinit var routeChip: LinearLayout
     private lateinit var routeEmoji: TextView
     private lateinit var routeLabel: TextView
-    lateinit var web: Web
-        private set
+    /** 유튜브 웹(쇼츠·검색·채널) — 처음 쓸 때 만듦 (웹 엔진은 무거워서, 홈만 볼 땐 아예 띄우지 않음) */
+    private var webInst: Web? = null
+    val web: Web
+        get() = webInst ?: Web(this).also { w ->
+            webInst = w
+            w.view.visibility = if (pagesHost.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            body.addView(w.view, 0, Ui.flp(-1, -1))
+        }
+    private val webShown: Boolean get() = webInst?.view?.visibility == View.VISIBLE
     lateinit var watch: Watch
         private set
     private var homePage: HomePage? = null
@@ -104,13 +111,29 @@ open class MainActivity : Activity() {
         edgeToEdge()
         build()
         setContentView(root)
-        Hub.player(this)
-        controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
         CarState.listeners.add(onCar)
         selectTab(Tab.HOME, false)
         handleIntent(intent)
         // 이미 재생 중(오토에서 고른 영상 등)이면 작은 플레이어로
-        if (Hub.peek()?.currentMediaItem != null) watch.syncFromPlayer(isCar)
+        if (Hub.peek()?.currentMediaItem != null) {
+            ensureSession()
+            watch.syncFromPlayer(isCar)
+        }
+        // 플레이어·재생 서비스는 첫 화면을 그린 뒤 한가할 때 미리 (앱이 빨리 뜨고, 영상은 바로 틀 수 있게)
+        android.os.Looper.myQueue().addIdleHandler {
+            if (!isFinishing && !isDestroyed) {
+                Hub.player(this)
+                if (started) watch.attach()
+                ensureSession()
+            }
+            false
+        }
+    }
+
+    /** 재생 서비스에 연결 (알림·잠금 화면·블루투스 버튼) — 한 번만 */
+    fun ensureSession() {
+        if (controller != null) return
+        controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
     }
 
     // ── 화면 짜기 ──
@@ -185,10 +208,8 @@ open class MainActivity : Activity() {
         passBar.addView(passText, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(this@MainActivity, 8) })
         col.addView(passBar, Ui.lp(-1, -2).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 6)) })
 
-        // 가운데
+        // 가운데 (유튜브 웹은 처음 쓸 때 맨 아래에 붙음)
         body = FrameLayout(this)
-        web = Web(this)
-        body.addView(web.view, Ui.flp(-1, -1))
         pagesHost = FrameLayout(this).apply { visibility = View.GONE; setBackgroundColor(Ui.bg) }
         body.addView(pagesHost, Ui.flp(-1, -1))
         suggestCol = Ui.lin(this)
@@ -342,7 +363,7 @@ open class MainActivity : Activity() {
         closeSearch()
         when (t) {
             Tab.HOME -> {
-                web.pauseMedia()
+                webInst?.pauseMedia()
                 val p = homePage ?: HomePage(this).also { homePage = it }
                 val again = prev == Tab.HOME && user && pagesHost.visibility == View.VISIBLE
                 showPage(p.view)
@@ -354,19 +375,19 @@ open class MainActivity : Activity() {
                 if (prev != Tab.SHORTS || user || !web.url().contains("/shorts")) web.load(Web.SHORTS)
             }
             Tab.SUBS -> {
-                web.pauseMedia()
+                webInst?.pauseMedia()
                 val p = subsPage ?: SubsPage(this).also { subsPage = it }
                 showPage(p.view)
                 p.show()
             }
             Tab.ME -> {
-                web.pauseMedia()
+                webInst?.pauseMedia()
                 val p = mePage ?: MePage(this).also { mePage = it }
                 showPage(p.view)
                 p.show()
             }
         }
-        if (prev == Tab.SHORTS && t != Tab.SHORTS) web.pauseMedia()
+        if (prev == Tab.SHORTS && t != Tab.SHORTS) webInst?.pauseMedia()
         updateNav()
     }
 
@@ -381,7 +402,7 @@ open class MainActivity : Activity() {
         Ui.detach(v)
         pagesHost.addView(v, Ui.flp(-1, -1))
         pagesHost.visibility = View.VISIBLE
-        web.view.visibility = View.GONE
+        webInst?.view?.visibility = View.GONE
     }
 
     /** 웹 안에서 주소가 바뀜 → 아래 탭 표시, 놓친 영상 주소는 깃털 튜브 플레이어로 */
@@ -409,7 +430,7 @@ open class MainActivity : Activity() {
             openInWeb(id, startMs)
             return
         }
-        web.pauseMedia()
+        webInst?.pauseMedia()
         watch.open(id, startMs, hint)
     }
 
@@ -450,15 +471,16 @@ open class MainActivity : Activity() {
     fun openSettings() = Settings.show(this)
 
     fun reloadWeb() {
-        web.install()
-        web.view.reload()
+        val w = webInst ?: return
+        w.install()
+        w.view.reload()
     }
 
     fun recreateWeb() {
-        val url = web.url().ifEmpty { Web.HOME }
-        web.destroy()
-        web = Web(this)
-        body.addView(web.view, 0, Ui.flp(-1, -1))
+        val old = webInst ?: return
+        val url = old.url().ifEmpty { Web.HOME }
+        old.destroy()
+        webInst = null
         web.load(url)
     }
 
@@ -882,7 +904,6 @@ open class MainActivity : Activity() {
         tab = Tab.HOME
         updateNav()
         showWeb()
-        web.pauseMedia()
         web.load("https://m.youtube.com/results?search_query=" + Uri.encode(q.trim()))
     }
 
@@ -1063,8 +1084,12 @@ open class MainActivity : Activity() {
         if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
         if (tab == Tab.SUBS) subsPage?.show()
         if (tab == Tab.ME) mePage?.show()
-        syncWithPeer()
+        // 짝 앱 맞추기: 카튜브는 바로(보던 영상 이어 받기), 깃털 튜브는 첫 화면을 다 그린 뒤에
+        main.removeCallbacks(peerSync)
+        if (isCar || Brand.car) syncWithPeer() else main.postDelayed(peerSync, 1200)
     }
+
+    private val peerSync = Runnable { if (started) syncWithPeer() }
 
     // ── 깃털 튜브 ↔ 카튜브 ──
     private var syncToken = 0
@@ -1126,7 +1151,7 @@ open class MainActivity : Activity() {
         CarState.listeners.remove(onCar)
         controller?.let { MediaController.releaseFuture(it) }
         main.removeCallbacksAndMessages(null)
-        web.destroy()
+        webInst?.destroy()
         super.onDestroy()
     }
 
@@ -1165,8 +1190,8 @@ open class MainActivity : Activity() {
             watch.mode == Watch.Mode.EXPANDED -> watch.collapse()
             topSearch.visibility == View.VISIBLE -> closeSearch()
             tab == Tab.SUBS || tab == Tab.ME || tab == Tab.SHORTS -> selectTab(Tab.HOME, false)
-            web.view.visibility == View.VISIBLE && web.view.canGoBack() -> web.view.goBack()
-            web.view.visibility == View.VISIBLE -> selectTab(Tab.HOME, false)
+            webShown && web.view.canGoBack() -> web.view.goBack()
+            webShown -> selectTab(Tab.HOME, false)
             Hub.peek()?.isPlaying == true -> moveTaskToBack(true)
             else -> super.onBackPressed()
         }

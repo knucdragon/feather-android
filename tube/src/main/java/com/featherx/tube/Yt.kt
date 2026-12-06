@@ -62,12 +62,24 @@ object Yt {
         cache[id]?.takeIf { System.currentTimeMillis() - it.at < TTL }?.info
     }
 
+    /** 같은 영상을 여러 곳(화면·플레이어·자동재생)에서 동시에 물으면 한 번만 받음 */
+    private val inflight = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
     /** 영상 정보 (다른 스레드에서) */
     fun info(id: String, fresh: Boolean = false): StreamInfo {
         if (!fresh) cached(id)?.let { return it }
-        val i = StreamInfo.getInfo(ServiceList.YouTube, watchUrl(id))
-        synchronized(cache) { cache[id] = Hit(i, System.currentTimeMillis()) }
-        return i
+        val lock = inflight.getOrPut(id) { Any() }
+        synchronized(lock) {
+            try {
+                // 기다리는 동안 다른 쪽이 받아 왔으면 그것을
+                if (!fresh) cached(id)?.let { return it }
+                val i = StreamInfo.getInfo(ServiceList.YouTube, watchUrl(id))
+                synchronized(cache) { cache[id] = Hit(i, System.currentTimeMillis()) }
+                return i
+            } finally {
+                inflight.remove(id, lock)
+            }
+        }
     }
 
     fun forget(id: String) {
@@ -116,10 +128,67 @@ object Yt {
         return SearchInfo.getInfo(yt, h).relatedItems.orEmpty().filterIsInstance<StreamInfoItem>().mapNotNull { vid(it) }.filter { !it.short }
     }
 
-    // ── 구독 새 영상 (채널마다 RSS — 가볍고 빠름) ──
-    private var feedCache: Pair<Long, List<Vid>>? = null
+    // ── 목록 기억 (앱을 껐다 켜도 홈·구독이 바로 뜨고, 유튜브에 같은 걸 또 묻지 않게) ──
+    private var dir: java.io.File? = null
 
-    fun feedCached(): List<Vid>? = feedCache?.takeIf { System.currentTimeMillis() - it.first < 15 * 60_000 }?.second
+    fun init(c: android.content.Context) {
+        dir = java.io.File(c.cacheDir, "lists")
+    }
+
+    private class Saved(val at: Long, val key: String, val list: List<Vid>)
+
+    private fun readSaved(name: String): Saved? = try {
+        val f = java.io.File(dir ?: throw IllegalStateException(), "$name.json")
+        if (!f.exists()) null else {
+            val o = org.json.JSONObject(f.readText())
+            val a = o.getJSONArray("l")
+            Saved(o.optLong("at"), o.optString("k"), (0 until a.length()).mapNotNull { n -> a.optJSONObject(n)?.let { Vid.of(it) } })
+        }
+    } catch (_: Throwable) {
+        null
+    }
+
+    private val saveLock = Any()
+
+    private fun writeSaved(name: String, at: Long, key: String, l: List<Vid>) {
+        val d = dir ?: return
+        synchronized(saveLock) {
+            try {
+                d.mkdirs()
+                val a = org.json.JSONArray()
+                l.forEach { a.put(it.json()) }
+                val tmp = java.io.File(d, "$name.tmp")
+                tmp.writeText(org.json.JSONObject().put("at", at).put("k", key).put("l", a).toString())
+                if (!tmp.renameTo(java.io.File(d, "$name.json"))) tmp.delete()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private const val STALE_MAX = 2 * 24 * 60 * 60 * 1000L
+
+    // ── 구독 새 영상 (채널마다 RSS — 가볍고 빠름) ──
+    @Volatile
+    private var feedCache: Saved? = null
+    @Volatile
+    private var feedRead = false
+
+    /** 구독 목록이 바뀌면 기억해 둔 새 영상도 버림 */
+    private fun subsKey(chs: List<Chan> = Prefs.subs()): String = chs.map { it.url.substringAfterLast('/') }.sorted().joinToString(",").hashCode().toString()
+
+    private fun feedMem(): Saved? {
+        if (feedCache == null && !feedRead) {
+            feedRead = true
+            readSaved("feed")?.let { s -> if (s.key == subsKey()) feedCache = s }
+        }
+        return feedCache
+    }
+
+    /** 15분 안에 받은 구독 새 영상 (없으면 null → 새로 받아야 함) */
+    fun feedCached(): List<Vid>? = feedMem()?.takeIf { System.currentTimeMillis() - it.at < 15 * 60_000 }?.list
+
+    /** 오래됐어도 일단 보여 줄 목록 (새로 받는 동안) */
+    fun feedStale(): List<Vid>? = feedMem()?.takeIf { System.currentTimeMillis() - it.at < STALE_MAX }?.list
 
     fun feed(chs: List<Chan>, fresh: Boolean = false): List<Vid> {
         if (!fresh) feedCached()?.let { return it }
@@ -139,12 +208,16 @@ object Yt {
         }
         val all = jobs.flatMap { j -> try { j.get(25, TimeUnit.SECONDS) } catch (_: Throwable) { emptyList() } }
         val out = all.sortedByDescending { it.first }.map { it.second }.filter { !it.short }.distinctBy { it.id }.take(80)
-        feedCache = System.currentTimeMillis() to out
+        val s = Saved(System.currentTimeMillis(), subsKey(chs), out)
+        feedCache = s
+        writeSaved("feed", s.at, s.key, out)
         return out
     }
 
     fun clearFeed() {
         feedCache = null
+        feedRead = true
+        try { dir?.let { java.io.File(it, "feed.json").delete() } } catch (_: Throwable) {}
     }
 
     /** 채널 주소(@핸들·/c/·/user/ 등)를 구독용 정식 주소(/channel/UC…)·이름·프로필로 (다른 스레드에서) */
@@ -190,9 +263,27 @@ object Yt {
         return l
     }
 
-    private var forYouCache: Pair<Long, List<Vid>>? = null
+    @Volatile
+    private var forYouCache: Saved? = null
+    @Volatile
+    private var forYouRead = false
 
-    fun forYouCached(): List<Vid>? = forYouCache?.takeIf { System.currentTimeMillis() - it.first < 10 * 60_000 }?.second
+    /** 맞춤 추천의 바탕 (최근 본 영상 4개) — 그대로면 다시 받지 않음 */
+    private fun histKey(): String = Prefs.history().take(4).joinToString(",") { it.id }
+
+    private fun forYouMem(): Saved? {
+        if (forYouCache == null && !forYouRead) {
+            forYouRead = true
+            forYouCache = readSaved("foryou")
+        }
+        return forYouCache
+    }
+
+    /** 최근 본 영상이 그대로이고 3시간 안에 만든 맞춤 추천 (없으면 null → 새로 만들어야 함) */
+    fun forYouCached(): List<Vid>? = forYouMem()?.takeIf { System.currentTimeMillis() - it.at < 3 * 60 * 60_000L && it.key == histKey() }?.list
+
+    /** 오래됐어도 일단 보여 줄 맞춤 추천 (새로 만드는 동안) */
+    fun forYouStale(): List<Vid>? = forYouMem()?.takeIf { System.currentTimeMillis() - it.at < STALE_MAX }?.list
 
     /** 맞춤 추천: 최근 본 영상들의 '다음 동영상'을 번갈아 섞음 (이미 본 영상은 뺌) */
     fun forYou(fresh: Boolean = false): List<Vid> {
@@ -217,7 +308,12 @@ object Yt {
             i++
         }
         val r = out.values.toList()
-        forYouCache = System.currentTimeMillis() to r
+        // 하나도 못 받았으면(인터넷·유튜브 막힘) 기억하지 않고 다음에 다시
+        if (r.isEmpty()) return forYouStale() ?: r
+        val key = hist.take(4).joinToString(",") { it.id }
+        val s = Saved(System.currentTimeMillis(), key, r)
+        forYouCache = s
+        writeSaved("foryou", s.at, key, r)
         return r
     }
 
@@ -251,9 +347,12 @@ object Yt {
                 .firstOrNull()
                 ?: vs.minByOrNull { height(it) }
         }
-        val muxed = i.videoStreams.orEmpty().filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }.maxByOrNull { height(it) }
+        val muxed = i.videoStreams.orEmpty().filter { it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP }
+            .let { l -> l.filter { height(it) <= maxH }.maxByOrNull { height(it) } ?: l.minByOrNull { height(it) } }
         if (audio == null && video == null && muxed == null && hls != null) return Plan(null, null, null, hls, -1)
-        return Plan(video, audio, if (video == null || audio == null) muxed else null, null, i.duration)
+        // 합쳐진 주소는 따로 받을 영상·소리가 모자랄 때만 (소리만 듣기에 소리가 있으면 쓰지 않음)
+        val needMuxed = if (audioOnly) audio == null else video == null || audio == null
+        return Plan(if (needMuxed && muxed != null) null else video, if (needMuxed && muxed != null) null else audio, if (needMuxed) muxed else null, null, i.duration)
     }
 
     /** 검색어 추천 (유튜브 추천 주소) */

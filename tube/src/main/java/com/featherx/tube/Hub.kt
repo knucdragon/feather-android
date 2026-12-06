@@ -13,6 +13,9 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 
@@ -71,6 +74,8 @@ object Hub {
     private var segsFor: String? = null
     /** 되돌리기를 눌러 이번엔 건너뛰지 않을 구간 */
     private val keepSegs = HashSet<String>()
+    /** 사용자가 구간 한가운데로 옮겨 들어간 구간 (그 구간을 벗어날 때까지만 그대로 둠) */
+    private var passOver: String? = null
     private var sbLastPos = -1L
     val segListeners = ArrayList<(String) -> Unit>()
     /** 구간을 건너뛰었을 때 (화면이 있으면 '되돌리기' 알림) */
@@ -87,6 +92,7 @@ object Hub {
         segsFor = id
         segs = emptyList()
         keepSegs.clear()
+        passOver = null
         sbLastPos = -1L
         if (!Prefs.sb) {
             segListeners.toList().forEach { it(id) }
@@ -119,14 +125,19 @@ object Hub {
         val last = sbLastPos
         sbLastPos = pos
         val cats = Prefs.sbCats
-        val seg = segs.firstOrNull { it.cat in cats && it.uuid !in keepSegs && pos >= it.start && pos < it.end - 300 } ?: return
-        // 자연스럽게 들어섰을 때만 (바로 전 위치가 구간 시작 근처 이전), 처음 시작부터 구간이면 그대로 넘김
-        val natural = if (last < 0) pos - seg.start < 3000 else last <= seg.start + 600 && last >= seg.start - 3000
-        if (!natural) {
-            keepSegs += seg.uuid
+        val seg = segs.firstOrNull { it.cat in cats && it.uuid !in keepSegs && pos >= it.start && pos < it.end - 300 }
+        if (seg == null) {
+            passOver = null
             return
         }
-        keepSegs += seg.uuid
+        if (seg.uuid == passOver) return
+        // 자연스럽게 들어섰을 때만 (바로 전 위치가 구간 시작 근처 이전), 처음 시작부터 구간이면 그대로 넘김
+        // 다시 앞으로 돌려 보거나 반복 재생으로 또 들어서면 또 건너뜀 (유튜브 SponsorBlock처럼)
+        val natural = if (last < 0) pos - seg.start < 3000 else last <= seg.start + 600 && last >= seg.start - 3000
+        if (!natural) {
+            passOver = seg.uuid
+            return
+        }
         val d = pl.duration
         pl.seekTo(if (d > 0) minOf(seg.end, d - 200) else seg.end)
         sbLastPos = seg.end
@@ -170,12 +181,23 @@ object Hub {
 
     fun released() {
         AudioOut.detach()
+        AudioFx.detach()
         p = null
     }
 
+    /**
+     * 버퍼 — 빨리 시작하고(1초 모이면 바로), 가볍게 받고(20~45초만 앞서), ⏪ 10초는 다시 받지 않게(15초 남김)
+     * 기본값은 2.5초 모여야 시작·늘 50초 앞서 받기·뒤는 버림
+     */
+    private fun loadControl(): DefaultLoadControl = DefaultLoadControl.Builder()
+        .setBufferDurationsMs(20_000, 45_000, 1_000, 2_500)
+        .setBackBuffer(15_000, true)
+        .build()
+
     private fun create(ctx: Context): ExoPlayer {
         appCtx = ctx
-        val pl = ExoPlayer.Builder(ctx)
+        val pl = ExoPlayer.Builder(ctx, DefaultRenderersFactory(ctx).setEnableDecoderFallback(true))
+            .setLoadControl(loadControl())
             .setMediaSourceFactory(TubeSourceFactory(ctx))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
@@ -191,6 +213,9 @@ object Hub {
                 // 끝까지 보고 넘어간 영상은 이어 보기 위치를 지움
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) lastId?.let { Prefs.clearPos(it) }
                 lastId = mediaItem?.mediaId
+                // 같은 영상 반복·다음 영상: 처음부터 다시 봄 (반복할 때 인트로도 건너뛰게)
+                sbLastPos = -1L
+                passOver = null
                 mediaItem?.let { loadSegs(it.mediaId) }
                 mediaItem?.let { Prefs.addHistory(vidOf(it)) }
                 // 소리만 받던 항목(오토 목록에서 넣은 것 등)으로 넘어갔는데 화면에서 보는 중이면 영상까지
@@ -242,6 +267,13 @@ object Hub {
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: ""
                 lastError = "${error.errorCodeName}: ${error.cause?.message ?: error.message}"
+                // 오래 멈춰 뒀다가 다시 틀면 재생 주소가 만료됨(403) → 한 번은 조용히 새 주소로 그 자리부터
+                if (id.isNotEmpty() && expired(error) && renewed[id]?.let { System.currentTimeMillis() - it < 60_000 } != true) {
+                    renewed[id] = System.currentTimeMillis()
+                    Yt.forget(id)
+                    reload(play = true)
+                    return
+                }
                 errorListeners.toList().forEach { it(id, error) }
             }
         })
@@ -264,6 +296,18 @@ object Hub {
 
     fun noteError(id: String, e: Throwable) {
         lastError = "[$id] ${e.javaClass.simpleName}: ${e.message}"
+    }
+
+    /** 주소를 새로 받은 영상 → 시각 (같은 영상을 1분 안에 또 고치지는 않음) */
+    private val renewed = HashMap<String, Long>()
+
+    private fun expired(e: PlaybackException): Boolean {
+        var c: Throwable? = e.cause
+        while (c != null) {
+            if (c is HttpDataSource.InvalidResponseCodeException) return c.responseCode == 403 || c.responseCode == 410
+            c = c.cause
+        }
+        return false
     }
 
     // ── 미디어 항목 ──
@@ -448,7 +492,8 @@ object Hub {
         val idx = pl.currentMediaItemIndex
         // 뒤에 붙은 영상도 소리만이면 같이 바꿈 (자동재생 때 썸네일만 나오지 않게)
         if (idx >= 0 && idx + 1 < pl.mediaItemCount && isAudioOnly(pl.getMediaItemAt(idx + 1))) {
-            pl.replaceMediaItem(idx + 1, item(vidOf(pl.getMediaItemAt(idx + 1)), false))
+            val n = pl.getMediaItemAt(idx + 1)
+            pl.replaceMediaItem(idx + 1, item(vidOf(n), false, queued = isQueued(n)))
         }
         val m = pl.currentMediaItem ?: return
         if (!isAudioOnly(m)) return
@@ -459,19 +504,20 @@ object Hub {
         pl.prepare()
     }
 
-    /** 지금 영상을 그 자리에서 다시 풀어 붙임 (화질·자막을 바꿨을 때, 뒤에 붙은 영상도) */
-    fun reload() {
+    /** 지금 영상을 그 자리에서 다시 풀어 붙임 (화질·자막을 바꿨을 때·주소가 만료됐을 때, 뒤에 붙은 영상도) */
+    fun reload(play: Boolean = false) {
         val pl = p ?: return
         val m = pl.currentMediaItem ?: return
         val idx = pl.currentMediaItemIndex
         val pos = pl.currentPosition
         if (idx + 1 < pl.mediaItemCount) {
             val n = pl.getMediaItemAt(idx + 1)
-            pl.replaceMediaItem(idx + 1, item(vidOf(n), isAudioOnly(n), true))
+            pl.replaceMediaItem(idx + 1, item(vidOf(n), isAudioOnly(n), true, isQueued(n)))
         }
-        pl.replaceMediaItem(idx, item(vidOf(m), isAudioOnly(m), true))
+        pl.replaceMediaItem(idx, item(vidOf(m), isAudioOnly(m), true, isQueued(m)))
         pl.seekTo(idx, pos)
         pl.prepare()
+        if (play) pl.play()
     }
 
     /** 자막 켜기·끄기 (끌 때는 다시 받지 않고 숨기기만) */
