@@ -12,7 +12,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 
 /**
  * 플레이어는 하나 — 폰 화면·오토 화면·알림·오토 목록이 모두 같은 플레이어를 씀
@@ -31,6 +33,16 @@ object Hub {
     var lastError: String? = null
         private set
     val errorListeners = ArrayList<(String, Throwable) -> Unit>()
+
+    /** 첫 화면(프레임)을 그린 영상 ID — 다음 영상으로 넘어갈 때 썸네일을 덮을지 정함 */
+    @Volatile
+    var framedId: String? = null
+        private set
+    val frameListeners = ArrayList<(String) -> Unit>()
+
+    /** [소리만] 모드 (화면이 있어도 영상 트랙을 받지 않음) */
+    var audioOnlyMode = false
+        private set
 
     /** 마지막으로 재생·멈춤이 바뀐 시각 (짝 앱에 보던 영상 넘길 때) */
     var activeAt = 0L
@@ -60,6 +72,8 @@ object Hub {
         pl.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 mediaItem?.let { Prefs.addHistory(vidOf(it)) }
+                // 소리만 받던 항목(오토 목록에서 넣은 것 등)으로 넘어갔는데 화면에서 보는 중이면 영상까지
+                if (mediaItem != null && isAudioOnly(mediaItem) && surfaces > 0 && !audioOnlyMode) main.post { upgradeToVideo() }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -70,6 +84,16 @@ object Hub {
                 val id = pl.currentMediaItem?.mediaId ?: ""
                 lastError = "${error.errorCodeName}: ${error.cause?.message ?: error.message}"
                 errorListeners.toList().forEach { it(id, error) }
+            }
+        })
+        // 어느 영상의 첫 화면이 그려졌는지 (자동재생으로 넘어갈 때 이 알림이 '넘어감' 알림보다 먼저 올 수 있음)
+        pl.addAnalyticsListener(object : AnalyticsListener {
+            override fun onRenderedFirstFrame(eventTime: AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) {
+                val t = eventTime.timeline
+                val id = if (!t.isEmpty && eventTime.windowIndex < t.windowCount) t.getWindow(eventTime.windowIndex, Timeline.Window()).mediaItem.mediaId else pl.currentMediaItem?.mediaId
+                if (id.isNullOrEmpty()) return
+                framedId = id
+                frameListeners.toList().forEach { it(id) }
             }
         })
         AudioOut.attach(ctx, pl)
@@ -146,9 +170,12 @@ object Hub {
         if (next == null || !Prefs.autoplay) return
         if (pl.currentMediaItem?.mediaId != nowId) return
         val idx = pl.currentMediaItemIndex
-        if (idx == pl.mediaItemCount - 1) pl.addMediaItem(item(next, isAudioOnly(pl.currentMediaItem)))
-        else if (idx + 1 < pl.mediaItemCount && pl.getMediaItemAt(idx + 1).mediaId != next.id && idx + 2 == pl.mediaItemCount) {
-            pl.replaceMediaItem(idx + 1, item(next, isAudioOnly(pl.currentMediaItem)))
+        val audio = isAudioOnly(pl.currentMediaItem)
+        if (idx == pl.mediaItemCount - 1) pl.addMediaItem(item(next, audio))
+        else if (idx + 2 == pl.mediaItemCount) {
+            // 뒤에 붙은 영상이 다르거나, 소리만/영상 방식이 지금 영상과 다르면 바꿈
+            val after = pl.getMediaItemAt(idx + 1)
+            if (after.mediaId != next.id || isAudioOnly(after) != audio) pl.replaceMediaItem(idx + 1, item(next, audio))
         }
     }
 
@@ -183,9 +210,15 @@ object Hub {
         p?.let { applyVideo(it) }
     }
 
-    /** 보는 화면이 없으면 영상 트랙을 꺼서 소리만 받음 (다시 보면 그 자리부터 영상) */
+    /** [소리만] 켜기·끄기 */
+    fun setAudioOnly(on: Boolean) {
+        audioOnlyMode = on
+        p?.let { applyVideo(it) }
+    }
+
+    /** 보는 화면이 없거나 [소리만]이면 영상 트랙을 꺼서 소리만 받음 (다시 보면 그 자리부터 영상) */
     private fun applyVideo(pl: ExoPlayer) {
-        val off = surfaces == 0
+        val off = surfaces == 0 || audioOnlyMode
         val cur = pl.trackSelectionParameters
         if (cur.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO) == off) return
         pl.trackSelectionParameters = cur.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, off).build()
@@ -194,10 +227,15 @@ object Hub {
     /** 소리만 받던 영상(오토에서 고른 것)을 화면에서 보면 영상까지 다시 받음 */
     fun upgradeToVideo() {
         val pl = p ?: return
+        if (audioOnlyMode) return
+        val idx = pl.currentMediaItemIndex
+        // 뒤에 붙은 영상도 소리만이면 같이 바꿈 (자동재생 때 썸네일만 나오지 않게)
+        if (idx >= 0 && idx + 1 < pl.mediaItemCount && isAudioOnly(pl.getMediaItemAt(idx + 1))) {
+            pl.replaceMediaItem(idx + 1, item(vidOf(pl.getMediaItemAt(idx + 1)), false))
+        }
         val m = pl.currentMediaItem ?: return
         if (!isAudioOnly(m)) return
         val pos = pl.currentPosition
-        val idx = pl.currentMediaItemIndex
         val v = vidOf(m)
         pl.replaceMediaItem(idx, item(v, false))
         pl.seekTo(idx, pos)

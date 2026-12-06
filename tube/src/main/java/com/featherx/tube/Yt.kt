@@ -295,6 +295,30 @@ object Fmt {
     }
 
     fun meta(v: Vid, withChannel: Boolean = true): String =
-        listOf(if (withChannel) v.channel else "", if (v.live) "🔴 실시간" else Fmt.views(v.views), v.date)
+        listOf(if (withChannel) v.channel else "", if (v.live) "🔴 실시간" else Fmt.views(v.views), date(v))
             .filter { it.isNotEmpty() }.joinToString(" · ")
+
+    /** 올린 때: '3시간 전'처럼 (RSS의 2026-12-06T02:00:20+00:00 같은 날짜도) */
+    fun date(v: Vid): String {
+        if (v.at > 0) return ago(v.at)
+        val d = v.date
+        if (Regex("^\\d{4}-\\d{2}-\\d{2}T").containsMatchIn(d)) {
+            val ms = try { java.time.OffsetDateTime.parse(d).toInstant().toEpochMilli() } catch (_: Exception) { 0L }
+            if (ms > 0) return ago(ms)
+        }
+        return d
+    }
+
+    fun ago(ms: Long): String {
+        val s = (System.currentTimeMillis() - ms) / 1000
+        return when {
+            s < 60 -> "방금 전"
+            s < 3600 -> "${s / 60}분 전"
+            s < 86400 -> "${s / 3600}시간 전"
+            s < 86400 * 7 -> "${s / 86400}일 전"
+            s < 86400 * 30 -> "${s / (86400 * 7)}주 전"
+            s < 86400 * 365 -> "${s / (86400 * 30)}개월 전"
+            else -> "${s / (86400 * 365)}년 전"
+        }
+    }
 }

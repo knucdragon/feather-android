@@ -957,6 +957,7 @@ open class MainActivity : Activity() {
     override fun onBackPressed() {
         when {
             custom != null -> hideCustom()
+            watch.closePanel() -> Unit
             watch.mode == Watch.Mode.FULL -> watch.exitFull()
             watch.mode == Watch.Mode.EXPANDED -> watch.collapse()
             topSearch.visibility == View.VISIBLE -> closeSearch()

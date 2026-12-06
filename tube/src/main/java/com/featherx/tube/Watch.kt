@@ -59,6 +59,7 @@ class Watch(private val a: MainActivity) {
     private val descTv = Ui.tv(a, "", 13.5f, Ui.fg, null)
     private val autoSw = Switch(a)
     private val gestures = PlayerGestures(a, pv)
+    private val comments = Comments(a, { onLink(it) }, { seekTo(it) }, { placeComments() }, {})
 
     var mode = Mode.HIDDEN
         private set
@@ -81,11 +82,6 @@ class Watch(private val a: MainActivity) {
             a.updateMini()
         }
 
-        override fun onRenderedFirstFrame() {
-            if (!audioMode) poster.visibility = View.GONE
-            spinner.visibility = View.GONE
-        }
-
         override fun onPlaybackStateChanged(state: Int) {
             spinner.visibility = if (state == Player.STATE_BUFFERING && poster.visibility == View.VISIBLE) View.VISIBLE else View.GONE
             a.updateMini()
@@ -95,6 +91,13 @@ class Watch(private val a: MainActivity) {
             pv.keepScreenOn = isPlaying
             a.updateMini()
             if (isPlaying) errorBox.visibility = View.GONE
+        }
+    }
+    /** 첫 화면이 그려진 영상이 지금 보는 영상이면 썸네일을 걷음 */
+    private val onFrame: (String) -> Unit = { id ->
+        if (id == cur?.id) {
+            if (!audioMode) poster.visibility = View.GONE
+            spinner.visibility = View.GONE
         }
     }
     private val onError: (String, Throwable) -> Unit = { id, e -> a.runOnUiThread { if (id == cur?.id) showError(e) } }
@@ -188,6 +191,9 @@ class Watch(private val a: MainActivity) {
         val hs = HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         hs.addView(chips)
         infoCol.addView(hs, Ui.lp(-1, -2))
+
+        // 댓글 (누르면 플레이어 아래 댓글 창)
+        infoCol.addView(comments.card, Ui.lp(-1, -2).apply { topMargin = Ui.dp(a, 12) })
 
         // 소리 나가는 곳 (이어폰·차·폰)
         routeBox.background = Ui.rect(Ui.soft, Ui.dp(a, 14).toFloat())
@@ -292,6 +298,28 @@ class Watch(private val a: MainActivity) {
             }
         }
         renderRelated()
+        placeComments()
+    }
+
+    /** 댓글 창: 폰 세로는 플레이어 아래 전부, 넓은 화면·전체 화면은 오른쪽 */
+    private fun placeComments() {
+        val p = comments.panel
+        Ui.detach(p)
+        if (!comments.isOpen || (mode != Mode.EXPANDED && mode != Mode.FULL) || layoutKey == "pip") return
+        val w = if (root.width > 0) root.width else a.resources.displayMetrics.widthPixels
+        val lp = if (layoutKey == "narrow") {
+            Ui.flp(-1, -1).apply { topMargin = (w * 9) / 16 }
+        } else {
+            Ui.flp(minOf((w * 0.42f).toInt(), Ui.dp(a, 440)), -1, Gravity.END)
+        }
+        root.addView(p, lp)
+    }
+
+    /** 뒤로 가기: 열린 창(댓글)부터 닫음 */
+    fun closePanel(): Boolean {
+        if (!comments.isOpen) return false
+        comments.close()
+        return true
     }
 
     fun setInsets(top: Int, bottom: Int) {
@@ -309,7 +337,11 @@ class Watch(private val a: MainActivity) {
         cur = hint ?: Hub.peek()?.currentMediaItem?.takeIf { it.mediaId == id }?.let { Hub.vidOf(it) } ?: Vid(id, "")
         si = null
         related = emptyList()
-        audioMode = false
+        if (audioMode) {
+            audioMode = false
+            Hub.setAudioOnly(false)
+        }
+        if (comments.isOpen && cur?.id != id) comments.close()
         expand()
         // 동승자 모드: 바로 전체 화면 (폰을 돌려도 그대로)
         if (passenger && !a.isCar) enterFull(false)
@@ -325,6 +357,7 @@ class Watch(private val a: MainActivity) {
             spinner.visibility = View.VISIBLE
         }
         Img.load(poster, cur?.thumb?.ifEmpty { null } ?: Yt.thumb(id), 1280)
+        comments.load(id)
         val t = ++token
         Yt.io.execute {
             val r = runCatching { Yt.info(id) }
@@ -348,8 +381,10 @@ class Watch(private val a: MainActivity) {
         si = null
         related = emptyList()
         renderHead()
-        poster.visibility = View.VISIBLE
+        // 자동재생: 새 영상 첫 화면이 이미 그려졌으면(넘어감 알림보다 먼저 올 수 있음) 썸네일로 덮지 않음
+        poster.visibility = if (audioMode || Hub.framedId != v.id) View.VISIBLE else View.GONE
         Img.load(poster, v.thumb.ifEmpty { Yt.thumb(v.id) }, 1280)
+        if (mode != Mode.HIDDEN) comments.load(v.id)
         val t = ++token
         Yt.io.execute {
             val r = runCatching { Yt.info(v.id) }
@@ -405,12 +440,7 @@ class Watch(private val a: MainActivity) {
         Img.load(chanAvatar, v.avatar.ifEmpty { null }, 120)
         updateSubBtn()
         renderChips()
-        val d = i.description
-        descTv.text = when {
-            d == null -> ""
-            d.type() == Description.Type.HTML -> Html.fromHtml(d.content(), Html.FROM_HTML_MODE_COMPACT)
-            else -> d.content()
-        }
+        descTv.text = Links.of(i.description, { onLink(it) }, { seekTo(it) })
         renderRelated()
     }
 
@@ -449,8 +479,8 @@ class Watch(private val a: MainActivity) {
     private fun setAudioMode(on: Boolean) {
         audioMode = on
         val pl = Hub.peek() ?: return
-        pl.trackSelectionParameters = pl.trackSelectionParameters.buildUpon()
-            .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, on || Hub.surfaces == 0).build()
+        Hub.setAudioOnly(on)
+        if (!on) Hub.upgradeToVideo()
         poster.visibility = if (on) View.VISIBLE else poster.visibility
         if (!on && pl.videoSize.width > 0) poster.visibility = View.GONE
         renderChips()
@@ -474,6 +504,29 @@ class Watch(private val a: MainActivity) {
             .putExtra(Intent.EXTRA_SUBJECT, v.title)
             .putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://youtu.be/${v.id}")
         a.startActivity(Intent.createChooser(i, "공유"))
+    }
+
+    /** 설명·댓글 속 링크: 같은 영상 시간이면 그 자리로, 다른 영상·채널은 깃튜브에서, 나머지는 브라우저 */
+    private fun onLink(url: String) {
+        val u = android.net.Uri.parse(url)
+        val id = Yt.idOf(url)
+        val t = Links.timeOf(u.getQueryParameter("t") ?: u.getQueryParameter("start"))
+        when {
+            id != null && id == cur?.id -> seekTo(t ?: 0L)
+            id != null -> open(id, t ?: 0L, null)
+            Yt.isChannelUrl(url) -> a.openChannel(url)
+            u.path?.startsWith("/hashtag/") == true || u.path == "/results" -> a.openExternal(u)
+            else -> a.openExternal(u)
+        }
+    }
+
+    /** 그 시간으로 (설명·댓글 속 1:23, 챕터) */
+    fun seekTo(ms: Long) {
+        val pl = Hub.peek() ?: return
+        if (pl.currentMediaItem?.mediaId != cur?.id) return
+        pl.seekTo(ms)
+        pl.play()
+        a.snack("${Fmt.dur(ms / 1000).ifEmpty { "0:00" }}부터 재생해요", "⏱️")
     }
 
     private fun retry() {
@@ -533,6 +586,7 @@ class Watch(private val a: MainActivity) {
     }
 
     fun collapse() {
+        comments.close()
         if (mode == Mode.FULL) exitFull()
         mode = Mode.MINI
         root.visibility = View.GONE
@@ -546,6 +600,7 @@ class Watch(private val a: MainActivity) {
     }
 
     fun hide() {
+        comments.close()
         if (mode == Mode.FULL) exitFull()
         mode = Mode.HIDDEN
         root.visibility = View.GONE
@@ -597,6 +652,7 @@ class Watch(private val a: MainActivity) {
 
     /** 작은 화면(PIP): 플레이어만 */
     fun pip(on: Boolean) {
+        if (on) comments.close()
         pv.useController = !on
         gestures.visibility = if (on) View.GONE else View.VISIBLE
         if (on) {
@@ -619,6 +675,7 @@ class Watch(private val a: MainActivity) {
         pl.addListener(listener)
         pv.player = pl
         if (!Hub.errorListeners.contains(onError)) Hub.errorListeners.add(onError)
+        if (!Hub.frameListeners.contains(onFrame)) Hub.frameListeners.add(onFrame)
         if (!AudioOut.listeners.contains(onRoute)) AudioOut.listeners.add(onRoute)
         updateRoute()
     }
@@ -647,6 +704,7 @@ class Watch(private val a: MainActivity) {
         pv.player = null
         Hub.peek()?.removeListener(listener)
         Hub.errorListeners.remove(onError)
+        Hub.frameListeners.remove(onFrame)
         AudioOut.listeners.remove(onRoute)
     }
 

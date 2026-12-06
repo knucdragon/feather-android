@@ -47,6 +47,15 @@ shot 01_home
 adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
 sleep 30
 shot 02_watch
+# 댓글 (로그인 없이 읽기)
+tap_text "댓글" cmt
+sleep 10
+shot 02b_comments
+adb shell input swipe 540 1900 540 900 300
+sleep 4
+shot 02c_comments_more
+adb shell input keyevent KEYCODE_BACK
+sleep 2
 timeout 20 adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
 grep -E "state=PlaybackState|metadata" "$OUT/media_session.txt" | head -20 > "$OUT/playback_state.txt" || true
 adb shell input swipe 540 1600 540 900 300
