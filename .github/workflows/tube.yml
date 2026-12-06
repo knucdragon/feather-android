@@ -1,6 +1,6 @@
 name: tube
 
-# 깃튜브 (유튜브 전용 스핀오프) 빌드 — gittube 브랜치에 올리면
+# 깃튜브 (유튜브 전용 스핀오프) + 카튜브 (오토 화면용) 빌드 — gittube 브랜치에 올리면
 # 결과(APK·빌드 기록)는 tube-apk 브랜치에 올림
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain :tube:assembleVideoRelease :tube:assembleGameRelease :tube:assembleScreenRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
+          gradle --no-daemon --console=plain :tube:assemblePhoneRelease :tube:assembleCarRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
 
       - name: 키 파일 지우기
         if: always()
@@ -67,9 +67,8 @@ jobs:
         if: always()
         run: |
           mkdir -p dist
-          cp tube/build/outputs/apk/video/release/*.apk dist/gittube.apk 2>/dev/null || true
-          cp tube/build/outputs/apk/game/release/*.apk dist/gittube-game.apk 2>/dev/null || true
-          cp tube/build/outputs/apk/screen/release/*.apk dist/gittube-screen.apk 2>/dev/null || true
+          cp tube/build/outputs/apk/phone/release/*.apk dist/gittube.apk 2>/dev/null || true
+          cp tube/build/outputs/apk/car/release/*.apk dist/cartube.apk 2>/dev/null || true
           {
             echo "# 깃튜브 빌드 ${{ github.run_number }} (${GITHUB_SHA::7})"
             echo
@@ -97,6 +96,7 @@ jobs:
         run: |
           mkdir -p out
           cp dist/gittube.apk out/
+          cp dist/cartube.apk out/
           cp tubeprobe/build/outputs/apk/debug/*.apk out/tubeprobe.apk
 
       - uses: actions/upload-artifact@v4

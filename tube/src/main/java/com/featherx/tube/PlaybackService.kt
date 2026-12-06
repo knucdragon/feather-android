@@ -107,7 +107,7 @@ class PlaybackService : MediaLibraryService() {
                 putInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT", 2)
                 putBoolean("android.media.browse.SEARCH_SUPPORTED", true)
             }
-            val root = folder(ROOT, "깃튜브", "")
+            val root = folder(ROOT, Brand.name, "")
             return Futures.immediateFuture(LibraryResult.ofItem(root, LibraryParams.Builder().setExtras(extras).build()))
         }
 

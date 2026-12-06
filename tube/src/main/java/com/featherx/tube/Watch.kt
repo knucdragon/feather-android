@@ -148,7 +148,7 @@ class Watch(private val a: MainActivity) {
         errorBox.setPadding(Ui.dp(a, 20), 0, Ui.dp(a, 20), 0)
         errorBox.isClickable = true
         errorBox.addView(Ui.emo(a, "😥", 30f))
-        errorBox.addView(Ui.tv(a, "깃튜브 플레이어로 열지 못했어요", 15f, Color.WHITE, Ui.semi(a)).apply { setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 4)) })
+        errorBox.addView(Ui.tv(a, "${Brand.name} 플레이어로 열지 못했어요", 15f, Color.WHITE, Ui.semi(a)).apply { setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 4)) })
         errorText.gravity = Gravity.CENTER
         errorBox.addView(errorText)
         val row = Ui.lin(a, false, Gravity.CENTER).apply { setPadding(0, Ui.dp(a, 12), 0, 0) }

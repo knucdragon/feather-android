@@ -119,6 +119,35 @@ sleep 6
 shot 10_landscape
 adb shell settings put system user_rotation 0
 
+# ── 4) 카튜브 (오토 게임 칸 앱) ──
+CAR=com.featherx.tube.car
+adb install -r -g out/cartube.apk
+{
+  echo "## 오토 게임 칸(CAR_LAUNCHER)에 뜨는 화면"
+  adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.CAR_LAUNCHER
+  echo "## 오토 미디어 앱(MediaBrowserService)"
+  adb shell cmd package query-services --brief -a android.media.browse.MediaBrowserService
+  echo "## 카튜브"
+  adb shell dumpsys package $CAR | grep -iE "versionName|appCategory|category=" | head
+  echo "## 깃튜브"
+  adb shell dumpsys package $APP | grep -iE "versionName|appCategory|category=" | head
+} > "$OUT/cartube_manifest.txt" 2>&1
+adb shell pm grant $CAR android.permission.POST_NOTIFICATIONS || true
+# 카튜브를 처음 열면 깃튜브의 구독·기록을 받아 오는지
+adb shell am start -n $CAR/com.featherx.tube.MainActivity
+sleep 12
+shot 19_cartube_home
+tap_text "구독" csubs
+sleep 6
+shot 20_cartube_subs
+timeout 15 adb shell content call --uri content://$APP.sync --method get > "$OUT/sync_phone.txt" 2>&1
+timeout 15 adb shell content call --uri content://$CAR.sync --method get > "$OUT/sync_car.txt" 2>&1
+# 오토 화면용 카튜브 (CarActivity)
+adb shell am start -n $CAR/com.featherx.tube.CarActivity
+sleep 8
+shot 21_cartube_car
+adb shell run-as $CAR cat files/crash.txt > "$OUT/crash_car.txt" 2>/dev/null || true
+
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true

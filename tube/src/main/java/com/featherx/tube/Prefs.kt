@@ -46,19 +46,76 @@ data class Chan(val url: String, val name: String, val avatar: String = "", val 
     }
 }
 
-/** 설정·기록·구독 (이 폰 안에만, 백업 안 함) */
+/** 설정·기록·구독 (이 폰 안에만, 백업 안 함 — 깃튜브·카튜브끼리는 맞춤) */
 object Prefs {
     private lateinit var sp: SharedPreferences
     val listeners = ArrayList<() -> Unit>()
 
+    @Synchronized
     fun init(c: Context) {
+        if (::sp.isInitialized) return
         sp = c.getSharedPreferences("tube", Context.MODE_PRIVATE)
+        // 맞추기 시각이 없던 깃튜브(전 판에서 쓰던 것)는 카튜브가 처음 받아 가게 1로
+        if (!sp.contains("syncAt")) {
+            val has = !Brand.car && (sp.getString("subs", "[]") != "[]" || sp.getString("history", "[]") != "[]" || sp.all.size > 1)
+            sp.edit().putLong("syncAt", if (has) 1L else 0L).apply()
+        }
     }
 
     private fun flag(k: String, def: Boolean) = sp.getBoolean(k, def)
     private fun put(k: String, v: Boolean) {
         sp.edit().putBoolean(k, v).apply()
+        touched()
         listeners.toList().forEach { it() }
+    }
+
+    // ── 깃튜브 ↔ 카튜브 맞추기 ──
+    private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver")
+    private val STRS = listOf("subs", "history")
+    private val LONGS = listOf("newClearedAt")
+    private val INTS = listOf("quality")
+    private val SETS = listOf("excludedBt", "seenBt")
+
+    /** 이쪽에서 바꿈 → 시각 찍고 짝 앱에 보냄 */
+    private fun touched() {
+        sp.edit().putLong("syncAt", System.currentTimeMillis()).apply()
+        Sync.changed()
+    }
+
+    /** 짝 앱에 건넬 묶음 (at = 마지막으로 바꾼 시각) */
+    fun snapshot(): android.os.Bundle {
+        val o = JSONObject()
+        BOOLS.forEach { if (sp.contains(it)) o.put(it, sp.getBoolean(it, true)) }
+        STRS.forEach { if (sp.contains(it)) o.put(it, sp.getString(it, "")) }
+        LONGS.forEach { if (sp.contains(it)) o.put(it, sp.getLong(it, 0)) }
+        INTS.forEach { if (sp.contains(it)) o.put(it, sp.getInt(it, 0)) }
+        SETS.forEach { k -> if (sp.contains(k)) o.put(k, JSONArray().also { a -> sp.getStringSet(k, emptySet())?.forEach { a.put(it) } }) }
+        return android.os.Bundle().apply {
+            putLong("at", sp.getLong("syncAt", 0))
+            putString("data", o.toString())
+        }
+    }
+
+    /** 짝 앱 것이 더 새것이면 그대로 받음 (받은 건 다시 보내지 않음) @return 받았으면 true */
+    @Synchronized
+    fun applyRemote(at: Long, data: String): Boolean {
+        if (at <= sp.getLong("syncAt", 0)) return false
+        val o = try { JSONObject(data) } catch (_: Exception) { return false }
+        val oldSubs = sp.getString("subs", "[]")
+        val e = sp.edit()
+        BOOLS.forEach { if (o.has(it)) e.putBoolean(it, o.optBoolean(it, true)) else e.remove(it) }
+        STRS.forEach { if (o.has(it)) e.putString(it, o.optString(it)) else e.remove(it) }
+        LONGS.forEach { if (o.has(it)) e.putLong(it, o.optLong(it)) else e.remove(it) }
+        INTS.forEach { if (o.has(it)) e.putInt(it, o.optInt(it)) else e.remove(it) }
+        SETS.forEach { k ->
+            val a = o.optJSONArray(k)
+            if (a != null) e.putStringSet(k, (0 until a.length()).map { a.optString(it) }.toHashSet()) else e.remove(k)
+        }
+        e.putLong("syncAt", at)
+        e.commit()
+        if (oldSubs != sp.getString("subs", "[]")) Yt.clearFeed()
+        Hub.post { listeners.toList().forEach { it() } }
+        return true
     }
 
     /** 이어폰을 연결하면 소리를 이어폰으로 (오토에 연결돼 있어도) */
@@ -86,6 +143,7 @@ object Prefs {
         }
         set(v) {
             sp.edit().putLong("newClearedAt", v).apply()
+            touched()
             listeners.toList().forEach { it() }
         }
 
@@ -103,16 +161,23 @@ object Prefs {
         get() = sp.getInt("quality", 1080)
         set(v) {
             sp.edit().putInt("quality", v).apply()
+            touched()
             listeners.toList().forEach { it() }
         }
 
     /** 이어폰으로 치지 않을 블루투스 기기 (차량 등) */
     var excludedBt: Set<String>
         get() = sp.getStringSet("excludedBt", emptySet())?.toSet() ?: emptySet()
-        set(v) = sp.edit().putStringSet("excludedBt", HashSet(v)).apply()
+        set(v) {
+            sp.edit().putStringSet("excludedBt", HashSet(v)).apply()
+            touched()
+        }
     var seenBt: Set<String>
         get() = sp.getStringSet("seenBt", emptySet())?.toSet() ?: emptySet()
-        set(v) = sp.edit().putStringSet("seenBt", HashSet(v)).apply()
+        set(v) {
+            sp.edit().putStringSet("seenBt", HashSet(v)).apply()
+            touched()
+        }
 
     // ── 기록 ──
     fun history(): List<Vid> = list("history").mapNotNull { Vid.of(it) }
@@ -123,10 +188,12 @@ object Prefs {
         l.add(v)
         history().filterTo(l) { it.id != v.id }
         save("history", l.take(100).map { it.json() })
+        touched()
     }
 
     fun clearHistory() {
         sp.edit().remove("history").apply()
+        touched()
         listeners.toList().forEach { it() }
     }
 
@@ -140,6 +207,7 @@ object Prefs {
         val had = l.removeAll { same(it.url, c.url) }
         if (!had) l.add(0, c.copy(since = System.currentTimeMillis()))
         save("subs", l.map { it.json() })
+        touched()
         listeners.toList().forEach { it() }
         return !had
     }
@@ -151,6 +219,7 @@ object Prefs {
         val now = System.currentTimeMillis()
         add.forEach { c -> if (c.url.isNotEmpty() && l.none { same(it.url, c.url) }) { l.add(c.copy(since = now)); n++ } }
         save("subs", l.map { it.json() })
+        touched()
         listeners.toList().forEach { it() }
         return n
     }

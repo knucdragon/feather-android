@@ -29,6 +29,7 @@ class App : Application() {
             prev?.uncaughtException(t, e)
         }
         Prefs.init(this)
+        Sync.init(this)
         Ui.init(this)
         // 유튜브에 한국어·한국으로 물음 (제목·'3일 전' 같은 글이 한국어로)
         NewPipe.init(NpDownloader, Localization("ko", "KR"), ContentCountry("KR"))
@@ -76,7 +77,8 @@ class ArtProvider : ContentProvider() {
     }
 
     companion object {
-        const val AUTH = "com.featherx.tube.art"
+        /** 깃튜브·카튜브가 따로 가짐 (같은 주소면 둘을 같이 못 깖) */
+        val AUTH = BuildConfig.APPLICATION_ID + ".art"
         private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com")
 
         fun uri(url: String): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url).build()

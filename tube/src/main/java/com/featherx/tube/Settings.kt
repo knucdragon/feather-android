@@ -63,7 +63,7 @@ object Settings {
         }
 
         group(a, col, "재생")
-        toggle(a, col, "▶️", "깃튜브 플레이어", "이어폰 우선·안드로이드 오토·광고 없는 재생. 끄면 유튜브 웹 플레이어로 봐요.", Prefs.nativePlayer) { Prefs.nativePlayer = it }
+        toggle(a, col, "▶️", "${Brand.name} 플레이어", "이어폰 우선·안드로이드 오토·광고 없는 재생. 끄면 유튜브 웹 플레이어로 봐요.", Prefs.nativePlayer) { Prefs.nativePlayer = it }
         toggle(a, col, "⏭️", "자동재생", "영상이 끝나면 다음 동영상을 이어서 틀어요.", Prefs.autoplay) {
             Prefs.autoplay = it
             if (!it) Hub.trimNext()
@@ -82,7 +82,7 @@ object Settings {
         toggle(a, col, "📶", "모바일 데이터에선 720p까지", "와이파이가 아닐 때 데이터를 아껴요.", Prefs.saver) { Prefs.saver = it }
 
         group(a, col, "구독 (로그인 없이 이 폰에)")
-        toggle(a, col, "🔔", "새 영상 알림", "구독한 채널에 새 영상이 올라오면 3시간 안에 알려 드려요. [구독] 탭 '새 영상'에도 모여요.", Prefs.newAlert) {
+        if (!Brand.car) toggle(a, col, "🔔", "새 영상 알림", "구독한 채널에 새 영상이 올라오면 3시간 안에 알려 드려요. [구독] 탭 '새 영상'에도 모여요.", Prefs.newAlert) {
             Prefs.newAlert = it
             if (it) a.onSubscribed() else NewVideos.schedule(a)
         }
@@ -100,24 +100,32 @@ object Settings {
             Prefs.passenger = it
             a.updatePassenger()
         }
-        row(a, col, "🚗", "오토에서 쓰는 법", "주차 중 영상(2단계) · 소리만(1단계) · 동승자 모드") { carHelp(a) }
+        val peerOn = Sync.peerInstalled(a)
+        row(
+            a, col, "🔗", "${Brand.peerName}와 같이 쓰기",
+            if (peerOn) "구독·기록·설정을 같이 써요. 한쪽에서 보던 영상은 다른 쪽에서 이어 봐요."
+            else if (Brand.car) "깃튜브가 없어요. 깃튜브를 깔면 구독·기록을 같이 써요."
+            else "카튜브를 깔면 차를 세웠을 때 오토 화면에 영상을 띄워요.",
+        ) { carHelp(a) }
+        row(a, col, "🚗", "오토에서 쓰는 법", "주차 중 영상(카튜브) · 달리는 중 소리(깃튜브) · 동승자") { carHelp(a) }
 
         group(a, col, "정보")
         val app = a.application as App
         row(a, col, "🧾", "진단 정보 복사", "문제가 있을 때 이 내용을 보내 주세요") {
             val info = buildString {
-                append("깃튜브 ").append(try { a.packageManager.getPackageInfo(a.packageName, 0).versionName } catch (_: Exception) { "?" })
+                append(Brand.name).append(' ').append(try { a.packageManager.getPackageInfo(a.packageName, 0).versionName } catch (_: Exception) { "?" })
                 append(" · 안드로이드 ").append(android.os.Build.VERSION.RELEASE).append(" · ").append(android.os.Build.MODEL).append('\n')
+                append(Brand.peerName).append(if (Sync.peerInstalled(a)) " 있음" else " 없음").append('\n')
                 append("오토 연결: ").append(CarState.connected).append(" · 소리: ").append(AudioOut.route().third).append('\n')
                 append("마지막 재생 오류: ").append(Hub.lastError ?: "없음").append('\n')
                 app.crashLog()?.let { append("\n[앱 꺼짐 기록]\n").append(it.take(4000)) }
             }
-            (a.getSystemService(ClipboardManager::class.java))?.setPrimaryClip(ClipData.newPlainText("깃튜브 진단", info))
+            (a.getSystemService(ClipboardManager::class.java))?.setPrimaryClip(ClipData.newPlainText("${Brand.name} 진단", info))
             app.clearCrash()
             a.snack("복사했어요", "📋")
         }
         val ver = try { a.packageManager.getPackageInfo(a.packageName, 0).versionName } catch (_: Exception) { "" }
-        col.addView(Ui.tv(a, "깃튜브 $ver · 깃털x\n유튜브 재생 정보: NewPipe Extractor (GPL-3.0)", 11.5f, Ui.fg3, null).apply {
+        col.addView(Ui.tv(a, "${Brand.name} $ver · 깃털x\n유튜브 재생 정보: NewPipe Extractor (GPL-3.0)", 11.5f, Ui.fg3, null).apply {
             setPadding(Ui.dp(a, 20), Ui.dp(a, 16), Ui.dp(a, 20), 0)
             setLineSpacing(0f, 1.3f)
         })
@@ -172,28 +180,31 @@ object Settings {
         col.addView(r)
     }
 
-    /** 안드로이드 오토에서 깃튜브를 띄우는 법 */
+    /** 안드로이드 오토에서 쓰는 법 (깃튜브·카튜브) */
     fun carHelp(a: MainActivity) {
         val text = """
+            🚗 앱 두 개로 나눠 써요
+            · 깃튜브: 폰에서 보는 앱. 달리는 중엔 오토 미디어 화면에서 소리로 들어요.
+            · 카튜브: 차를 세우면 오토 화면(내비 화면)에 영상을 띄우는 앱.
+            · 구독·기록·설정은 둘이 같이 써요. 카튜브를 열면 깃튜브에서 듣던 영상을 그 자리부터 이어서 틀어요.
+
             🅰️ 먼저 한 번만 (오토 개발자 설정)
             1. 휴대폰 설정 → 연결된 기기 → Android Auto
             2. 맨 아래 '버전'을 10번 눌러 개발자 모드 켜기
             3. 오른쪽 위 ⋮ → 개발자 설정 → '알 수 없는 출처' 켜기
-            4. 오토 설정 → 런처 맞춤설정에서 깃튜브 켜기
+            4. 오토 설정 → 런처 맞춤설정에서 카튜브 켜기
 
-            🎬 2단계 · 주차 중 영상
-            오토는 지금 '주차 중 앱'으로 게임 칸만 열어 줘요. 그래서 영상 화면은 '게임칸' 설치 파일에서 나와요 (안드로이드 15 이상).
-            게임칸으로도 소리 화면만 뜨면 '주차영상전용' 파일을 깔아요. 오토가 깃튜브를 주차 중 화면으로만 열어요 (대신 오토 미디어 화면 목록은 없음).
-            출발하면 오토가 화면을 가리고 소리는 이어져요.
+            🎬 주차 중 영상 · 카튜브
+            차를 세운 상태에서 오토 화면의 카튜브를 눌러요 (폰 안드로이드 15 이상). 출발하면 오토가 화면을 가리고 소리는 이어져요.
 
-            🎧 1단계 · 소리만
-            오토의 미디어 화면에서 깃튜브를 고르면 최근 본 영상·구독 새 영상·이어서 볼 영상과 검색이 나와요. 운전 중에도 쓸 수 있어요.
+            🎧 달리는 중 소리 · 깃튜브
+            오토 미디어 화면에서 깃튜브를 고르면 최근 본 영상·구독 새 영상·이어서 볼 영상과 검색이 나와요.
 
-            🛋️ 동승자 모드 · 이동 중
-            달리는 동안 오토 화면(운전석에서 보이는 화면)은 영상을 가려요. 동승자는 폰 깃튜브로 이어서 보면 돼요. 오토에 연결되면 폰 깃튜브가 동승자 모드로 바뀌고, 주차 중 오토 화면으로 보던 영상은 출발하면 폰 화면으로 넘어와요.
+            🛋️ 동승자 · 이동 중
+            달리는 동안 오토 화면(운전석에서 보이는 화면)은 영상을 가려요. 동승자가 폰에서 깃튜브를 열면 카튜브에서 보던 영상을 이어서 봐요. 오토에 연결되면 폰 깃튜브가 동승자 모드로 바뀌어요.
 
             🔈 이어폰
-            이어폰을 연결하면 오토에 연결돼 있어도 깃튜브 소리만 이어폰으로 나와요. 내비 소리는 그대로 차로 나가요. 동승자가 보던 중 이어폰이 빠지면 차 스피커로 넘기지 않고 멈춰요.
+            이어폰을 연결하면 오토에 연결돼 있어도 깃튜브·카튜브 소리만 이어폰으로 나와요. 내비 소리는 그대로 차로 나가요. 동승자가 보던 중 이어폰이 빠지면 차 스피커로 넘기지 않고 멈춰요.
         """.trimIndent()
         val tv = Ui.tv(a, text, 14f, Ui.fg, null).apply {
             setLineSpacing(0f, 1.35f)

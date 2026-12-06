@@ -116,7 +116,7 @@ open class MainActivity : Activity() {
         topNormal = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 14), 0, Ui.dp(this@MainActivity, 4), 0) }
         val logo = ImageView(this).apply { setImageResource(R.drawable.logo_mark) }
         topNormal.addView(logo, Ui.lp(Ui.dp(this, 32), Ui.dp(this, 23)))
-        topNormal.addView(Ui.tv(this, "깃튜브", 20f, Ui.fg, Ui.title(this)).apply { letterSpacing = -0.03f }, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 6) })
+        topNormal.addView(Ui.tv(this, Brand.name, 20f, Ui.fg, Ui.title(this)).apply { letterSpacing = -0.03f }, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 6) })
         topNormal.setOnClickListener { selectTab(Tab.HOME, true) }
         topNormal.addView(View(this), Ui.lp(0, 1, 1f))
         routeChip = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
@@ -527,6 +527,7 @@ open class MainActivity : Activity() {
     /** 구독이 생기면: 새 영상 알림 권한 묻기 + 주기 확인 켜기 */
     fun onSubscribed() {
         NewVideos.schedule(this)
+        if (Brand.car) return
         if (Prefs.newAlert && Build.VERSION.SDK_INT >= 33 && !NewVideos.canNotify(this)) {
             try {
                 requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 51)
@@ -859,6 +860,51 @@ open class MainActivity : Activity() {
         if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
         if (tab == Tab.SUBS) subsPage?.show()
         if (tab == Tab.ME) mePage?.show()
+        syncWithPeer()
+    }
+
+    // ── 깃튜브 ↔ 카튜브 ──
+    private var syncToken = 0
+
+    /** 짝 앱의 구독·기록·설정이 더 새것이면 받아 오고, 짝 앱에서 재생 중인 영상은 이어 받음 */
+    private fun syncWithPeer() {
+        val t = ++syncToken
+        Yt.io.execute {
+            val got = Sync.pull(this)
+            val now = Sync.peerNow(this)
+            runOnUiThread {
+                if (!started || t != syncToken || isFinishing) return@runOnUiThread
+                if (got) refreshAfterSync()
+                if (now != null) takeOver(now)
+            }
+        }
+    }
+
+    private fun refreshAfterSync() {
+        updateSubsBadge()
+        watch.refreshSub()
+        if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
+        if (tab == Tab.SUBS) subsPage?.show()
+        if (tab == Tab.ME) mePage?.show()
+    }
+
+    /**
+     * 카튜브: 오토 화면에서 열면 깃튜브에서 듣던(또는 15분 안에 멈춘) 영상을 그 자리부터
+     * 깃튜브: 카튜브가 화면 없이 소리만 내는 중(출발해서 오토가 가림)이면 폰에서 이어 봄
+     */
+    private fun takeOver(now: Sync.Now) {
+        val pl = Hub.peek()
+        if (pl?.isPlaying == true) return
+        val take = if (Brand.car) {
+            val mineAgo = if (Hub.activeAt > 0) System.currentTimeMillis() - Hub.activeAt else Long.MAX_VALUE
+            now.playing || (now.ago < 15 * 60_000L && now.ago < mineAgo)
+        } else {
+            now.playing && !now.screen
+        }
+        if (!take) return
+        Yt.io.execute { Sync.peerPause(this) }
+        openVideo(now.vid.id, now.pos, now.vid.takeIf { it.title.isNotEmpty() })
+        snack("${Brand.peerName}에서 보던 영상을 이어서 틀어요", "🔁")
     }
 
     override fun onStop() {
@@ -926,7 +972,7 @@ open class MainActivity : Activity() {
 private const val REQ_IMPORT = 41
 private const val REQ_EXPORT = 42
 
-/** 안드로이드 오토 화면의 깃튜브 (주차 중 영상) — 넓은 화면 배치, 재생 중이면 바로 영상 */
+/** 안드로이드 오토 화면의 카튜브 (주차 중 영상) — 넓은 화면 배치, 재생 중이면 바로 영상 (카튜브 판 설명서에만 있음) */
 class CarActivity : MainActivity() {
     override val isCar: Boolean get() = true
 }

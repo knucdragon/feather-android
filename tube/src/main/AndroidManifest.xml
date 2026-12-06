@@ -20,6 +20,9 @@
     <queries>
         <!-- 유튜브 밖 링크는 깃털 브라우저로 -->
         <package android:name="com.featherx.browser" />
+        <!-- 깃튜브 ↔ 카튜브 (구독·기록·설정 맞추기, 보던 영상 이어 보기) -->
+        <package android:name="com.featherx.tube" />
+        <package android:name="com.featherx.tube.car" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -38,7 +41,7 @@
         android:theme="@style/Theme.Tube"
         tools:targetApi="35">
 
-        <!-- 안드로이드 오토 '미디어 앱' 신고는 판(video·game)별 설명서에 (주차영상전용 판은 뺌) -->
+        <!-- 깃튜브(phone): 오토 '미디어 앱' 신고 / 카튜브(car): 오토 게임 칸 화면 — 판별 설명서에 -->
 
         <activity
             android:name=".MainActivity"
@@ -71,22 +74,6 @@
             </intent-filter>
         </activity>
 
-        <!-- 안드로이드 오토 화면에서 바로 뜨는 깃튜브 (주차 중 영상, 안드로이드 15 이상) -->
-        <activity
-            android:name=".CarActivity"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.featherx.tube.car"
-            android:excludeFromRecents="true"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
-            android:resizeableActivity="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.CAR_LAUNCHER" />
-            </intent-filter>
-        </activity>
-
         <!-- 재생 (알림·잠금 화면·블루투스 버튼·안드로이드 오토 목록·검색) -->
         <service
             android:name=".PlaybackService"
@@ -116,7 +103,14 @@
         <!-- 오토 목록의 썸네일 (유튜브 이미지 서버 주소만 받아 줌) -->
         <provider
             android:name=".ArtProvider"
-            android:authorities="com.featherx.tube.art"
+            android:authorities="${applicationId}.art"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+
+        <!-- 깃튜브 ↔ 카튜브 맞추기 (같은 키로 서명한 앱만 받아 줌) -->
+        <provider
+            android:name=".SyncProvider"
+            android:authorities="${applicationId}.sync"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
     </application>

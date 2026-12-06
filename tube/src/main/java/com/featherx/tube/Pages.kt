@@ -262,7 +262,7 @@ class MePage(private val a: MainActivity) {
         val prof = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 16), Ui.dp(a, 18), Ui.dp(a, 16), Ui.dp(a, 6)) }
         prof.addView(Ui.emo(a, "😊", 34f).apply { background = Ui.oval(Ui.soft) }, Ui.lp(Ui.dp(a, 64), Ui.dp(a, 64)))
         val t = Ui.lin(a)
-        t.addView(Ui.tv(a, "내 깃튜브", 22f, Ui.fg, Ui.title(a)))
+        t.addView(Ui.tv(a, "내 ${Brand.name}", 22f, Ui.fg, Ui.title(a)))
         t.addView(Ui.tv(a, "로그인 없이 기록과 구독을 이 폰에만 저장해요", 12.5f, Ui.fg2, null, 2).apply { setPadding(0, Ui.dp(a, 5), 0, 0) })
         prof.addView(t, Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 14) })
         col.addView(prof)
@@ -306,7 +306,7 @@ class MePage(private val a: MainActivity) {
         // 설정
         col.addView(Rows.section(a, "⚙️", "설정"))
         col.addView(menu("🎧", "이어폰·소리", AudioOut.route().third) { a.openSettings() })
-        col.addView(menu("🚗", "안드로이드 오토에서 쓰기", "오토 화면에 깃튜브를 띄우는 방법") { Settings.carHelp(a) })
+        col.addView(menu("🚗", "안드로이드 오토에서 쓰기", "카튜브로 오토 화면에 영상 띄우기") { Settings.carHelp(a) })
         col.addView(View(a), Ui.lp(-1, Ui.dp(a, 30)))
     }
 
@@ -450,7 +450,7 @@ class HomePage(private val a: MainActivity) {
         }
         if (subs.isEmpty() && mix.isEmpty()) {
             val next = if (pop.isNullOrEmpty()) "위 검색이나 음악·게임 칩부터 시작해 보세요." else "위 검색이나 아래 인기 영상부터 시작해 보세요."
-            list.addView(Rows.state(a, "👋", "깃튜브에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n$next"))
+            list.addView(Rows.state(a, "👋", "${Brand.name}에 오신 걸 환영해요", "영상을 보면 비슷한 영상을 여기서 추천해 드려요.\n$next"))
             if (!pop.isNullOrEmpty()) {
                 list.addView(Rows.section(a, "🔥", "지금 인기 음악"))
                 pop.forEach { v -> list.addView(Rows.big(a, v) { a.openVideo(it.id, 0, it) }) }

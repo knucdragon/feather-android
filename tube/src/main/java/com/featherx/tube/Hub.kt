@@ -32,6 +32,10 @@ object Hub {
         private set
     val errorListeners = ArrayList<(String, Throwable) -> Unit>()
 
+    /** 마지막으로 재생·멈춤이 바뀐 시각 (짝 앱에 보던 영상 넘길 때) */
+    var activeAt = 0L
+        private set
+
     fun player(ctx: Context): ExoPlayer = p ?: create(ctx.applicationContext).also { p = it }
     fun peek(): ExoPlayer? = p
 
@@ -56,6 +60,10 @@ object Hub {
         pl.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 mediaItem?.let { Prefs.addHistory(vidOf(it)) }
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                activeAt = System.currentTimeMillis()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -221,6 +229,21 @@ object Hub {
     /** 오토 연결 중 폰에서 영상을 크게 보고 있음 = 동승자가 보는 중 */
     fun passengerWatching(): Boolean = CarState.connected && Prefs.passenger &&
         screens.any { !it.isCar && (it.watch.mode == Watch.Mode.EXPANDED || it.watch.mode == Watch.Mode.FULL) }
+
+    /** 짝 앱이 물을 때: 지금 보는 영상·위치 (메인 스레드에서) */
+    fun nowBundle(): Bundle {
+        val b = Bundle()
+        val pl = p ?: return b
+        val m = pl.currentMediaItem ?: return b
+        if (pl.playbackState == Player.STATE_IDLE && !pl.playWhenReady && activeAt == 0L) return b
+        b.putString("id", m.mediaId)
+        b.putString("vid", vidOf(m).json().toString())
+        b.putLong("pos", pl.currentPosition)
+        b.putBoolean("playing", pl.isPlaying || (pl.playWhenReady && pl.playbackState == Player.STATE_BUFFERING))
+        b.putBoolean("screen", surfaces > 0)
+        b.putLong("ago", if (activeAt > 0) System.currentTimeMillis() - activeAt else Long.MAX_VALUE)
+        return b
+    }
 
     fun post(r: () -> Unit) {
         main.post(r)
