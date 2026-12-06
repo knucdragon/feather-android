@@ -1,0 +1,257 @@
+{
+ "label": "rec",
+ "steps": [
+  {
+   "기기": {
+    "sdk": "36",
+    "webview": [
+     "133.0.6943.137"
+    ]
+   }
+  },
+  {
+   "패스키 조건부 호출(페이지 열 때)": {
+    "ok": true,
+    "pid": "2253",
+    "pid0": "2253",
+    "crash": []
+   }
+  },
+  {
+   "로그인 화면 nid.naver.com": {
+    "ok": false,
+    "pid": "3230",
+    "pid0": "",
+    "crash": [
+     "12-06 23:54:19.482  2253  2253 E AndroidRuntime: FATAL EXCEPTION: main",
+     "12-06 23:54:19.482  2253  2253 E AndroidRuntime: Process: com.featherx.browser, PID: 2253",
+     "12-06 23:54:19.482  2253  2253 E AndroidRuntime: org.chromium.base.JniAndroid$UncaughtExceptionException: Native stack trace:",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat org.chromium.base.JniAndroid.handleException(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:21)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat J.N._V_JOOOZ(Native Method)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat org.chromium.content.browser.framehost.RenderFrameHostImpl.e(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:26)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.T4.j(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:121)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.k5.A(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:347)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.uL.T(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:29)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.xg.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:38)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.wg.a(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:12)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat org.chromium.mojo.system.impl.WatcherImpl.onHandleReady(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:3)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.MessageQueue.nativePollOnce(Native Method)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.MessageQueue.nextLegacy(MessageQueue.java:913)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.MessageQueue.next(MessageQueue.java:1025)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Looper.loopOnce(Looper.java:196)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Looper.loop(Looper.java:338)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.app.ActivityThread.main(ActivityThread.java:9067)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat java.lang.reflect.Method.invoke(Native Method)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: Caused by: java.lang.SecurityException: uid 10216 does not have android.permission.CREDENTIAL_MANAGER_SET_ORIGIN.",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Parcel.createExceptionOrNull(Parcel.java:3340)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Parcel.createException(Parcel.java:3324)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Parcel.readException(Parcel.java:3307)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.os.Parcel.readException(Parcel.java:3249)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.credentials.ICredentialManager$Stub$Proxy.executeGetCredential(ICredentialManager.java:359)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat android.credentials.CredentialManager.getCredential(CredentialManager.java:235)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.bi.n(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:7)",
+     "12-06 23:54:19.483  2253  2253 E AndroidRuntime: \tat WV.gi.c(chromium-TrichromeWebViewGoogle6432.aab-stable-694313738:117)"
+    ],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      142,
+      137.5
+     ],
+     "pw": [
+      122,
+      217.5
+     ],
+     "n": 2,
+     "title": "Sign in - NAVER"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 accounts.kakao.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      166.5
+     ],
+     "pw": [
+      160,
+      215.5
+     ],
+     "n": 3,
+     "title": "Kakao Account"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 github.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": null,
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 login.live.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      196
+     ],
+     "pw": null,
+     "n": 1,
+     "title": "Sign in"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 instagram.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      142,
+      220.7421875
+     ],
+     "pw": [
+      142,
+      296.5390625
+     ],
+     "n": 2,
+     "title": "Instagram"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 x.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160,
+      377
+     ],
+     "pw": [
+      160,
+      366
+     ],
+     "n": 2,
+     "title": "X - The Everything App / X"
+    },
+    "typed": []
+   }
+  },
+  {
+   "로그인 화면 coupang.com": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": [],
+    "fields": {
+     "dpr": 1,
+     "iw": 320,
+     "id": [
+      160.5,
+      177
+     ],
+     "pw": [
+      160.5,
+      235.40625
+     ],
+     "n": 2,
+     "title": "Sign in"
+    },
+    "typed": []
+   }
+  },
+  {
+   "팝업 열림": {
+    "pages": [
+     "http://localhost:8000/popup.html",
+     "http://localhost:8000/opener.html",
+     "https://login.coupang.com/login/login.pang"
+    ]
+   }
+  },
+  {
+   "팝업 로그인 뒤 앱": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": []
+   }
+  },
+  {
+   "팝업 로그인 결과 전달": {
+    "openerAliveInPopup": true,
+    "openerGot": "ok",
+    "openerReloaded": false,
+    "ok": true
+   }
+  },
+  {
+   "렌더러 강제 종료 1개": {
+    "ok": true,
+    "pid": "3230",
+    "pid0": "3230",
+    "crash": []
+   }
+  },
+  {
+   "오류 기록": {
+    "killed": null,
+    "report": "깃털 오류 기록\n앱 0.3.4.3 · 안드로이드 16 (36) · sdk_gphone64_x86_64 · 웹 엔진 com.google.android.webview 133.0.6943.137\n\n■ 2026-12-06 23:54:19 · 앱 오류 (스레드 main) · 사이트 localhost\norg.chromium.base.JniAndroid$UncaughtExceptionException: Native stack trace:\n#00 pc 0x0000000002d931fc /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#01 pc 0x000000000717a057 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#02 pc 0x0000000005f00dd0 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#03 pc 0x0000000005ce0cd8 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#04 pc 0x0000000005e5a2c3 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#05 pc 0x0000000005ce0b38 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#06 pc 0x0000000005f00a24 /data/app/~~WsBdiX23oXCOvAgjZlT1mg==/com.google.android.trichromelibrary_694313738-bCMcO-YAINSK09S1BaXj4g==/TrichromeLibrary.apk (offset 0x898000)\n#07 pc 0x0000000004ae8959 /data/app/~~WsBdiX23oXC",
+    "ok": true
+   }
+  }
+ ],
+ "notes": [
+  "패스키: ~~~~^^\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py\", line 331, in recv_header\n    header = self.recv_strict(2)\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py\", line 420, in recv_strict\n    bytes_ = self.recv(min(16384, shortage))\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py\", line 645, in _recv\n    return recv(self.sock, bufsize)\n  File \"/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py\", line 143, in recv\n    raise WebSocketConnectionClosedException(\"Connection to remote host was lost.\")\nwebsocket._exceptions.WebSocketConnectionClosedException: Connection to remote host was lost.\n",
+  "github.com cdp 페이지에 못 붙음: github.com"
+ ],
+ "summary": {
+  "패스키 조건부 호출(페이지 열 때)": true,
+  "로그인 화면 nid.naver.com": false,
+  "로그인 화면 accounts.kakao.com": true,
+  "로그인 화면 github.com": true,
+  "로그인 화면 login.live.com": true,
+  "로그인 화면 instagram.com": true,
+  "로그인 화면 x.com": true,
+  "로그인 화면 coupang.com": true,
+  "팝업 로그인 뒤 앱": true,
+  "팝업 로그인 결과 전달": true,
+  "렌더러 강제 종료 1개": true,
+  "오류 기록": true
+ },
+ "exitinfo": "ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)\nLast Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000\n  package: com.featherx.browser\n    Historical Process Exit for uid=10216\n        ApplicationExitInfo #0:\n          timestamp=2026-12-06 23:54:19.604 pid=2368 realUid=99000 packageUid=10216 definingUid=10165 user=0\n          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0\n          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null\n        ApplicationExitInfo #1:\n          timestamp=2026-12-06 23:54:19.512 pid=2253 realUid=10216 packageUid=10216 definingUid=10216 user=0\n          process=com.featherx.browser reason=4 (APP CRASH(EXCEPTION)) subreason=0 (UNKNOWN) status=0\n          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null\n    Historical Process Exit for uid=99001\n        ApplicationExitInfo #0:\n          timestamp=2026-12-06 23:57:25.606 pid=3354 realUid=99001 packageUid=10216 definingUid=10165 user=0\n          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9\n          importance=100 pss=0.00 rss=0.00 description=null state=empty trace=null\n",
+ "logcat": " 23:57:31.776     0     0 I servicemanager: Caller(pid=6010,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:57:31.778     0     0 I servicemanager: Caller(pid=6010,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.\n12-06 23:57:31.864     0     0 I logd    : logdr: UID=0 GID=0 PID=6014 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns\n12-06 23:57:31.907     0     0 I logd    : logdr: UID=0 GID=0 PID=6019 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns\n12-06 23:57:31.839   649  2790 W ActivityTaskManager: callingPackage for (uid=0, pid=6026) has no WPC\n12-06 23:57:31.840   649  2790 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10216, packageName = null, attributionTag = null, token = android.os.Binder@a36ea0a, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.\n12-06 23:57:31.840   649  2790 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE\n12-06 23:57:31.840   649  2790 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE\n12-06 23:57:31.840   649  2790 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES\n12-06 23:57:31.840   649  2790 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE\n12-06 23:57:31.843   649  2790 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.featherx.browser/.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3\n12-06 23:57:31.843  1040  1347 D KeyguardService: setOccluded(false)\n12-06 23:57:31.846  1040  1088 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.featherx.browser/com.featherx.browser.MainActivity}, wasVisible=true\n12-06 23:57:31.846  1040  1347 D KeyguardViewMediator: setOccluded(false)\n12-06 23:57:31.846  1040  1040 D KeyguardViewMediator: handleSetOccluded(false)\n12-06 23:57:31.847  1040  1040 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED\n12-06 23:57:31.855   649   996 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:31.859   440   476 I netd    : tetherGetStats() -> {[]} <1.49ms>\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.860   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.861   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:31.862   649   676 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.053   649   708 I AppsFilter: interaction: PackageSetting{86ca443 com.android.microdroid.empty_payload/10206} -> PackageSetting{745d71b com.google.android.apps.photos/10172} BLOCKED\n12-06 23:57:32.054   649   708 I AppsFilter: interaction: PackageSetting{be77d71 com.featherx.browser/10216} -> PackageSetting{745d71b com.google.android.apps.photos/10172} BLOCKED\n12-06 23:57:32.056   649   976 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0\n12-06 23:57:32.057  1211  1211 D CarrierSvcBindHelper: onPackageModified: com.google.android.apps.photos\n12-06 23:57:32.057  1211  1448 I SatelliteAppTracker: onPackageModified : com.google.android.apps.photos\n12-06 23:57:32.059   649   976 D AppWidgetServiceImpl: Trying to notify widget providers changed\n12-06 23:57:32.062   649   976 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0\n12-06 23:57:32.062   649   976 D AppWidgetServiceImpl: Trying to notify widget providers changed\n12-06 23:57:32.064  1040  1040 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0\n12-06 23:57:32.064   649   777 I RoleService: Granting default roles...\n12-06 23:57:32.065  1211  1211 D CarrierSvcBindHelper: No carrier app for: 0\n12-06 23:57:32.066   649   794 I system_server: AssetManager2(0x7af9de356a98) locale list changing from [] to [en-US]\n12-06 23:57:32.066   649   676 I system_server: AssetManager2(0x7af9de3525d8) locale list changing from [] to [en-US]\n12-06 23:57:32.067   649  2790 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0\n12-06 23:57:32.071   649  1132 W SignedPackage: Package doesn't have required signing certificate: com.google.android.retaildemo\n12-06 23:57:32.071   649  1132 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION\n12-06 23:57:32.072  1211  1211 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n12-06 23:57:32.072   649   758 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10146, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.073   649  1132 W SignedPackage: Package doesn't have required signing certificate: com.google.android.apps.work.clouddpc\n12-06 23:57:32.074   649   996 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:32.074   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.074   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.075   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.076   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.076   649  2790 I system_server: AssetManager2(0x7af9de384c18) locale list changing from [] to [en-US]\n12-06 23:57:32.076   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.078  1211  1446 D ImsResolver: maybeAddedImsService, packageName: com.google.android.apps.photos\n12-06 23:57:32.078  1211  1446 V ImsResolver: searchForImsServices: package=com.google.android.apps.photos, users=[UserHandle{0}]\n12-06 23:57:32.079  1211  1446 V ImsResolver: searchForImsServices: package=com.google.android.apps.photos, users=[UserHandle{0}]\n12-06 23:57:32.080  1211  1211 D SatelliteController: packageStateChanged: package:com.google.android.apps.photos DefaultSmsPackageName:com.google.android.apps.messaging\n12-06 23:57:32.080  1211  1211 V SatelliteController: Neither SMS or SatelliteGateway package\n12-06 23:57:32.083   649   794 I system_server: AssetManager2(0x7af9de38c2d8) locale list changing from [] to [en-US]\n12-06 23:57:32.084   649   766 I system_server: AssetManager2(0x7af9de36d1f8) locale list changing from [] to [en-US]\n12-06 23:57:32.085   649   995 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=android (has extras) }\n12-06 23:57:32.085   649   995 D ShortcutService: changing package: com.google.android.apps.photos userId=0\n12-06 23:57:32.085  1211  1211 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n12-06 23:57:32.086   649   797 I system_server: AssetManager2(0x7af9de3810b8) locale list changing from [] to [en-US]\n12-06 23:57:32.086   649  1773 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10146, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.087   649  1773 W ParceledListSlice: Element #26 is 19620 bytes.\n12-06 23:57:32.087   649  1773 W ParceledListSlice: Element #27 is 19656 bytes.\n12-06 23:57:32.087   649  1773 W ParceledListSlice: Element #28 is 19496 bytes.\n12-06 23:57:32.087   649  1773 W ParceledListSlice: Element #29 is 19584 bytes.\n12-06 23:57:32.087   649  1773 W ParceledListSlice: Element #30 is 19520 bytes.\n12-06 23:57:32.088   649  2790 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.089   649   995 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 (has extras) }\n12-06 23:57:32.089   649   995 D ShortcutService: changing package: com.google.android.apps.photos userId=0\n12-06 23:57:32.089   649  2790 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.089   649  2790 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.089   649  2790 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.089   649  2790 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n12-06 23:57:32.089  1211  1211 D SatelliteAccessController: Current default SMS app:ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.shared.receiver.SmsDeliverReceiver}\n12-06 23:57:32.089  1211  1211 D SatelliteController: getSelectedSatelliteSubId: subId=-1\n12-06 23:57:32.089  1211  1211 D SatelliteAccessController: supportedMsgApps:com.google.android.apps.messaging\n12-06 23:57:32.093   649  1017 D ActivityManager: sync unfroze 1042 com.google.android.permissioncontroller for 6\n12-06 23:57:32.095   649   996 D BackgroundInstallControlService: Package event received: 0\n12-06 23:57:32.105   649   797 I system_server: AssetManager2(0x7af9de365b38) locale list changing from [] to [en-US]\n12-06 23:57:32.110   649  1132 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET\n12-06 23:57:32.113   649   797 I system_server: AssetManager2(0x7af9de36a318) locale list changing from [] to [en-US]\n12-06 23:57:32.118   649  1132 I system_server: AssetManager2(0x7af9de36fa98) locale list changing from [] to [en-US]\n12-06 23:57:32.119   649  1132 W SignedPackage: Cannot get ApplicationInfo for package: com.google.android.devicelockcontroller\n12-06 23:57:32.124  1295  1317 I s.nexuslauncher: AssetManager2(0x7af9de39aa18) locale list changing from [] to [en-US]\n12-06 23:57:32.129   649   797 I system_server: AssetManager2(0x7af9de358cf8) locale list changing from [] to [en-US]\n12-06 23:57:32.135   649   797 V AccessibilityManagerService: onUserStateChangedLocked for userId: 0, forceUpdate: false\n12-06 23:57:32.137  1637  1694 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled\n12-06 23:57:32.137   649   797 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED\n12-06 23:57:32.138  1637  2027 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]\n12-06 23:57:32.138  1637  2027 I AiAiEcho: EchoTargets: \n12-06 23:57:32.138  1637  2027 I AiAiEcho: Filtered by AiAi flag check: \n12-06 23:57:32.138  1637  2027 I AiAiEcho: [CONTEXT ratelimit_period=\"10 SECONDS\" ]\n12-06 23:57:32.140  1637  2027 I AiAiEcho: #remoteViewsTwiddler: feature disabled.\n12-06 23:57:32.140  1637  2027 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]\n12-06 23:57:32.140  1637  2027 I AiAiEcho: EchoTargets: \n12-06 23:57:32.140  1637  2027 I AiAiEcho: Filtered by AiAi flag check: \n12-06 23:57:32.140  1637  2027 I AiAiEcho: [CONTEXT ratelimit_period=\"10 SECONDS\" ]\n12-06 23:57:32.140  1637  2027 I AiAiEcho: #remoteViewsTwiddler: feature disabled.\n12-06 23:57:32.143   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.143   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.143   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.143   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.144  1637  2027 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])\n12-06 23:57:32.145  1042  1384 D AccessibilitySourceService: enabled a11y services count 0\n12-06 23:57:32.145  1042  1384 D AccessibilitySourceService: a11y source sending 0 issue to sc\n12-06 23:57:32.145   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.145   649   649 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.146  1637  2027 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])\n12-06 23:57:32.146   649  2790 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller\n12-06 23:57:32.147  1040  1040 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.\n12-06 23:57:32.149  1295  1317 I s.nexuslauncher: AssetManager2(0x7af9de3adf78) locale list changing from [] to [en-US]\n12-06 23:57:32.151   649   681 I system_server: AssetManager2(0x7af9de348038) locale list changing from [] to [en-US]\n12-06 23:57:32.153  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.158   649  1773 W ProcessStats: Tracking association SourceState{21ed5a3 system/1000 ImpFg #5405} whose proc state 5 is better than process ProcessState{bc04f18 com.google.android.permissioncontroller/10195 pkg=com.google.android.permissioncontroller} proc state 15 (27 skipped)\n12-06 23:57:32.160  1042  6029 I PermissionControllerServiceImpl: Updating user sensitive for uid 10172\n12-06 23:57:32.166  1042  6029 I PermissionControllerServiceImpl: Updating user sensitive for uid 10172\n12-06 23:57:32.168  1295  1317 I s.nexuslauncher: AssetManager2(0x7af9de3923b8) locale list changing from [] to [en-US]\n12-06 23:57:32.168  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.176  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Settings sectionName: S\n12-06 23:57:32.176  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Photos sectionName: P\n12-06 23:57:32.177  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Battery sectionName: B\n12-06 23:57:32.177  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Chrome sectionName: C\n12-06 23:57:32.177  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Gmail sectionName: G\n12-06 23:57:32.177  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Drive sectionName: D\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Clock sectionName: C\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Contacts sectionName: C\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Calendar sectionName: C\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: 깃털 브라우저 sectionName: …\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Maps sectionName: M\n12-06 23:57:32.178  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: YouTube Music sectionName: Y\n12-06 23:57:32.179  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: YouTube sectionName: Y\n12-06 23:57:32.179  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Google sectionName: G\n12-06 23:57:32.179  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Android System Intelligence sectionName: A\n12-06 23:57:32.179  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Digital Wellbeing sectionName: D\n12-06 23:57:32.179  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Conversations sectionName: C\n12-06 23:57:32.180   649  2790 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0\n12-06 23:57:32.181   649  2790 W ParceledListSlice: Element #26 is 19620 bytes.\n12-06 23:57:32.181   649  2790 W ParceledListSlice: Element #27 is 19656 bytes.\n12-06 23:57:32.181   649   758 W ParceledListSlice: Element #28 is 19496 bytes.\n12-06 23:57:32.182   649   758 W ParceledListSlice: Element #29 is 19584 bytes.\n12-06 23:57:32.182   649   758 W ParceledListSlice: Element #30 is 19520 bytes.\n12-06 23:57:32.189   649   681 I system_server: AssetManager2(0x7af9de35a2d8) locale list changing from [] to [en-US]\n12-06 23:57:32.191   649   681 I system_server: AssetManager2(0x7af9de37acb8) locale list changing from [] to [en-US]\n12-06 23:57:32.192  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.193   649   681 W IPCThreadState: Sending oneway calls to frozen process.\n12-06 23:57:32.196  1637  6030 I AiAiEcho: AppIndexer Package:[com.google.android.apps.photos] UserProfile:[0] Enabled:[true].\n12-06 23:57:32.196  1637  6030 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.google.android.apps.photos], userId:[0], reason:[package is updated.].\n12-06 23:57:32.197  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Settings sectionName: S\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Photos sectionName: P\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Battery sectionName: B\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Chrome sectionName: C\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Gmail sectionName: G\n12-06 23:57:32.203  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Drive sectionName: D\n12-06 23:57:32.204  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Clock sectionName: C\n12-06 23:57:32.204  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Contacts sectionName: C\n12-06 23:57:32.204  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Calendar sectionName: C\n12-06 23:57:32.204  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: 깃털 브라우저 sectionName: …\n12-06 23:57:32.204  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Maps sectionName: M\n12-06 23:57:32.205  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: YouTube Music sectionName: Y\n12-06 23:57:32.205  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: YouTube sectionName: Y\n12-06 23:57:32.205  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Google sectionName: G\n12-06 23:57:32.206  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Android System Intelligence sectionName: A\n12-06 23:57:32.206  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Digital Wellbeing sectionName: D\n12-06 23:57:32.206  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Conversations sectionName: C\n12-06 23:57:32.206  1295  1317 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.google.android.apps.photos], user=UserHandle{0}\n12-06 23:57:32.207  1295  1295 D SsBaseTemplateCard: No text view can be set up\n12-06 23:57:32.207  1295  1295 D SsBaseTemplateCard: Passed-in item info is null\n12-06 23:57:32.207  1295  1295 D SsBaseTemplateCard: Passed-in item info is null\n12-06 23:57:32.207  1295  1295 D SsBaseTemplateCard: Passed-in item info is null\n12-06 23:57:32.207  1295  1295 I SsBaseTemplateCard: Secondary card pane is null\n12-06 23:57:32.214  1295  1317 I s.nexuslauncher: AssetManager2(0x7af9de3b5318) locale list changing from [] to [en-US]\n12-06 23:57:32.216  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.226  1295  3021 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS\n12-06 23:57:32.230  1295  1317 W HWUI    : Image decoding logging dropped!\n12-06 23:57:32.230  1295  1317 D AlphabeticIndexCompat: computeSectionName: cs: Photos sectionName: P\n12-06 23:57:32.230  1295  1295 D AllAppsStore: setApps: apps.length=19\n12-06 23:57:32.230  1295  1295 D AllAppsStore: notifyUpdate: notifying listeners\n12-06 23:57:32.231  1295  1295 D ActivityAllAppsContainerView: onAppsUpdated; number of apps: 19\n12-06 23:57:32.231  1295  1295 D ActivityAllAppsContainerView: rebindAdapters: force: false\n12-06 23:57:32.231  1295  1295 D ActivityAllAppsContainerView: rebindAdapters: Not needed.\n12-06 23:57:32.231  1295  1295 D StatsLog: LAUNCHER_ALLAPPS_COUNT\n12-06 23:57:32.231  1295  1295 D AlphabeticalAppsList: Clearing FastScrollerSections.\n12-06 23:57:32.231  1295  1295 D AlphabeticalAppsList: Adding apps with sections. HasPrivateApps: false\n12-06 23:57:32.231  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: C with appInfoTitle: Calendar\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: D with appInfoTitle: Drive\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: F with appInfoTitle: Files\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: G with appInfoTitle: Gmail\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: M with appInfoTitle: Maps\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: P with appInfoTitle: Phone\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: S with appInfoTitle: Safety\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: T with appInfoTitle: TMoble\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: Y with appInfoTitle: YouTube\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: … with appInfoTitle: 깃털 브라우저\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: Adding FastScrollSection duplicate to scroll to the bottom.\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: Clearing FastScrollerSections.\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: Adding apps with sections. HasPrivateApps: false\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: C with appInfoTitle: Calendar\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: D with appInfoTitle: Drive\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: F with appInfoTitle: Files\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: G with appInfoTitle: Gmail\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: M with appInfoTitle: Maps\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: P with appInfoTitle: Phone\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: S with appInfoTitle: Safety\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: T with appInfoTitle: TMoble\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: Y with appInfoTitle: YouTube\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: … with appInfoTitle: 깃털 브라우저\n12-06 23:57:32.232  1295  1295 D AlphabeticalAppsList: Adding FastScrollSection duplicate to scroll to the bottom.\n12-06 23:57:32.236  1295  1295 D b/387844520: getOutlineOffsetX: measured width = 52, mNormalizedIconSize = 48, last updated width = 52\n12-06 23:57:32.250   649   775 D ActivityManager: freezing 3120 com.google.android.gms.unstable\n12-06 23:57:32.727   649   942 D WifiClientModeImpl[57206:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2\n12-06 23:57:32.727   649   942 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:32.727   649   942 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:32.727   649   942 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:32.727   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:32.728   649   942 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 843917381 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:32.728   649   942 D WifiScoreCard: txRate: 4 txSpeed: 1\n12-06 23:57:32.728   649   942 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1257918685 RSSI -50 txSpeed 1\n12-06 23:57:32.728   649   942 D WifiClientModeImpl[57206:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=1 tx=3.7, 0.0, 0.0 rx=5.4 bcn=0 [on:0 tx:0 rx:0 period:3004] from screen [on:0 period:1305123000] score=60\n12-06 23:57:34.170   649   775 D ActivityManager: freezing 1799 com.google.android.gms\n12-06 23:57:34.478  1211  1448 D SatelliteController: iisInCarrierRoamingNbIotNtn: satellite is disabled\n12-06 23:57:35.732   649   942 D WifiClientModeImpl[57206:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2\n12-06 23:57:35.732   649   942 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:35.732   649   942 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:35.732   649   942 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:35.732   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:35.733   649   942 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 843917381 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:35.733   649   942 D WifiScoreCard: txRate: 2 txSpeed: 1\n12-06 23:57:35.733   649   942 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1257918685 RSSI -50 txSpeed -1\n12-06 23:57:35.733   649   942 D WifiClientModeImpl[57206:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=1 tx=1.3, 0.0, 0.0 rx=2.0 bcn=0 [on:0 tx:0 rx:0 period:3005] from screen [on:0 period:1305126005] score=60\n12-06 23:57:36.848   649   676 E BLASTSyncEngine: WM sent Transaction (#19, Transition-OPEN, tx=2787433775826) to organizer, but never received commit callback. Application ANR likely to follow.\n12-06 23:57:36.865   649   948 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:57:36.865   649   948 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:57:36.865   649   948 D InetDiagMessage: Destroyed live tcp sockets for uids={10207} in 1ms\n12-06 23:57:36.866   649   948 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14\n12-06 23:57:36.866   649   948 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14\n12-06 23:57:36.866   649   948 D InetDiagMessage: Destroyed live tcp sockets for uids={20207} in 1ms\n12-06 23:57:36.973   649   681 D OomAdjuster: Not killing cached processes\n12-06 23:57:36.989   440   476 I netd    : tetherGetStats() -> {[]} <0.39ms>\n12-06 23:57:38.735   649   942 D WifiClientModeImpl[57206:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2\n12-06 23:57:38.735   649   942 D WifiDataStall: tx tput in kbps: 37000\n12-06 23:57:38.735   649   942 D WifiDataStall: rx tput in kbps: 37000\n12-06 23:57:38.736   649   942 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for \"AndroidWifi\"NONE\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80\n12-06 23:57:38.736   649   942 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37\n12-06 23:57:38.736   649   942 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 843917381 SSID: \"AndroidWifi\", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>\"AndroidWifi\"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>\n12-06 23:57:38.736   649   942 D WifiScoreCard: txRate: 2 txSpeed: 1\n12-06 23:57:38.736   649   942 D WifiScoreCard: network update SIGNAL_POLL \"AndroidWifi\" ID: 1257918685 RSSI -50 txSpeed -1\n12-06 23:57:38.737   649   942 D WifiClientModeImpl[57206:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 \"AndroidWifi\" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=1 tx=1.3, 0.0, 0.0 rx=1.1 bcn=0 [on:0 tx:0 rx:0 period:3004] from screen [on:0 period:1305129009] score=60\n12-06 23:57:39.626   649   682 D ActivityManager: sync unfroze 3589 com.android.dynsystem:dynsystem for 10\n12-06 23:57:39.626   649   682 D ActivityManager: sync unfroze 3540 com.android.dynsystem for 10\n12-06 23:57:39.627   649   682 D ActivityManager: sync unfroze 2004 com.android.keychain for 10\n12-06 23:57:39.627   649   682 D ActivityManager: sync unfroze 1852 com.android.localtransport for 10\n12-06 23:57:39.914  6040  6040 W screencap: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL\n12-06 23:57:39.914  6040  6040 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.\n12-06 23:57:39.914  6040  6040 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.\n12-06 23:57:39.916   516   571 E HwcComposer: getLuts failed Status(-8, EX_SERVICE_SPECIFIC): '8: '\n12-06 23:57:39.916   516   571 E HWComposer: getLuts: getLuts failed for display 4619827259835644672: UNSUPPORTED (8)\n12-06 23:57:40.039     0     0 I servicemanager: Caller(pid=6040,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:57:40.043     0     0 I servicemanager: Caller(pid=6040,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.\n12-06 23:57:40.045     0     0 I servicemanager: Caller(pid=6040,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.\n12-06 23:57:40.019  6044  6044 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: activity\n"
+}
