@@ -41,6 +41,11 @@ timeout 10 adb shell pkill -f fakeaa || true
 sleep 1
 
 # ── 2·3) 화면·재생 ──
+# 화면 크기에 맞춘 좌표
+WH=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+')
+W=${WH%x*}; H=${WH#*x}
+CX=$((W/2)); Y_LOW=$((H*85/100)); Y_MID=$((H*45/100)); Y_HI=$((H*35/100))
+echo "screen $W x $H" >> "$OUT/progress.txt"
 adb shell am start -n $APP/.MainActivity
 sleep 20
 shot 01_home
@@ -51,22 +56,20 @@ shot 02_watch
 tap_text "댓글" cmt
 sleep 10
 shot 02b_comments
-adb shell input swipe 540 1900 540 900 300
-sleep 4
+adb shell input swipe $CX $Y_LOW $CX $Y_HI 300
+sleep 5
 shot 02c_comments_more
 adb shell input keyevent KEYCODE_BACK
 sleep 2
-# 플레이어 ⚙ 메뉴 (화질·자막·속도·반복·잠자기)
-adb shell input tap 540 330
-sleep 1
-tap_text "플레이어 설정" gear
+# 공유 판 (링크 · 지금 시간부터 · 복사)
+tap_text "공유" share
 sleep 2
-shot 02d_player_menu
+shot 02d_share_sheet
 adb shell input keyevent KEYCODE_BACK
 sleep 1
 timeout 20 adb shell dumpsys media_session > "$OUT/media_session.txt" 2>&1
 grep -E "state=PlaybackState|metadata" "$OUT/media_session.txt" | head -20 > "$OUT/playback_state.txt" || true
-adb shell input swipe 540 1600 540 900 300
+adb shell input swipe $CX $Y_LOW $CX $Y_MID 300
 sleep 2
 shot 03_watch_scrolled
 adb shell input keyevent KEYCODE_BACK

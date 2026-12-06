@@ -291,7 +291,10 @@ class Comments(
         }
         name.addView(who)
         if (c.isUploaderVerified) name.addView(Ui.tv(a, " ✓", 12f, Ui.fg2, Ui.semi(a)))
-        val when_ = listOf(c.textualUploadDate ?: "", if (c.isEdited) "(수정됨)" else "").filter { it.isNotEmpty() }.joinToString(" ")
+        // 올린 때는 한국어로 ('6 years ago' → '6년 전')
+        val at = try { c.uploadDate?.offsetDateTime()?.toInstant()?.toEpochMilli() ?: 0L } catch (_: Throwable) { 0L }
+        val date = if (at > 0) Fmt.ago(at) else c.textualUploadDate ?: ""
+        val when_ = listOf(date, if (c.isEdited) "(수정됨)" else "").filter { it.isNotEmpty() }.joinToString(" ")
         if (when_.isNotEmpty()) name.addView(Ui.tv(a, " · $when_", 12f, Ui.fg3, null, 1))
         col.addView(name)
 
