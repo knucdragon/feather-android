@@ -64,6 +64,89 @@ object Hub {
         Prefs.savePos(m.mediaId, pl.currentPosition, d)
     }
 
+    // ── 건너뛰기 (SponsorBlock) ──
+    /** 지금 영상의 구간 (받는 중이거나 없으면 빈 목록) */
+    var segs: List<Sb.Seg> = emptyList()
+        private set
+    private var segsFor: String? = null
+    /** 되돌리기를 눌러 이번엔 건너뛰지 않을 구간 */
+    private val keepSegs = HashSet<String>()
+    private var sbLastPos = -1L
+    val segListeners = ArrayList<(String) -> Unit>()
+    /** 구간을 건너뛰었을 때 (화면이 있으면 '되돌리기' 알림) */
+    val skipListeners = ArrayList<(Sb.Seg) -> Unit>()
+    private val sbTick: Runnable = object : Runnable {
+        override fun run() {
+            checkSkip()
+            if (p?.isPlaying == true && segs.isNotEmpty()) main.postDelayed(this, 250)
+        }
+    }
+
+    private fun loadSegs(id: String) {
+        if (segsFor == id) return
+        segsFor = id
+        segs = emptyList()
+        keepSegs.clear()
+        sbLastPos = -1L
+        if (!Prefs.sb) {
+            segListeners.toList().forEach { it(id) }
+            return
+        }
+        Sb.cached(id)?.let {
+            segs = it
+            segListeners.toList().forEach { l -> l(id) }
+            return
+        }
+        Yt.io.execute {
+            val l = Sb.load(id)
+            main.post {
+                if (segsFor != id) return@post
+                segs = l
+                segListeners.toList().forEach { it(id) }
+                if (p?.isPlaying == true) {
+                    main.removeCallbacks(sbTick)
+                    main.post(sbTick)
+                }
+            }
+        }
+    }
+
+    /** 고른 종류의 구간에 들어서면 끝으로 넘김 (사용자가 구간 한가운데로 옮긴 경우는 그대로 둠) */
+    private fun checkSkip() {
+        val pl = p ?: return
+        if (!Prefs.sb || segs.isEmpty()) return
+        val pos = pl.currentPosition
+        val last = sbLastPos
+        sbLastPos = pos
+        val cats = Prefs.sbCats
+        val seg = segs.firstOrNull { it.cat in cats && it.uuid !in keepSegs && pos >= it.start && pos < it.end - 300 } ?: return
+        // 자연스럽게 들어섰을 때만 (바로 전 위치가 구간 시작 근처 이전), 처음 시작부터 구간이면 그대로 넘김
+        val natural = if (last < 0) pos - seg.start < 3000 else last <= seg.start + 600 && last >= seg.start - 3000
+        if (!natural) {
+            keepSegs += seg.uuid
+            return
+        }
+        keepSegs += seg.uuid
+        val d = pl.duration
+        pl.seekTo(if (d > 0) minOf(seg.end, d - 200) else seg.end)
+        sbLastPos = seg.end
+        skipListeners.toList().forEach { it(seg) }
+    }
+
+    /** 방금 건너뛴 구간을 다시 봄 */
+    fun undoSkip(seg: Sb.Seg) {
+        keepSegs += seg.uuid
+        p?.seekTo(seg.start)
+        sbLastPos = seg.start
+    }
+
+    /** 건너뛰기 설정을 바꿨을 때 */
+    fun refreshSegs() {
+        val id = p?.currentMediaItem?.mediaId ?: return
+        segsFor = null
+        loadSegs(id)
+    }
+
     /** 잠자기 타이머: 멈출 시각 (0 = 없음) / 이 영상 끝나면 멈춤 */
     var sleepAt = 0L
         private set
@@ -108,6 +191,7 @@ object Hub {
                 // 끝까지 보고 넘어간 영상은 이어 보기 위치를 지움
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) lastId?.let { Prefs.clearPos(it) }
                 lastId = mediaItem?.mediaId
+                mediaItem?.let { loadSegs(it.mediaId) }
                 mediaItem?.let { Prefs.addHistory(vidOf(it)) }
                 // 소리만 받던 항목(오토 목록에서 넣은 것 등)으로 넘어갔는데 화면에서 보는 중이면 영상까지
                 if (mediaItem != null && isAudioOnly(mediaItem) && surfaces > 0 && !audioOnlyMode) main.post { upgradeToVideo() }
@@ -116,11 +200,35 @@ object Hub {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 activeAt = System.currentTimeMillis()
                 main.removeCallbacks(saver)
-                if (isPlaying) main.postDelayed(saver, 10_000) else savePos()
+                main.removeCallbacks(sbTick)
+                if (isPlaying) {
+                    main.postDelayed(saver, 10_000)
+                    main.post(sbTick)
+                } else {
+                    savePos()
+                }
             }
 
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) pl.currentMediaItem?.let { Prefs.clearPos(it.mediaId) }
+                // 지금 영상이 재생 준비를 마친 뒤에 다음 영상을 붙임 (시작을 늦추지 않게)
+                if (state == Player.STATE_READY) {
+                    val n = pendingNext
+                    val id = pl.currentMediaItem?.mediaId
+                    if (n != null && id != null && pendingFor == id) {
+                        pendingNext = null
+                        ensureNext(id, n)
+                    }
+                }
+            }
+
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+                // 사용자가 옮기면 그 자리 기준으로 다시 봄
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) sbLastPos = -2L
+            }
+
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                AudioFx.attach(audioSessionId)
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -150,6 +258,7 @@ object Hub {
         AudioOut.attach(ctx, pl)
         applyVideo(pl)
         applyText(pl)
+        AudioFx.attach(pl.audioSessionId)
         return pl
     }
 
@@ -159,7 +268,7 @@ object Hub {
 
     // ── 미디어 항목 ──
     /** @param fresh 같은 영상이라도 새로 풀게 (화질·자막을 바꿨을 때) */
-    fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false): MediaItem {
+    fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false, queued: Boolean = false): MediaItem {
         val extras = Bundle().apply {
             putString("cu", v.channelUrl)
             putString("th", v.thumb)
@@ -171,7 +280,7 @@ object Hub {
         val art = v.thumb.ifEmpty { Yt.thumb(v.id) }
         return MediaItem.Builder()
             .setMediaId(v.id)
-            .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}" + if (fresh) "&r=${System.nanoTime()}" else "")
+            .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}" + (if (queued) "&q=1" else "") + (if (fresh) "&r=${System.nanoTime()}" else ""))
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(v.title)
@@ -206,37 +315,91 @@ object Hub {
 
     fun isAudioOnly(m: MediaItem?): Boolean = m?.localConfiguration?.uri?.getQueryParameter("m") == "a"
 
-    /** 지금 바로 재생 (뒤에 이어 볼 영상들) */
+    /** 사용자가 대기열에 넣은 영상인지 (자동재생으로 붙은 것과 구분) */
+    fun isQueued(m: MediaItem?): Boolean = m?.localConfiguration?.uri?.getQueryParameter("q") == "1"
+
+    /** 재생 준비가 끝나면 붙일 다음 영상 (자동재생) */
+    private var pendingNext: Vid? = null
+    private var pendingFor: String? = null
+
+    /** 지금 바로 재생 (대기열은 그대로 두고, 자동재생 다음 영상은 재생 준비가 끝난 뒤에 붙임) */
     fun play(ctx: Context, v: Vid, next: List<Vid> = emptyList(), startMs: Long = 0) {
         val pl = player(ctx)
+        manualHeight = 0
+        val keep = ArrayList<MediaItem>()
+        val idx = pl.currentMediaItemIndex
+        if (idx >= 0) for (i in idx + 1 until pl.mediaItemCount) {
+            val m = pl.getMediaItemAt(i)
+            if (isQueued(m) && m.mediaId != v.id) keep += m
+        }
         val items = ArrayList<MediaItem>()
         items.add(item(v))
-        next.filter { it.id != v.id }.take(1).mapTo(items) { item(it) }
+        items.addAll(keep)
+        pendingNext = if (keep.isEmpty()) next.firstOrNull { it.id != v.id } else null
+        pendingFor = v.id
         pl.setMediaItems(items, 0, if (startMs > 0) startMs else C.TIME_UNSET)
         pl.prepare()
         pl.play()
     }
 
-    /** 자동재생: 지금 영상이 마지막이면 다음 동영상 하나를 뒤에 붙임 */
+    /** 자동재생: 지금 영상이 마지막이면 다음 동영상 하나를 뒤에 붙임 (대기열이 있으면 대기열 먼저) */
     fun ensureNext(nowId: String, next: Vid?) {
         val pl = p ?: return
         if (next == null || !Prefs.autoplay) return
         if (pl.currentMediaItem?.mediaId != nowId) return
+        // 아직 재생 준비 중이면 준비가 끝난 뒤에
+        if (pl.playbackState != Player.STATE_READY) {
+            pendingNext = next
+            pendingFor = nowId
+            return
+        }
         val idx = pl.currentMediaItemIndex
         val audio = isAudioOnly(pl.currentMediaItem)
         if (idx == pl.mediaItemCount - 1) pl.addMediaItem(item(next, audio))
         else if (idx + 2 == pl.mediaItemCount) {
-            // 뒤에 붙은 영상이 다르거나, 소리만/영상 방식이 지금 영상과 다르면 바꿈
+            // 뒤에 붙은 영상이 대기열이면 그대로, 자동으로 붙은 영상이 다르거나 소리만/영상 방식이 다르면 바꿈
             val after = pl.getMediaItemAt(idx + 1)
-            if (after.mediaId != next.id || isAudioOnly(after) != audio) pl.replaceMediaItem(idx + 1, item(next, audio))
+            if (!isQueued(after) && (after.mediaId != next.id || isAudioOnly(after) != audio)) pl.replaceMediaItem(idx + 1, item(next, audio))
         }
     }
 
-    /** 자동재생을 끄면 뒤에 붙은 영상을 뺌 */
+    /** 자동재생을 끄면 뒤에 자동으로 붙은 영상을 뺌 (대기열은 남김) */
     fun trimNext() {
         val pl = p ?: return
+        pendingNext = null
         val idx = pl.currentMediaItemIndex
-        if (idx >= 0 && idx + 1 < pl.mediaItemCount) pl.removeMediaItems(idx + 1, pl.mediaItemCount)
+        if (idx < 0) return
+        for (i in pl.mediaItemCount - 1 downTo idx + 1) if (!isQueued(pl.getMediaItemAt(i))) pl.removeMediaItem(i)
+    }
+
+    // ── 대기열 ──
+    /** @param next true면 바로 다음, false면 대기열 끝 — @return 재생 중인 게 없어 넣지 못했으면 false */
+    fun enqueue(v: Vid, next: Boolean): Boolean {
+        val pl = p ?: return false
+        if (pl.currentMediaItem == null || pl.playbackState == Player.STATE_IDLE) return false
+        val idx = pl.currentMediaItemIndex
+        // 자동으로 붙은 다음 영상은 빼고 대기열 뒤에 다시 붙음
+        for (i in pl.mediaItemCount - 1 downTo idx + 1) {
+            val m = pl.getMediaItemAt(i)
+            if (!isQueued(m) || m.mediaId == v.id) pl.removeMediaItem(i)
+        }
+        val audio = isAudioOnly(pl.currentMediaItem)
+        val pos = if (next) idx + 1 else pl.mediaItemCount
+        pl.addMediaItem(pos, item(v, audio, queued = true))
+        return true
+    }
+
+    /** 대기열 (지금 영상 뒤에 사용자가 넣은 영상들) — (플레이어 목록 위치, 영상) */
+    fun queue(): List<Pair<Int, Vid>> {
+        val pl = p ?: return emptyList()
+        val idx = pl.currentMediaItemIndex
+        if (idx < 0) return emptyList()
+        return (idx + 1 until pl.mediaItemCount).map { it to pl.getMediaItemAt(it) }.filter { isQueued(it.second) }.map { it.first to vidOf(it.second) }
+    }
+
+    fun unqueue(index: Int) {
+        val pl = p ?: return
+        if (index in 0 until pl.mediaItemCount && index != pl.currentMediaItemIndex) pl.removeMediaItem(index)
     }
 
     // ── 화질·영상 켜기 ──

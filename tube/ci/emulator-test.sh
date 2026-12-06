@@ -139,6 +139,20 @@ sleep 6
 shot 10_landscape
 adb shell settings put system user_rotation 0
 
+# 건너뛰기·많이 다시 본 구간·소리 다듬기 실제로 받아 보기 (기록만)
+adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $APP/.TestReceiver --es probe dQw4w9WgXcQ
+sleep 12
+timeout 20 adb logcat -d -s tube-probe > "$OUT/probe_features.txt" 2>&1 || true
+# 떠 있는 작은 플레이어 (영상 화면에서 뒤로)
+adb shell am start -a android.intent.action.VIEW -d "https://youtu.be/jNQXAC9IVRw" $APP
+sleep 8
+adb shell input keyevent KEYCODE_BACK
+sleep 3
+shot 22_float_mini
+adb shell input swipe $((W*80/100)) $((H*70/100)) $((W*25/100)) $((H*40/100)) 400
+sleep 2
+shot 23_float_moved
+
 # ── 4) 카튜브 (오토 게임 칸 앱) ──
 CAR=com.featherx.tube.car
 adb install -r -g out/cartube.apk

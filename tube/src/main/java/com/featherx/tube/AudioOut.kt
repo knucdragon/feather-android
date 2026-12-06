@@ -154,6 +154,20 @@ object CarState {
 /** 시험용 (셸·시스템만 보낼 수 있음): 오토 연결 흉내 — 에뮬레이터에서 동승자 모드 확인 */
 class TestReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: android.content.Intent) {
-        if (intent.action == "com.featherx.tube.TEST_CAR") CarState.set(intent.getBooleanExtra("on", true))
+        if (intent.action != "com.featherx.tube.TEST_CAR") return
+        // 시험용: 건너뛰기 구간·많이 다시 본 구간·소리 다듬기를 실제로 받아 보고 기록만 남김
+        val probe = intent.getStringExtra("probe")
+        if (probe != null) {
+            val sess = Hub.player(context).audioSessionId
+            android.util.Log.i("tube-probe", "fx supported=${AudioFx.supported} test=${AudioFx.probe(sess)}")
+            Yt.io.execute {
+                val segs = Sb.load(probe)
+                val heat = Replays.load(probe)
+                android.util.Log.i("tube-probe", "sb $probe ${segs.size} ${segs.joinToString { it.cat }}")
+                android.util.Log.i("tube-probe", "heat $probe ${heat.score.size} max=${heat.score.maxOrNull()}")
+            }
+            return
+        }
+        CarState.set(intent.getBooleanExtra("on", true))
     }
 }

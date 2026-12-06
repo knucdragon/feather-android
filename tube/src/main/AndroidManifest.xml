@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 소리 다듬기(목소리 또렷하게·소리 크기 고르게)를 플레이어 소리에 붙임 -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 구독 채널 새 영상 확인을 껐다 켜도 이어서 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

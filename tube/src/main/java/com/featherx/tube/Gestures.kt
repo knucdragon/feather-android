@@ -29,7 +29,12 @@ import kotlin.math.roundToInt
  * 플레이어 위에 덮는 투명한 층 — 아래쪽 진행 막대 자리와 맨 위 알림창 자리는 손동작을 받지 않음
  */
 class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : FrameLayout(a) {
-    private enum class G { PASS, EAT, BRIGHT, VOLUME }
+    private enum class G { PASS, EAT, BRIGHT, VOLUME, HOLD }
+
+    /** 화면 잠금: 모든 손동작을 막고, 탭하면 잠금 표시만 (Watch가 처리) */
+    var locked = false
+    var onLockedTap: (() -> Unit)? = null
+    private var holdPrev = 1f
 
     private var g = G.PASS
     private var downX = 0f
@@ -56,12 +61,42 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
     private val detector = GestureDetector(a, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDoubleTap(e: MotionEvent): Boolean {
             if (tapSeek) return true // 이어 탭은 손을 뗄 때 한 번만 넘김
-            if (!inZone(e.y)) return false
+            if (!inZone(e.y) || g != G.PASS) return false
             g = G.EAT
             seek(if (e.x < width / 2f) -1 else 1, fresh = true)
             return true
         }
+
+        // 길게 누르는 동안 빠르게 (유튜브처럼, 배속은 설정에서)
+        override fun onLongPress(e: MotionEvent) {
+            if (g != G.PASS || !inZone(e.y)) return
+            val p = Hub.peek() ?: return
+            if (!p.isPlaying || p.isCurrentMediaItemLive) return
+            cancelPlayer(e)
+            g = G.HOLD
+            holdPrev = p.playbackParameters.speed
+            p.setPlaybackSpeed(Prefs.holdSpeed)
+            pv.hideController()
+            main.removeCallbacksAndMessages(null)
+            hud.animate().cancel()
+            hudEmoji.text = "⏩"
+            hudText.text = "${fmtSpeed(Prefs.holdSpeed)}배속"
+            (hudFill.parent as? View)?.visibility = View.GONE
+            hud.alpha = 1f
+            hud.visibility = View.VISIBLE
+        }
     })
+
+    private fun fmtSpeed(f: Float): String = if (f == f.toInt().toFloat()) f.toInt().toString() else f.toString()
+
+    private fun endHold() {
+        Hub.peek()?.setPlaybackSpeed(holdPrev)
+        g = G.PASS
+        hud.animate().alpha(0f).setDuration(150).withEndAction {
+            hud.visibility = View.GONE
+            (hudFill.parent as? View)?.visibility = View.VISIBLE
+        }.start()
+    }
 
     // 두 손가락 벌리기: 화면에 꽉 채우기 / 오므리기: 원래 크기 (유튜브 전체 화면처럼)
     private var scale = 1f
@@ -98,7 +133,7 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
         hudFill.background = Ui.rect(Color.WHITE, Ui.dp(a, 2).toFloat())
         track.addView(hudFill, Ui.flp(0, -1))
         hud.addView(track, Ui.lp(Ui.dp(a, 96), Ui.dp(a, 4)).apply { setMargins(Ui.dp(a, 10), 0, Ui.dp(a, 10), 0) })
-        hud.addView(hudText, Ui.lp(Ui.dp(a, 40), -2))
+        hud.addView(hudText, Ui.lp(-2, -2).apply { marginStart = Ui.dp(a, 2) })
         addView(hud, Ui.flp(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = Ui.dp(a, 18) })
         addView(leftBubble, Ui.flp(-2, -2, Gravity.CENTER_VERTICAL or Gravity.START).apply { marginStart = Ui.dp(a, 28) })
         addView(rightBubble, Ui.flp(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply { marginEnd = Ui.dp(a, 28) })
@@ -127,17 +162,25 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        // 화면 잠금: 아무것도 안 하고, 손을 떼면 잠금 표시
+        if (locked) {
+            if (e.actionMasked == MotionEvent.ACTION_UP) onLockedTap?.invoke()
+            return true
+        }
         scaler.onTouchEvent(e)
         // 두 번째 손가락이 닿으면 다른 손동작은 멈추고 확대·축소만
         if (e.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+            detector.onTouchEvent(e)
             if (g == G.PASS) cancelPlayer(e)
             if (g == G.BRIGHT || g == G.VOLUME) end()
+            if (g == G.HOLD) endHold()
             g = G.EAT
             tapSeek = false
             return true
         }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                if (g == G.HOLD) endHold()
                 downX = e.x
                 downY = e.y
                 g = G.PASS
@@ -170,6 +213,7 @@ class PlayerGestures(private val a: MainActivity, private val pv: PlayerView) : 
                 if (e.actionMasked == MotionEvent.ACTION_MOVE) adjust(e)
                 if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) end()
             }
+            G.HOLD -> if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) endHold()
         }
         return true
     }

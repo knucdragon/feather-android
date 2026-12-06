@@ -46,6 +46,36 @@ object Net {
     }
 
     fun text(url: String): String? = bytes(url, 2 shl 20)?.toString(Charsets.UTF_8)
+
+    /** JSON 보내고 글로 받기 (실패하면 null) */
+    fun postJson(url: String, body: String, headers: Map<String, String> = emptyMap(), limit: Int = 6 shl 20): String? = try {
+        val c = open(url)
+        try {
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json")
+            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+            c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            if (c.responseCode !in 200..299) null
+            else c.inputStream.use { s ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                var total = 0
+                while (true) {
+                    val n = s.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > limit) return null
+                    out.write(buf, 0, n)
+                }
+                out.toString("UTF-8")
+            }
+        } finally {
+            c.disconnect()
+        }
+    } catch (_: Exception) {
+        null
+    }
 }
 
 /** NewPipe Extractor가 유튜브에 물을 때 쓰는 통로 */

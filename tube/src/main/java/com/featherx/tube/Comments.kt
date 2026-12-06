@@ -140,9 +140,24 @@ class Comments(
         renderCard()
     }
 
-    /** 영상이 바뀌면 그 영상 댓글을 미리 불러 둠 (카드에 첫 댓글) */
+    /** 영상이 바뀜: 이전 영상 댓글을 바로 지우고 '불러오는 중'으로 (실제로 받는 건 load) */
+    fun prepare(id: String) {
+        token++
+        vid = null
+        items.clear()
+        next = null
+        count = -1
+        failed = false
+        disabled = false
+        loading = true
+        list.removeAllViews()
+        renderCard()
+        renderFoot()
+    }
+
+    /** 그 영상 댓글을 받아 둠 (카드에 첫 댓글) — 이미 받았거나 받는 중이면 그대로 */
     fun load(id: String) {
-        if (id == vid) return
+        if (id == vid && !failed) return
         vid = id
         items.clear()
         next = null
@@ -298,26 +313,27 @@ class Comments(
         if (when_.isNotEmpty()) name.addView(Ui.tv(a, " · $when_", 12f, Ui.fg3, null, 1))
         col.addView(name)
 
+        // 링크를 누를 수 있게 하면 말줄임(…)이 듣지 않아서, 전체 줄 수를 재 보고 8줄로 자름
         val text = Ui.tv(a, Links.of(c.commentText, onUrl, onSeek), 14f, Ui.fg, null).apply {
             setLineSpacing(0f, 1.3f)
             movementMethod = LinkMovementMethod.getInstance()
             setLinkTextColor(Ui.BLUE)
-            maxLines = 8
-            ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(0, Ui.dp(a, 5), 0, 0)
         }
         col.addView(text)
         val moreTv = Rows.textBtn(a, "자세히 보기", Ui.fg2) { }
         moreTv.visibility = View.GONE
+        moreTv.setPadding(0, Ui.dp(a, 4), Ui.dp(a, 10), Ui.dp(a, 4))
         moreTv.setOnClickListener {
             text.maxLines = Int.MAX_VALUE
-            text.ellipsize = null
             moreTv.visibility = View.GONE
         }
         col.addView(moreTv)
         text.post {
-            val l = text.layout ?: return@post
-            if (l.lineCount > 0 && l.getEllipsisCount(l.lineCount - 1) > 0) moreTv.visibility = View.VISIBLE
+            if (text.lineCount > 8) {
+                text.maxLines = 8
+                moreTv.visibility = View.VISIBLE
+            }
         }
 
         val acts = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(0, Ui.dp(a, 8), 0, Ui.dp(a, 4)) }

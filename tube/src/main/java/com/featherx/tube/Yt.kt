@@ -233,10 +233,13 @@ object Yt {
     fun plan(i: StreamInfo, audioOnly: Boolean, maxH: Int): Plan {
         val hls = i.hlsUrl?.takeIf { it.isNotEmpty() }
         if (live(i.streamType) && hls != null) return Plan(null, null, null, hls, -1)
+        // 더빙 언어를 골랐으면 그 언어 먼저, 아니면 원본
+        val want = Prefs.audioLang
         val audio = i.audioStreams.orEmpty()
             .filter { it.isUrl && it.itagItem != null && okDelivery(it.deliveryMethod) }
             .sortedWith(
-                compareByDescending<AudioStream> { orig(it) }
+                compareByDescending<AudioStream> { if (want.isEmpty()) orig(it) else it.audioLocale?.language == want }
+                    .thenByDescending { orig(it) }
                     .thenByDescending { it.format == MediaFormat.M4A }
                     .thenByDescending { it.averageBitrate },
             ).firstOrNull()

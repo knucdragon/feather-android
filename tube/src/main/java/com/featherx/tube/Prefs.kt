@@ -70,11 +70,11 @@ object Prefs {
     }
 
     // ── 깃튜브 ↔ 카튜브 맞추기 ──
-    private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver")
-    private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast", "searches")
+    private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver", "sb", "voice", "stableVol", "miniFloat")
+    private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast", "searches", "audioLang", "holdSpeed")
     private val LONGS = listOf("newClearedAt")
     private val INTS = listOf("quality")
-    private val SETS = listOf("excludedBt", "seenBt")
+    private val SETS = listOf("excludedBt", "seenBt", "sbCats")
 
     /** 이쪽에서 바꿈 → 시각 찍고 짝 앱에 보냄 */
     private fun touched() {
@@ -114,7 +114,12 @@ object Prefs {
         e.putLong("syncAt", at)
         e.commit()
         if (oldSubs != sp.getString("subs", "[]")) Yt.clearFeed()
-        Hub.post { listeners.toList().forEach { it() } }
+        Hub.post {
+            // 짝 앱에서 바꾼 자막·소리 설정을 플레이어에도 바로 반영
+            Hub.applyText()
+            AudioFx.apply()
+            listeners.toList().forEach { it() }
+        }
         return true
     }
 
@@ -155,6 +160,52 @@ object Prefs {
     /** 그 채널을 구독한 시각 (전부터 있던 구독은 0) */
     fun sinceOf(url: String, subs: List<Chan> = subs()): Long = subs.firstOrNull { same(it.url, url) }?.since ?: 0
 
+    // ── 건너뛰기 (SponsorBlock: 사용자들이 모은 광고·인트로 구간) ──
+    var sb: Boolean get() = flag("sb", true); set(v) = put("sb", v)
+    /** 자동으로 건너뛸 구간 종류 (처음엔 광고·자기 홍보·구독 요청) */
+    var sbCats: Set<String>
+        get() = sp.getStringSet("sbCats", null)?.toSet() ?: setOf("sponsor", "selfpromo", "interaction")
+        set(v) {
+            sp.edit().putStringSet("sbCats", HashSet(v)).apply()
+            touched()
+        }
+
+    // ── 소리 다듬기 (기기가 지원할 때만) ──
+    /** 목소리 또렷하게 (말소리 대역을 조금 키움) */
+    var voice: Boolean get() = flag("voice", false); set(v) = put("voice", v)
+    /** 소리 크기 고르게 (큰 소리는 줄이고 작은 소리는 키움) */
+    var stableVol: Boolean get() = flag("stableVol", false); set(v) = put("stableVol", v)
+
+    /** 길게 누르는 동안 빠르게 (배속) */
+    var holdSpeed: Float
+        get() = sp.getString("holdSpeed", null)?.toFloatOrNull()?.takeIf { it in 1.1f..4f } ?: 2f
+        set(v) {
+            sp.edit().putString("holdSpeed", v.toString()).apply()
+            touched()
+        }
+
+    /** 더빙 오디오 언어 ("" = 원본) */
+    var audioLang: String
+        get() = sp.getString("audioLang", "") ?: ""
+        set(v) {
+            sp.edit().putString("audioLang", v).apply()
+            touched()
+        }
+
+    // ── 작은 플레이어 ──
+    /** 떠 있는 창 (끄면 아래 막대) */
+    var miniFloat: Boolean get() = flag("miniFloat", true); set(v) = put("miniFloat", v)
+    /** 떠 있는 창 크기 (화면 폭 대비) · 위치 (0~1) — 이 기기 화면 기준이라 짝 앱과 맞추지 않음 */
+    var miniScale: Float
+        get() = sp.getFloat("miniScale", 0.52f).coerceIn(0.35f, 0.9f)
+        set(v) = sp.edit().putFloat("miniScale", v).apply()
+    var miniX: Float
+        get() = sp.getFloat("miniX", 1f)
+        set(v) = sp.edit().putFloat("miniX", v).apply()
+    var miniY: Float
+        get() = sp.getFloat("miniY", 1f)
+        set(v) = sp.edit().putFloat("miniY", v).apply()
+
     /** 모바일 데이터에서는 720p까지 */
     var saver: Boolean get() = flag("saver", true); set(v) = put("saver", v)
     var quality: Int
@@ -189,6 +240,14 @@ object Prefs {
         history().filterTo(l) { it.id != v.id }
         save("history", l.take(100).map { it.json() })
         touched()
+    }
+
+    /** 최근 본 영상에서 하나 빼기 (이어 보기 위치도) */
+    fun removeHistory(id: String) {
+        save("history", history().filter { it.id != id }.map { it.json() })
+        clearPos(id)
+        touched()
+        listeners.toList().forEach { it() }
     }
 
     fun clearHistory() {

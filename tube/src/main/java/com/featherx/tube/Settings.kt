@@ -79,7 +79,38 @@ object Settings {
                     dlg.dismiss()
                 }.show()
         }
-        toggle(a, col, "📶", "모바일 데이터에선 720p까지", "와이파이가 아닐 때 데이터를 아껴요.", Prefs.saver) { Prefs.saver = it }
+        toggle(a, col, "📶", "모바일 데이터에선 720p까지", "와이파이가 아닐 때 데이터를 아껴요. 화질을 직접 고른 영상은 그 화질로 봐요.", Prefs.saver) { Prefs.saver = it }
+        val holdLabel = Ui.tv(a, holdText(), 14f, Ui.BLUE, Ui.semi(a))
+        row(a, col, "👆", "길게 눌러 빠르게", "영상을 길게 누르는 동안 이 배속으로 봐요", holdLabel) {
+            val opts = listOf(1.5f, 2f, 2.5f, 3f, 4f)
+            AlertDialog.Builder(a).setTitle("길게 눌러 빠르게")
+                .setSingleChoiceItems(opts.map { holdText(it) }.toTypedArray(), opts.indexOfFirst { Math.abs(it - Prefs.holdSpeed) < 0.01f }) { dlg, n ->
+                    Prefs.holdSpeed = opts[n]
+                    holdLabel.text = holdText()
+                    dlg.dismiss()
+                }.show()
+        }
+        toggle(a, col, "🪟", "작은 플레이어를 떠 있는 창으로", "끌어서 옮기고 두 손가락으로 크기를 바꿔요. 끄면 아래 막대로 보여요.", Prefs.miniFloat) {
+            Prefs.miniFloat = it
+            a.miniStyleChanged()
+        }
+        if (AudioFx.supported) {
+            toggle(a, col, "🎙️", "목소리 또렷하게", "말소리 대역을 키우고 웅웅대는 저음을 줄여요. 차·이어폰에서 대사가 잘 들려요.", Prefs.voice) {
+                Prefs.voice = it
+                AudioFx.apply()
+            }
+            toggle(a, col, "🔉", "소리 크기 고르게", "갑자기 커지는 소리는 줄이고 작은 소리는 키워요.", Prefs.stableVol) {
+                Prefs.stableVol = it
+                AudioFx.apply()
+            }
+        }
+
+        group(a, col, "건너뛰기 (SponsorBlock)")
+        toggle(a, col, "⏭️", "광고·인트로 자동으로 건너뛰기", "영상 속 유료 광고·구독 요청 같은 구간을 다른 사용자들이 표시해 둔 대로 건너뛰어요. 건너뛸 때 [되돌리기]가 떠요.", Prefs.sb) {
+            Prefs.sb = it
+            Hub.refreshSegs()
+        }
+        row(a, col, "🎯", "건너뛸 구간 고르기", Prefs.sbCats.joinToString(" · ") { Sb.name(it) }.ifEmpty { "없음" }) { d.dismiss(); sbPick(a) }
 
         group(a, col, "구독 (로그인 없이 이 폰에)")
         if (!Brand.car) toggle(a, col, "🔔", "새 영상 알림", "구독한 채널에 새 영상이 올라오면 3시간 안에 알려 드려요. [구독] 탭 '새 영상'에도 모여요.", Prefs.newAlert) {
@@ -178,6 +209,26 @@ object Settings {
         Ui.press(r, null, 0f)
         r.setOnClickListener { onClick() }
         col.addView(r)
+    }
+
+    private fun holdText(f: Float = Prefs.holdSpeed): String = (if (f == f.toInt().toFloat()) f.toInt().toString() else f.toString()) + "배속"
+
+    /** 자동으로 건너뛸 구간 고르기 */
+    fun sbPick(a: MainActivity) {
+        val cats = Sb.CATS
+        val sel = BooleanArray(cats.size) { cats[it].first in Prefs.sbCats }
+        AlertDialog.Builder(a)
+            .setTitle("자동으로 건너뛸 구간")
+            .setMultiChoiceItems(cats.map { it.second }.toTypedArray(), sel) { _, i, on -> sel[i] = on }
+            .setPositiveButton("저장") { _, _ ->
+                val chosen = cats.indices.filter { sel[it] }.map { cats[it].first }.toSet()
+                Prefs.sbCats = chosen
+                Prefs.sb = chosen.isNotEmpty()
+                Hub.refreshSegs()
+                a.snack(if (chosen.isEmpty()) "건너뛰기를 껐어요" else "${chosen.size}가지 구간을 건너뛰어요", "⏭️")
+            }
+            .setNegativeButton("취소", null)
+            .show()
     }
 
     /** 안드로이드 오토에서 쓰는 법 (깃튜브·카튜브) */

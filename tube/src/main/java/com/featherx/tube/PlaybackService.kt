@@ -236,15 +236,22 @@ class PlaybackService : MediaLibraryService() {
                 if (list != null) {
                     val idx = list.indexOfFirst { it.id == id }
                     val tail = list.subList(idx, minOf(list.size, idx + 25))
-                    return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items(tail), 0, C.TIME_UNSET))
+                    // 보다 만 영상은 그 자리부터 (폰과 같게)
+                    return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items(tail), 0, resumeAt(id, C.TIME_UNSET)))
                 }
             }
             val out = mediaItems.mapNotNull { m ->
                 if (m.localConfiguration != null) m
                 else (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 }?.let { Hub.item(it, audioOnlyNow()) }
             }
-            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(out, startIndex.coerceIn(0, maxOf(0, out.size - 1)), startPositionMs))
+            val start = startIndex.coerceIn(0, maxOf(0, out.size - 1))
+            val pos = out.getOrNull(start)?.let { resumeAt(it.mediaId, startPositionMs) } ?: startPositionMs
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(out, start, pos))
         }
+
+        /** 시작 위치를 따로 주지 않았으면 이어 보기 위치 */
+        private fun resumeAt(id: String, given: Long): Long =
+            if (given != C.TIME_UNSET && given > 0) given else Prefs.posOf(id).takeIf { it > 0 } ?: given
     }
 
     companion object {

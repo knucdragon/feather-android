@@ -56,8 +56,17 @@ open class MainActivity : Activity() {
     private lateinit var suggestScroll: ScrollView
     private lateinit var suggestCol: LinearLayout
     private lateinit var miniWrap: LinearLayout
-    lateinit var miniVideo: FrameLayout
-        private set
+    private lateinit var barVideo: FrameLayout
+    // 떠 있는 작은 플레이어 (끌어서 옮기기 · 두 손가락으로 크기)
+    private lateinit var floatBox: FrameLayout
+    private lateinit var floatVideo: FrameLayout
+    private lateinit var floatPoster: ImageView
+    private lateinit var floatPlay: ImageView
+    private lateinit var floatBar: View
+    private var floatOn = false
+
+    /** 작은 플레이어에서 영상을 그릴 곳 (떠 있는 창 / 아래 막대) */
+    val miniVideo: FrameLayout get() = if (Prefs.miniFloat) floatVideo else barVideo
     private lateinit var miniPoster: ImageView
     private lateinit var miniTitle: TextView
     private lateinit var miniSub: TextView
@@ -193,19 +202,17 @@ open class MainActivity : Activity() {
         barBox.addView(miniBar, Ui.flp(0, -1))
         miniWrap.addView(barBox, Ui.lp(-1, Ui.dp(this, 2)))
         val mini = Ui.lin(this, false, Gravity.CENTER_VERTICAL)
-        miniVideo = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        barVideo = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         miniPoster = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        miniVideo.addView(miniPoster, Ui.flp(-1, -1))
-        mini.addView(miniVideo, Ui.lp(Ui.dp(this, 112), Ui.dp(this, 63)))
+        barVideo.addView(miniPoster, Ui.flp(-1, -1))
+        mini.addView(barVideo, Ui.lp(Ui.dp(this, 112), Ui.dp(this, 63)))
         val mt = Ui.lin(this)
         miniTitle = Ui.tv(this, "", 13.5f, Ui.fg, Ui.semi(this), 1)
         miniSub = Ui.tv(this, "", 12f, Ui.fg2, null, 1).apply { setPadding(0, Ui.dp(this@MainActivity, 4), 0, 0) }
         mt.addView(miniTitle)
         mt.addView(miniSub)
         mini.addView(mt, Ui.lp(0, -2, 1f).apply { setMargins(Ui.dp(this@MainActivity, 12), 0, Ui.dp(this@MainActivity, 4), 0) })
-        miniPlay = Ui.icon(this, R.drawable.ic_pause, Ui.fg, desc = "재생/멈춤") {
-            Hub.peek()?.let { p -> if (p.isPlaying) p.pause() else { if (p.playbackState == androidx.media3.common.Player.STATE_ENDED) p.seekTo(0); p.play() } }
-        }
+        miniPlay = Ui.icon(this, R.drawable.ic_pause, Ui.fg, desc = "재생/멈춤") { togglePlay() }
         mini.addView(miniPlay)
         mini.addView(Ui.icon(this, R.drawable.ic_close, Ui.fg, desc = "닫기") { watch.close() })
         mini.setOnClickListener { watch.expand() }
@@ -221,6 +228,8 @@ open class MainActivity : Activity() {
         addNav(Tab.SUBS, "구독")
         addNav(Tab.ME, "내 페이지")
         col.addView(nav, Ui.lp(-1, -2))
+
+        buildFloat()
 
         // 영상 보기 화면 (맨 위)
         watch = Watch(this)
@@ -454,34 +463,176 @@ open class MainActivity : Activity() {
 
     // ── 작은 플레이어 ──
     fun showMini(on: Boolean) {
-        miniWrap.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) floatOn = Prefs.miniFloat
+        miniWrap.visibility = if (on && !floatOn) View.VISIBLE else View.GONE
+        floatBox.visibility = if (on && floatOn) View.VISIBLE else View.GONE
+        if (on && floatOn) placeFloat(false)
         if (on) updateMini()
         tick()
     }
 
+    private fun miniShown() = miniWrap.visibility == View.VISIBLE || floatBox.visibility == View.VISIBLE
+
+    /** 설정에서 작은 플레이어 모양을 바꿈 → 지금 작게 보는 중이면 바로 옮김 */
+    fun miniStyleChanged() {
+        if (watch.mode != Watch.Mode.MINI) return
+        showMini(true)
+        watch.remini()
+    }
+
     fun updateMini() {
-        if (miniWrap.visibility != View.VISIBLE) return
+        if (!miniShown()) return
         val p = Hub.peek()
         val m = p?.currentMediaItem
         val v = m?.let { Hub.vidOf(it) } ?: watch.cur
-        miniTitle.text = v?.title ?: ""
-        miniSub.text = v?.channel ?: ""
-        Img.load(miniPoster, v?.let { it.thumb.ifEmpty { Yt.thumb(it.id) } }, 320)
-        miniPoster.visibility = if (p != null && p.videoSize.width > 0 && Hub.surfaces > 0) View.GONE else View.VISIBLE
-        miniPlay.setImageResource(if (p?.isPlaying == true) R.drawable.ic_pause else R.drawable.ic_play)
+        val thumb = v?.let { it.thumb.ifEmpty { Yt.thumb(it.id) } }
+        val hasVideo = p != null && p.videoSize.width > 0 && Hub.surfaces > 0
+        val icon = if (p?.isPlaying == true) R.drawable.ic_pause else R.drawable.ic_play
+        if (floatOn) {
+            Img.load(floatPoster, thumb, 480)
+            floatPoster.visibility = if (hasVideo) View.GONE else View.VISIBLE
+            floatPlay.setImageResource(icon)
+        } else {
+            miniTitle.text = v?.title ?: ""
+            miniSub.text = v?.channel ?: ""
+            Img.load(miniPoster, thumb, 320)
+            miniPoster.visibility = if (hasVideo) View.GONE else View.VISIBLE
+            miniPlay.setImageResource(icon)
+        }
+    }
+
+    private fun togglePlay() {
+        Hub.peek()?.let { p -> if (p.isPlaying) p.pause() else { if (p.playbackState == androidx.media3.common.Player.STATE_ENDED) p.seekTo(0); p.play() } }
+    }
+
+    private fun buildFloat() {
+        floatBox = FrameLayout(this).apply {
+            visibility = View.GONE
+            background = Ui.rect(Color.BLACK, Ui.dp(this@MainActivity, 12).toFloat())
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            elevation = Ui.dp(this@MainActivity, 10).toFloat()
+        }
+        floatVideo = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        floatPoster = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        floatVideo.addView(floatPoster, Ui.flp(-1, -1))
+        floatBox.addView(floatVideo, Ui.flp(-1, -1))
+        // 진행 막대
+        val barBox = FrameLayout(this).apply { setBackgroundColor(0x55FFFFFF) }
+        floatBar = View(this).apply { setBackgroundColor(Ui.RED) }
+        barBox.addView(floatBar, Ui.flp(0, -1))
+        floatBox.addView(barBox, Ui.flp(-1, Ui.dp(this, 3), Gravity.BOTTOM))
+        // 단추: 재생·멈춤(왼쪽 아래) · 닫기(오른쪽 위)
+        fun round(v: View) {
+            v.background = Ui.oval(0x99000000.toInt())
+        }
+        floatPlay = Ui.icon(this, R.drawable.ic_pause, Color.WHITE, size = 34, pad = 7, desc = "재생/멈춤") { togglePlay() }.also { round(it) }
+        floatBox.addView(floatPlay, Ui.flp(Ui.dp(this, 34), Ui.dp(this, 34), Gravity.BOTTOM or Gravity.START).apply { setMargins(Ui.dp(this@MainActivity, 6), 0, 0, Ui.dp(this@MainActivity, 8)) })
+        val close = Ui.icon(this, R.drawable.ic_close, Color.WHITE, size = 30, pad = 6, desc = "닫기") { watch.close() }.also { round(it) }
+        floatBox.addView(close, Ui.flp(Ui.dp(this, 30), Ui.dp(this, 30), Gravity.TOP or Gravity.END).apply { setMargins(0, Ui.dp(this@MainActivity, 6), Ui.dp(this@MainActivity, 6), 0) })
+
+        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+        val scaler = android.view.ScaleGestureDetector(this, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(d: android.view.ScaleGestureDetector): Boolean {
+                val rw = root.width.coerceAtLeast(1)
+                Prefs.miniScale = ((floatBox.width * d.scaleFactor) / rw).coerceIn(0.35f, 0.9f)
+                placeFloat(false)
+                return true
+            }
+        })
+        floatBox.setOnTouchListener(object : View.OnTouchListener {
+            var dx = 0f
+            var dy = 0f
+            var downX = 0f
+            var downY = 0f
+            var moved = false
+            var multi = false
+
+            override fun onTouch(v: View, e: android.view.MotionEvent): Boolean {
+                scaler.onTouchEvent(e)
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        downX = e.rawX
+                        downY = e.rawY
+                        dx = v.translationX - e.rawX
+                        dy = v.translationY - e.rawY
+                        moved = false
+                        multi = false
+                        v.animate().cancel()
+                    }
+                    android.view.MotionEvent.ACTION_POINTER_DOWN -> multi = true
+                    android.view.MotionEvent.ACTION_MOVE -> if (!multi && e.pointerCount == 1) {
+                        if (!moved && (Math.abs(e.rawX - downX) > slop || Math.abs(e.rawY - downY) > slop)) moved = true
+                        if (moved) {
+                            v.translationX = e.rawX + dx
+                            v.translationY = e.rawY + dy
+                        }
+                    }
+                    android.view.MotionEvent.ACTION_UP -> {
+                        if (!moved && !multi) watch.expand() else placeFloat(true, fromDrag = true)
+                    }
+                    android.view.MotionEvent.ACTION_CANCEL -> placeFloat(true, fromDrag = true)
+                }
+                return true
+            }
+        })
+        root.addView(floatBox, Ui.flp(0, 0, Gravity.TOP or Gravity.START))
+        root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or_, ob ->
+            if ((r - l != or_ - ol || b - t != ob - ot) && floatBox.visibility == View.VISIBLE) root.post { placeFloat(false) }
+        }
+    }
+
+    /**
+     * 떠 있는 창 크기·위치 맞추기
+     * @param fromDrag 손을 뗀 자리에서 가까운 왼쪽/오른쪽 끝으로 붙이고 위치를 기억
+     */
+    private fun placeFloat(animate: Boolean, fromDrag: Boolean = false) {
+        val rw = root.width
+        val rh = root.height
+        if (rw == 0 || rh == 0) {
+            root.post { if (rw == 0 && root.width > 0) placeFloat(false) }
+            return
+        }
+        val w = (rw * Prefs.miniScale).toInt().coerceIn(Ui.dp(this, 150), (rw * 0.9f).toInt())
+        val h = w * 9 / 16
+        val lp = floatBox.layoutParams
+        if (lp.width != w || lp.height != h) {
+            lp.width = w
+            lp.height = h
+            floatBox.layoutParams = lp
+        }
+        val m = Ui.dp(this, 10)
+        val minX = m.toFloat()
+        val maxX = (rw - w - m).toFloat().coerceAtLeast(minX)
+        val minY = (insetTop + Ui.dp(this, 56) + m).toFloat()
+        val navH = if (::nav.isInitialized && nav.height > 0) nav.height else Ui.dp(this, 56)
+        val maxY = (rh - insetBottom - navH - h - m).toFloat().coerceAtLeast(minY)
+        if (fromDrag) {
+            Prefs.miniX = if (floatBox.translationX + w / 2f < rw / 2f) 0f else 1f
+            Prefs.miniY = ((floatBox.translationY - minY) / (maxY - minY).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        }
+        val tx = if (Prefs.miniX < 0.5f) minX else maxX
+        val ty = minY + (maxY - minY) * Prefs.miniY
+        if (animate) floatBox.animate().translationX(tx).translationY(ty).setDuration(180).start()
+        else {
+            floatBox.translationX = tx
+            floatBox.translationY = ty
+        }
     }
 
     private val ticker = object : Runnable {
         override fun run() {
             val p = Hub.peek()
-            if (miniWrap.visibility == View.VISIBLE && p != null && started) {
+            if (miniShown() && p != null && started) {
                 val d = p.duration
                 val frac = if (d > 0) (p.currentPosition.toFloat() / d).coerceIn(0f, 1f) else 0f
-                val w = (miniWrap.width * frac).toInt()
-                val lp = miniBar.layoutParams
+                val bar = if (floatOn) floatBar else miniBar
+                val full = if (floatOn) floatBox.width else miniWrap.width
+                val w = (full * frac).toInt()
+                val lp = bar.layoutParams
                 if (lp.width != w) {
                     lp.width = w
-                    miniBar.layoutParams = lp
+                    bar.layoutParams = lp
                 }
                 main.postDelayed(this, 500)
             }
@@ -560,6 +711,23 @@ open class MainActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         if (v.channelUrl.isNotEmpty()) items += (if (subbed) "👋  ${v.channel} 구독 취소" else "🔔  ${v.channel} 구독") to { subscribeChannel(v.channelUrl, v.channel) }
         items += "▶️  바로 보기" to { openVideo(v.id, 0, v) }
+        // 대기열 (재생 중일 때만, 없으면 바로 보기)
+        if (Hub.peek()?.currentMediaItem != null && Hub.peek()?.currentMediaItem?.mediaId != v.id) {
+            items += "⏭️  다음에 재생" to {
+                if (Hub.enqueue(v, true)) snack("다음에 재생해요", "⏭️") else openVideo(v.id, 0, v)
+            }
+            items += "➕  대기열 끝에 추가" to {
+                if (Hub.enqueue(v, false)) snack("대기열에 넣었어요", "➕") else openVideo(v.id, 0, v)
+            }
+        }
+        if (Prefs.history().any { it.id == v.id }) {
+            items += "🕘  최근 본 영상에서 빼기" to {
+                Prefs.removeHistory(v.id)
+                snack("최근 본 영상에서 뺐어요", "🧹")
+                if (tab == Tab.ME) mePage?.show()
+                if (tab == Tab.HOME) homePage?.show()
+            }
+        }
         if (v.title.isNotEmpty()) {
             val later = Prefs.isLater(v.id)
             items += (if (later) "🗑️  나중에 볼 동영상에서 빼기" else "💾  나중에 볼 동영상에 저장") to {
@@ -759,14 +927,28 @@ open class MainActivity : Activity() {
     }
 
     // ── 알림(토스트) ──
-    fun snack(msg: String, emoji: String? = null) {
+    private var lastSnack: View? = null
+
+    /** 아래 알림 — action이 있으면 오른쪽에 누르는 글자 (예: 되돌리기) */
+    fun snack(msg: String, emoji: String? = null, action: String? = null, onAction: (() -> Unit)? = null) {
+        lastSnack?.let { root.removeView(it) }
         val box = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
             background = Ui.rect(0xF2191F28.toInt(), Ui.dp(this@MainActivity, 14).toFloat())
             setPadding(Ui.dp(this@MainActivity, 16), Ui.dp(this@MainActivity, 12), Ui.dp(this@MainActivity, 18), Ui.dp(this@MainActivity, 12))
             elevation = Ui.dp(this@MainActivity, 6).toFloat()
         }
+        lastSnack = box
         if (emoji != null) box.addView(Ui.emo(this, emoji, 17f), Ui.lp(-2, -2).apply { marginEnd = Ui.dp(this@MainActivity, 8) })
-        box.addView(Ui.tv(this, msg, 14f, Color.WHITE, Ui.semi(this), 2))
+        box.addView(Ui.tv(this, msg, 14f, Color.WHITE, Ui.semi(this), 2), Ui.lp(-2, -2, 1f))
+        if (action != null && onAction != null) {
+            box.addView(Ui.tv(this, action, 14f, 0xFF64A8FF.toInt(), Ui.semi(this)).apply {
+                setPadding(Ui.dp(this@MainActivity, 14), Ui.dp(this@MainActivity, 4), 0, Ui.dp(this@MainActivity, 4))
+                setOnClickListener {
+                    onAction()
+                    root.removeView(box)
+                }
+            })
+        }
         val navH = if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) 0 else Ui.dp(this, 57) + (if (miniWrap.visibility == View.VISIBLE) Ui.dp(this, 66) else 0)
         root.addView(box, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             bottomMargin = insetBottom + navH + Ui.dp(this@MainActivity, 14)
@@ -777,8 +959,11 @@ open class MainActivity : Activity() {
         box.translationY = Ui.dp(this, 12).toFloat()
         box.animate().alpha(1f).translationY(0f).setDuration(180).start()
         main.postDelayed({
-            box.animate().alpha(0f).setDuration(200).withEndAction { root.removeView(box) }.start()
-        }, 2600)
+            box.animate().alpha(0f).setDuration(200).withEndAction {
+                root.removeView(box)
+                if (lastSnack === box) lastSnack = null
+            }.start()
+        }, if (action != null) 4500 else 2600)
     }
 
     // ── 웹 플레이어 전체 화면 ──
