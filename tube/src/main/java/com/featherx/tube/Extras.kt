@@ -46,16 +46,27 @@ object Sb {
 
     fun cached(id: String): List<Seg>? = cache[id]
 
+    private fun url(id: String): String {
+        val hash = MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString("") { "%02x".format(it) }.take(4)
+        val cats = JSONArray(CATS.map { it.first }).toString()
+        return "https://sponsor.ajay.app/api/skipSegments/$hash?categories=" + URLEncoder.encode(cats, "UTF-8") +
+            "&actionTypes=" + URLEncoder.encode("[\"skip\"]", "UTF-8")
+    }
+
+    /** 시험용: 같은 해시 앞자리 영상이 몇 개 왔는지 (서버에 닿는지 확인) */
+    fun probe(id: String): String = try {
+        val t = Net.text(url(id))
+        if (t == null) "no-response" else "videos=${JSONArray(t).length()} bytes=${t.length}"
+    } catch (e: Exception) {
+        "error ${e.message}"
+    }
+
     /** 구간 받기 (다른 스레드에서) — 없으면 빈 목록 */
     fun load(id: String): List<Seg> {
         cache[id]?.let { return it }
-        val hash = MessageDigest.getInstance("SHA-256").digest(id.toByteArray()).joinToString("") { "%02x".format(it) }.take(4)
-        val cats = JSONArray(CATS.map { it.first }).toString()
-        val url = "https://sponsor.ajay.app/api/skipSegments/$hash?categories=" + URLEncoder.encode(cats, "UTF-8") +
-            "&actionTypes=" + URLEncoder.encode("[\"skip\"]", "UTF-8")
         val out = ArrayList<Seg>()
         try {
-            val a = JSONArray(Net.text(url) ?: "[]")
+            val a = JSONArray(Net.text(url(id)) ?: "[]")
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
                 if (o.optString("videoID") != id) continue

@@ -25,7 +25,7 @@ import android.widget.TextView
 import java.util.concurrent.Executors
 
 /**
- * 깃튜브 디자인
+ * 깃털 튜브 디자인
  * - 뼈대는 유튜브 앱(흰/검정 바탕, 큰 썸네일, 둥근 칩, 아래 탭)
  * - 글꼴·색은 우리 스타일: 제목 페이퍼로지, 본문 프리텐다드, 아이콘 감초 토스페이스, 토스 회색·빨강·파랑
  */

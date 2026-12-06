@@ -35,14 +35,14 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 
 /**
- * 깃튜브 첫 화면
- * 위: 로고·소리 나가는 곳·검색·설정 / 가운데: 유튜브 웹(홈·쇼츠) 또는 깃튜브 화면(구독·내 페이지)
+ * 깃털 튜브 첫 화면
+ * 위: 로고·소리 나가는 곳·검색·설정 / 가운데: 유튜브 웹(홈·쇼츠) 또는 깃털 튜브 화면(구독·내 페이지)
  * 아래: 작은 플레이어 + 탭(홈·쇼츠·구독·내 페이지) / 그 위에 영상 보기 화면
  */
 open class MainActivity : Activity() {
     enum class Tab { HOME, SHORTS, SUBS, ME }
 
-    /** 안드로이드 오토 화면에서 뜬 깃튜브인지 */
+    /** 안드로이드 오토 화면에서 뜬 깃털 튜브인지 */
     open val isCar: Boolean get() = false
 
     private val main = Handler(Looper.getMainLooper())
@@ -123,8 +123,9 @@ open class MainActivity : Activity() {
         // 위 막대
         val top = FrameLayout(this)
         topNormal = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(this@MainActivity, 14), 0, Ui.dp(this@MainActivity, 4), 0) }
-        val logo = ImageView(this).apply { setImageResource(R.drawable.logo_mark) }
-        topNormal.addView(logo, Ui.lp(Ui.dp(this, 32), Ui.dp(this, 23)))
+        // 깃털x 캐릭터 '깃털이' (깃털 튜브: 분홍 + 텔레비전 / 카튜브: 주황 + 자동차)
+        val logo = ImageView(this).apply { setImageResource(R.drawable.logo_char) }
+        topNormal.addView(logo, Ui.lp(Ui.dp(this, 32), Ui.dp(this, 32)))
         topNormal.addView(Ui.tv(this, Brand.name, 20f, Ui.fg, Ui.title(this)).apply { letterSpacing = -0.03f }, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 6) })
         topNormal.setOnClickListener { selectTab(Tab.HOME, true) }
         topNormal.addView(View(this), Ui.lp(0, 1, 1f))
@@ -172,7 +173,7 @@ open class MainActivity : Activity() {
         top.addView(topSearch, Ui.flp(-1, -1))
         col.addView(top, Ui.lp(-1, Ui.dp(this, 56)))
 
-        // 동승자 모드 안내 막대 (오토 연결 중 폰 깃튜브)
+        // 동승자 모드 안내 막대 (오토 연결 중 폰 깃털 튜브)
         passBar = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
             visibility = View.GONE
             background = Ui.rect(Ui.blueSoft, Ui.dp(this@MainActivity, 12).toFloat())
@@ -383,7 +384,7 @@ open class MainActivity : Activity() {
         web.view.visibility = View.GONE
     }
 
-    /** 웹 안에서 주소가 바뀜 → 아래 탭 표시, 놓친 영상 주소는 깃튜브 플레이어로 */
+    /** 웹 안에서 주소가 바뀜 → 아래 탭 표시, 놓친 영상 주소는 깃털 튜브 플레이어로 */
     fun onWebNav(url: String) {
         val u = Uri.parse(url)
         val id = web.watchId(u)
@@ -757,7 +758,7 @@ open class MainActivity : Activity() {
             4. 내보내기 만들기 → 메일로 온 zip 받기
             5. 아래 [파일 고르기]에서 그 zip(또는 안의 csv) 고르기
 
-            NewPipe에서 내보낸 구독 파일(json), 다른 폰 깃튜브에서 내보낸 파일도 돼요.
+            NewPipe에서 내보낸 구독 파일(json), 다른 폰 깃털 튜브에서 내보낸 파일도 돼요.
         """.trimIndent()
         android.app.AlertDialog.Builder(this)
             .setTitle("📥 유튜브 구독 가져오기")
@@ -784,7 +785,7 @@ open class MainActivity : Activity() {
             return
         }
         val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "깃튜브-구독.json")
+            .putExtra(Intent.EXTRA_TITLE, "깃털튜브-구독.json")
         try {
             startActivityForResult(i, REQ_EXPORT)
         } catch (_: Exception) {
@@ -826,7 +827,7 @@ open class MainActivity : Activity() {
     }
 
     // ── 동승자 모드 ──
-    /** 오토가 연결되면 폰 깃튜브는 동승자용: 안내 막대·큰 재생 버튼·영상 열면 바로 전체 화면·이어폰 빠지면 멈춤 */
+    /** 오토가 연결되면 폰 깃털 튜브는 동승자용: 안내 막대·큰 재생 버튼·영상 열면 바로 전체 화면·이어폰 빠지면 멈춤 */
     fun updatePassenger() {
         val on = CarState.connected && !isCar && Prefs.passenger
         passBar.visibility = if (on) View.VISIBLE else View.GONE
@@ -949,7 +950,9 @@ open class MainActivity : Activity() {
                 }
             })
         }
-        val navH = if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) 0 else Ui.dp(this, 57) + (if (miniWrap.visibility == View.VISIBLE) Ui.dp(this, 66) else 0)
+        // 떠 있는 작은 플레이어가 아래쪽에 있으면 그 위로
+        val floatH = if (floatBox.visibility == View.VISIBLE && Prefs.miniY > 0.5f) floatBox.height + Ui.dp(this, 8) else 0
+        val navH = if (watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL) 0 else Ui.dp(this, 57) + (if (miniWrap.visibility == View.VISIBLE) Ui.dp(this, 66) else 0) + floatH
         root.addView(box, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
             bottomMargin = insetBottom + navH + Ui.dp(this@MainActivity, 14)
             leftMargin = Ui.dp(this@MainActivity, 16)
@@ -1063,7 +1066,7 @@ open class MainActivity : Activity() {
         syncWithPeer()
     }
 
-    // ── 깃튜브 ↔ 카튜브 ──
+    // ── 깃털 튜브 ↔ 카튜브 ──
     private var syncToken = 0
 
     /** 짝 앱의 구독·기록·설정이 더 새것이면 받아 오고, 짝 앱에서 재생 중인 영상은 이어 받음 */
@@ -1089,8 +1092,8 @@ open class MainActivity : Activity() {
     }
 
     /**
-     * 카튜브: 오토 화면에서 열면 깃튜브에서 듣던(또는 15분 안에 멈춘) 영상을 그 자리부터
-     * 깃튜브: 카튜브가 화면 없이 소리만 내는 중(출발해서 오토가 가림)이면 폰에서 이어 봄
+     * 카튜브: 오토 화면에서 열면 깃털 튜브에서 듣던(또는 15분 안에 멈춘) 영상을 그 자리부터
+     * 깃털 튜브: 카튜브가 화면 없이 소리만 내는 중(출발해서 오토가 가림)이면 폰에서 이어 봄
      */
     private fun takeOver(now: Sync.Now) {
         val pl = Hub.peek()

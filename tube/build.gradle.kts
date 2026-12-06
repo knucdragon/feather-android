@@ -7,7 +7,7 @@ plugins {
 
 // 깃튜브 — 깃털 브라우저(안드로이드)의 유튜브 전용 스핀오프
 // 판 번호: tubeVersion만 바꾸면 됨 (GitHub 빌드 번호를 붙임 0.1.0 + 빌드 7 → 0.1.0.7)
-val tubeVersion = "0.7.0"
+val tubeVersion = "0.7.1"
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0).coerceIn(0, 999)
 val tubeCode = tubeVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val tubeName = if (buildNo > 0) "$tubeVersion.$buildNo" else tubeVersion

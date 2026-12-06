@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 깃털x 캐릭터 '깃털이' (깃털 튜브: 분홍 + 텔레비전 / 카튜브: 주황 + 자동차) — tube/tools/make_icons.py 로 그림 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/launcher_bg" />
-    <foreground android:drawable="@drawable/ic_launcher_fg" />
+    <foreground android:drawable="@mipmap/ic_launcher_fg" />
     <monochrome android:drawable="@drawable/ic_launcher_mono" />
 </adaptive-icon>

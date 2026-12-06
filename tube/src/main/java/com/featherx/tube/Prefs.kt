@@ -46,7 +46,7 @@ data class Chan(val url: String, val name: String, val avatar: String = "", val 
     }
 }
 
-/** 설정·기록·구독 (이 폰 안에만, 백업 안 함 — 깃튜브·카튜브끼리는 맞춤) */
+/** 설정·기록·구독 (이 폰 안에만, 백업 안 함 — 깃털 튜브·카튜브끼리는 맞춤) */
 object Prefs {
     private lateinit var sp: SharedPreferences
     val listeners = ArrayList<() -> Unit>()
@@ -55,7 +55,7 @@ object Prefs {
     fun init(c: Context) {
         if (::sp.isInitialized) return
         sp = c.getSharedPreferences("tube", Context.MODE_PRIVATE)
-        // 맞추기 시각이 없던 깃튜브(전 판에서 쓰던 것)는 카튜브가 처음 받아 가게 1로
+        // 맞추기 시각이 없던 깃털 튜브(전 판에서 쓰던 것)는 카튜브가 처음 받아 가게 1로
         if (!sp.contains("syncAt")) {
             val has = !Brand.car && (sp.getString("subs", "[]") != "[]" || sp.getString("history", "[]") != "[]" || sp.all.size > 1)
             sp.edit().putLong("syncAt", if (has) 1L else 0L).apply()
@@ -69,7 +69,7 @@ object Prefs {
         listeners.toList().forEach { it() }
     }
 
-    // ── 깃튜브 ↔ 카튜브 맞추기 ──
+    // ── 깃털 튜브 ↔ 카튜브 맞추기 ──
     private val BOOLS = listOf("earphone", "carContinue", "adBlock", "bgPlay", "autoplay", "native", "passenger", "newAlert", "saver", "sb", "voice", "stableVol", "miniFloat")
     private val STRS = listOf("subs", "history", "liked", "later", "cc", "ccLast", "searches", "audioLang", "holdSpeed")
     private val LONGS = listOf("newClearedAt")
@@ -130,9 +130,9 @@ object Prefs {
     var adBlock: Boolean get() = flag("adBlock", true); set(v) = put("adBlock", v)
     var bgPlay: Boolean get() = flag("bgPlay", true); set(v) = put("bgPlay", v)
     var autoplay: Boolean get() = flag("autoplay", true); set(v) = put("autoplay", v)
-    /** 깃튜브 플레이어(이어폰 우선·오토 지원) — 끄면 유튜브 웹 플레이어 */
+    /** 깃털 튜브 플레이어(이어폰 우선·오토 지원) — 끄면 유튜브 웹 플레이어 */
     var nativePlayer: Boolean get() = flag("native", true); set(v) = put("native", v)
-    /** 오토 연결 중 폰 깃튜브는 동승자용으로 (큰 버튼·바로 전체 화면·이어폰 빠지면 멈춤) */
+    /** 오토 연결 중 폰 깃털 튜브는 동승자용으로 (큰 버튼·바로 전체 화면·이어폰 빠지면 멈춤) */
     var passenger: Boolean get() = flag("passenger", true); set(v) = put("passenger", v)
     /** 구독 채널 새 영상 알림 (3시간마다 확인) */
     var newAlert: Boolean get() = flag("newAlert", true); set(v) = put("newAlert", v)

@@ -13,7 +13,7 @@ import java.util.Locale
 
 /**
  * 이어폰 우선 출력 (깃털 이어폰과 같은 목표, 더 간단한 방법)
- * - 깃튜브는 소리를 직접 내므로 '이 소리는 이 이어폰으로'를 앱이 직접 정함 (AudioTrack 선호 기기)
+ * - 깃털 튜브는 소리를 직접 내므로 '이 소리는 이 이어폰으로'를 앱이 직접 정함 (AudioTrack 선호 기기)
  * - 안드로이드 15부터 오디오 정책: 앱이 고른 기기가 오토의 미디어 가로채기 규칙보다 먼저
  *   → 무선 디버깅·권한 서버 없이, 오토가 먼저 연결돼 있어도 이어폰을 꽂으면 바로 이어폰
  * - 이어폰을 빼면 고른 기기가 없어져 원래 길(오토면 차, 아니면 폰)로 돌아감
@@ -163,7 +163,7 @@ class TestReceiver : android.content.BroadcastReceiver() {
             Yt.io.execute {
                 val segs = Sb.load(probe)
                 val heat = Replays.load(probe)
-                android.util.Log.i("tube-probe", "sb $probe ${segs.size} ${segs.joinToString { it.cat }}")
+                android.util.Log.i("tube-probe", "sb $probe ${segs.size} ${segs.joinToString { it.cat }} / ${Sb.probe(probe)}")
                 android.util.Log.i("tube-probe", "heat $probe ${heat.score.size} max=${heat.score.maxOrNull()}")
             }
             return

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 카튜브 런처 아이콘 바탕 (귤빛) -->
+    <color name="launcher_bg">#FFFFF4E6</color>
+</resources>

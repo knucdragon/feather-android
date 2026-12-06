@@ -305,9 +305,13 @@ object Fmt {
     fun date(v: Vid): String {
         if (v.at > 0) return ago(v.at)
         val d = v.date
+        // 2026-12-06T02:00:20+00:00 (RSS·재생 정보) / 2026-12-06 (날짜만)
         if (Regex("^\\d{4}-\\d{2}-\\d{2}T").containsMatchIn(d)) {
             val ms = try { java.time.OffsetDateTime.parse(d).toInstant().toEpochMilli() } catch (_: Exception) { 0L }
             if (ms > 0) return ago(ms)
+        } else if (Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
+            val ms = try { java.time.LocalDate.parse(d).atStartOfDay(java.time.ZoneId.of("Asia/Seoul")).toInstant().toEpochMilli() } catch (_: Exception) { 0L }
+            if (ms > 0) return if (System.currentTimeMillis() - ms < 86_400_000L) "오늘" else ago(ms)
         }
         return d
     }

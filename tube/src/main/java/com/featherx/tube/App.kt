@@ -77,7 +77,7 @@ class ArtProvider : ContentProvider() {
     }
 
     companion object {
-        /** 깃튜브·카튜브가 따로 가짐 (같은 주소면 둘을 같이 못 깖) */
+        /** 깃털 튜브·카튜브가 따로 가짐 (같은 주소면 둘을 같이 못 깖) */
         val AUTH = BuildConfig.APPLICATION_ID + ".art"
         private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com")
 

@@ -108,6 +108,8 @@ object Settings {
         group(a, col, "건너뛰기 (SponsorBlock)")
         toggle(a, col, "⏭️", "광고·인트로 자동으로 건너뛰기", "영상 속 유료 광고·구독 요청 같은 구간을 다른 사용자들이 표시해 둔 대로 건너뛰어요. 건너뛸 때 [되돌리기]가 떠요.", Prefs.sb) {
             Prefs.sb = it
+            // 켰는데 고른 종류가 없으면 처음 값(광고·자기 홍보·구독 요청)으로
+            if (it && Prefs.sbCats.isEmpty()) Prefs.sbCats = setOf("sponsor", "selfpromo", "interaction")
             Hub.refreshSegs()
         }
         row(a, col, "🎯", "건너뛸 구간 고르기", Prefs.sbCats.joinToString(" · ") { Sb.name(it) }.ifEmpty { "없음" }) { d.dismiss(); sbPick(a) }
@@ -118,7 +120,7 @@ object Settings {
             if (it) a.onSubscribed() else NewVideos.schedule(a)
         }
         row(a, col, "📥", "유튜브 구독 목록 가져오기", "구글 테이크아웃으로 받은 내 구독 목록, NewPipe 구독 파일") { d.dismiss(); a.importGuide() }
-        row(a, col, "📤", "구독 목록 내보내기", "다른 폰 깃튜브·NewPipe로 옮길 파일 (${Prefs.subs().size}개)") { d.dismiss(); a.exportSubs() }
+        row(a, col, "📤", "구독 목록 내보내기", "다른 폰 깃털 튜브·NewPipe로 옮길 파일 (${Prefs.subs().size}개)") { d.dismiss(); a.exportSubs() }
 
         group(a, col, "광고·화면")
         toggle(a, col, "🛡️", "광고 차단", "홈·검색의 광고 칸을 숨기고, 쇼츠·웹 플레이어도 광고 없이 (깃털 방패)", Prefs.adBlock) {
@@ -127,7 +129,7 @@ object Settings {
         }
 
         group(a, col, "안드로이드 오토")
-        toggle(a, col, "🛋️", "동승자 모드", "오토에 연결되면 폰 깃튜브를 동승자용으로 바꿔요. 영상을 열면 바로 전체 화면, 재생 버튼은 크게, 보던 중 이어폰이 빠지면 멈춰요.", Prefs.passenger) {
+        toggle(a, col, "🛋️", "동승자 모드", "오토에 연결되면 폰 깃털 튜브를 동승자용으로 바꿔요. 영상을 열면 바로 전체 화면, 재생 버튼은 크게, 보던 중 이어폰이 빠지면 멈춰요.", Prefs.passenger) {
             Prefs.passenger = it
             a.updatePassenger()
         }
@@ -135,10 +137,10 @@ object Settings {
         row(
             a, col, "🔗", "${Brand.peerName}와 같이 쓰기",
             if (peerOn) "구독·기록·설정을 같이 써요. 한쪽에서 보던 영상은 다른 쪽에서 이어 봐요."
-            else if (Brand.car) "깃튜브가 없어요. 깃튜브를 깔면 구독·기록을 같이 써요."
+            else if (Brand.car) "깃털 튜브가 없어요. 깃털 튜브를 깔면 구독·기록을 같이 써요."
             else "카튜브를 깔면 차를 세웠을 때 오토 화면에 영상을 띄워요.",
         ) { carHelp(a) }
-        row(a, col, "🚗", "오토에서 쓰는 법", "주차 중 영상(카튜브) · 달리는 중 소리(깃튜브) · 동승자") { carHelp(a) }
+        row(a, col, "🚗", "오토에서 쓰는 법", "주차 중 영상(카튜브) · 달리는 중 소리(깃털 튜브) · 동승자") { carHelp(a) }
 
         group(a, col, "정보")
         val app = a.application as App
@@ -231,13 +233,13 @@ object Settings {
             .show()
     }
 
-    /** 안드로이드 오토에서 쓰는 법 (깃튜브·카튜브) */
+    /** 안드로이드 오토에서 쓰는 법 (깃털 튜브·카튜브) */
     fun carHelp(a: MainActivity) {
         val text = """
             🚗 앱 두 개로 나눠 써요
-            · 깃튜브: 폰에서 보는 앱. 달리는 중엔 오토 미디어 화면에서 소리로 들어요.
+            · 깃털 튜브: 폰에서 보는 앱. 달리는 중엔 오토 미디어 화면에서 소리로 들어요.
             · 카튜브: 차를 세우면 오토 화면(내비 화면)에 영상을 띄우는 앱.
-            · 구독·기록·설정은 둘이 같이 써요. 카튜브를 열면 깃튜브에서 듣던 영상을 그 자리부터 이어서 틀어요.
+            · 구독·기록·설정은 둘이 같이 써요. 카튜브를 열면 깃털 튜브에서 듣던 영상을 그 자리부터 이어서 틀어요.
 
             🅰️ 먼저 한 번만 (오토 개발자 설정)
             1. 휴대폰 설정 → 연결된 기기 → Android Auto
@@ -248,14 +250,14 @@ object Settings {
             🎬 주차 중 영상 · 카튜브
             차를 세운 상태에서 오토 화면의 카튜브를 눌러요 (폰 안드로이드 15 이상). 출발하면 오토가 화면을 가리고 소리는 이어져요.
 
-            🎧 달리는 중 소리 · 깃튜브
-            오토 미디어 화면에서 깃튜브를 고르면 최근 본 영상·구독 새 영상·이어서 볼 영상과 검색이 나와요.
+            🎧 달리는 중 소리 · 깃털 튜브
+            오토 미디어 화면에서 깃털 튜브를 고르면 최근 본 영상·구독 새 영상·이어서 볼 영상과 검색이 나와요.
 
             🛋️ 동승자 · 이동 중
-            달리는 동안 오토 화면(운전석에서 보이는 화면)은 영상을 가려요. 동승자가 폰에서 깃튜브를 열면 카튜브에서 보던 영상을 이어서 봐요. 오토에 연결되면 폰 깃튜브가 동승자 모드로 바뀌어요.
+            달리는 동안 오토 화면(운전석에서 보이는 화면)은 영상을 가려요. 동승자가 폰에서 깃털 튜브를 열면 카튜브에서 보던 영상을 이어서 봐요. 오토에 연결되면 폰 깃털 튜브가 동승자 모드로 바뀌어요.
 
             🔈 이어폰
-            이어폰을 연결하면 오토에 연결돼 있어도 깃튜브·카튜브 소리만 이어폰으로 나와요. 내비 소리는 그대로 차로 나가요. 동승자가 보던 중 이어폰이 빠지면 차 스피커로 넘기지 않고 멈춰요.
+            이어폰을 연결하면 오토에 연결돼 있어도 깃털 튜브·카튜브 소리만 이어폰으로 나와요. 내비 소리는 그대로 차로 나가요. 동승자가 보던 중 이어폰이 빠지면 차 스피커로 넘기지 않고 멈춰요.
         """.trimIndent()
         val tv = Ui.tv(a, text, 14f, Ui.fg, null).apply {
             setLineSpacing(0f, 1.35f)

@@ -161,7 +161,7 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
     }
 }
 
-/** 플레이어가 미디어를 만들 때: tube:// 은 깃튜브 방식, 나머지는 기본 */
+/** 플레이어가 미디어를 만들 때: tube:// 은 깃털 튜브 방식, 나머지는 기본 */
 class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
     private val http: DefaultHttpDataSource.Factory = DefaultHttpDataSource.Factory()
         .setDefaultRequestProperties(mapOf("User-Agent" to Net.UA))

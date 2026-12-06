@@ -16,16 +16,16 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
-/** 앱 이름·짝 앱 (깃튜브 = 폰 앱, 카튜브 = 오토 화면 앱) */
+/** 앱 이름·짝 앱 (깃털 튜브 = 폰 앱, 카튜브 = 오토 화면 앱) */
 object Brand {
     val car: Boolean get() = BuildConfig.CAR
-    val name: String get() = if (car) "카튜브" else "깃튜브"
-    val peerName: String get() = if (car) "깃튜브" else "카튜브"
+    val name: String get() = if (car) "카튜브" else "깃털 튜브"
+    val peerName: String get() = if (car) "깃털 튜브" else "카튜브"
     val peerPkg: String get() = if (car) "com.featherx.tube" else "com.featherx.tube.car"
 }
 
 /**
- * 깃튜브 ↔ 카튜브 맞추기
+ * 깃털 튜브 ↔ 카튜브 맞추기
  * - 구독·기록·설정: 바꾼 쪽이 짝 앱에 바로 보내고, 화면을 열 때 짝 앱 것이 더 새것이면 받아 옴
  * - 보던 영상: 화면을 연 앱이 짝 앱에서 재생 중인 영상을 그 자리부터 이어 받음
  * 짝 앱이 없으면 아무것도 안 함

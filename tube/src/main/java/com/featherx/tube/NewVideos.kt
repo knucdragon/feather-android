@@ -89,7 +89,7 @@ object NewVideos {
     /** 주기 확인 켜기·끄기 (구독이 있고 알림을 켰을 때만) */
     fun schedule(c: Context) {
         val js = c.getSystemService(JobScheduler::class.java) ?: return
-        // 알림은 깃튜브만 (카튜브까지 보내면 두 번 옴)
+        // 알림은 깃털 튜브만 (카튜브까지 보내면 두 번 옴)
         if (Brand.car || !Prefs.newAlert || Prefs.subs().isEmpty()) {
             js.cancel(JOB_ID)
             return

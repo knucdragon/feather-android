@@ -358,7 +358,7 @@ class MePage(private val a: MainActivity) {
 }
 
 /**
- * [홈] — 유튜브 웹 홈은 로그인·시청 기록이 없으면 비어 있어서 깃튜브가 직접 만듦
+ * [홈] — 유튜브 웹 홈은 로그인·시청 기록이 없으면 비어 있어서 깃털 튜브가 직접 만듦
  * 칩: 전체(구독 새 영상 + 맞춤 추천) · 음악 · 게임 · 실시간 · 팟캐스트 · 영화 (유튜브 인기 목록)
  */
 class HomePage(private val a: MainActivity) {

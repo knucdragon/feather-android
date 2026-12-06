@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 깃튜브(폰 앱): 안드로이드 오토 '미디어 앱'으로도 신고 → 달리는 중에도 오토 미디어 화면에서 소리로 -->
+<!-- 깃털 튜브(폰 앱): 안드로이드 오토 '미디어 앱'으로도 신고 → 달리는 중에도 오토 미디어 화면에서 소리로 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <meta-data

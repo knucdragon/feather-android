@@ -20,8 +20,8 @@ import java.io.ByteArrayInputStream
 /**
  * 홈·쇼츠·검색 결과·채널 = 유튜브 모바일 웹 (깃털 브라우저에서 빌려 온 부분)
  * - 유튜브 안 주소만 열고, 나머지 링크는 깃털 브라우저(없으면 기본 브라우저)로
- * - 유튜브 웹의 위 막대·아래 탭은 숨기고 깃튜브 막대·탭을 씀, 글꼴은 프리텐다드
- * - 영상을 누르면 웹 플레이어 대신 깃튜브 플레이어로 (이어폰 우선·오토)
+ * - 유튜브 웹의 위 막대·아래 탭은 숨기고 깃털 튜브 막대·탭을 씀, 글꼴은 프리텐다드
+ * - 영상을 누르면 웹 플레이어 대신 깃털 튜브 플레이어로 (이어폰 우선·오토)
  * - 광고 차단: 광고 서버 요청 막기 + 광고 칸 숨기기 + 깃털 브라우저의 유튜브 '광고 없는 재생' 스크립트(쇼츠·웹 플레이어용)
  */
 @SuppressLint("SetJavaScriptEnabled")
@@ -30,7 +30,7 @@ class Web(private val a: MainActivity) {
     private val scripts = ArrayList<ScriptHandler>()
     private val docStart = try { WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) } catch (_: Throwable) { false }
 
-    /** 웹 플레이어로 보기를 고른 영상 (이 영상은 깃튜브 플레이어로 가로채지 않음) */
+    /** 웹 플레이어로 보기를 고른 영상 (이 영상은 깃털 튜브 플레이어로 가로채지 않음) */
     var webWatchId: String? = null
 
     init {
@@ -100,7 +100,7 @@ class Web(private val a: MainActivity) {
         sb.append("@font-face{font-family:'TubeP';src:url('/__tube/f/r') format('truetype');font-weight:100 500;font-display:swap}")
         sb.append("@font-face{font-family:'TubeP';src:url('/__tube/f/b') format('truetype');font-weight:600 900;font-display:swap}")
         sb.append("html,body,ytm-app,button,input,textarea,span,div,a,h1,h2,h3,h4,p,yt-formatted-string{font-family:'TubeP',Roboto,'Noto Sans KR',sans-serif!important}")
-        // 유튜브 웹의 위 막대·아래 탭 → 깃튜브 막대·탭
+        // 유튜브 웹의 위 막대·아래 탭 → 깃털 튜브 막대·탭
         sb.append("#header-bar,ytm-mobile-topbar-renderer,.mobile-topbar-header,ytm-pivot-bar-renderer{display:none!important}")
         sb.append(".page-container,ytm-app,#app{padding-top:0!important;margin-top:0!important}ytm-app{padding-bottom:0!important}")
         sb.append("ytm-feed-filter-chip-bar-renderer,.chip-bar{top:0!important}")
@@ -122,14 +122,14 @@ class Web(private val a: MainActivity) {
         "var css=" + JSONObject.quote(css()) + ";" +
         "function st(){if(document.getElementById('tube-css'))return;var s=document.createElement('style');s.id='tube-css';s.textContent=css;(document.head||document.documentElement).appendChild(s);}" +
         "if(document.documentElement)st();document.addEventListener('DOMContentLoaded',st);" +
-        // 영상 링크 → 깃튜브 플레이어
+        // 영상 링크 → 깃털 튜브 플레이어
         "function vid(h){try{var u=new URL(h,location.href);if(!/(^|\\.)youtube\\.com$/.test(u.hostname))return null;" +
         "if(u.pathname==='/watch')return[u.searchParams.get('v'),parseInt(u.searchParams.get('t')||'0',10)||0];" +
         "var m=/^\\/live\\/([\\w-]{11})/.exec(u.pathname);if(m)return[m[1],0];}catch(e){}return null;}" +
         "window.addEventListener('click',function(e){var B=window.TubeBridge;if(!B||!B.useNative())return;" +
         "var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var r=vid(a.href);if(!r||!r[0]||r[0].length!==11)return;" +
         "e.preventDefault();e.stopImmediatePropagation();B.open(r[0],r[1]);},true);" +
-        // 유튜브 웹의 [구독] 버튼(로그인 필요) → 깃튜브 구독(로그인 없이 이 폰에)
+        // 유튜브 웹의 [구독] 버튼(로그인 필요) → 깃털 튜브 구독(로그인 없이 이 폰에)
         "function chan(el){var p=location.pathname,m=/^\\/(@[^\\/]+|channel\\/[^\\/]+|c\\/[^\\/]+|user\\/[^\\/]+)/.exec(p);" +
         "if(m){var mt=document.querySelector('meta[property=\"og:title\"]');var t=(mt&&mt.content)||document.title.replace(/ - YouTube$/,'');return[location.origin+'/'+m[1],t];}" +
         "var n=el;for(var i=0;i<12&&n;i++){n=n.parentElement;if(!n)break;var a=n.querySelector('a[href^=\"/@\"],a[href^=\"/channel/\"],a[href*=\"youtube.com/@\"],a[href*=\"youtube.com/channel/\"]');" +

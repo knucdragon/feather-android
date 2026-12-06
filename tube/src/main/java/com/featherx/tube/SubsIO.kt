@@ -8,7 +8,7 @@ import java.util.zip.ZipInputStream
 /**
  * 구독 가져오기·내보내기 (로그인 없이)
  * - 구글 테이크아웃: 내 유튜브 구독 목록 (zip 통째로 또는 그 안의 구독정보 csv)
- * - NewPipe 구독 내보내기 json (깃튜브 내보내기도 같은 모양 → NewPipe·다른 폰 깃튜브와 주고받기)
+ * - NewPipe 구독 내보내기 json (깃털 튜브 내보내기도 같은 모양 → NewPipe·다른 폰 깃털 튜브와 주고받기)
  */
 object SubsIO {
     private val UC = Regex("UC[A-Za-z0-9_-]{22}")

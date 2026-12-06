@@ -525,7 +525,7 @@ object Hub {
         screens.add(a)
     }
 
-    /** 화면이 가려지면 (예: 출발해서 오토가 깃튜브를 가림) 남은 화면이 영상을 이어받음 */
+    /** 화면이 가려지면 (예: 출발해서 오토가 깃털 튜브를 가림) 남은 화면이 영상을 이어받음 */
     fun screenStopped(a: MainActivity) {
         val wasTop = screens.lastOrNull() === a
         screens.remove(a)

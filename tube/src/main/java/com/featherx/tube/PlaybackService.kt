@@ -200,7 +200,7 @@ class PlaybackService : MediaLibraryService() {
             }
         }
 
-        /** 오토(또는 블루투스 등)에서 고른 영상 → 깃튜브 재생 항목으로 */
+        /** 오토(또는 블루투스 등)에서 고른 영상 → 깃털 튜브 재생 항목으로 */
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -221,7 +221,7 @@ class PlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-            // "OK 구글, 깃튜브에서 ○○ 틀어 줘" — 검색해서 첫 영상부터
+            // "OK 구글, 깃털 튜브에서 ○○ 틀어 줘" — 검색해서 첫 영상부터
             val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
             if (mediaItems.size == 1 && !q.isNullOrBlank()) {
                 return later {

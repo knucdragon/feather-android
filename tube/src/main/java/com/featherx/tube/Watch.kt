@@ -86,6 +86,8 @@ class Watch(private val a: MainActivity) {
     /** 대기열 (다음 동영상 위) */
     private val queueCol = Ui.lin(a)
     private var heatAsked: String? = null
+    /** 영상을 막 열어서 재생 정보를 기다리는 중 (이때는 댓글을 먼저 받지 않음) */
+    private var opening = false
     private var chapters: List<StreamSegment> = emptyList()
     /** 자막을 막 켰거나 바꿈 → 받아 붙으면 알려 줌 */
     private var ccAsked = false
@@ -107,6 +109,7 @@ class Watch(private val a: MainActivity) {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val m = mediaItem ?: return
             if (mode != Mode.HIDDEN && m.mediaId != cur?.id) follow(Hub.vidOf(m))
+            marks.durationMs = Hub.peek()?.duration?.takeIf { it > 0 } ?: 0L
             a.updateMini()
         }
 
@@ -118,7 +121,11 @@ class Watch(private val a: MainActivity) {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             pv.keepScreenOn = isPlaying
             a.updateMini()
-            if (isPlaying) errorBox.visibility = View.GONE
+            if (isPlaying && errorBox.visibility == View.VISIBLE) {
+                errorBox.visibility = View.GONE
+                // 오류 때문에 띄워 둔 위 막대는 플레이어 단추가 숨어 있으면 같이 숨김
+                if (!pv.isControllerFullyVisible) topBar.visibility = View.GONE
+            }
         }
 
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
@@ -474,6 +481,7 @@ class Watch(private val a: MainActivity) {
     /** 영상 열기 (웹에서 누른 것·다음 동영상·외부 링크) */
     fun open(id: String, startMs0: Long, hint: Vid?) {
         val pl = Hub.player(a)
+        opening = true
         // 지난번에 보다 만 영상은 그 자리부터 (유튜브처럼)
         val resume = if (startMs0 <= 0 && pl.currentMediaItem?.mediaId != id) Prefs.posOf(id) else 0L
         val startMs = if (startMs0 > 0) startMs0 else resume
@@ -513,6 +521,7 @@ class Watch(private val a: MainActivity) {
             val r = runCatching { Yt.info(id) }
             a.runOnUiThread {
                 if (t != token) return@runOnUiThread
+                opening = false
                 // 댓글은 재생 정보를 받은 뒤에 (영상 시작을 늦추지 않게)
                 comments.load(id)
                 r.onSuccess { i ->
@@ -529,6 +538,7 @@ class Watch(private val a: MainActivity) {
 
     /** 플레이어가 다음 영상으로 넘어가면 화면도 따라감 (자동재생) */
     private fun follow(v: Vid) {
+        opening = false
         if (cur?.id != v.id) comments.prepare(v.id)
         cur = v
         si = null
@@ -595,7 +605,7 @@ class Watch(private val a: MainActivity) {
         cur = v
         related = Yt.related(i)
         titleTv.text = v.title
-        metaTv.text = listOf(Fmt.views(v.views), v.date, "더보기").filter { it.isNotEmpty() }.joinToString("  ·  ")
+        metaTv.text = listOf(Fmt.views(v.views), Fmt.date(v), "더보기").filter { it.isNotEmpty() }.joinToString("  ·  ")
         chanName.text = v.channel
         chanSubs.text = Fmt.subs(i.uploaderSubscriberCount)
         Img.load(chanAvatar, v.avatar.ifEmpty { null }, 120)
@@ -970,7 +980,7 @@ class Watch(private val a: MainActivity) {
         AudioFx.apply()
         val on = if (voice) Prefs.voice else Prefs.stableVol
         val name = if (voice) "목소리 또렷하게" else "소리 크기 고르게"
-        a.snack(if (AudioFx.failed != null && on) "이 폰에서는 $name 를 켤 수 없어요" else "$name ${if (on) "켰어요" else "껐어요"}", if (voice) "🗣️" else "🔉")
+        a.snack(if (AudioFx.failed != null && on) "이 폰에서는 이 기능을 켤 수 없어요" else "$name: ${if (on) "켰어요" else "껐어요"}", if (voice) "🎙️" else "🔉")
     }
 
     // ── 좋아요·저장 (로그인 없이 이 폰에) ──
@@ -993,9 +1003,8 @@ class Watch(private val a: MainActivity) {
     // ── 챕터 ──
     private fun renderChapters() {
         chapBox.removeAllViews()
-        val pl = pv
-        val marks = chapters.map { it.startTimeSeconds * 1000L }.filter { it > 0 }
-        if (marks.isEmpty()) pl.setExtraAdGroupMarkers(null, null) else pl.setExtraAdGroupMarkers(marks.toLongArray(), BooleanArray(marks.size))
+        val starts = chapters.map { it.startTimeSeconds * 1000L }.filter { it > 0 }
+        if (starts.isEmpty()) pv.setExtraAdGroupMarkers(null, null) else pv.setExtraAdGroupMarkers(starts.toLongArray(), BooleanArray(starts.size))
         if (chapters.size < 2) {
             chapBox.visibility = View.GONE
             return
@@ -1052,7 +1061,7 @@ class Watch(private val a: MainActivity) {
         }
     }
 
-    /** 설명·댓글 속 링크: 같은 영상 시간이면 그 자리로, 다른 영상·채널은 깃튜브에서, 나머지는 브라우저 */
+    /** 설명·댓글 속 링크: 같은 영상 시간이면 그 자리로, 다른 영상·채널은 깃털 튜브에서, 나머지는 브라우저 */
     private fun onLink(url: String) {
         val u = android.net.Uri.parse(url)
         val id = Yt.idOf(url)
@@ -1081,7 +1090,7 @@ class Watch(private val a: MainActivity) {
         open(v.id, 0, v)
     }
 
-    /** 깃튜브 플레이어 대신 유튜브 웹 플레이어로 (이어폰 우선·오토는 안 됨) */
+    /** 깃털 튜브 플레이어 대신 유튜브 웹 플레이어로 (이어폰 우선·오토는 안 됨) */
     private fun toWeb() {
         val v = cur ?: return
         val pos = Hub.peek()?.currentPosition ?: 0L
@@ -1133,7 +1142,7 @@ class Watch(private val a: MainActivity) {
         Hub.upgradeToVideo()
         // 작게 보는 동안 넘어간 영상: 펼치면 그 영상 댓글을 받음 (막 연 영상은 재생 정보를 받은 뒤에)
         val c = cur
-        if (c != null && si?.id == c.id) comments.load(c.id)
+        if (c != null && !opening) comments.load(c.id)
         renderQueue()
     }
 
