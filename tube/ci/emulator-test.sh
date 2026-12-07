@@ -138,6 +138,9 @@ tap_text "가로로 크게" shorts_wide
 sleep 8
 shot 11e_shorts_wide
 adb shell dumpsys window | grep -E "mCurrentRotation|mRotation=" | head -2 > "$OUT/shorts_rotation.txt" || true
+# 에뮬레이터가 처음 전체 화면일 때 띄우는 안내(Viewing full screen)를 닫고 뒤로
+tap_text "Got it" gotit_wide
+sleep 2
 adb shell input keyevent KEYCODE_BACK
 sleep 6
 shot 11f_shorts_wide_back
