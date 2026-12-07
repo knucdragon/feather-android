@@ -1290,11 +1290,11 @@ class Watch(private val a: MainActivity) {
         val back = wideRestore
         wideRestore = null
         if (back != null) {
+            // 멈춘 채로 다시 올리고, 작은 플레이어로 접음 (영상 화면도 작은 플레이어로 옮겨 감)
             Hub.play(a, back.first, emptyList(), back.second)
             Hub.peek()?.pause()
-            hide()
-            cur = null
-            syncFromPlayer(false)
+            if (cur?.id != back.first.id) follow(back.first)
+            collapse()
         } else {
             Hub.stop()
             hide()
