@@ -992,6 +992,7 @@ open class MainActivity : Activity() {
 
     // ── 웹 플레이어 전체 화면 ──
     fun showCustom(v: View, cb: WebChromeClient.CustomViewCallback?) {
+        android.util.Log.i("tube-web", "fullscreen on ${webInst?.url()} land=${resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE}")
         hideCustom()
         custom = v
         customCb = cb
@@ -1002,6 +1003,7 @@ open class MainActivity : Activity() {
 
     fun hideCustom() {
         val v = custom ?: return
+        android.util.Log.i("tube-web", "fullscreen off")
         root.removeView(v)
         custom = null
         customCb?.onCustomViewHidden()
@@ -1178,6 +1180,7 @@ open class MainActivity : Activity() {
             recreate()
             return
         }
+        android.util.Log.i("tube-web", "config land=${newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE} tab=$tab custom=${custom != null}")
         if (!isInPictureInPictureMode) watch.onConfig()
     }
 

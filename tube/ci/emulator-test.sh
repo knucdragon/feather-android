@@ -119,6 +119,22 @@ shot 09_results
 tap_text "쇼츠" shorts
 sleep 12
 shot 11_shorts
+ui shorts
+# 쇼츠를 가로로 돌렸다가 다시 세로로 (화면이 따라 도는지·세로로 돌아오면 쇼츠 화면이 돌아오는지)
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+sleep 8
+shot 11b_shorts_land
+ui shorts_land
+adb shell settings put system user_rotation 0
+sleep 8
+shot 11c_shorts_port
+ui shorts_port
+adb shell input swipe 160 450 160 150 300
+sleep 6
+shot 11d_shorts_next
+adb shell dumpsys window | grep -E "mCurrentRotation|mRotation=" | head -3 > "$OUT/shorts_rotation.txt" || true
+timeout 20 adb logcat -d -s tube-web >> "$OUT/shorts_rotation.txt" 2>&1 || true
 tap_text "홈" home2
 sleep 3
 shot 12_home_again
