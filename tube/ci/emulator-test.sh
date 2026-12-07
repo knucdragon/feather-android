@@ -133,7 +133,15 @@ ui shorts_port
 adb shell input swipe 160 450 160 150 300
 sleep 6
 shot 11d_shorts_next
-adb shell dumpsys window | grep -E "mCurrentRotation|mRotation=" | head -3 > "$OUT/shorts_rotation.txt" || true
+# 쇼츠 '가로로 크게' → 가로 전체 화면 → 뒤로 → 쇼츠로 돌아옴 (폰은 세로로 둔 채)
+tap_text "가로로 크게" shorts_wide
+sleep 8
+shot 11e_shorts_wide
+adb shell dumpsys window | grep -E "mCurrentRotation|mRotation=" | head -2 > "$OUT/shorts_rotation.txt" || true
+adb shell input keyevent KEYCODE_BACK
+sleep 6
+shot 11f_shorts_wide_back
+adb shell dumpsys window | grep -E "mCurrentRotation|mRotation=" | head -2 >> "$OUT/shorts_rotation.txt" || true
 timeout 20 adb logcat -d -s tube-web >> "$OUT/shorts_rotation.txt" 2>&1 || true
 tap_text "홈" home2
 sleep 3

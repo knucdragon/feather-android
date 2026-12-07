@@ -5,6 +5,7 @@ import android.app.PictureInPictureParams
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
@@ -49,6 +50,8 @@ open class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var col: LinearLayout
     private lateinit var topNormal: LinearLayout
+    /** 쇼츠를 볼 때만 보이는 '가로로 크게' */
+    private lateinit var wideBtn: View
     private lateinit var topSearch: LinearLayout
     private lateinit var searchBox: EditText
     private lateinit var body: FrameLayout
@@ -163,6 +166,8 @@ open class MainActivity : Activity() {
         routeChip.addView(routeEmoji)
         routeChip.addView(routeLabel, Ui.lp(-2, -2).apply { marginStart = Ui.dp(this@MainActivity, 5) })
         topNormal.addView(routeChip, Ui.lp(-2, Ui.dp(this, 32)).apply { marginEnd = Ui.dp(this@MainActivity, 4) })
+        wideBtn = Ui.icon(this, R.drawable.ic_rotate, Ui.fg, desc = "가로로 크게") { shortsWide() }.apply { visibility = View.GONE }
+        topNormal.addView(wideBtn)
         topNormal.addView(Ui.icon(this, R.drawable.ic_search, Ui.fg, desc = "검색") { openSearch() })
         topNormal.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg, desc = "설정") { openSettings() })
         top.addView(topNormal, Ui.flp(-1, -1))
@@ -395,6 +400,7 @@ open class MainActivity : Activity() {
     private fun showWeb() {
         pagesHost.visibility = View.GONE
         web.view.visibility = View.VISIBLE
+        updateOrientation()
     }
 
     private fun showPage(v: View) {
@@ -403,6 +409,7 @@ open class MainActivity : Activity() {
         pagesHost.addView(v, Ui.flp(-1, -1))
         pagesHost.visibility = View.VISIBLE
         webInst?.view?.visibility = View.GONE
+        updateOrientation()
     }
 
     /** 웹 안에서 주소가 바뀜 → 아래 탭 표시, 놓친 영상 주소는 깃털 튜브 플레이어로 */
@@ -421,6 +428,55 @@ open class MainActivity : Activity() {
             tab = t
             updateNav()
         }
+        updateOrientation()
+    }
+
+    // ── 화면 방향 (한 곳에서 정함) ──
+    /** 지금 유튜브 웹에서 쇼츠를 보는 중 */
+    private fun onShorts(): Boolean = webShown && (Uri.parse(webInst?.url() ?: "").path ?: "").startsWith("/shorts")
+
+    /**
+     * 영상 전체 화면(버튼·쇼츠 가로로 크게) → 가로 고정 / 쇼츠 → 세로 고정 (유튜브 앱처럼) / 그 밖 → 폰 따라
+     * 쇼츠 화면에선 '가로로 크게' 버튼을 보여 줌
+     */
+    fun updateOrientation() {
+        if (!::watch.isInitialized) return
+        val watching = watch.mode == Watch.Mode.EXPANDED || watch.mode == Watch.Mode.FULL
+        val shorts = !watching && onShorts()
+        if (::wideBtn.isInitialized) wideBtn.visibility = if (shorts && !isCar) View.VISIBLE else View.GONE
+        if (isCar) return
+        val want = when {
+            watch.wantsLandscape() -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            shorts -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        if (requestedOrientation != want) requestedOrientation = want
+    }
+
+    /** 쇼츠 아이디 (/shorts/아이디) */
+    private fun shortsId(url: String): String? = Regex("/shorts/([A-Za-z0-9_-]{11})").find(url)?.groupValues?.get(1)
+
+    /** 쇼츠를 가로로 크게: 보던 쇼츠를 그 자리부터 깃털 튜브 플레이어로 가로 전체 화면 (꽉 채움, 두 손가락으로 원래 크기) */
+    private fun shortsWide() {
+        val w = webInst ?: return
+        val id = shortsId(w.url())
+        if (id == null) {
+            snack("쇼츠 영상이 열린 뒤에 눌러 주세요", "📱")
+            return
+        }
+        w.view.evaluateJavascript("(function(){var v=document.querySelector('video');return v?Math.floor(v.currentTime*1000):0})()") { r ->
+            if (isFinishing || isDestroyed) return@evaluateJavascript
+            val pos = r?.trim('"')?.toDoubleOrNull()?.toLong() ?: 0L
+            w.pauseMedia()
+            watch.openShortWide(id, pos)
+        }
+    }
+
+    /** 가로로 크게 보기를 마침 → 그 쇼츠를 웹에서 그 자리부터 이어서 */
+    fun shortsWideDone(posMs: Long) {
+        val sec = posMs / 1000.0
+        webInst?.view?.evaluateJavascript("(function(){var v=document.querySelector('video');if(v){try{v.currentTime=$sec;}catch(e){}v.play();}})()", null)
+        updateOrientation()
     }
 
     // ── 영상 ──
@@ -670,6 +726,7 @@ open class MainActivity : Activity() {
     fun onWatchShown(expanded: Boolean) {
         statusIcons()
         if (!expanded) updateMini()
+        updateOrientation()
     }
 
     @Suppress("DEPRECATION")
@@ -1086,6 +1143,7 @@ open class MainActivity : Activity() {
         if (tab == Tab.HOME && pagesHost.visibility == View.VISIBLE) homePage?.show()
         if (tab == Tab.SUBS) subsPage?.show()
         if (tab == Tab.ME) mePage?.show()
+        updateOrientation()
         // 짝 앱 맞추기: 카튜브는 바로(보던 영상 이어 받기), 깃털 튜브는 첫 화면을 다 그린 뒤에
         main.removeCallbacks(peerSync)
         if (isCar || Brand.car) syncWithPeer() else main.postDelayed(peerSync, 1200)

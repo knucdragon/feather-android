@@ -1,7 +1,6 @@
 package com.featherx.tube
 
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
@@ -165,7 +164,8 @@ class Watch(private val a: MainActivity) {
         val id = commentsFor ?: return
         commentsFor = null
         root.removeCallbacks(commentsLater)
-        if (id == cur?.id && (mode == Mode.EXPANDED || mode == Mode.FULL)) comments.load(id)
+        // 쇼츠 가로로 크게 보기는 댓글이 안 보이므로 받지 않음
+        if (id == cur?.id && (mode == Mode.EXPANDED || mode == Mode.FULL) && !shortWide) comments.load(id)
     }
     private val onSub: (String, String?) -> Unit = { id, label ->
         if (ccAsked && id == cur?.id) {
@@ -552,7 +552,8 @@ class Watch(private val a: MainActivity) {
                 loadCommentsSoon(id)
                 r.onSuccess { i ->
                     bind(i)
-                    if (!same) Hub.play(a, Yt.vid(i), if (Prefs.autoplay) related else emptyList(), startMs)
+                    // 쇼츠 가로로 크게 보기는 다음 영상 없이 반복
+                    if (!same) Hub.play(a, Yt.vid(i), if (Prefs.autoplay && !shortWide) related else emptyList(), startMs)
                     else Hub.ensureNext(id, related.firstOrNull())
                 }.onFailure { e ->
                     spinner.visibility = View.GONE
@@ -1176,6 +1177,10 @@ class Watch(private val a: MainActivity) {
     }
 
     fun collapse() {
+        if (shortWide) {
+            endShortWide()
+            return
+        }
         comments.close()
         lock(false)
         preview.hide()
@@ -1199,6 +1204,10 @@ class Watch(private val a: MainActivity) {
     }
 
     fun hide() {
+        if (shortWide) {
+            endShortWide()
+            return
+        }
         comments.close()
         lock(false)
         preview.hide()
@@ -1228,18 +1237,70 @@ class Watch(private val a: MainActivity) {
         fullByRotate = byRotate
         relayout()
         a.immersive(true)
-        if (!byRotate && !a.isCar) a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        // 버튼으로 들어가면 가로로 고정 (폰을 돌려 들어간 건 폰을 따라)
+        a.updateOrientation()
     }
+
+    /** 가로로 고정해야 함: 버튼·동승자·쇼츠 가로로 크게로 들어간 전체 화면 */
+    fun wantsLandscape(): Boolean = mode == Mode.FULL && !fullByRotate
 
     fun exitFull() {
         if (mode != Mode.FULL) return
+        if (shortWide) {
+            endShortWide()
+            return
+        }
         mode = Mode.EXPANDED
         pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         a.immersive(false)
-        if (!fullByRotate && !a.isCar) a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         fullByRotate = false
+        a.updateOrientation()
         layoutKey = ""
         relayout()
+    }
+
+    // ── 쇼츠 가로로 크게 ──
+    /** 쇼츠를 가로로 크게 보는 중 (끝나면 쇼츠 화면으로 돌아감) */
+    private var shortWide = false
+    /** 가로로 크게 보기 전에 작은 플레이어에 멈춰 있던 영상 (끝나면 그대로 돌려놓음) */
+    private var wideRestore: Pair<Vid, Long>? = null
+
+    /** 웹 쇼츠를 깃털 튜브 플레이어로: 가로 전체 화면·꽉 채움·반복 재생 (두 손가락으로 원래 크기) */
+    fun openShortWide(id: String, startMs: Long) {
+        wideRestore = Hub.peek()?.let { p -> p.currentMediaItem?.takeIf { it.mediaId != id }?.let { Hub.vidOf(it) to p.currentPosition } }
+        shortWide = true
+        open(id, startMs.coerceAtLeast(1), null)
+        Hub.loop = true
+        enterFull(false)
+        pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        a.snack("두 손가락으로 오므리면 원래 크기로 봐요", "🤏")
+    }
+
+    /** 가로로 크게 보기 끝 → 작은 플레이어 영상은 돌려놓고, 쇼츠는 웹에서 그 자리부터 */
+    private fun endShortWide() {
+        shortWide = false
+        val pos = Hub.peek()?.currentPosition ?: 0L
+        Hub.loop = false
+        if (mode == Mode.FULL) {
+            mode = Mode.EXPANDED
+            pv.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            a.immersive(false)
+            fullByRotate = false
+        }
+        val back = wideRestore
+        wideRestore = null
+        if (back != null) {
+            Hub.play(a, back.first, emptyList(), back.second)
+            Hub.peek()?.pause()
+            hide()
+            cur = null
+            syncFromPlayer(false)
+        } else {
+            Hub.stop()
+            hide()
+            cur = null
+        }
+        a.shortsWideDone(pos)
     }
 
     /** 폰을 눕히면 전체 화면, 세우면 원래대로 (유튜브 앱처럼) */
