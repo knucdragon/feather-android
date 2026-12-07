@@ -1262,12 +1262,21 @@ class Watch(private val a: MainActivity) {
     // ── 쇼츠 가로로 크게 ──
     /** 쇼츠를 가로로 크게 보는 중 (끝나면 쇼츠 화면으로 돌아감) */
     private var shortWide = false
-    /** 가로로 크게 보기 전에 작은 플레이어에 멈춰 있던 영상 (끝나면 그대로 돌려놓음) */
-    private var wideRestore: Pair<Vid, Long>? = null
+    /** 가로로 크게 보기 전에 작은 플레이어에 있던 영상 (끝나면 그대로 돌려놓음) — loaded: 플레이어에 올라가 있었음 */
+    private class WideBack(val v: Vid, val pos: Long, val loaded: Boolean)
+    private var wideBack: WideBack? = null
 
     /** 웹 쇼츠를 깃털 튜브 플레이어로: 가로 전체 화면·꽉 채움·반복 재생 (두 손가락으로 원래 크기) */
     fun openShortWide(id: String, startMs: Long) {
-        wideRestore = Hub.peek()?.let { p -> p.currentMediaItem?.takeIf { it.mediaId != id }?.let { Hub.vidOf(it) to p.currentPosition } }
+        val p = Hub.peek()
+        val m = p?.currentMediaItem
+        val c = cur
+        wideBack = when {
+            m != null && m.mediaId != id -> WideBack(Hub.vidOf(m), p.currentPosition, true)
+            // 영상 정보를 못 받아 플레이어엔 없지만 작은 플레이어에 떠 있던 영상
+            mode == Mode.MINI && c != null && c.id != id -> WideBack(c, 0L, false)
+            else -> null
+        }
         shortWide = true
         open(id, startMs.coerceAtLeast(1), null)
         Hub.loop = true
@@ -1287,13 +1296,18 @@ class Watch(private val a: MainActivity) {
             a.immersive(false)
             fullByRotate = false
         }
-        val back = wideRestore
-        wideRestore = null
+        val back = wideBack
+        wideBack = null
+        android.util.Log.i("tube-web", "wide end back=${back?.v?.id} loaded=${back?.loaded}")
         if (back != null) {
             // 멈춘 채로 다시 올리고, 작은 플레이어로 접음 (영상 화면도 작은 플레이어로 옮겨 감)
-            Hub.play(a, back.first, emptyList(), back.second)
-            Hub.peek()?.pause()
-            if (cur?.id != back.first.id) follow(back.first)
+            if (back.loaded) {
+                Hub.play(a, back.v, emptyList(), back.pos)
+                Hub.peek()?.pause()
+            } else {
+                Hub.stop()
+            }
+            if (cur?.id != back.v.id) follow(back.v)
             collapse()
         } else {
             Hub.stop()
