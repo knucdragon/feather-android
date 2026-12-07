@@ -1272,7 +1272,7 @@ class Watch(private val a: MainActivity) {
         val m = p?.currentMediaItem
         val c = cur
         wideBack = when {
-            m != null && m.mediaId != id -> WideBack(Hub.vidOf(m), p.currentPosition, true)
+            p != null && m != null && m.mediaId != id -> WideBack(Hub.vidOf(m), p.currentPosition, true)
             // 영상 정보를 못 받아 플레이어엔 없지만 작은 플레이어에 떠 있던 영상
             mode == Mode.MINI && c != null && c.id != id -> WideBack(c, 0L, false)
             else -> null
