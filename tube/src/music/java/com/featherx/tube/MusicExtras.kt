@@ -348,13 +348,14 @@ object Charts {
 
     /** '인기곡 TOP 100: 대한민국' 재생목록 ID 찾기 (일주일 기억) */
     private fun chartPlaylist(): String? {
-        val saved = Prefs.str("m_ytchart_id")
-        val at = Prefs.str("m_ytchart_at").toLongOrNull() ?: 0L
+        val saved = Prefs.str("m_ytchart_id2")
+        val at = Prefs.str("m_ytchart_at2").toLongOrNull() ?: 0L
         if (saved.isNotEmpty() && System.currentTimeMillis() - at < 7 * 86_400_000L) return saved
         val found = try { fromCharts() } catch (_: Throwable) { null } ?: try { fromSearch() } catch (_: Throwable) { null }
+        android.util.Log.d("tube-chart", "유튜브 차트 재생목록: $found")
         if (found != null) {
-            Prefs.putStr("m_ytchart_id", found)
-            Prefs.putStr("m_ytchart_at", System.currentTimeMillis().toString())
+            Prefs.putStr("m_ytchart_id2", found)
+            Prefs.putStr("m_ytchart_at2", System.currentTimeMillis().toString())
             return found
         }
         return saved.ifEmpty { null }
@@ -365,17 +366,16 @@ object Charts {
         val j = Ytm.call("browse", JSONObject().put("browseId", "FEmusic_charts").put("formData", JSONObject().put("selectedValues", JSONArray().put("KR")))) ?: return null
         val cands = ArrayList<Pair<String, String>>()
         collect(j, cands)
-        fun score(t: String): Int {
-            val s = t.lowercase()
-            return when {
-                s.contains("100") && (s.contains("song") || s.contains("곡") || s.contains("노래")) && !s.contains("video") && !s.contains("동영상") -> 3
-                s.contains("100") && !s.contains("video") && !s.contains("동영상") -> 2
-                s.contains("인기") || s.contains("top") -> 1
-                else -> 0
-            }
-        }
-        return cands.maxByOrNull { score(it.first) }?.takeIf { score(it.first) > 0 }?.second
-            ?: cands.firstOrNull()?.second
+        android.util.Log.d("tube-chart", "차트 화면 후보: " + cands.joinToString(" | ") { it.first + "=" + it.second })
+        // 노래 차트만 (동영상·뮤직비디오·트렌딩 차트는 뺌), 맞는 게 없으면 검색으로
+        return cands.filter { isSongChart(it.first) }.maxByOrNull { if (it.first.contains("100")) 2 else 1 }?.second
+    }
+
+    fun isSongChart(title: String): Boolean {
+        val s = title.lowercase()
+        if (listOf("video", "동영상", "뮤직비디오", "mv", "trending", "인기 급상승", "급상승").any { s.contains(it) }) return false
+        return (s.contains("100") || s.contains("top")) && (s.contains("song") || s.contains("곡") || s.contains("노래")) ||
+            s.contains("인기곡") || s.contains("인기 곡")
     }
 
     /** (제목, 재생목록 ID) 모으기 — 그림 칸(musicTwoRowItemRenderer)마다 */
@@ -397,11 +397,24 @@ object Charts {
     /** 안 되면 검색으로 */
     private fun fromSearch(): String? {
         val yt = org.schabi.newpipe.extractor.ServiceList.YouTube
-        val h = yt.searchQHFactory.fromQuery("Top 100 Songs South Korea", listOf("playlists"), "")
-        val items = org.schabi.newpipe.extractor.search.SearchInfo.getInfo(yt, h).relatedItems.orEmpty()
-            .filterIsInstance<org.schabi.newpipe.extractor.playlist.PlaylistInfoItem>()
-        val pick = items.firstOrNull { it.uploaderName.orEmpty().contains("YouTube", true) && it.name.contains("100") } ?: return null
-        return Uri.parse(pick.url).getQueryParameter("list")
+        for (q in listOf("Top 100 Songs South Korea", "인기곡 Top 100 대한민국")) {
+            val h = yt.searchQHFactory.fromQuery(q, listOf("playlists"), "")
+            val items = try {
+                org.schabi.newpipe.extractor.search.SearchInfo.getInfo(yt, h).relatedItems.orEmpty()
+                    .filterIsInstance<org.schabi.newpipe.extractor.playlist.PlaylistInfoItem>()
+            } catch (_: Throwable) {
+                emptyList()
+            }
+            android.util.Log.d("tube-chart", "검색 후보: " + items.joinToString(" | ") { "${it.name} (${it.uploaderName})" })
+            val pick = items.firstOrNull { p ->
+                val up = p.uploaderName.orEmpty()
+                (up.contains("YouTube", true) || up.contains("유튜브")) && p.name.contains("100") &&
+                    (p.name.contains("Korea", true) || p.name.contains("대한민국") || p.name.contains("한국")) &&
+                    !p.name.contains("Video", true) && !p.name.contains("동영상")
+            } ?: continue
+            Uri.parse(pick.url).getQueryParameter("list")?.let { return it }
+        }
+        return null
     }
 
     private fun readDisk(kind: String): Pair<Long, List<Entry>>? = try {

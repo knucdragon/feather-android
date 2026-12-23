@@ -322,11 +322,15 @@ if [ -s out/feathermusic.apk ]; then
   shot 39c_music_chart_yt
   adb shell input keyevent KEYCODE_BACK
   sleep 1
-  tap_text "내 음악 결산" m11d
+  tap_text "보관함" m11d
+  sleep 2
+  tap_text "내 음악 결산" m11e
   sleep 4
   shot 39d_music_stats
   adb shell input keyevent KEYCODE_BACK
   sleep 1
+  tap_text "홈" m11f
+  sleep 2
   adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400
   sleep 2
   shot 39e_music_home_scrolled

@@ -502,7 +502,9 @@ class MusicActivity : Activity() {
                 setPadding(dp(7), dp(2), dp(7), dp(2))
             }, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(8), 0, 0, dp(8)) })
             b.addView(f, Ui.lp(w, w))
-            b.addView(Ui.tv(this, "${v.channel.ifEmpty { v.title }} 믹스", 13.5f, Ui.fg, Ui.semi(this), 1), Ui.lp(w, -2).apply { topMargin = dp(8) })
+            // 채널 이름의 [IU Official]·- Topic 같은 군더더기는 빼고 가수 이름만
+            val artist = v.channel.replace(Regex("\\s*[\\[(][^\\])]*[\\])]"), "").replace(" - Topic", "").trim().ifEmpty { v.title }
+            b.addView(Ui.tv(this, "$artist 믹스", 13.5f, Ui.fg, Ui.semi(this), 1), Ui.lp(w, -2).apply { topMargin = dp(8) })
             b.addView(Ui.tv(this, "'${v.title}'와 비슷한 곡", 12f, Ui.fg2, null, 1), Ui.lp(w, -2).apply { topMargin = dp(3) })
             Ui.press(b, null, dp(10).toFloat())
             b.setOnClickListener {
