@@ -84,6 +84,18 @@
 - 가사 (`Lyrics`): 지니(차트 곡 번호) → 유튜브 뮤직 앱 가사(시간 붙음, LyricFind·Musixmatch) → 지니 검색 → LRCLIB → 시간 없는 가사(유튜브 뮤직·멜론)
 - 음질: 자동(와이파이 높음·데이터 보통) · 높음(Opus 약 160kbps) · 보통(AAC 128kbps) · 데이터 절약(약 50kbps) — 256kbps는 유튜브 프리미엄 전용이라 없음
 
+## 자동 업데이트 (깃털 튜브·카튜브·깃털뮤직 공통, `AppUpdate.kt`)
+
+- 버전 목록: 깃털x 모바일 사이트 `https://knucdragon.github.io/featherx-mobile/update.json` — 배포한 판만 넣음 (시험 빌드는 안 넣음)
+  - `{"apps":{"com.featherx.music":{"ver":"0.1.2.40","code":102040,"size":바이트,"sha256":"…","drive":"드라이브 파일 ID","notes":["바뀐 점"]}}}`
+- 앱 화면을 열면 10초 뒤, 6시간에 한 번 목록만 확인 → 새 판이면 와이파이에서 받음(모바일 데이터면 기다림) → 크기·sha256·패키지 이름·판 번호 확인
+- 앱을 내리고 쉴 때 설치: 재생 중이 아니고, 멈춘 지 10분 지났고, 오토에 연결 안 됨 → 안드로이드 12+는 '스스로 업데이트'라 확인 창 없이 (PackageInstaller `USER_ACTION_NOT_REQUIRED`, 권한 `REQUEST_INSTALL_PACKAGES`·`UPDATE_PACKAGES_WITHOUT_USER_ACTION`)
+  - 폰이 확인 창을 요구하면 다음에 앱을 열 때 '바꾸기' 한 번
+- 처음 한 번: '이 앱에서 설치 허용' 안내 (앱을 켜면 아래 알림의 '켜기')
+- 설정 → 업데이트: 자동 업데이트 켜기/끄기 · 지금 확인하기 · 지금 바꾸기(앱이 잠깐 꺼지고, 다 바뀌면 알림 '눌러서 열기')
+- 앱이 꺼져 있을 때 뒤에서 확인하거나 받는 일은 없음
+- 시험: CI가 깃털뮤직을 빌드 번호 +1로 한 번 더 빌드해 에뮬레이터 안 주소(127.0.0.1, `adb reverse`)로 내주고 확인 창 없이 바뀌는지 봄 (`update_test.txt`)
+
 ## 빌드
 - `gittube` 브랜치에 올리면 GitHub Actions(`.github/workflows/tube.yml`)가 APK 두 개(깃털 튜브·카튜브)를 만들고 에뮬레이터 시험(소리 길·화면 캡처)
 - 결과: `tube-apk` 브랜치(APK·빌드 기록), `tube-test-35`·`tube-test-36` 브랜치(캡처·기록)

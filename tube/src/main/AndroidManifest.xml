@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 구독 채널 새 영상 확인을 껐다 켜도 이어서 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 스스로 업데이트 (깃털x 모바일 사이트의 새 판을 받아 확인 창 없이 바꿈 — 안드로이드 12+) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <!-- 오토가 주차 앱으로 열고, 출발하면 소리만 이어서 (베타 기능, 없는 차에서도 설치되게) -->
     <uses-feature
@@ -41,6 +44,7 @@
         android:label="@string/app_name"
         android:supportsRtl="false"
         android:theme="@style/Theme.Tube"
+        android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="35">
 
         <!-- 깃튜브(phone): 오토 '미디어 앱' 신고 / 카튜브(car): 오토 게임 칸 화면 — 판별 설명서에 -->
@@ -99,6 +103,25 @@
             android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="com.featherx.tube.TEST_CAR" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 스스로 업데이트: 설치 결과·새 판으로 바뀜 (밖에서 못 보냄) -->
+        <receiver
+            android:name=".UpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 시험용: 셸(에뮬레이터 시험)만 보낼 수 있는 자동 업데이트 시험 -->
+        <receiver
+            android:name=".UpdateTest"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.featherx.tube.TEST_UPDATE" />
             </intent-filter>
         </receiver>
 

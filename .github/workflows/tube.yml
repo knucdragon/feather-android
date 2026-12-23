@@ -67,6 +67,10 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon --console=plain :tube:assemblePhoneRelease :tube:assembleCarRelease :tube:assembleMusicRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
+          cp tube/build/outputs/apk/music/release/*.apk "$RUNNER_TEMP/music_main.apk"
+          # 자동 업데이트 시험용: 같은 깃털뮤직을 빌드 번호 +1로 한 번 더 (배포하지 않음)
+          GITHUB_RUN_NUMBER=$(( GITHUB_RUN_NUMBER + 1 )) gradle --no-daemon --console=plain :tube:assembleMusicRelease 2>&1 | tail -30 >> build.log || true
+          cp tube/build/outputs/apk/music/release/*.apk "$RUNNER_TEMP/music_next.apk" || true
 
       - name: 키 파일 지우기
         if: always()
@@ -78,7 +82,7 @@ jobs:
           mkdir -p dist
           cp tube/build/outputs/apk/phone/release/*.apk dist/gittube.apk 2>/dev/null || true
           cp tube/build/outputs/apk/car/release/*.apk dist/cartube.apk 2>/dev/null || true
-          cp tube/build/outputs/apk/music/release/*.apk dist/feathermusic.apk 2>/dev/null || true
+          cp "$RUNNER_TEMP/music_main.apk" dist/feathermusic.apk 2>/dev/null || cp tube/build/outputs/apk/music/release/*.apk dist/feathermusic.apk 2>/dev/null || true
           {
             echo "# 깃튜브 빌드 ${{ github.run_number }} (${GITHUB_SHA::7})"
             echo
@@ -108,6 +112,7 @@ jobs:
           cp dist/gittube.apk out/
           cp dist/cartube.apk out/
           cp dist/feathermusic.apk out/ || true
+          cp "$RUNNER_TEMP/music_next.apk" out/feathermusic_next.apk || true
           cp tubeprobe/build/outputs/apk/debug/*.apk out/tubeprobe.apk
           [ -s "$RUNNER_TEMP/prev.apk" ] && cp "$RUNNER_TEMP/prev.apk" out/prev.apk || true
 

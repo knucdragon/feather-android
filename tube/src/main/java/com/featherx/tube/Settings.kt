@@ -145,6 +145,10 @@ object Settings {
         row(a, col, "🚗", "오토에서 쓰는 법", "주차 중 영상(카튜브) · 달리는 중 소리(깃털 튜브) · 동승자") { carHelp(a) }
 
         group(a, col, "정보")
+        row(a, col, "🔄", "업데이트", AppUpdate.status()) {
+            d.dismiss()
+            AppUpdate.menu(a) { a.snack(it, "🔄") }
+        }
         val app = a.application as App
         row(a, col, "🧾", "진단 정보 복사", "문제가 있을 때 이 내용을 보내 주세요") {
             val info = buildString {

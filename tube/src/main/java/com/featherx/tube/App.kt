@@ -44,6 +44,7 @@ class App : Application() {
         // 유튜브에 한국어·한국으로 물음 (제목·'3일 전' 같은 글이 한국어로)
         NewPipe.init(NpDownloader, Localization("ko", "KR"), ContentCountry("KR"))
         CarState.start(this)
+        AppUpdate.init(this)
     }
 
     fun crashLog(): String? = File(filesDir, "crash.txt").takeIf { it.exists() }?.readText()

@@ -1147,6 +1147,8 @@ open class MainActivity : Activity() {
         // 짝 앱 맞추기: 카튜브는 바로(보던 영상 이어 받기), 깃털 튜브는 첫 화면을 다 그린 뒤에
         main.removeCallbacks(peerSync)
         if (isCar || Brand.car) syncWithPeer() else main.postDelayed(peerSync, 1200)
+        // 자동 업데이트 알림 (오토 화면에는 띄우지 않음)
+        if (!isCar) AppUpdate.attach(this) { m, e, act, f -> if (started) snack(m, e, act, f) }
     }
 
     private val peerSync = Runnable { if (started) syncWithPeer() }
@@ -1198,6 +1200,7 @@ open class MainActivity : Activity() {
     override fun onStop() {
         val wasPip = isInPictureInPictureMode
         started = false
+        if (!isCar) AppUpdate.detach()
         watch.detach()
         Hub.surfaceOff()
         Hub.screenStopped(this)

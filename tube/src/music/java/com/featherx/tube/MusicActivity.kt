@@ -181,6 +181,7 @@ class MusicActivity : Activity() {
         }
         AudioOut.notice = { msg, e -> runOnUiThread { if (started) snack(msg, e) } }
         Mq.notice = { msg -> if (started) snack(msg, "⚠️") }
+        AppUpdate.attach(this) { m, e, act, f -> if (started) snack(m, e, act, f) }
         if (tab == Tab.HOME) renderHome(false)
         updatePlayer()
         tick()
@@ -188,6 +189,7 @@ class MusicActivity : Activity() {
 
     override fun onStop() {
         started = false
+        AppUpdate.detach()
         AudioOut.notice = null
         Mq.notice = null
         main.removeCallbacks(ticker)
@@ -1597,7 +1599,10 @@ class MusicActivity : Activity() {
                     .setNegativeButton("취소", null)
                     .show()
             }
-            Sheet.row(this, c, "🪶", "${Brand.name} 판", BuildConfig.VERSION_NAME) {}
+            Sheet.row(this, c, "🔄", "업데이트", if (AppUpdate.ready() != null) "새 판 받아 둠" else BuildConfig.VERSION_NAME) {
+                d.dismiss()
+                AppUpdate.menu(this) { snack(it, "🔄") }
+            }
         }
     }
 
@@ -2554,7 +2559,8 @@ class MusicActivity : Activity() {
         }
     }
 
-    fun snack(msg: String, emoji: String? = null) {
+    /** 아래 알림 — action이 있으면 오른쪽에 누르는 글자 (예: 바꾸기) */
+    fun snack(msg: String, emoji: String? = null, action: String? = null, onAction: (() -> Unit)? = null) {
         lastSnack?.let { root.removeView(it) }
         val box = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply {
             background = Ui.rect(0xF2191F28.toInt(), dp(14).toFloat())
@@ -2563,7 +2569,17 @@ class MusicActivity : Activity() {
         }
         lastSnack = box
         if (emoji != null) box.addView(Ui.emo(this, emoji, 17f), Ui.lp(-2, -2).apply { marginEnd = dp(8) })
-        box.addView(Ui.tv(this, msg, 14f, Color.WHITE, Ui.semi(this), 2), Ui.lp(-2, -2, 1f))
+        box.addView(Ui.tv(this, msg, 14f, Color.WHITE, Ui.semi(this), 3), Ui.lp(-2, -2, 1f))
+        if (action != null && onAction != null) {
+            box.addView(Ui.tv(this, action, 14f, 0xFF64A8FF.toInt(), Ui.semi(this)).apply {
+                setPadding(dp(14), dp(4), 0, dp(4))
+                setOnClickListener {
+                    onAction()
+                    root.removeView(box)
+                    if (lastSnack === box) lastSnack = null
+                }
+            })
+        }
         val npOpen = np.visibility == View.VISIBLE
         val below = if (npOpen) dp(80) else dp(57) + (if (mini.visibility == View.VISIBLE) dp(62) else 0)
         root.addView(box, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
@@ -2578,7 +2594,7 @@ class MusicActivity : Activity() {
                 root.removeView(box)
                 if (lastSnack === box) lastSnack = null
             }.start()
-        }, 2600)
+        }, if (action != null) 6000 else 2600)
     }
 
     @Deprecated("Deprecated in Java")

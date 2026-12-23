@@ -19,7 +19,9 @@ measure() {
   local f="$OUT/startup_$1.txt"
   echo "## $1 APK $(stat -c %s "$2") bytes" > "$f"
   adb install -r -g "$2" >/dev/null
-  adb shell am start -W -n $APP/.MainActivity >/dev/null; sleep 12
+  adb shell am start -W -n $APP/.MainActivity >/dev/null
+  # 처음 켤 때 자동 업데이트 '설치 허용' 안내 (이번 판만 캡처)
+  if [ "$1" = new ]; then sleep 4; timeout 20 adb exec-out screencap -p > "$OUT/00_update_allow_prompt.png"; sleep 8; else sleep 12; fi
   for i in 1 2 3 4 5; do
     adb shell am force-stop $APP; sleep 3
     adb shell am start -W -n $APP/.MainActivity | grep -E "TotalTime" | tr -d '\r' >> "$f"
@@ -34,6 +36,7 @@ if [ -s out/prev.apk ]; then measure prev out/prev.apk; fi
 measure new out/gittube.apk
 
 adb install -r -g out/gittube.apk
+adb shell appops set $APP REQUEST_INSTALL_PACKAGES allow || true
 adb install -r -g out/tubeprobe.apk
 PROBE_APK=$(adb shell pm path com.featherx.tubeprobe | head -n1 | cut -d: -f2 | tr -d '\r')
 adb shell getprop ro.build.version.release > "$OUT/android_version.txt"
@@ -203,6 +206,7 @@ shot 23_float_moved
 # ── 4) 카튜브 (오토 게임 칸 앱) ──
 CAR=com.featherx.tube.car
 adb install -r -g out/cartube.apk
+adb shell appops set $CAR REQUEST_INSTALL_PACKAGES allow || true
 {
   echo "## 오토 게임 칸(CAR_LAUNCHER)에 뜨는 화면"
   adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.CAR_LAUNCHER
@@ -233,6 +237,7 @@ adb shell run-as $CAR cat files/crash.txt > "$OUT/crash_car.txt" 2>/dev/null || 
 MUS=com.featherx.music
 if [ -s out/feathermusic.apk ]; then
   adb install -r -g out/feathermusic.apk
+  adb shell appops set $MUS REQUEST_INSTALL_PACKAGES allow || true
   {
     echo "## 깃털뮤직"
     adb shell dumpsys package $MUS | grep -iE "versionName|appCategory" | head
@@ -410,6 +415,59 @@ if [ -s out/feathermusic.apk ]; then
   sleep 8
   shot 41_music_restored
   timeout 15 adb shell dumpsys meminfo $MUS | grep -E "TOTAL PSS|TOTAL:" > "$OUT/music_mem.txt" 2>&1
+  # 설정 → 업데이트 화면
+  tap_text "설정" m13s
+  sleep 2
+  tap_text "업데이트" m13u
+  sleep 2
+  shot 41b_music_update_menu
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  # ── 자동 업데이트: 빌드 번호 +1 판을 폰 안 주소(127.0.0.1)로 내주고 확인 창 없이 바뀌는지 ──
+  if [ -s out/feathermusic_next.apk ]; then
+    U=/tmp/upd; rm -rf "$U"; mkdir -p "$U"
+    cp out/feathermusic_next.apk "$U/next.apk"
+    AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+    BADGE=$("$AAPT" dump badging "$U/next.apk" 2>/dev/null | head -1)
+    NCODE=$(echo "$BADGE" | sed -E "s/.*versionCode='([0-9]+)'.*/\1/")
+    NVER=$(echo "$BADGE" | sed -E "s/.*versionName='([^']+)'.*/\1/")
+    SHA=$(sha256sum "$U/next.apk" | cut -d' ' -f1)
+    SIZE=$(stat -c %s "$U/next.apk")
+    printf '{"apps":{"%s":{"ver":"%s","code":%s,"size":%s,"sha256":"%s","url":"http://127.0.0.1:8765/next.apk","notes":["시험 판"]}}}' "$MUS" "$NVER" "$NCODE" "$SIZE" "$SHA" > "$U/update.json"
+    (cd "$U" && nohup python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/upd_http.txt 2>&1 &)
+    sleep 2
+    adb reverse tcp:8765 tcp:8765
+    BEFORE=$(adb shell dumpsys package $MUS | grep -m1 -o "versionCode=[0-9]*" | tr -d '\r')
+    adb logcat -c
+    # 재생 멈춤 → 화면 내림 → 시험 확인 (쉬는 시간 2초)
+    adb shell input keyevent KEYCODE_MEDIA_PAUSE
+    sleep 1
+    adb shell input keyevent KEYCODE_HOME
+    sleep 2
+    adb shell am broadcast -a com.featherx.tube.TEST_UPDATE -n $MUS/com.featherx.tube.UpdateTest --es manifest http://127.0.0.1:8765/update.json --el idle 2000
+    NOW=$BEFORE
+    for i in $(seq 1 45); do
+      sleep 2
+      NOW=$(adb shell dumpsys package $MUS | grep -m1 -o "versionCode=[0-9]*" | tr -d '\r')
+      [ "$NOW" != "$BEFORE" ] && break
+    done
+    {
+      echo "before: $BEFORE"
+      echo "after:  $NOW"
+      echo "expected: versionCode=$NCODE ($NVER)"
+      if [ "$NOW" = "versionCode=$NCODE" ]; then echo "RESULT: OK (확인 창 없이 바뀜)"; else echo "RESULT: FAIL"; fi
+      adb shell dumpsys package $MUS | grep -E "installerPackageName|installInitiatingPackageName|lastUpdateTime|versionName" | head -6
+      echo "## http"
+      cat /tmp/upd_http.txt
+      echo "## log"
+      adb logcat -d | grep -E "tube-update|PackageInstaller|InstallPackageHelper" | tail -40
+    } > "$OUT/update_test.txt" 2>&1
+    # 바뀐 앱을 열면 '새 판으로 바꿨어요'
+    adb shell am start -W -n $MUS/com.featherx.tube.MusicActivity > /dev/null 2>&1
+    sleep 3.5
+    shot 42_music_updated
+    adb reverse --remove tcp:8765 || true
+  fi
   adb shell run-as $MUS cat files/crash.txt > "$OUT/crash_music.txt" 2>/dev/null || true
   adb shell run-as $MUS cat shared_prefs/tube.xml > "$OUT/music_prefs.xml" 2>/dev/null || true
 fi

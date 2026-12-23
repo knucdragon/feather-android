@@ -232,6 +232,7 @@ object Hub {
                     main.post(sbTick)
                 } else {
                     savePos()
+                    AppUpdate.onPaused()
                 }
             }
 
