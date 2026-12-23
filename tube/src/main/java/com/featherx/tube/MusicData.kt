@@ -160,6 +160,8 @@ object Resolve {
 
     fun init(c: Context) {
         file = File(c.filesDir, "resolve.tsv")
+        // 기억해 둔 결과를 미리 읽어 둠 (차트 곡을 누르면 검색 없이 바로)
+        Yt.pre.execute { load() }
     }
 
     fun pending(v: Vid): Boolean = v.id.startsWith("?")
@@ -167,13 +169,21 @@ object Resolve {
     /** 차트·AI 곡 하나 (제목·가수·앨범아트는 그대로 보여 줌, 아는 길이는 고를 때 씀) */
     fun song(title: String, artist: String, art: String = "", dur: Long = -1, ex: String = ""): Vid {
         val v = Vid("?" + "$title $artist".trim(), title, artist, thumb = art, duration = dur)
-        if (ex.isNotEmpty()) extra[v.id] = ex
+        note(v.id, ex)
         return v
     }
 
-    /** 기억해 둔 차트를 읽을 때 곡 번호를 다시 붙임 */
+    /** 곡 번호 더하기 — 멜론·지니 차트에 같은 곡이 있으면 둘 다 남김 ('m…'·'g…' 한 개씩) */
     fun note(id: String, ex: String) {
-        if (ex.isNotEmpty()) extra[id] = ex
+        if (ex.isBlank()) return
+        extra.merge(id, tidy(ex)) { a, b -> tidy("$a $b") }
+    }
+
+    /** 'm1 g2 m1' → 'm1 g2' (사이트마다 하나) */
+    private fun tidy(s: String): String {
+        val m = LinkedHashMap<Char, String>()
+        s.split(' ').filter { it.length > 1 }.forEach { m[it[0]] = it }
+        return m.values.joinToString(" ")
     }
 
     /** 차트 곡 번호 (지니 'g…'·멜론 'm…') — 없으면 빈 글 */
@@ -198,7 +208,7 @@ object Resolve {
                     val v = try { Vid.of(JSONObject(c[3])) } catch (_: Exception) { null } ?: return@forEachLine
                     found[c[2]] = v
                     at[c[2]] = t
-                    if (c[4].isNotEmpty()) extra.putIfAbsent(v.id, c[4])
+                    note(v.id, c[4])
                 }
             } catch (_: Throwable) {
             }
@@ -230,7 +240,7 @@ object Resolve {
         found[v.id]?.let { return it }
         load()
         found[v.id]?.let { hit ->
-            extra[v.id]?.let { extra.putIfAbsent(hit.id, it) }
+            extra[v.id]?.let { note(hit.id, it) }
             return hit
         }
         val q = v.id.substring(1)
@@ -249,7 +259,7 @@ object Resolve {
         found[v.id] = out
         at[v.id] = System.currentTimeMillis()
         val ex = extra[v.id].orEmpty()
-        if (ex.isNotEmpty()) extra[out.id] = ex
+        note(out.id, ex)
         save(v.id, out, ex)
         return out
     }

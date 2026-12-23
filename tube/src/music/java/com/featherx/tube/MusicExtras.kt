@@ -689,7 +689,7 @@ object Charts {
             if (found != null && found != id) l = try { ytmPlaylist(found) } catch (_: Throwable) { emptyList() }.ifEmpty { Yt.playlist(found) }
         }
         if (l.isEmpty()) return emptyList()
-        return withChange("ytchart", l.take(100)) { it.id }
+        return withChange("yt2", l.take(100)) { it.id }
     }
 
     /** 유튜브 뮤직 재생목록 화면 (WEB_REMIX) → 곡들 */

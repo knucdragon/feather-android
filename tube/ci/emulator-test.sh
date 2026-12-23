@@ -333,7 +333,8 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "가사" m11g
   sleep 10
   shot 39b1_music_chart_lyrics
-  tap_text "가사" m11h
+  # 가사 닫기 (가사를 열면 단추가 '앨범아트'로 바뀜)
+  tap_text "앨범아트" m11h
   sleep 1
   # 다음 곡을 빠르게 세 번 → 마지막 곡만 받음
   for k in 1 2 3; do

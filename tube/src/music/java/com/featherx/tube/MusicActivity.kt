@@ -753,7 +753,7 @@ class MusicActivity : Activity() {
     private fun ranksNote(e: Charts.Entry): String? {
         if (e.ranks.isEmpty()) return null
         val short = mapOf("melon" to "멜론", "genie" to "지니", "bugs" to "벅스", "flo" to "FLO", "spotify" to "스포티파이", "apple" to "애플", "youtube" to "유튜브")
-        return Charts.SOURCES.filter { e.ranks.containsKey(it) }.joinToString(" · ") { "${short[it]} ${e.ranks[it]}" }
+        return Charts.SOURCES.filter { e.ranks.containsKey(it) }.joinToString(" · ") { "${short[it]}${e.ranks[it]}" }
     }
 
     private fun chartPreview(): View {
@@ -1554,21 +1554,16 @@ class MusicActivity : Activity() {
     }
 
     /** 음질 (유튜브 무료 기준 — 256kbps는 유튜브 프리미엄 전용이라 없음) */
-    private val AUDIO_Q = arrayOf("자동", "높음", "보통", "데이터 절약")
+    private val AUDIO_Q = arrayOf("자동", "높음", "보통", "절약")
 
     private fun qualityMenu() {
-        val about = arrayOf(
-            "와이파이에서 높음, 모바일 데이터에서 보통",
-            "Opus 약 160kbps · 4분에 약 5MB",
-            "AAC 128kbps · 4분에 약 4MB",
-            "약 50kbps · 4분에 약 1.5MB",
-        )
-        Sheet.open(this, "🎼 음질 · 다음 곡부터 바뀌어요") { c, d ->
+        val about = arrayOf("와이파이 높음 · 데이터 보통", "Opus 160kbps", "AAC 128kbps", "약 50kbps")
+        Sheet.open(this, "🎼 음질 · 4분 곡이 높음 5MB · 보통 4MB · 절약 1.5MB") { c, d ->
             AUDIO_Q.forEachIndexed { i, label ->
                 Sheet.row(this, c, if (i == Prefs.mAudioQ) "✅" else "🎵", label, about[i]) {
                     d.dismiss()
                     Prefs.mAudioQ = i
-                    snack("음질: $label · 다음 곡부터", "🎼")
+                    snack("음질 $label · 다음 곡부터 바뀌어요", "🎼")
                 }
             }
         }
