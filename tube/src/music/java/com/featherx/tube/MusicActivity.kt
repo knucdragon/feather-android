@@ -514,8 +514,8 @@ class MusicActivity : Activity() {
         val tiles = ArrayList<Tile>()
         if (liked.isNotEmpty()) tiles += Tile("좋아요 표시한 곡", null, "❤️") { openDetail(K_LIKED) }
         if (hist.isNotEmpty()) tiles += Tile("최근 들은 곡", hist.first(), "🕘") { openDetail(K_RECENT) }
+        tiles += Tile("깃털 종합 TOP100", Charts.cached("all").firstOrNull()?.v, "🏆") { openChart("all") }
         tiles += Tile("멜론 TOP100", Charts.cached("melon").firstOrNull()?.v, "🏆") { openChart("melon") }
-        tiles += Tile("유튜브 뮤직 TOP100", Charts.cached("youtube").firstOrNull()?.v, "🏆") { openChart("youtube") }
         lists.take(3).forEach { p -> tiles += Tile(p.name, p.songs.firstOrNull(), "📂") { openDetail(K_PL + p.id) } }
         tiles += Tile("내 음악 결산", null, "📊") { openStats() }
         val grid = Ui.lin(this).apply { setPadding(dp(16), 0, dp(16), dp(4)) }
@@ -546,7 +546,7 @@ class MusicActivity : Activity() {
 
     /** 빠른 선곡: 많이 들은 곡으로 만든 믹스 (6시간 기억) — 들은 게 없으면 멜론 차트 — 백그라운드에서만 */
     private fun quickPicks(seed: Vid?): List<Vid> {
-        if (seed == null) return Charts.get("melon").take(20).map { it.v }
+        if (seed == null) return Charts.get("all").ifEmpty { Charts.get("melon") }.take(20).map { it.v }
         val saved = Prefs.str("m_quick")
         try {
             if (saved.isNotEmpty()) {
@@ -730,23 +730,45 @@ class MusicActivity : Activity() {
     }
 
     // ── 인기 차트 ──
-    private var chartKind = "melon"
+    private var chartKind = "all"
+
+    /** 차트 고르는 칩 (가로로 밀어서) */
+    private fun chartPills(kind: String, padTop: Int, pick: (String) -> Unit): View {
+        val hs = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
+        val row = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), padTop, dp(8), dp(6)) }
+        var sel: View? = null
+        Charts.KINDS.forEach { k ->
+            val pill = Ui.pill(this, null, k.name, if (k.key == kind) Ui.blueSoft else Ui.soft) { if (k.key != kind) pick(k.key) }
+            pill.contentDescription = k.name + " 차트"
+            if (k.key == kind) sel = pill
+            row.addView(pill, pillLp())
+        }
+        hs.addView(row)
+        // 고른 칩이 보이게
+        sel?.let { v -> hs.post { hs.scrollTo(maxOf(0, v.left - dp(40)), 0) } }
+        return hs
+    }
+
+    /** 종합차트 곡 아래 줄: 차트별 순위 */
+    private fun ranksNote(e: Charts.Entry): String? {
+        if (e.ranks.isEmpty()) return null
+        val short = mapOf("melon" to "멜론", "genie" to "지니", "bugs" to "벅스", "flo" to "FLO", "spotify" to "스포티파이", "apple" to "애플", "youtube" to "유튜브")
+        return Charts.SOURCES.filter { e.ranks.containsKey(it) }.joinToString(" · ") { "${short[it]} ${e.ranks[it]}" }
+    }
 
     private fun chartPreview(): View {
         val box = Ui.lin(this)
         box.addView(section("🏆", "인기 차트 TOP100", "모두 보기") { openChart(chartKind) })
-        val tabs = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), 0, dp(16), dp(4)) }
+        val tabs = android.widget.FrameLayout(this)
         val list = Ui.lin(this)
         fun load(kind: String) {
             chartKind = kind
             tabs.removeAllViews()
-            listOf("melon" to "멜론", "youtube" to "유튜브 뮤직").forEach { (k, label) ->
-                tabs.addView(Ui.pill(this, null, label, if (k == kind) Ui.blueSoft else Ui.soft) { load(k) }, pillLp())
-            }
+            tabs.addView(chartPills(kind, 0) { load(it) })
             list.removeAllViews()
             val cached = Charts.cached(kind)
             if (cached.isNotEmpty()) fillChart(list, cached.take(5), cached, kind)
-            else list.addView(Ui.tv(this, "불러오는 중…", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
+            else list.addView(Ui.tv(this, if (kind == "all") "7개 차트를 모으는 중…" else "불러오는 중…", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
             Yt.io.execute {
                 val l = Charts.get(kind)
                 main.post {
@@ -769,7 +791,7 @@ class MusicActivity : Activity() {
     private fun fillChart(host: LinearLayout, show: List<Charts.Entry>, all: List<Charts.Entry>, kind: String) {
         val songs = all.map { it.v }
         show.forEach { e ->
-            host.addView(songRow(e.v, rank = e.rank, from = null, change = e.change) {
+            host.addView(songRow(e.v, rank = e.rank, from = null, change = e.change, note = ranksNote(e)) {
                 Mq.tapIn(songs, all.indexOf(e), "chart:$kind")
                 showNp(true)
             })
@@ -783,16 +805,16 @@ class MusicActivity : Activity() {
         val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(2), dp(20), dp(6)) }
         head.addView(Ui.emo(this, "🏆", 26f), Ui.lp(-2, -2).apply { marginEnd = dp(10) })
         val tx = Ui.lin(this)
-        tx.addView(Ui.tv(this, if (kind == "melon") "멜론 TOP100" else "유튜브 뮤직 TOP100", 21f, Ui.fg, Ui.title(this)))
-        tx.addView(Ui.tv(this, if (kind == "melon") "24시간 집계 · 곡을 틀 때 유튜브 뮤직에서 찾아요" else "한국 · 매주 갱신", 12.5f, Ui.fg2), Ui.lp(-1, -2).apply { topMargin = dp(4) })
+        tx.addView(Ui.tv(this, Charts.name(kind) + " TOP100", 21f, Ui.fg, Ui.title(this)))
+        tx.addView(Ui.tv(this, Charts.about(kind), 12.5f, Ui.fg2), Ui.lp(-1, -2).apply { topMargin = dp(4) })
         head.addView(tx, Ui.lp(0, -2, 1f))
+        if (kind == "all") head.addView(Ui.tv(this, "순위 매기는 법", 13f, ACC, Ui.semi(this)).apply {
+            setPadding(dp(10), dp(8), dp(4), dp(8))
+            setOnClickListener { chartHow() }
+        })
         box.addView(head)
-        val tabs = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(2), dp(16), dp(8)) }
-        listOf("melon" to "멜론", "youtube" to "유튜브 뮤직").forEach { (k, label) ->
-            tabs.addView(Ui.pill(this, null, label, if (k == kind) Ui.blueSoft else Ui.soft) { if (k != kind) openChart(k) }, pillLp())
-        }
-        box.addView(tabs)
-        val btns = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), 0, dp(16), dp(8)) }
+        box.addView(chartPills(kind, dp(2)) { if (it != kind) openChart(it) })
+        val btns = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(2), dp(16), dp(8)) }
         val list = Ui.lin(this)
         box.addView(btns)
         box.addView(list)
@@ -800,24 +822,40 @@ class MusicActivity : Activity() {
             list.removeAllViews()
             btns.removeAllViews()
             if (l.isEmpty()) {
-                list.addView(state("📡", "차트를 불러오지 못했어요", "잠시 뒤에 다시 열어 주세요"))
+                list.addView(state("📡", "차트를 불러오지 못했어요", if (kind == "bugs") "벅스는 해외 인터넷에서는 막혀 있어요" else "잠시 뒤에 다시 열어 주세요"))
                 return
             }
             val songs = l.map { it.v }
             btns.addView(bigBtn("▶", "1위부터 재생", true) { Mq.start(songs, 0, false, src = "chart:$kind"); showNp(true) }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
             btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = "chart:$kind"); showNp(true) }, Ui.lp(0, dp(46), 1f))
             Fill.list(list, l, 15, 15) { e ->
-                songRow(e.v, rank = e.rank, from = null, change = e.change) {
+                songRow(e.v, rank = e.rank, from = null, change = e.change, note = ranksNote(e)) {
                     Mq.tapIn(songs, l.indexOf(e), "chart:$kind")
                     showNp(true)
                 }
             }
         }
         val cached = Charts.cached(kind)
-        if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, "불러오는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
+        if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, if (kind == "all") "7개 차트를 모으는 중…" else "불러오는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
         Yt.io.execute {
             val l = Charts.get(kind)
             main.post { if (!isDestroyed && detail === sc && l !== cached) show(l) }
+        }
+    }
+
+    /** 깃털 종합 순위 매기는 법 */
+    private fun chartHow() {
+        Sheet.open(this, "깃털 종합 TOP100 · 순위 매기는 법") { c, _ ->
+            fun para(t: String, size: Float = 13.5f, col: Int = Ui.fg2) =
+                c.addView(Ui.tv(this, t, size, col).apply { setPadding(dp(20), dp(6), dp(20), dp(6)); setLineSpacing(0f, 1.25f) })
+            para("① 차트마다 순위를 점수로 바꿔요\n1위 100점 · 2위 73점 · 10위 35점 · 50위 17점 · 100위 13점\n(순위가 2배 내려가면 27% 줄어요 — 스포티파이 한국 일간 재생 수가 실제로 이렇게 줄어요)")
+            para("② 차트마다 이용자 수만큼 무게를 줘요 (월간 이용자, 와이즈앱·리테일 2026년 10월)")
+            val total = Match.USERS.values.sum()
+            Match.USERS.forEach { (k, u) ->
+                para("   ${Charts.name(k)} ${u.toInt()}만 명 → ${"%.1f".format(u / total * 100)}%" + if (k in setOf("flo", "apple", "bugs")) " (추정)" else "", 13f, Ui.fg)
+            }
+            para("③ 같은 곡끼리 묶어 더해요\n제목·가수가 한글/영어로 달라도 같은 곡으로 봐요 (예: 체포하겠어 = You're Under Arrest)\n종합 점수 = Σ(무게 × 순위 점수) — 모든 차트 1위면 100점")
+            para("못 불러온 차트는 빼고 나머지 무게로 다시 나눠요. 이용자 수로 매긴 추정이라 실제 재생 수와는 달라요.", 12f, Ui.fg3)
         }
     }
 
@@ -964,7 +1002,7 @@ class MusicActivity : Activity() {
     // ── 곡 한 줄 ──
     /** @param from 이 목록에서 빼기 메뉴용 (K_LIKED·K_RECENT·K_PL+ID, 없으면 null) */
     /** @param change 순위 옆 작은 글 (▲3·▼2·NEW·–·5번) */
-    private fun songRow(v: Vid, rank: Int = 0, from: String?, change: String? = null, onClick: () -> Unit): View {
+    private fun songRow(v: Vid, rank: Int = 0, from: String?, change: String? = null, note: String? = null, onClick: () -> Unit): View {
         val r = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(7), dp(4), dp(7)) }
         if (rank > 0) {
             val rc = Ui.lin(this, true, Gravity.CENTER_HORIZONTAL)
@@ -988,6 +1026,7 @@ class MusicActivity : Activity() {
         tx.addView(Ui.tv(this, (if (now) "♪ " else "") + v.title, 15f, if (now) ACC else Ui.fg, Ui.semi(this), 1))
         val sub = listOf(v.channel, Fmt.dur(v.duration)).filter { it.isNotEmpty() }.joinToString(" · ")
         tx.addView(Ui.tv(this, sub, 12.5f, Ui.fg2, null, 1), Ui.lp(-1, -2).apply { topMargin = dp(4) })
+        if (!note.isNullOrEmpty()) tx.addView(Ui.tv(this, note, 11f, Ui.fg3, null, 1), Ui.lp(-1, -2).apply { topMargin = dp(3) })
         r.addView(tx, Ui.lp(0, -2, 1f))
         r.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg2, 40, 10, "더 보기") { songMenu(v, from) })
         Ui.press(r, null, 0f)
@@ -1455,6 +1494,10 @@ class MusicActivity : Activity() {
                 if (!offtopic) Prefs.sb = true
                 snack(if (!offtopic) "뮤직비디오 속 드라마·대사 부분을 건너뛰어요" else "뮤직비디오를 처음부터 끝까지 들려 드려요", "🎬")
             }
+            Sheet.row(this, c, "🎼", "음질", AUDIO_Q[Prefs.mAudioQ]) {
+                d.dismiss()
+                qualityMenu()
+            }
             Sheet.row(this, c, "🔊", "소리 고르게 (곡마다 음량 맞춤)", if (AudioFx.supported) onOff(Prefs.stableVol) else "이 폰은 안 됨") {
                 d.dismiss()
                 if (!AudioFx.supported) return@row
@@ -1507,6 +1550,27 @@ class MusicActivity : Activity() {
                     .show()
             }
             Sheet.row(this, c, "🪶", "${Brand.name} 판", BuildConfig.VERSION_NAME) {}
+        }
+    }
+
+    /** 음질 (유튜브 무료 기준 — 256kbps는 유튜브 프리미엄 전용이라 없음) */
+    private val AUDIO_Q = arrayOf("자동", "높음", "보통", "데이터 절약")
+
+    private fun qualityMenu() {
+        val about = arrayOf(
+            "와이파이에서 높음, 모바일 데이터에서 보통",
+            "Opus 약 160kbps · 4분에 약 5MB",
+            "AAC 128kbps · 4분에 약 4MB",
+            "약 50kbps · 4분에 약 1.5MB",
+        )
+        Sheet.open(this, "🎼 음질 · 다음 곡부터 바뀌어요") { c, d ->
+            AUDIO_Q.forEachIndexed { i, label ->
+                Sheet.row(this, c, if (i == Prefs.mAudioQ) "✅" else "🎵", label, about[i]) {
+                    d.dismiss()
+                    Prefs.mAudioQ = i
+                    snack("음질: $label · 다음 곡부터", "🎼")
+                }
+            }
         }
     }
 
@@ -2115,7 +2179,10 @@ class MusicActivity : Activity() {
     private val onRoute: () -> Unit = { runOnUiThread { updateRoute() } }
 
     private fun updateRoute() {
-        npRoute.text = AudioOut.route().third
+        // 소리 나가는 곳 · 지금 받는 음질 (예: 이어폰으로 듣고 있어요 · Opus 160kbps)
+        val q = Mq.current()?.id?.let { Yt.audioLabel[it] }
+        val t = AudioOut.route().third + (if (q != null) " · $q" else "")
+        if (npRoute.text.toString() != t) npRoute.text = t
     }
 
     // ── 가사 ──

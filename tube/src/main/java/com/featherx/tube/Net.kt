@@ -29,6 +29,15 @@ object Net {
         true
     }
 
+    /** 와이파이처럼 데이터 요금이 안 드는 망인지 (모르면 아니라고 봄) */
+    fun unmetered(): Boolean = try {
+        val cm = app?.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+        caps?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+    } catch (_: Throwable) {
+        false
+    }
+
     fun open(url: String, timeout: Int = 15_000): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = timeout

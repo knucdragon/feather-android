@@ -93,24 +93,55 @@ private fun runsText(o: JSONObject?): String {
 /** 유튜브 뮤직 내부 요청 (가사·차트) */
 private object Ytm {
     private const val VER = "1.20251210.01.00"
+    /** 유튜브 뮤직 안드로이드 앱 — 가사를 시간과 함께 줌 */
+    private const val APP_VER = "7.21.50"
 
-    fun call(endpoint: String, extra: JSONObject): JSONObject? {
-        val body = extra.put(
-            "context",
-            JSONObject().put("client", JSONObject().put("clientName", "WEB_REMIX").put("clientVersion", VER).put("hl", "ko").put("gl", "KR")),
-        )
-        val r = Net.postJson(
-            "https://music.youtube.com/youtubei/v1/$endpoint?prettyPrint=false",
-            body.toString(),
-            mapOf("Origin" to "https://music.youtube.com", "Referer" to "https://music.youtube.com/", "X-YouTube-Client-Name" to "67", "X-YouTube-Client-Version" to VER),
-        ) ?: return null
+    fun call(endpoint: String, extra: JSONObject, app: Boolean = false): JSONObject? {
+        val client = if (app) {
+            JSONObject().put("clientName", "ANDROID_MUSIC").put("clientVersion", APP_VER).put("androidSdkVersion", 34).put("hl", "ko").put("gl", "KR")
+        } else {
+            JSONObject().put("clientName", "WEB_REMIX").put("clientVersion", VER).put("hl", "ko").put("gl", "KR")
+        }
+        val body = extra.put("context", JSONObject().put("client", client))
+        val headers = if (app) {
+            mapOf("User-Agent" to "com.google.android.apps.youtube.music/$APP_VER (Linux; U; Android 14) gzip", "X-YouTube-Client-Name" to "21", "X-YouTube-Client-Version" to APP_VER)
+        } else {
+            mapOf("Origin" to "https://music.youtube.com", "Referer" to "https://music.youtube.com/", "X-YouTube-Client-Name" to "67", "X-YouTube-Client-Version" to VER)
+        }
+        val r = Net.postJson("https://music.youtube.com/youtubei/v1/$endpoint?prettyPrint=false", body.toString(), headers) ?: return null
         return try { JSONObject(r) } catch (_: Exception) { null }
     }
 }
 
+/** 국내 음원 사이트에 물을 때 머리글 */
+private val PC = mapOf(
+    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept-Language" to "ko-KR,ko;q=0.9",
+)
+
+/** HTML 조각 → 글 (주석·태그 빼고) */
+private fun clean(s: String): String =
+    Html.fromHtml(s.replace(Regex("<!--[\\s\\S]*?-->"), "").replace(Regex("<[^>]+>"), " "), Html.FROM_HTML_MODE_LEGACY).toString()
+        .replace('\u00a0', ' ').replace(Regex("\\s+"), " ").trim()
+
+/** '03:27' → 207초 */
+private fun secs(t: String): Long {
+    val p = t.trim().split(":").mapNotNull { it.trim().toLongOrNull() }
+    return when (p.size) {
+        2 -> p[0] * 60 + p[1]
+        3 -> p[0] * 3600 + p[1] * 60 + p[2]
+        else -> -1
+    }
+}
+
 /**
- * 가사: LRCLIB(누구나 쓰는 공개 가사 모음 — 시간이 붙은 가사)에서 먼저, 없으면 유튜브 뮤직 가사(시간 없음)
- * 한 번 받은 가사는 폰에 기억 (다시 받지 않음)
+ * 가사 — 시간이 붙은 가사(따라 흐르는 가사)를 먼저, 가벼운 곳부터
+ * 1. 지니 (차트에서 온 곡이라 곡 번호를 알 때 — 1~2KB)
+ * 2. 유튜브 뮤직 앱 가사 (LyricFind·Musixmatch, 재생하는 곡 그대로 — 시간 붙음)
+ * 3. 지니 검색 → 지니 가사 (국내 곡 대부분 시간 붙음)
+ * 4. LRCLIB (누구나 올리는 공개 가사 모음 — 해외 곡)
+ * 5. 시간 없는 가사: 유튜브 뮤직 → 멜론
+ * 한 번 받은 가사는 폰에 기억 (못 찾은 기록은 사흘만)
  */
 object Lyrics {
     class Line(val ms: Long, val text: String)
@@ -121,7 +152,10 @@ object Lyrics {
     private const val UA = "FeatherMusic/0.1 (https://github.com/knucdragon/feather-android)"
 
     fun init(c: Context) {
-        dir = File(c.cacheDir, "lyrics").apply { mkdirs() }
+        // 가사 찾는 곳이 늘어서 예전 '못 찾음' 기록은 버림 (한 번만, 백그라운드에서)
+        val old = File(c.cacheDir, "lyrics")
+        if (old.exists()) Yt.io.execute { old.deleteRecursively() }
+        dir = File(c.cacheDir, "lyrics2").apply { mkdirs() }
     }
 
     fun cached(id: String): Result? = mem.get(id)
@@ -135,7 +169,19 @@ object Lyrics {
             return it
         }
         val (track, artist) = names(v)
-        val r = lrclib(track, artist, durSec) ?: ytm(v.id)
+        val ex = Resolve.extra(v.id)
+        val genieId = Regex("g(\\d+)").find(ex)?.groupValues?.get(1)
+        val melonId = Regex("m(\\d+)").find(ex)?.groupValues?.get(1)
+        var r: Result? = genieId?.let { genie(it) }
+        var plain: Result? = null
+        if (r == null) {
+            val y = try { ytm(v.id) } catch (_: Throwable) { null }
+            if (y?.synced == true) r = y else plain = y
+        }
+        if (r == null) r = try { genieSearch(track, artist) } catch (_: Throwable) { null }
+        if (r == null) r = lrclib(track, artist, durSec)?.takeIf { it.synced || plain == null }
+        if (r == null) r = plain ?: melonId?.let { melon(it) }
+        android.util.Log.d("tube-lyrics", "$track / $artist → ${r?.let { "${it.source} ${it.lines.size}줄 ${if (it.synced) "시간 있음" else "시간 없음"}" } ?: "없음"}")
         writeDisk(v.id, r)
         if (r != null) mem.put(v.id, r)
         return r
@@ -155,6 +201,51 @@ object Lyrics {
         }
         t = t.replace(Regex("[|｜].*$"), "").replace(Regex("\\s+"), " ").trim()
         return t to a
+    }
+
+    // ── 지니: 곡 번호 → 시간 붙은 가사 ('밀리초': '가사 한 줄') ──
+    private fun genie(id: String): Result? {
+        val (_, body) = Http.get("https://dn.genie.co.kr/app/purchase/get_msl.asp?songid=$id&callback=GenieCallBack", PC + ("Referer" to "https://www.genie.co.kr/"), 1 shl 20)
+        body ?: return null
+        val a = body.indexOf('{')
+        val b = body.lastIndexOf('}')
+        if (a < 0 || b <= a) return null
+        val o = try { JSONObject(body.substring(a, b + 1)) } catch (_: Exception) { return null }
+        val lines = ArrayList<Line>()
+        val it = o.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            val ms = k.toLongOrNull() ?: continue
+            lines += Line(ms, clean(o.optString(k)))
+        }
+        if (lines.size < 3) return null
+        return Result(lines.sortedBy { it.ms }, true, "지니")
+    }
+
+    /** 지니에서 곡 찾기 → 시간 붙은 가사 */
+    private fun genieSearch(track: String, artist: String): Result? {
+        if (track.isBlank()) return null
+        val (_, html) = Http.get("https://www.genie.co.kr/search/searchSong?query=" + Http.enc("$track $artist".trim()), PC + ("Referer" to "https://www.genie.co.kr/"))
+        html ?: return null
+        val rows = html.split("<tr class=\"list\"").drop(1).take(8).mapNotNull { r ->
+            val b = r.substringBefore("</tr>")
+            val sid = Regex("songid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: return@mapNotNull null
+            // 제목 칸 안에는 'TITLE'(타이틀곡) 표시가 들어 있어 빼고 읽음
+            val t = Regex("class=\"title ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)
+                ?.replace(Regex("<span class=\"icon[^\"]*\">[^<]*</span>"), " ")?.let { clean(it) } ?: return@mapNotNull null
+            val a = Regex("class=\"artist ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) }.orEmpty()
+            Triple(sid, t, a)
+        }
+        val p = Match.pick(track, artist, -1, rows.map { Match.Cand(it.second, it.third, -1) })
+        return rows.getOrNull(p.index)?.let { genie(it.first) }
+    }
+
+    /** 멜론 (곡 번호를 알 때) — 시간 없는 가사 */
+    private fun melon(id: String): Result? {
+        val (_, body) = Http.get("https://www.melon.com/song/lyricInfo.json?songId=$id", PC + ("Referer" to "https://www.melon.com/"), 1 shl 20)
+        val lyric = try { JSONObject(body ?: return null).optString("lyric") } catch (_: Exception) { return null }
+        if (lyric.isBlank()) return null
+        return Result(lyric.split(Regex("(?i)<br\\s*/?>")).map { Line(-1, clean(it)) }, false, "멜론")
     }
 
     private fun lrclib(track: String, artist: String, dur: Long): Result? {
@@ -207,14 +298,32 @@ object Lyrics {
         return out.sortedBy { it.ms }
     }
 
+    /**
+     * 유튜브 뮤직 가사: 곡의 가사 번호(MPLY…)를 찾아, 유튜브 뮤직 안드로이드 앱 방식으로 받으면 시간이 붙어 옴
+     * 시간이 없으면 시간 없는 가사로
+     */
     private fun ytm(id: String): Result? {
+        if (id.length != 11) return null
         val next = Ytm.call("next", JSONObject().put("videoId", id)) ?: return null
         val bid = Regex("\"browseId\":\"(MPLY[^\"]+)\"").find(next.toString())?.groupValues?.get(1) ?: return null
+        Ytm.call("browse", JSONObject().put("browseId", bid), app = true)?.let { j ->
+            val data = findKey(j, "timedLyricsData") as? JSONArray
+            if (data != null && data.length() >= 3) {
+                val src = (findKey(j, "sourceMessage") as? String).orEmpty().removePrefix("출처:").removePrefix("Source:").trim().ifBlank { "유튜브 뮤직" }
+                val timed = (0 until data.length()).mapNotNull { k ->
+                    val o = data.optJSONObject(k) ?: return@mapNotNull null
+                    val ms = o.optJSONObject("cueRange")?.optString("startTimeMilliseconds")?.toLongOrNull()
+                    Line(ms ?: -1, o.optString("lyricLine"))
+                }
+                if (timed.all { it.ms >= 0 }) return Result(timed.sortedBy { it.ms }, true, src)
+                return Result(timed.map { Line(-1, it.text) }, false, src)
+            }
+        }
         val br = Ytm.call("browse", JSONObject().put("browseId", bid)) ?: return null
         val shelf = findKey(br, "musicDescriptionShelfRenderer") as? JSONObject ?: return null
         val text = runsText(shelf.optJSONObject("description"))
         if (text.isBlank()) return null
-        val src = runsText(shelf.optJSONObject("footer")).ifBlank { "유튜브 뮤직" }
+        val src = runsText(shelf.optJSONObject("footer")).removePrefix("출처:").removePrefix("Source:").trim().ifBlank { "유튜브 뮤직" }
         return Result(text.lines().map { Line(-1, it) }, false, src)
     }
 
@@ -251,16 +360,42 @@ object Lyrics {
 }
 
 /**
- * 인기 차트 TOP100
- * - 멜론: 공개 차트 페이지(24시간 집계)를 읽음 — 곡은 틀 차례가 오면 유튜브 뮤직에서 찾음
- * - 유튜브 뮤직: 유튜브가 만드는 '인기곡 TOP 100: 대한민국'(주간) 재생목록
- * 30분 동안은 다시 받지 않음 (폰에 기억)
+ * 인기 차트 TOP100 (공개된 차트 페이지·목록을 읽음 — 로그인 없음)
+ * - 멜론 TOP100(24시간+1시간) · 지니 실시간 · 벅스 실시간 · FLO 24시간 · 스포티파이 한국 일간(kworb 집계) · 애플 뮤직 한국 인기곡 · 유튜브 뮤직 한국 인기곡(주간)
+ * - 깃털 종합: 위 7개 차트를 이용자 수만큼 반영해 다시 매긴 TOP100 (Match.score)
+ * 곡은 틀 차례가 오면 유튜브 뮤직에서 찾음 · 차트마다 정한 시간 동안은 다시 받지 않음 (폰에 기억)
  */
 object Charts {
-    class Entry(val rank: Int, val v: Vid, val change: String)
+    class Entry(val rank: Int, val v: Vid, val change: String, val ranks: Map<String, Int> = emptyMap(), val score: Double = -1.0)
+    class Kind(val key: String, val name: String, val about: String)
+
+    val KINDS = listOf(
+        Kind("all", "깃털 종합", "7개 차트를 이용자 수만큼 반영해 다시 매김"),
+        Kind("melon", "멜론", "TOP100 · 24시간+1시간 집계"),
+        Kind("genie", "지니", "실시간 TOP200 중 100위까지"),
+        Kind("bugs", "벅스", "실시간 · 1시간 집계"),
+        Kind("flo", "FLO", "FLO 차트 · 24시간 집계"),
+        Kind("spotify", "스포티파이", "한국 일간 · kworb 집계"),
+        Kind("apple", "애플 뮤직", "한국 인기곡 · 매일"),
+        Kind("youtube", "유튜브 뮤직", "한국 인기곡 TOP100 · 매주"),
+    )
+
+    /** 종합차트에 넣는 차트 (국내 차트를 앞에 — 한글 제목·가수 이름이 먼저 자리 잡게) */
+    val SOURCES = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
+
+    fun name(kind: String): String = KINDS.firstOrNull { it.key == kind }?.name ?: kind
+    fun about(kind: String): String = KINDS.firstOrNull { it.key == kind }?.about.orEmpty()
+
+    /** 다시 받기까지 (분) — 주간·일간 차트는 길게 */
+    private fun ttl(kind: String): Long = when (kind) {
+        "youtube" -> 360
+        "spotify", "apple" -> 120
+        else -> 30
+    } * 60_000L
 
     private var dir: File? = null
-    private val mem = HashMap<String, Pair<Long, List<Entry>>>()
+    private val mem = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Entry>>>()
+    private val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "tube-chart").apply { isDaemon = true } }
 
     fun init(c: Context) {
         dir = File(c.cacheDir, "charts").apply { mkdirs() }
@@ -269,40 +404,91 @@ object Charts {
     /** 기억해 둔 차트 (오래돼도) — 화면 스레드 OK */
     fun cached(kind: String): List<Entry> = mem[kind]?.second ?: readDisk(kind)?.second.orEmpty()
 
-    /** 백그라운드에서만 */
+    private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    /** 백그라운드에서만 — 같은 차트를 두 곳에서 동시에 물으면 한 번만 받음 */
     fun get(kind: String, fresh: Boolean = false): List<Entry> {
+        fun fromCache(): Pair<Long, List<Entry>>? = mem[kind] ?: readDisk(kind)?.also { mem[kind] = it }
+        fun ok(h: Pair<Long, List<Entry>>?) = !fresh && h != null && System.currentTimeMillis() - h.first < ttl(kind) && h.second.isNotEmpty()
+        fromCache().takeIf { ok(it) }?.let { return it.second }
+        return synchronized(locks.getOrPut(kind) { Any() }) {
+            val again = fromCache()
+            if (ok(again) || (fresh && again != null && System.currentTimeMillis() - again.first < 60_000L && again.second.isNotEmpty())) again!!.second else load(kind, again, fresh)
+        }
+    }
+
+    private fun load(kind: String, have: Pair<Long, List<Entry>>?, fresh: Boolean): List<Entry> {
         val now = System.currentTimeMillis()
-        val have = mem[kind] ?: readDisk(kind)?.also { mem[kind] = it }
-        if (!fresh && have != null && now - have.first < 30 * 60_000L && have.second.isNotEmpty()) return have.second
-        val l = try { if (kind == "melon") melon() else youtube() } catch (_: Throwable) { emptyList() }
+        val t0 = now
+        val l = try {
+            when (kind) {
+                "all" -> combined(fresh)
+                "melon" -> melon()
+                "genie" -> genie()
+                "bugs" -> bugs()
+                "flo" -> flo()
+                "spotify" -> spotify()
+                "apple" -> apple()
+                "youtube" -> youtube()
+                else -> emptyList()
+            }
+        } catch (e: Throwable) {
+            android.util.Log.w("tube-chart", "$kind 실패", e)
+            emptyList()
+        }
+        android.util.Log.d("tube-chart", "$kind ${l.size}곡 ${System.currentTimeMillis() - t0}ms: " + l.take(3).joinToString(" | ") { "${it.rank} ${it.v.title} / ${it.v.channel} ${it.change}" })
         if (l.isEmpty()) return have?.second.orEmpty()
         mem[kind] = now to l
         writeDisk(kind, now, l)
         return l
     }
 
+    // ── 깃털 종합: 7개 차트를 같은 곡끼리 묶어 점수를 매김 (Match.group·Match.score) ──
+    private fun combined(fresh: Boolean): List<Entry> {
+        val futures = SOURCES.map { k -> k to pool.submit<List<Entry>> { get(k, fresh) } }
+        val got = futures.associate { (k, f) -> k to (try { f.get(45, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) { emptyList() }) }
+        val loaded = got.filterValues { it.isNotEmpty() }.keys
+        if (loaded.size < 2) return emptyList()
+        val lists = SOURCES.filter { it in loaded }.map { k ->
+            got.getValue(k).map { e ->
+                val (t, a) = if (k == "youtube") Match.videoTitle(e.v.title, e.v.channel) else e.v.title to e.v.channel
+                Match.Item(k, e.rank, t, a, e.v.duration, e)
+            }
+        }
+        val groups = Match.score(Match.group(lists), loaded).take(100)
+        // 보여 줄 제목·가수는 국내 차트 것 먼저, 앨범아트는 큰 그림을 주는 곳 먼저
+        val show = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
+        val artOrder = listOf("melon", "flo", "genie", "bugs", "apple", "youtube")
+        val vids = groups.map { g ->
+            val first = show.firstNotNullOf { g.items[it] }
+            val e = first.tag as Entry
+            if (g.items.size == 1 && g.items.containsKey("youtube")) return@map e.v.copy(title = first.title, channel = first.artist)
+            val art = artOrder.firstNotNullOfOrNull { k -> (g.items[k]?.tag as? Entry)?.v?.thumb?.takeIf { it.isNotEmpty() } }.orEmpty()
+            // 곡 길이는 음원 길이를 주는 곳만 (유튜브 차트는 뮤직비디오 길이일 수 있어 뺌)
+            val dur = listOf("flo", "spotify").firstNotNullOfOrNull { k -> g.items[k]?.dur?.takeIf { it > 0 } } ?: -1L
+            val ex = g.items.values.map { Resolve.extra((it.tag as Entry).v.id) }.filter { it.isNotEmpty() }.joinToString(" ")
+            Resolve.song(first.title, first.artist, art, dur, ex)
+        }
+        val changes = withChange("all", vids)
+        return groups.mapIndexed { i, g -> Entry(i + 1, vids[i], changes[i].change, g.items.mapValues { it.value.rank }, g.score) }
+    }
+
     // ── 멜론 ──
     private fun melon(): List<Entry> {
-        val (_, html) = Http.get(
-            "https://www.melon.com/chart/index.htm",
-            mapOf(
-                "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-                "Accept-Language" to "ko-KR,ko;q=0.9",
-                "Referer" to "https://www.melon.com/",
-            ),
-        )
+        val (_, html) = Http.get("https://www.melon.com/chart/index.htm", PC + ("Referer" to "https://www.melon.com/"))
         html ?: return emptyList()
         val out = ArrayList<Entry>()
         val rows = html.split("<tr class=\"lst").drop(1)
         for (r in rows) {
             val body = r.substringBefore("</tr>")
             val rank = Regex("<span class=\"rank\\s*\">\\s*(\\d+)\\s*</span>").find(body)?.groupValues?.get(1)?.toIntOrNull() ?: continue
-            val title = Regex("class=\"ellipsis rank01\"[\\s\\S]*?<a[^>]*>([^<]+)</a>").find(body)?.groupValues?.get(1)?.let { unhtml(it) } ?: continue
+            val title = Regex("class=\"ellipsis rank01\"[\\s\\S]*?<a[^>]*>([^<]+)</a>").find(body)?.groupValues?.get(1)?.let { clean(it) } ?: continue
             val artBlock = Regex("class=\"ellipsis rank02\"([\\s\\S]*?)</div>").find(body)?.groupValues?.get(1).orEmpty()
-            val artist = Regex("<span class=\"checkEllipsis\"[^>]*>([\\s\\S]*?)</span>").find(artBlock)?.groupValues?.get(1)?.let { unhtml(it.replace(Regex("<[^>]+>"), "")) }
-                ?: Regex("<a[^>]*>([^<]+)</a>").find(artBlock)?.groupValues?.get(1)?.let { unhtml(it) }
+            val artist = Regex("<span class=\"checkEllipsis\"[^>]*>([\\s\\S]*?)</span>").find(artBlock)?.groupValues?.get(1)?.let { clean(it) }
+                ?: Regex("<a[^>]*>([^<]+)</a>").find(artBlock)?.groupValues?.get(1)?.let { clean(it) }
                 ?: ""
             val img = Regex("<img[^>]+src=\"(https://cdnimg\\.melon\\.co\\.kr[^\"]+)\"").find(body)?.groupValues?.get(1).orEmpty()
+            val sid = Regex("data-song-no=\"(\\d+)\"").find(body)?.groupValues?.get(1)
             val tag = Regex("<span[^>]*class=\"rank_wrap\"[^>]*>").find(body)?.value.orEmpty()
             val how = Regex("title=\"([^\"]*)\"").find(tag)?.groupValues?.get(1).orEmpty()
             val change = when {
@@ -311,23 +497,154 @@ object Charts {
                 how.contains("진입") -> "NEW"
                 else -> "–"
             }
-            out += Entry(rank, Resolve.song(title.trim(), artist.replace(Regex("\\s+"), " ").trim(), Yt.bigArt(img, 300)), change)
+            out += Entry(rank, Resolve.song(title, artist, Yt.bigArt(img, 300), ex = sid?.let { "m$it" }.orEmpty()), change)
             if (out.size >= 100) break
         }
         return out.sortedBy { it.rank }
     }
 
-    private fun unhtml(s: String): String = Html.fromHtml(s, Html.FROM_HTML_MODE_LEGACY).toString().trim()
+    // ── 지니 (한 쪽에 50곡 → 두 쪽) ──
+    private fun genie(): List<Entry> {
+        val out = ArrayList<Entry>()
+        for (pg in 1..2) {
+            val (_, html) = Http.get("https://www.genie.co.kr/chart/top200?ditc=D&rtm=Y&pg=$pg", PC + ("Referer" to "https://www.genie.co.kr/chart/top200"))
+            html ?: break
+            for (r in html.split("<tr class=\"list\"").drop(1)) {
+                val b = r.substringBefore("</tr>")
+                val sid = Regex("songid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: continue
+                val rank = Regex("<td class=\"number\">\\s*(\\d+)").find(b)?.groupValues?.get(1)?.toIntOrNull() ?: continue
+                val title = Regex("class=\"title ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) } ?: continue
+                val artist = Regex("class=\"artist ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) }.orEmpty()
+                val img = Regex("<img src=\"((?:https?:)?//image\\.genie\\.co\\.kr[^\"]+)\"").find(b)?.groupValues?.get(1)
+                    ?.let { (if (it.startsWith("//")) "https:$it" else it).substringBefore("/dims/") }.orEmpty()
+                val ch = Regex("<span class=\"rank-(up|down|new|none)\">\\s*(\\d*)").find(b)?.groupValues
+                val change = when (ch?.get(1)) {
+                    "up" -> "▲" + ch[2]
+                    "down" -> "▼" + ch[2]
+                    "new" -> "NEW"
+                    else -> "–"
+                }
+                out += Entry(rank, Resolve.song(title, artist, Yt.bigArt(img, 200), ex = "g$sid"), change)
+            }
+        }
+        return out.distinctBy { it.rank }.sortedBy { it.rank }.take(100)
+    }
 
-    // ── 유튜브 뮤직 ──
-    private fun youtube(): List<Entry> {
-        val id = chartPlaylist() ?: return emptyList()
-        val l = Yt.playlist(id)
-        if (l.isEmpty()) return emptyList()
-        // 지난번 순위와 비교해 오르내림
-        val prev = Prefs.str("m_ytchart_prev").split(",").filter { it.isNotEmpty() }
+    // ── 벅스 (해외에서는 막혀 있어 시험 서버에서 확인 못 함 — 국내 폰에서는 열림) ──
+    private fun bugs(): List<Entry> {
+        val (_, html) = Http.get("https://music.bugs.co.kr/chart/track/realtime/total", PC + ("Referer" to "https://music.bugs.co.kr/"))
+        html ?: return emptyList()
+        val out = ArrayList<Entry>()
+        for (r in html.split(Regex("<tr[\\s>]")).drop(1)) {
+            val b = r.substringBefore("</tr>")
+            val tid = Regex("trackid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: continue
+            val rank = Regex("<div class=\"ranking\">\\s*<strong>(\\d+)</strong>").find(b)?.groupValues?.get(1)?.toIntOrNull() ?: continue
+            val title = Regex("<p class=\"title\"[^>]*>[\\s\\S]*?<a[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) } ?: continue
+            val artist = Regex("<p class=\"artist\"[^>]*>[\\s\\S]*?<a[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) }.orEmpty()
+            val img = Regex("class=\"thumbnail\"[\\s\\S]*?<img[^>]+src=\"([^\"]+)\"").find(b)?.groupValues?.get(1)?.substringBefore("?").orEmpty()
+            val ch = Regex("<p class=\"change\\s+(up|down|new|none)[^\"]*\">[\\s\\S]*?(?:<em>(\\d+)</em>)?").find(b)?.groupValues
+            val change = when (ch?.get(1)) {
+                "up" -> "▲" + ch[2]
+                "down" -> "▼" + ch[2]
+                "new" -> "NEW"
+                else -> "–"
+            }
+            out += Entry(rank, Resolve.song(title, artist, Yt.bigArt(img, 200), ex = "b$tid"), change)
+            if (out.size >= 100) break
+        }
+        return out.distinctBy { it.rank }.sortedBy { it.rank }
+    }
+
+    // ── FLO (공개 목록 JSON — 곡 길이도 줌) ──
+    private fun flo(): List<Entry> {
+        val h = PC + mapOf("Referer" to "https://www.music-flo.com/browse", "Accept" to "application/json")
+        val body = Http.get("https://www.music-flo.com/api/meta/v1/chart/track/1?size=100", h).second
+            ?: Http.get("https://www.music-flo.com/api/display/v1/browser/chart/1/track/list?size=100", h).second
+            ?: return emptyList()
+        val tl = JSONObject(body).optJSONObject("data")?.optJSONArray("trackList") ?: return emptyList()
+        val out = ArrayList<Entry>()
+        for (i in 0 until minOf(100, tl.length())) {
+            val t = tl.optJSONObject(i) ?: continue
+            val title = t.optString("name").trim()
+            if (title.isEmpty()) continue
+            val artist = t.optJSONObject("representationArtist")?.optString("name").orEmpty()
+            val imgs = t.optJSONObject("album")?.optJSONArray("imgList")
+            val img = (0 until (imgs?.length() ?: 0)).mapNotNull { imgs?.optJSONObject(it) }.let { l ->
+                (l.firstOrNull { it.optInt("size") == 200 } ?: l.lastOrNull())?.optString("url")
+            }.orEmpty()
+            val rk = t.optJSONObject("rank")
+            val badge = rk?.optInt("rankBadge") ?: 0
+            val change = when {
+                rk?.optString("newYn") == "Y" -> "NEW"
+                badge > 0 -> "▲$badge"
+                badge < 0 -> "▼${-badge}"
+                else -> "–"
+            }
+            out += Entry(i + 1, Resolve.song(title, artist, img, dur = secs(t.optString("playTime"))), change)
+        }
+        return out
+    }
+
+    // ── 스포티파이: kworb.net의 한국 일간 차트 (스포티파이 공식 차트는 로그인 필요) + 공식 'Top 50 - South Korea'에서 곡 길이 ──
+    private fun spotify(): List<Entry> {
+        val html = Http.get("https://kworb.net/spotify/country/kr_daily.html", PC).second ?: return emptyList()
+        val durs = HashMap<String, Long>()
+        val durByTitle = HashMap<String, Long>()
+        try {
+            val emb = Http.get("https://open.spotify.com/embed/playlist/37i9dQZEVXbNxXF4SkHj9F", PC).second.orEmpty()
+            val m = Regex("<script id=\"__NEXT_DATA__\"[^>]*>([\\s\\S]*?)</script>").find(emb)
+            if (m != null) {
+                val tl = (findKey(JSONObject(m.groupValues[1]), "trackList") as? JSONArray) ?: JSONArray()
+                for (k in 0 until tl.length()) {
+                    val t = tl.optJSONObject(k) ?: continue
+                    val d = t.optLong("duration") / 1000
+                    if (d <= 0) continue
+                    durs[t.optString("uri").substringAfterLast(':')] = d
+                    Match.titleKeys(t.optString("title")).firstOrNull()?.let { durByTitle[it] = d }
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        val out = ArrayList<Entry>()
+        for (row in Regex("<tr[^>]*>([\\s\\S]*?)</tr>").findAll(html)) {
+            val tds = Regex("<td[^>]*>([\\s\\S]*?)</td>").findAll(row.groupValues[1]).map { it.groupValues[1] }.toList()
+            if (tds.size < 3) continue
+            val rank = tds[0].trim().toIntOrNull() ?: continue
+            val cell = tds[2]
+            val tr = Regex("<a href=\"\\.\\./track/([^\".]+)\\.html\">([\\s\\S]*?)</a>").find(cell) ?: continue
+            val artists = Regex("<a href=\"\\.\\./artist/[^\"]+\">([\\s\\S]*?)</a>").findAll(cell.substring(0, tr.range.first)).map { clean(it.groupValues[1]) }.toList()
+            val title = clean(tr.groupValues[2])
+            val d: Long = durs[tr.groupValues[1]] ?: Match.titleKeys(title).firstOrNull()?.let { durByTitle[it] } ?: -1L
+            val c = clean(tds[1])
+            val change = when {
+                c.startsWith("+") -> "▲" + c.drop(1)
+                c.startsWith("-") -> "▼" + c.drop(1)
+                c.equals("NEW", true) || c.equals("RE", true) -> "NEW"
+                else -> "–"
+            }
+            out += Entry(rank, Resolve.song(title, artists.joinToString(", "), "", dur = d), change)
+            if (out.size >= 100) break
+        }
+        return borrowArt(out)
+    }
+
+    // ── 애플 뮤직: 애플이 공개하는 한국 '인기곡' 목록 (JSON) ──
+    private fun apple(): List<Entry> {
+        val body = Http.get("https://rss.applemarketingtools.com/api/v2/kr/music/most-played/100/songs.json", PC).second ?: return emptyList()
+        val a = JSONObject(body).optJSONObject("feed")?.optJSONArray("results") ?: return emptyList()
+        val l = (0 until minOf(100, a.length())).mapNotNull { i ->
+            val o = a.optJSONObject(i) ?: return@mapNotNull null
+            Resolve.song(o.optString("name"), o.optString("artistName"), Yt.bigArt(o.optString("artworkUrl100"), 200))
+        }
+        return withChange("apple", l)
+    }
+
+    /** 오르내림을 알려 주지 않는 차트: 지난번 순위와 비교 (순위가 바뀐 때만 '지난번'을 바꿈) */
+    private fun withChange(kind: String, l: List<Vid>, key: (Vid) -> String = { Match.norm(it.title) + "|" + Match.norm(it.channel) }): List<Entry> {
+        val keys = l.map(key)
+        val prev = Prefs.str("m_${kind}_prev").split("\n").filter { it.isNotEmpty() }
         val out = l.mapIndexed { i, v ->
-            val before = prev.indexOf(v.id)
+            val before = prev.indexOf(keys[i])
             val change = when {
                 prev.isEmpty() -> "–"
                 before < 0 -> "NEW"
@@ -337,16 +654,81 @@ object Charts {
             }
             Entry(i + 1, v, change)
         }
-        val ids = l.joinToString(",") { it.id }
-        // 주간 차트라 목록이 바뀐 때만 '지난번'을 바꿈
-        if (Prefs.str("m_ytchart_now") != ids) {
-            Prefs.putStr("m_ytchart_prev", Prefs.str("m_ytchart_now").ifEmpty { ids })
-            Prefs.putStr("m_ytchart_now", ids)
+        val now = keys.joinToString("\n")
+        if (Prefs.str("m_${kind}_now") != now) {
+            Prefs.putStr("m_${kind}_prev", Prefs.str("m_${kind}_now").ifEmpty { now })
+            Prefs.putStr("m_${kind}_now", now)
         }
         return out
     }
 
-    /** '인기곡 TOP 100: 대한민국' 재생목록 ID 찾기 (일주일 기억) */
+    /** 앨범아트를 안 주는 차트(스포티파이)는 다른 차트에 있는 같은 곡의 그림을 빌림 (인터넷 안 씀) */
+    private fun borrowArt(l: List<Entry>): List<Entry> {
+        val pool = listOf("melon", "flo", "genie", "apple").flatMap { cached(it) }.filter { it.v.thumb.isNotEmpty() }
+        if (pool.isEmpty()) return l
+        val byTitle = HashMap<String, MutableList<Vid>>()
+        pool.forEach { e -> Match.titleKeys(e.v.title).forEach { k -> byTitle.getOrPut(k) { ArrayList() } += e.v } }
+        return l.map { e ->
+            if (e.v.thumb.isNotEmpty()) return@map e
+            val ak = Match.artistKeys(e.v.channel)
+            val hit = Match.titleKeys(e.v.title).flatMap { byTitle[it].orEmpty() }.firstOrNull { Match.artistSim(ak, Match.artistKeys(it.channel)) >= 0.8 }
+            if (hit == null) e else Entry(e.rank, e.v.copy(thumb = hit.thumb), e.change, e.ranks, e.score)
+        }
+    }
+
+    // ── 유튜브 뮤직 ──
+    private const val YT_CHART = "PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m"
+
+    private fun youtube(): List<Entry> {
+        val id = Prefs.str("m_ytchart_id2").ifEmpty { YT_CHART }
+        // 유튜브 뮤직 화면 그대로 받으면 한글 제목·가수·길이가 옴, 안 되면 유튜브 재생목록으로
+        var l = try { ytmPlaylist(id) } catch (_: Throwable) { emptyList() }
+        if (l.isEmpty()) l = Yt.playlist(id)
+        if (l.isEmpty()) {
+            val found = chartPlaylist()
+            if (found != null && found != id) l = try { ytmPlaylist(found) } catch (_: Throwable) { emptyList() }.ifEmpty { Yt.playlist(found) }
+        }
+        if (l.isEmpty()) return emptyList()
+        return withChange("ytchart", l.take(100)) { it.id }
+    }
+
+    /** 유튜브 뮤직 재생목록 화면 (WEB_REMIX) → 곡들 */
+    private fun ytmPlaylist(id: String): List<Vid> {
+        val j = Ytm.call("browse", JSONObject().put("browseId", "VL$id")) ?: return emptyList()
+        val out = ArrayList<Vid>()
+        fun walk(o: Any?) {
+            when (o) {
+                is JSONObject -> {
+                    val r = o.optJSONObject("musicResponsiveListItemRenderer")
+                    if (r != null) {
+                        item(r)?.let { out += it }
+                        return
+                    }
+                    val it = o.keys()
+                    while (it.hasNext()) walk(o.opt(it.next()))
+                }
+                is JSONArray -> for (i in 0 until o.length()) walk(o.opt(i))
+            }
+        }
+        walk(j)
+        return out.distinctBy { it.id }
+    }
+
+    private fun item(r: JSONObject): Vid? {
+        val flex = r.optJSONArray("flexColumns") ?: return null
+        fun col(i: Int): JSONObject? = flex.optJSONObject(i)?.optJSONObject("musicResponsiveListItemFlexColumnRenderer")?.optJSONObject("text")
+        val title = runsText(col(0)).trim().ifEmpty { return null }
+        val vid = (findKey(col(0), "videoId") ?: findKey(r.optJSONObject("overlay"), "videoId") ?: findKey(r, "videoId")) as? String ?: return null
+        if (vid.length != 11) return null
+        val artist = runsText(col(1)).substringBefore(" • ").trim()
+        val fixed = r.optJSONArray("fixedColumns")?.optJSONObject(0)?.optJSONObject("musicResponsiveListItemFixedColumnRenderer")?.optJSONObject("text")
+        val dur = secs(runsText(fixed))
+        val thumbs = findKey(r.optJSONObject("thumbnail"), "thumbnails") as? JSONArray
+        val thumb = thumbs?.optJSONObject(thumbs.length() - 1)?.optString("url").orEmpty()
+        return Vid(vid, title, artist, thumb = thumb, duration = dur)
+    }
+
+    /** '인기곡 TOP 100: 대한민국' 재생목록 ID 찾기 (기본 ID가 안 될 때만, 일주일 기억) */
     private fun chartPlaylist(): String? {
         val saved = Prefs.str("m_ytchart_id2")
         val at = Prefs.str("m_ytchart_at2").toLongOrNull() ?: 0L
@@ -426,7 +808,13 @@ object Charts {
             val a = j.getJSONArray("e")
             j.getLong("at") to (0 until a.length()).mapNotNull { k ->
                 val e = a.getJSONObject(k)
-                Vid.of(e.getJSONObject("v"))?.let { Entry(e.getInt("r"), it, e.optString("c", "–")) }
+                Vid.of(e.getJSONObject("v"))?.let { v ->
+                    e.optString("x").takeIf { it.isNotEmpty() }?.let { Resolve.note(v.id, it) }
+                    val rk = e.optJSONObject("k")
+                    val ranks = HashMap<String, Int>()
+                    rk?.keys()?.forEach { key -> ranks[key] = rk.optInt(key) }
+                    Entry(e.getInt("r"), v, e.optString("c", "–"), ranks, e.optDouble("s", -1.0))
+                }
             }
         }
     } catch (_: Exception) {
@@ -436,7 +824,13 @@ object Charts {
     private fun writeDisk(kind: String, at: Long, l: List<Entry>) {
         try {
             val a = JSONArray()
-            l.forEach { a.put(JSONObject().put("r", it.rank).put("c", it.change).put("v", it.v.json())) }
+            l.forEach { e ->
+                val o = JSONObject().put("r", e.rank).put("c", e.change).put("v", e.v.json())
+                Resolve.extra(e.v.id).takeIf { it.isNotEmpty() }?.let { o.put("x", it) }
+                if (e.ranks.isNotEmpty()) o.put("k", JSONObject().also { k -> e.ranks.forEach { (src, r) -> k.put(src, r) } })
+                if (e.score >= 0) o.put("s", e.score)
+                a.put(o)
+            }
             File(dir ?: return, "$kind.json").writeText(JSONObject().put("at", at).put("e", a).toString())
         } catch (_: Exception) {
         }

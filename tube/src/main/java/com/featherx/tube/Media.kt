@@ -114,7 +114,7 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
         val g = ++gen
         val id = item.mediaId
         val audioOnly = item.localConfiguration?.uri?.getQueryParameter("m") == "a"
-        Yt.io.execute {
+        Yt.fast.execute {
             // 자막은 켰을 때만 받음 (못 받으면 자막 없이 재생)
             val cc = if (audioOnly) "" else Prefs.cc
             var sub: Captions.Track? = null

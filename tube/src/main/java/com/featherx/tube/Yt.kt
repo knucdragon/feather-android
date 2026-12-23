@@ -26,6 +26,10 @@ import java.util.concurrent.TimeUnit
  */
 object Yt {
     val io: ExecutorService = Executors.newFixedThreadPool(4) { r -> Thread(r, "tube-io").apply { isDaemon = true } }
+    /** 재생에 바로 필요한 일 (재생 주소 풀기·차례 온 차트 곡 찾기) — 가사·차트 받기에 밀리지 않게 따로 */
+    val fast: ExecutorService = Executors.newFixedThreadPool(2) { r -> Thread(r, "tube-play").apply { isDaemon = true; priority = Thread.NORM_PRIORITY + 1 } }
+    /** 미리 받아 두기 (다음다음 곡) — 하나씩 천천히 */
+    val pre: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "tube-pre").apply { isDaemon = true; priority = Thread.MIN_PRIORITY } }
     private val feedPool: ExecutorService = Executors.newFixedThreadPool(4) { r -> Thread(r, "tube-feed").apply { isDaemon = true } }
 
     private val ID = Regex("(?:[?&]v=|youtu\\.be/|/shorts/|/live/|/embed/|/v/)([A-Za-z0-9_-]{11})")
@@ -136,13 +140,28 @@ object Yt {
         (u.contains("googleusercontent.com") || u.contains("ggpht.com")) && ART_SIZE.containsMatchIn(u) -> u.replace(ART_SIZE, "=w$px-h$px-l90-rj")
         // 멜론 앨범아트: .../melon/resize/120/... → 원하는 크기
         u.contains("melon.co.kr") && MELON_SIZE.containsMatchIn(u) -> u.replace(MELON_SIZE, "/resize/$px")
+        // 지니: ..._140x140.JPG (200·600만 있음)
+        u.contains("genie.co.kr") && GENIE_SIZE.containsMatchIn(u) -> u.replace(GENIE_SIZE) { m -> val n = if (px <= 200) 200 else 600; "_${n}x$n.${m.groupValues[1]}" }
+        // FLO: /dims/resize/200x200/
+        u.contains("music-flo.com") && FLO_SIZE.containsMatchIn(u) -> u.replace(FLO_SIZE) { val n = step(px, intArrayOf(75, 140, 200, 350, 500, 1000)); "/dims/resize/${n}x$n/" }
+        // 벅스: /album/images/200/
+        u.contains("bugsm.co.kr") && BUGS_SIZE.containsMatchIn(u) -> u.replace(BUGS_SIZE) { "/images/${step(px, intArrayOf(50, 130, 200, 350, 500, 1000))}/" }
+        // 애플: /100x100bb.jpg
+        u.contains("mzstatic.com") && APPLE_SIZE.containsMatchIn(u) -> u.replace(APPLE_SIZE, "/${px}x${px}bb.jpg")
         else -> u
     }
 
     private val MELON_SIZE = Regex("/resize/\\d+")
+    private val GENIE_SIZE = Regex("_\\d+x\\d+\\.(JPG|jpg|PNG|png)")
+    private val FLO_SIZE = Regex("/dims/resize/\\d+x\\d+/")
+    private val BUGS_SIZE = Regex("/images/\\d+/")
+    private val APPLE_SIZE = Regex("/\\d+x\\d+bb\\.(jpg|png|webp)")
+
+    /** 원하는 크기보다 큰 것 중 가장 작은 크기 */
+    private fun step(px: Int, sizes: IntArray): Int = sizes.firstOrNull { it >= px } ?: sizes.last()
 
     /** 정사각 앨범아트인지 (아니면 영상 썸네일 → 가운데를 잘라 씀) */
-    fun squareArt(u: String): Boolean = u.contains("googleusercontent.com") || u.contains("ggpht.com") || u.contains("melon.co.kr")
+    fun squareArt(u: String): Boolean = listOf("googleusercontent.com", "ggpht.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com").any { u.contains(it) }
 
     /** 앨범아트 주소: 정사각 그림이 있으면 그것, 없으면 영상 썸네일(검은 띠 없는 것) */
     fun art(v: Vid, big: Boolean = false): String =
@@ -150,9 +169,12 @@ object Yt {
         else if (big) "https://i.ytimg.com/vi/${v.id}/hq720.jpg" else thumb(v.id)
 
     /** 음악 검색: 유튜브 뮤직 '노래' (앨범아트·가수 이름), 못 찾으면 일반 동영상 검색 */
-    fun music(q: String): List<Vid> {
+    fun music(q: String): List<Vid> = musicSongs(q).ifEmpty { search(q) }
+
+    /** 유튜브 뮤직 '노래'만 (길이·가수 이름 포함) */
+    fun musicSongs(q: String): List<Vid> {
         val yt = ServiceList.YouTube
-        val l = try {
+        return try {
             val h = yt.searchQHFactory.fromQuery(q, listOf("music_songs"), "")
             SearchInfo.getInfo(yt, h).relatedItems.orEmpty().filterIsInstance<StreamInfoItem>()
                 .mapNotNull { s -> vid(s)?.let { v -> v.copy(thumb = bigArt(image(s.thumbnails, 120).ifEmpty { v.thumb }), short = false) } }
@@ -160,7 +182,6 @@ object Yt {
         } catch (_: Throwable) {
             emptyList()
         }
-        return l.ifEmpty { search(q) }
     }
 
     /** 이어 듣기에 붙일 비슷한 곡 (실시간·쇼츠·한 시간짜리 모음은 뺌) */
@@ -402,7 +423,7 @@ object Yt {
         if (live(i.streamType) && hls != null) return Plan(null, null, null, hls, -1)
         // 더빙 언어를 골랐으면 그 언어 먼저, 아니면 원본
         val want = Prefs.audioLang
-        val audio = i.audioStreams.orEmpty()
+        val audio0 = i.audioStreams.orEmpty()
             .filter { it.isUrl && it.itagItem != null && okDelivery(it.deliveryMethod) }
             .sortedWith(
                 compareByDescending<AudioStream> { if (want.isEmpty()) orig(it) else it.audioLocale?.language == want }
@@ -410,6 +431,7 @@ object Yt {
                     .thenByDescending { it.format == MediaFormat.M4A }
                     .thenByDescending { it.averageBitrate },
             ).firstOrNull()
+        val audio = if (BuildConfig.MUSIC && audioOnly) musicAudio(i, audio0) else audio0
         var video: VideoStream? = null
         if (!audioOnly) {
             val vs = i.videoOnlyStreams.orEmpty().filter { it.isUrl && it.itagItem != null && okDelivery(it.deliveryMethod) && height(it) > 0 }
@@ -424,6 +446,33 @@ object Yt {
         // 합쳐진 주소는 따로 받을 영상·소리가 모자랄 때만 (소리만 듣기에 소리가 있으면 쓰지 않음)
         val needMuxed = if (audioOnly) audio == null else video == null || audio == null
         return Plan(if (needMuxed && muxed != null) null else video, if (needMuxed && muxed != null) null else audio, if (needMuxed) muxed else null, null, i.duration)
+    }
+
+    /** 깃털뮤직 소리 품질별로 고른 형식 (곡 ID → 'Opus 160kbps') — 재생 화면에 보여 줌 */
+    val audioLabel = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * 깃털뮤직 소리 고르기 (유튜브 무료 기준: Opus 약 50~160kbps, AAC 48·128kbps — 256kbps는 프리미엄 전용이라 없음)
+     * 높음 = 가장 높은 비트레이트(보통 Opus 160kbps) · 보통 = AAC 128kbps · 절약 = 가장 낮은 것(약 50kbps)
+     * 자동 = 와이파이에서 높음, 모바일 데이터에서 보통
+     */
+    private fun musicAudio(i: StreamInfo, first: AudioStream?): AudioStream? {
+        val all = i.audioStreams.orEmpty().filter { it.isUrl && it.itagItem != null && okDelivery(it.deliveryMethod) }
+        val pool = all.filter { orig(it) }.ifEmpty { all }
+        if (pool.isEmpty()) return first
+        val q = Prefs.mAudioQ.let { if (it == 0) (if (Net.unmetered()) 1 else 2) else it }
+        fun kbps(a: AudioStream) = a.averageBitrate.takeIf { it > 0 } ?: ((a.itagItem?.bitrate ?: 0) / 1000)
+        val pick = when (q) {
+            1 -> pool.maxWithOrNull(compareBy<AudioStream> { kbps(it) }.thenBy { it.format != MediaFormat.M4A })
+            3 -> pool.filter { kbps(it) > 0 }.minByOrNull { kbps(it) } ?: pool.first()
+            else -> pool.filter { it.format == MediaFormat.M4A }.maxByOrNull { kbps(it) } ?: pool.maxByOrNull { kbps(it) }
+        } ?: first
+        if (pick != null) {
+            val codec = if (pick.format == MediaFormat.M4A) "AAC" else if ((pick.itagItem?.codec ?: "").contains("opus", true) || pick.format == MediaFormat.WEBMA_OPUS) "Opus" else (pick.format?.getName() ?: "")
+            if (audioLabel.size > 200) audioLabel.clear()
+            audioLabel[i.id] = "$codec ${kbps(pick)}kbps"
+        }
+        return pick
     }
 
     /** 검색어 추천 (유튜브 추천 주소) */

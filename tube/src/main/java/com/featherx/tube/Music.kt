@@ -61,6 +61,7 @@ object Mq {
     fun init(c: Context) {
         app = c.applicationContext
         Plays.init(app)
+        Resolve.init(app)
         restore()
     }
 
@@ -115,6 +116,8 @@ object Mq {
     /** 재생 순서 p번째 곡부터 */
     fun playAt(p: Int, startMs: Long = 0, play: Boolean = true) {
         if (p !in order.indices) return
+        if (pendingSkip != null && pendingSkip != p) main.removeCallbacks(skipRun)
+        pendingSkip = null
         pos = p
         savedMs = 0
         if (abFor != null) setAb(-1, -1)
@@ -156,6 +159,11 @@ object Mq {
 
     /** ▶: 멈춰 있으면 이어서, 앱을 다시 열어 플레이어가 비어 있으면 마지막 곡을 그 자리부터 */
     fun play() {
+        pendingSkip?.let {
+            main.removeCallbacks(skipRun)
+            playAt(it)
+            return
+        }
         val pl = Hub.player(app)
         if (pl.mediaItemCount == 0 || pl.currentMediaItem?.localConfiguration?.tag !is Slot) {
             if (pos in order.indices) playAt(pos, savedMs)
@@ -190,13 +198,42 @@ object Mq {
             val i = pl.currentMediaItemIndex
             val after = if (i >= 0 && i + 1 < pl.mediaItemCount) pl.getMediaItemAt(i + 1) else null
             // 미리 받아 둔 다음 곡이면 그대로 넘김 (바로 나옴)
-            if (after != null && (after.localConfiguration?.tag as? Slot)?.p == n && after.mediaId == songAt(n)?.id) {
+            if (after != null && (after.localConfiguration?.tag as? Slot)?.p == n && after.mediaId == songAt(n)?.id && pendingSkip == null) {
+                lastSkip = android.os.SystemClock.uptimeMillis()
                 pl.seekToNextMediaItem()
                 pl.play()
                 return
             }
         }
-        playAt(n)
+        skipTo(n)
+    }
+
+    // ── 빠르게 여러 번 넘길 때: 화면은 바로 바꾸고, 멈춘 곡만 받음 (지나친 곡 주소를 받느라 느려지지 않게) ──
+    private var lastSkip = 0L
+    private var pendingSkip: Int? = null
+    private val skipRun = Runnable {
+        val p = pendingSkip ?: return@Runnable
+        pendingSkip = null
+        playAt(p)
+    }
+
+    private fun skipTo(p: Int) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val rapid = now - lastSkip < 700 || pendingSkip != null
+        lastSkip = now
+        main.removeCallbacks(skipRun)
+        if (!rapid) {
+            pendingSkip = null
+            playAt(p)
+            return
+        }
+        // 지금 소리는 멈추고 곡 정보만 바꿔 보여 줌 → 0.35초 동안 더 안 넘기면 그 곡을 받음
+        Hub.peek()?.pause()
+        pos = p
+        savedMs = 0
+        pendingSkip = p
+        changed()
+        main.postDelayed(skipRun, 350)
     }
 
     /** 3초 넘게 들었으면 처음으로, 아니면 앞 곡 */
@@ -207,8 +244,8 @@ object Mq {
             return
         }
         when {
-            pos > 0 -> playAt(pos - 1)
-            repeat == 1 && order.isNotEmpty() -> playAt(order.size - 1)
+            pos > 0 -> skipTo(pos - 1)
+            repeat == 1 && order.isNotEmpty() -> skipTo(order.size - 1)
             else -> pl?.seekTo(0)
         }
     }
@@ -470,30 +507,74 @@ object Mq {
 
     // ── 차트·AI 추천 곡 찾기 ──
     private val waiting = HashMap<String, ArrayList<(Boolean) -> Unit>>()
+    /** 급하게(지금 틀 곡으로) 찾는 중인 곡 — 미리 찾기가 늦어도 급한 건 따로 바로 찾음 */
+    private val urgentRun = HashSet<String>()
     private val unfound = HashSet<String>()
 
     /** songs[si]가 '?노래 가수'면 유튜브 뮤직에서 찾아 바꿔 넣고 then(찾았는지) — 같은 곡을 두 번 찾지 않음 */
-    private fun resolveAt(si: Int, then: (Boolean) -> Unit) {
+    private fun resolveAt(si: Int, urgent: Boolean = true, then: (Boolean) -> Unit) {
         val v = songs.getOrNull(si) ?: return then(false)
         if (!Resolve.pending(v)) return then(true)
         if (v.id in unfound) return then(false)
-        waiting[v.id]?.let {
-            it += then
-            return
+        Resolve.known(v)?.let { r ->
+            for (i in songs.indices) if (songs[i].id == v.id) songs[i] = r
+            changed()
+            return then(true)
         }
-        waiting[v.id] = arrayListOf(then)
-        Yt.io.execute {
+        val list = waiting[v.id]
+        if (list != null) {
+            list += then
+            if (!urgent || v.id in urgentRun) return
+        } else {
+            waiting[v.id] = arrayListOf(then)
+        }
+        if (urgent) urgentRun += v.id
+        (if (urgent) Yt.fast else Yt.pre).execute {
             val r = Resolve.find(v)
             main.post {
+                if (urgent) urgentRun -= v.id
+                val cbs = waiting[v.id] ?: return@post
+                if (r == null && !urgent && v.id in urgentRun) return@post
+                waiting.remove(v.id)
                 if (r != null) {
                     for (i in songs.indices) if (songs[i].id == v.id) songs[i] = r
                 } else {
                     unfound += v.id
                 }
                 changed()
-                waiting.remove(v.id)?.forEach { it(r != null) }
+                cbs.forEach { it(r != null) }
             }
         }
+    }
+
+    // ── 미리 받기: 다음 두 곡이 차트·AI 곡이면 미리 찾고, 다음다음 곡 재생 정보도 받아 둠 ──
+    // (다음 곡은 플레이어에 붙이는 순간 받음) — 넘길 때 기다리지 않게
+    private val prefetchRun = Runnable { prefetch() }
+
+    private fun prefetch() {
+        if (pos < 0 || order.isEmpty()) return
+        val g = gen
+        for (k in 1..2) {
+            val p = pos + k
+            val si = when {
+                p < order.size -> order[p]
+                repeat == 1 -> order[p % order.size]
+                else -> null
+            } ?: break
+            val v = songs.getOrNull(si) ?: continue
+            if (Resolve.pending(v)) {
+                resolveAt(si, urgent = false) { ok ->
+                    if (ok && g == gen && k == 2) songs.getOrNull(si)?.takeIf { !Resolve.pending(it) }?.let { warm(it.id) }
+                }
+            } else if (k == 2) {
+                warm(v.id)
+            }
+        }
+    }
+
+    private fun warm(id: String) {
+        if (id.length != 11 || Yt.cached(id) != null) return
+        Yt.pre.execute { try { Yt.info(id) } catch (_: Throwable) { } }
     }
 
     // ── 구간 반복 (A~B) ──
@@ -602,6 +683,8 @@ object Mq {
                 if (state == Player.STATE_READY) {
                     fails = 0
                     syncNext()
+                    main.removeCallbacks(prefetchRun)
+                    main.postDelayed(prefetchRun, 1500)
                 }
                 if (state == Player.STATE_ENDED && nextPos() == null && radioBusy) wantNext = true
                 changed()

@@ -306,15 +306,43 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "홈" m11
   sleep 4
   shot 39_music_home_after
-  # 인기 차트 (멜론 · 유튜브 뮤직)
-  tap_text "멜론 TOP100" m11a
-  sleep 12
-  shot 39a_music_chart_melon
+  # 음질 설정 (높음)
+  tap_text "설정" m10s
+  sleep 2
+  shot 39_0_music_settings
+  tap_text "음질" m10q
+  sleep 2
+  shot 39_1_music_quality
+  tap_text "높음" m10h
+  sleep 2
+  # 인기 차트: 깃털 종합 (7개 차트 모아 다시 매김)
+  tap_text "깃털 종합 TOP100" m11a
+  sleep 40
+  shot 39a_music_chart_all
+  tap_text "순위 매기는 법" m11a1
+  sleep 2
+  shot 39a1_music_chart_how
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
   ui m11b
   XY=$(python3 tube/ci/find.py "$OUT/ui_m11b.xml" "더 보기" first)
   if [ -n "$XY" ]; then adb shell input tap $((W/3)) ${XY#* }; fi
-  sleep 12
+  sleep 15
   shot 39b_music_chart_play
+  # 차트 곡 가사 (지니 곡 번호로 바로)
+  tap_text "가사" m11g
+  sleep 10
+  shot 39b1_music_chart_lyrics
+  tap_text "가사" m11h
+  sleep 1
+  # 다음 곡을 빠르게 세 번 → 마지막 곡만 받음
+  for k in 1 2 3; do
+    XY=$(python3 tube/ci/find.py "$OUT/ui_m11h.xml" "다음 곡으로 넘기기" first)
+    if [ -n "$XY" ]; then adb shell input tap $XY; fi
+    sleep 0.3
+  done
+  sleep 10
+  shot 39b1a_music_rapid_skip
   # 지금 재생 중: 아래로 끌어내려 닫기
   adb shell input swipe $((W/2)) $((H/6)) $((W/2)) $((H*4/5)) 350
   sleep 2
@@ -325,9 +353,13 @@ if [ -s out/feathermusic.apk ]; then
   if [ -n "$XY" ]; then adb shell input swipe $((W*2/3)) ${XY#* } $((W/10)) ${XY#* } 250; fi
   sleep 6
   shot 39b3_music_mini_swiped
-  tap_text "유튜브 뮤직" m11c first
-  sleep 15
-  shot 39c_music_chart_yt
+  # 차트마다 (칩을 눌러 바꿈)
+  for k in 멜론:melon 지니:genie 벅스:bugs FLO:flo 스포티파이:spotify 애플\ 뮤직:apple 유튜브\ 뮤직:youtube; do
+    name="${k%%:*}"; key="${k##*:}"
+    tap_text "$name 차트" "mc_$key" first
+    sleep 12
+    shot "39c_music_chart_$key"
+  done
   adb shell input keyevent KEYCODE_BACK
   sleep 1
   tap_text "보관함" m11d
@@ -371,5 +403,6 @@ fi
 
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|com.featherx.music|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
+grep -E "tube-(chart|resolve|lyrics)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0

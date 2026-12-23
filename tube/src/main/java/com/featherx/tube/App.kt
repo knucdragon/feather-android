@@ -89,7 +89,7 @@ class ArtProvider : ContentProvider() {
     companion object {
         /** 깃털 튜브·카튜브가 따로 가짐 (같은 주소면 둘을 같이 못 깖) */
         val AUTH = BuildConfig.APPLICATION_ID + ".art"
-        private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "melon.co.kr")
+        private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com")
 
         fun uri(url: String): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url).build()
 

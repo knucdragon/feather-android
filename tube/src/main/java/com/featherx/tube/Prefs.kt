@@ -502,6 +502,11 @@ object Prefs {
             AudioFx.apply()
         }
 
+    /** 깃털뮤직 소리 품질: 0 자동(와이파이 높음·데이터 보통) · 1 높음 · 2 보통 · 3 데이터 절약 */
+    var mAudioQ: Int
+        get() = sp.getInt("m_audioq", 0).coerceIn(0, 3)
+        set(v) = sp.edit().putInt("m_audioq", v).apply()
+
     /** 목록이 끝나면 비슷한 곡으로 이어 듣기 */
     var mRadio: Boolean
         get() = sp.getBoolean("m_radio", true)

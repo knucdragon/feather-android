@@ -141,33 +141,130 @@ object Plays {
 
 /**
  * 차트·AI 추천 곡('?노래 가수')을 유튜브 뮤직 노래로 — 틀 차례가 올 때만 찾음 (100곡을 한꺼번에 찾지 않음)
+ * - 유튜브 뮤직 '노래' 검색 결과 8개 중 제목·가수·길이가 맞는 원곡을 고름 (Match.pick)
+ *   1시간 반복·커버·라이브·노래방·다른 노래는 거름 — 맞는 게 없으면 일반 동영상 검색에서 같은 기준으로
+ * - 찾은 결과는 폰에 기억 (30일) — 차트를 다시 틀면 검색 없이 바로
+ * - 차트에서 온 곡 번호(지니 등)는 가사 찾기에 씀
  */
 object Resolve {
+    private const val VER = "m1"
+    private const val KEEP = 30 * 86_400_000L
     private val found = ConcurrentHashMap<String, Vid>()
+    private val at = ConcurrentHashMap<String, Long>()
+    /** 곡 → 차트 곡 번호 ('g123 m456' = 지니 123·멜론 456) */
+    private val extra = ConcurrentHashMap<String, String>()
+    private var file: File? = null
+    @Volatile
+    private var loaded = false
+    private val lock = Any()
+
+    fun init(c: Context) {
+        file = File(c.filesDir, "resolve.tsv")
+    }
 
     fun pending(v: Vid): Boolean = v.id.startsWith("?")
 
-    /** 차트·AI 곡 하나 (제목·가수·앨범아트는 그대로 보여 줌) */
-    fun song(title: String, artist: String, art: String = ""): Vid =
-        Vid("?" + "$title $artist".trim(), title, artist, thumb = art)
+    /** 차트·AI 곡 하나 (제목·가수·앨범아트는 그대로 보여 줌, 아는 길이는 고를 때 씀) */
+    fun song(title: String, artist: String, art: String = "", dur: Long = -1, ex: String = ""): Vid {
+        val v = Vid("?" + "$title $artist".trim(), title, artist, thumb = art, duration = dur)
+        if (ex.isNotEmpty()) extra[v.id] = ex
+        return v
+    }
+
+    /** 기억해 둔 차트를 읽을 때 곡 번호를 다시 붙임 */
+    fun note(id: String, ex: String) {
+        if (ex.isNotEmpty()) extra[id] = ex
+    }
+
+    /** 차트 곡 번호 (지니 'g…'·멜론 'm…') — 없으면 빈 글 */
+    fun extra(id: String): String = extra[id].orEmpty()
+
+    fun known(v: Vid): Vid? = found[v.id]
+
+    private fun load() {
+        if (loaded) return
+        synchronized(lock) {
+            if (loaded) return
+            loaded = true
+            val f = file ?: return
+            if (!f.exists()) return
+            val now = System.currentTimeMillis()
+            try {
+                f.forEachLine { line ->
+                    val c = line.split('\t')
+                    if (c.size < 5 || c[0] != VER) return@forEachLine
+                    val t = c[1].toLongOrNull() ?: return@forEachLine
+                    if (now - t > KEEP) return@forEachLine
+                    val v = try { Vid.of(JSONObject(c[3])) } catch (_: Exception) { null } ?: return@forEachLine
+                    found[c[2]] = v
+                    at[c[2]] = t
+                    if (c[4].isNotEmpty()) extra.putIfAbsent(v.id, c[4])
+                }
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun save(key: String, v: Vid, ex: String) {
+        val f = file ?: return
+        synchronized(lock) {
+            try {
+                val now = System.currentTimeMillis()
+                val line = "$VER\t$now\t$key\t${v.json().toString().replace("\t", " ").replace("\n", " ")}\t$ex\n"
+                // 너무 길어지면 최근 것만 남겨 다시 씀
+                if (f.length() > 400_000) {
+                    val keep = found.entries.sortedByDescending { at[it.key] ?: 0 }.take(1500)
+                    f.writeText(keep.joinToString("") { e ->
+                        "$VER\t${at[e.key] ?: now}\t${e.key}\t${e.value.json().toString().replace("\t", " ").replace("\n", " ")}\t${extra(e.value.id)}\n"
+                    })
+                }
+                f.appendText(line)
+            } catch (_: Throwable) {
+            }
+        }
+    }
 
     /** 백그라운드에서만 — 못 찾으면 null */
     fun find(v: Vid): Vid? {
         if (!pending(v)) return v
         found[v.id]?.let { return it }
+        load()
+        found[v.id]?.let { hit ->
+            extra[v.id]?.let { extra.putIfAbsent(hit.id, it) }
+            return hit
+        }
         val q = v.id.substring(1)
-        val r = try { Yt.music(q).firstOrNull { !it.live && it.id.length == 11 } } catch (_: Throwable) { null } ?: return null
+        val title = v.title.ifBlank { q }
+        val t0 = System.currentTimeMillis()
+        var r = choose(try { Yt.musicSongs(q) } catch (_: Throwable) { emptyList() }, title, v.channel, v.duration, "노래")
+        if (r == null) r = choose(try { Yt.search(q) } catch (_: Throwable) { emptyList() }, title, v.channel, v.duration, "동영상")
+        android.util.Log.d("tube-resolve", "$q → ${r?.let { "${it.id} ${it.title} / ${it.channel} (${it.duration}s)" } ?: "못 찾음"} ${System.currentTimeMillis() - t0}ms")
+        r ?: return null
         val out = r.copy(
             title = v.title.ifBlank { r.title },
             channel = v.channel.ifBlank { r.channel },
             thumb = v.thumb.ifBlank { r.thumb },
         )
-        if (found.size > 2000) found.clear()
+        if (found.size > 3000) found.clear()
         found[v.id] = out
+        at[v.id] = System.currentTimeMillis()
+        val ex = extra[v.id].orEmpty()
+        if (ex.isNotEmpty()) extra[out.id] = ex
+        save(v.id, out, ex)
         return out
     }
 
-    fun known(v: Vid): Vid? = found[v.id]
+    private fun choose(l: List<Vid>, title: String, artist: String, dur: Long, kind: String): Vid? {
+        val c = l.filter { !it.live && it.id.length == 11 }.take(10)
+        if (c.isEmpty()) return null
+        // 동영상은 '가수 - 제목 | 군더더기' 모양을 다듬어 맞춰 봄 (거를 말은 원래 제목에서)
+        val p = Match.pick(title, artist, dur, c.map { v ->
+            if (kind == "동영상") Match.videoTitle(v.title, v.channel).let { (t, a) -> Match.Cand(t, a, v.duration, v.title) }
+            else Match.Cand(v.title, v.channel, v.duration)
+        })
+        android.util.Log.d("tube-resolve", "  $kind ${c.size}개 중 ${p.index} (${p.score}) ${p.why}")
+        return c.getOrNull(p.index)
+    }
 }
 
 /** 들은 곡 임시 저장 (최대 300MB, 오래 안 들은 것부터 비움) — 다시 들을 때 데이터를 아낌 */
