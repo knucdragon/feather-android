@@ -169,7 +169,12 @@ object AppUpdate {
      */
     @Synchronized
     fun check(force: Boolean): String {
-        if (!force && (!auto || System.currentTimeMillis() - sp.getLong("checked", 0) < EVERY)) return ""
+        if (!force) {
+            if (!auto) return ""
+            // 6시간에 한 번 — 다만 모바일 데이터라 미뤄 둔 새 판은 와이파이가 되면 바로 받음
+            val recent = System.currentTimeMillis() - sp.getLong("checked", 0) < EVERY
+            if (recent && !(waiting() != null && Net.unmetered())) return ""
+        }
         cleanup()
         val url = testManifest ?: MANIFEST
         val body = text(url)
