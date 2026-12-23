@@ -307,7 +307,7 @@ if [ -s out/feathermusic.apk ]; then
   sleep 4
   shot 39_music_home_after
   # 인기 차트 (멜론 · 유튜브 뮤직)
-  tap_text "인기 차트" m11a
+  tap_text "멜론 TOP100" m11a
   sleep 12
   shot 39a_music_chart_melon
   ui m11b
@@ -315,8 +315,16 @@ if [ -s out/feathermusic.apk ]; then
   if [ -n "$XY" ]; then adb shell input tap $((W/3)) ${XY#* }; fi
   sleep 12
   shot 39b_music_chart_play
-  adb shell input keyevent KEYCODE_BACK
-  sleep 1
+  # 지금 재생 중: 아래로 끌어내려 닫기
+  adb shell input swipe $((W/2)) $((H/6)) $((W/2)) $((H*4/5)) 350
+  sleep 2
+  shot 39b2_music_np_dragged
+  # 작은 플레이어: 왼쪽으로 밀어 다음 곡
+  ui m11b2
+  XY=$(python3 tube/ci/find.py "$OUT/ui_m11b2.xml" "다음 곡으로 넘기기" first)
+  if [ -n "$XY" ]; then adb shell input swipe $((W*2/3)) ${XY#* } $((W/10)) ${XY#* } 250; fi
+  sleep 6
+  shot 39b3_music_mini_swiped
   tap_text "유튜브 뮤직" m11c first
   sleep 15
   shot 39c_music_chart_yt
@@ -334,6 +342,9 @@ if [ -s out/feathermusic.apk ]; then
   adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400
   sleep 2
   shot 39e_music_home_scrolled
+  adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400
+  sleep 2
+  shot 39f_music_home_scrolled2
   # 가로로 지금 재생 중
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1

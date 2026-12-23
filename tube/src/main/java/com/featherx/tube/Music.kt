@@ -337,6 +337,17 @@ object Mq {
         changed()
     }
 
+    /** 다음 곡 순서 바꾸기 (재생 순서 위치 from → to, 둘 다 지금 곡 뒤) */
+    fun move(from: Int, to: Int) {
+        if (from == to || from <= pos || to <= pos || from !in order.indices || to !in order.indices) return
+        val o = order.toMutableList()
+        val si = o.removeAt(from)
+        o.add(to, si)
+        order = o.toIntArray()
+        syncNext()
+        changed()
+    }
+
     /** 다음 곡 목록에서 고른 곡으로 */
     fun jump(p: Int) {
         if (p == pos) return
