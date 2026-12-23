@@ -419,8 +419,9 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "키즈" mk1
   sleep 30
   shot 43_music_kids_home
+  # 아래 작은 플레이어(끌어 올리면 재생 화면)를 피해 화면 가운데에서 밀어 올림
   for n in b c d e; do
-    adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/5)) 400
+    adb shell input swipe $((W/2)) $((H*3/5)) $((W/2)) $((H/5)) 500
     sleep 3
     shot 43${n}_music_kids_scroll
   done
@@ -480,7 +481,7 @@ if [ -s out/feathermusic.apk ]; then
     sleep 2
     adb reverse tcp:8765 tcp:8765
     BEFORE=$(adb shell dumpsys package $MUS | grep -m1 -o "versionCode=[0-9]*" | tr -d '\r')
-    adb logcat -c
+    # (로그를 지우지 않음 — 앞 시험의 차트·키즈 기록이 남게)
     # 재생 멈춤 → 화면 내림 → 시험 확인 (쉬는 시간 2초)
     adb shell input keyevent KEYCODE_MEDIA_PAUSE
     sleep 1
