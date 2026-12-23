@@ -380,11 +380,32 @@ object Charts {
         Kind("youtube", "유튜브 뮤직", "한국 인기곡 TOP100 · 매주 월요일 새벽"),
     )
 
+    /** 키즈 모드: 동요 차트 (멜론 '어린이/태교'·지니 '동요/태교' 일간) */
+    val KIDS_KINDS = listOf(
+        Kind("kall", "동요 종합", "멜론·지니 동요 차트를 이용자 수만큼 반영해 다시 매김"),
+        Kind("kmelon", "멜론 동요", "어린이/태교 일간 TOP100 · 하루 한 번"),
+        Kind("kgenie", "지니 동요", "동요/태교 일간 TOP100 · 하루 한 번"),
+    )
+
     /** 종합차트에 넣는 차트 (국내 차트를 앞에 — 한글 제목·가수 이름이 먼저 자리 잡게) */
     val SOURCES = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
+    val KIDS_SOURCES = listOf("kmelon", "kgenie")
 
-    fun name(kind: String): String = KINDS.firstOrNull { it.key == kind }?.name ?: kind
-    fun about(kind: String): String = KINDS.firstOrNull { it.key == kind }?.about.orEmpty()
+    /** 지금 보여 줄 차트 종류 (키즈 모드면 동요 차트만) */
+    fun kinds(): List<Kind> = if (Prefs.mKids) KIDS_KINDS else KINDS
+
+    /** 종합 차트 이름 */
+    fun allKey(): String = if (Prefs.mKids) "kall" else "all"
+
+    fun name(kind: String): String = (KINDS + KIDS_KINDS).firstOrNull { it.key == kind }?.name ?: kind
+    fun about(kind: String): String = (KINDS + KIDS_KINDS).firstOrNull { it.key == kind }?.about.orEmpty()
+
+    /** 동요 차트의 바탕 차트 (무게·차트별 순위 표시는 멜론·지니로) */
+    private fun base(k: String) = when (k) {
+        "kmelon" -> "melon"
+        "kgenie" -> "genie"
+        else -> k
+    }
 
     /**
      * 받아 둔 차트: 받은 때 · 차트에 적힌 기준 시각 · 곡들
@@ -413,10 +434,10 @@ object Charts {
     /** 화면에 보일 기준 ('22:00 기준 · 3분 전 받음') */
     fun stamp(kind: String): String {
         val now = System.currentTimeMillis()
-        if (kind == "all") {
-            val s = snap("all") ?: return ""
+        if (kind == "all" || kind == "kall") {
+            val s = snap(kind) ?: return ""
             val src = s.src.split(',').filter { it.isNotEmpty() }
-            return SOURCES.filter { it in src }.joinToString(" · ") { k ->
+            return (if (kind == "all") SOURCES else KIDS_SOURCES).filter { it in src }.joinToString(" · ") { k ->
                 val x = snap(k)
                 name(k) + " " + ChartClock.shortText(k, x?.basis ?: 0, x?.at ?: 0, now)
             } + " · " + ChartClock.ago(s.at, now).removeSuffix(" 받음") + " 계산"
@@ -441,7 +462,8 @@ object Charts {
      * @param force ↻ 새로 받기 (1분 안에 또 누르면 기억해 둔 것)
      */
     fun get(kind: String, force: Boolean = false): List<Entry> {
-        if (kind == "all") return synchronized(locks.getOrPut(kind) { Any() }) { combined(force) }
+        if (kind == "all") return synchronized(locks.getOrPut(kind) { Any() }) { combined("all", SOURCES, force) }
+        if (kind == "kall") return synchronized(locks.getOrPut(kind) { Any() }) { combined("kall", KIDS_SOURCES, force) }
         val s = snap(kind)
         if (!force && !due(kind, s)) return s?.list.orEmpty()
         return synchronized(locks.getOrPut(kind) { Any() }) {
@@ -463,6 +485,8 @@ object Charts {
                 "spotify" -> spotify()
                 "apple" -> apple()
                 "youtube" -> youtube()
+                "kmelon" -> melon("https://www.melon.com/chart/day/index.htm?classCd=GN2200", "kmelon")
+                "kgenie" -> genie("kgenie") { pg -> "https://www.genie.co.kr/chart/genre?ditc=D&genrecode=M0900&pg=$pg" }
                 else -> emptyList()
             }
         } catch (e: Throwable) {
@@ -489,22 +513,23 @@ object Charts {
 
     // ── 깃털 종합: 7개 차트를 같은 곡끼리 묶어 점수를 매김 (Match.group·Match.score) ──
     // 인터넷에서 받지 않음 — 차트가 하나라도 새로 오면 폰에서 다시 셈
-    private fun combined(force: Boolean): List<Entry> {
-        val futures = SOURCES.map { k -> k to pool.submit<List<Entry>> { get(k, force) } }
+    // 동요 종합(kall)은 멜론·지니 동요 차트로 같은 방법 (차트 하나만 와도 셈)
+    private fun combined(key: String, sources: List<String>, force: Boolean): List<Entry> {
+        val futures = sources.map { k -> k to pool.submit<List<Entry>> { get(k, force) } }
         val got = futures.associate { (k, f) -> k to (try { f.get(45, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) { emptyList() }) }
         val loaded = got.filterValues { it.isNotEmpty() }.keys
-        val old = snap("all")
-        if (loaded.size < 2) return old?.list.orEmpty()
-        val src = SOURCES.filter { it in loaded }.joinToString(",")
+        val old = snap(key)
+        if (loaded.size < (if (key == "kall") 1 else 2)) return old?.list.orEmpty()
+        val src = sources.filter { it in loaded }.joinToString(",")
         val newest = loaded.maxOf { snap(it)?.at ?: 0L }
         if (old != null && old.list.isNotEmpty() && old.src == src && old.at >= newest) return old.list
-        val lists = SOURCES.filter { it in loaded }.map { k ->
+        val lists = sources.filter { it in loaded }.map { k ->
             got.getValue(k).map { e ->
                 val (t, a) = if (k == "youtube") Match.videoTitle(e.v.title, e.v.channel) else e.v.title to e.v.channel
-                Match.Item(k, e.rank, t, a, e.v.duration, e)
+                Match.Item(base(k), e.rank, t, a, e.v.duration, e)
             }
         }
-        val groups = Match.score(Match.group(lists), loaded).take(100)
+        val groups = Match.score(Match.group(lists), loaded.map { base(it) }.toSet()).take(100)
         // 보여 줄 제목·가수는 국내 차트 것 먼저, 앨범아트는 큰 그림을 주는 곳 먼저
         val show = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
         val artOrder = listOf("melon", "flo", "genie", "bugs", "apple", "youtube")
@@ -518,23 +543,25 @@ object Charts {
             val ex = g.items.values.map { Resolve.extra((it.tag as Entry).v.id) }.filter { it.isNotEmpty() }.joinToString(" ")
             Resolve.song(first.title, first.artist, art, dur, ex)
         }
-        val changes = withChange("all", vids)
+        val changes = withChange(key, vids)
         val out = groups.mapIndexed { i, g -> Entry(i + 1, vids[i], changes[i].change, g.items.mapValues { it.value.rank }, g.score) }
         val s = Snap(System.currentTimeMillis(), 0L, out, src)
-        mem["all"] = s
-        writeDisk("all", s)
-        android.util.Log.d("tube-chart", "all ${out.size}곡 ($src): " + out.take(3).joinToString(" | ") { "${it.rank} ${it.v.title}" })
+        mem[key] = s
+        writeDisk(key, s)
+        android.util.Log.d("tube-chart", "$key ${out.size}곡 ($src): " + out.take(3).joinToString(" | ") { "${it.rank} ${it.v.title}" })
         return out
     }
 
     // ── 멜론 ──
-    private fun melon(): List<Entry> {
-        val (_, html) = Http.get("https://www.melon.com/chart/index.htm", PC + ("Referer" to "https://www.melon.com/"))
+    // 키즈 모드 '멜론 동요'는 일간 어린이/태교 차트 (같은 줄 모양, 기준은 날짜만)
+    private fun melon(url: String = "https://www.melon.com/chart/index.htm", key: String = "melon"): List<Entry> {
+        val (_, html) = Http.get(url, PC + ("Referer" to "https://www.melon.com/"))
         html ?: return emptyList()
-        // 기준 시각: <span class="year">2026.12.23</span> … <span class="hour">19:00</span>
-        val ymd = Regex("<span class=\"year\">\\s*(\\d{4})\\.(\\d{2})\\.(\\d{2})").find(html)?.groupValues
+        // 기준 시각: <span class="year">2026.12.23</span> … <span class="hour">19:00</span> (일간은 날짜만)
+        val ymd = (Regex("<span class=\"year\">\\s*(\\d{4})\\.(\\d{2})\\.(\\d{2})").find(html)
+            ?: Regex("calendar_prid[\\s\\S]{0,600}?(\\d{4})\\.(\\d{2})\\.(\\d{2})").find(html))?.groupValues
         val hh = Regex("<span class=\"hour\">\\s*(\\d{1,2}):00").find(html)?.groupValues?.get(1)?.toIntOrNull()
-        if (ymd != null && hh != null) seenBasis["melon"] = ChartClock.kst(ymd[1].toInt(), ymd[2].toInt(), ymd[3].toInt(), hh)
+        if (ymd != null && (hh != null || key != "melon")) seenBasis[key] = ChartClock.kst(ymd[1].toInt(), ymd[2].toInt(), ymd[3].toInt(), hh ?: 0)
         val out = ArrayList<Entry>()
         val rows = html.split("<tr class=\"lst").drop(1)
         for (r in rows) {
@@ -562,22 +589,26 @@ object Charts {
     }
 
     // ── 지니 (한 쪽에 50곡 → 두 쪽) ──
-    private fun genie(): List<Entry> {
+    // 키즈 모드 '지니 동요'는 장르 차트 동요/태교 (줄이 <tr class="list rank-1" songId=…>, 기준은 날짜만)
+    private fun genie(key: String = "genie", url: (Int) -> String = { pg -> "https://www.genie.co.kr/chart/top200?ditc=D&rtm=Y&pg=$pg" }): List<Entry> {
         val out = ArrayList<Entry>()
         for (pg in 1..2) {
-            val (_, html) = Http.get("https://www.genie.co.kr/chart/top200?ditc=D&rtm=Y&pg=$pg", PC + ("Referer" to "https://www.genie.co.kr/chart/top200"))
+            val (_, html) = Http.get(url(pg), PC + ("Referer" to "https://www.genie.co.kr/chart/top200"))
             html ?: break
-            // 기준 시각: 쪽 넘김 주소의 ymd=20261223&hh=19
-            if (pg == 1) Regex("ymd=(\\d{4})(\\d{2})(\\d{2})&(?:amp;)?hh=(\\d{1,2})").find(html)?.groupValues?.let { g ->
-                seenBasis["genie"] = ChartClock.kst(g[1].toInt(), g[2].toInt(), g[3].toInt(), g[4].toInt())
+            // 기준 시각: 쪽 넘김 주소의 ymd=20261223&hh=19 (장르 차트는 ymd=20261222만)
+            if (pg == 1) {
+                val g = Regex("ymd=(\\d{4})(\\d{2})(\\d{2})&(?:amp;)?hh=(\\d{1,2})").find(html)?.groupValues
+                val d = Regex("ymd=(\\d{4})(\\d{2})(\\d{2})").find(html)?.groupValues
+                if (g != null && key == "genie") seenBasis[key] = ChartClock.kst(g[1].toInt(), g[2].toInt(), g[3].toInt(), g[4].toInt())
+                else if (d != null && key != "genie") seenBasis[key] = ChartClock.kst(d[1].toInt(), d[2].toInt(), d[3].toInt(), 0)
             }
-            for (r in html.split("<tr class=\"list\"").drop(1)) {
+            for (r in html.split(Regex("<tr class=\"list[\" ]")).drop(1)) {
                 val b = r.substringBefore("</tr>")
-                val sid = Regex("songid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: continue
+                val sid = Regex("(?i)songid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: continue
                 val rank = Regex("<td class=\"number\">\\s*(\\d+)").find(b)?.groupValues?.get(1)?.toIntOrNull() ?: continue
                 val title = Regex("class=\"title ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) } ?: continue
                 val artist = Regex("class=\"artist ellipsis\"[^>]*>([\\s\\S]*?)</a>").find(b)?.groupValues?.get(1)?.let { clean(it) }.orEmpty()
-                val img = Regex("<img src=\"((?:https?:)?//image\\.genie\\.co\\.kr[^\"]+)\"").find(b)?.groupValues?.get(1)
+                val img = Regex("<img[^>]*?\\ssrc=\"((?:https?:)?//image\\.genie\\.co\\.kr[^\"]+)\"").find(b)?.groupValues?.get(1)
                     ?.let { (if (it.startsWith("//")) "https:$it" else it).substringBefore("/dims/") }.orEmpty()
                 val ch = Regex("<span class=\"rank-(up|down|new|none)\">\\s*(\\d*)").find(b)?.groupValues
                 val change = when (ch?.get(1)) {

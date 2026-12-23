@@ -309,6 +309,7 @@ object Prefs {
         val old = history()
         // 같은 영상을 다시 붙이거나 반복할 때는 쓰지 않음
         if (old.firstOrNull()?.let { it.id == v.id && it.title == v.title && it.thumb == v.thumb } == true) return
+        if (mKids) kidsMark(v.id)
         val l = ArrayList<Vid>()
         l.add(v)
         old.filterTo(l) { it.id != v.id }
@@ -414,6 +415,7 @@ object Prefs {
         val l = vids(k).toMutableList()
         val had = l.removeAll { it.id == v.id }
         if (!had) l.add(0, v)
+        if (!had && mKids) kidsMark(v.id)
         save(k, l.take(500).map { it.json() })
         touched()
         listeners.toList().forEach { it() }
@@ -442,6 +444,11 @@ object Prefs {
     fun newPlist(name: String, first: Vid? = null): Plist {
         val now = System.currentTimeMillis()
         val p = Plist("p" + now.toString(36), name.trim().ifEmpty { "새 플레이리스트" }.take(40), listOfNotNull(first), now)
+        // 키즈 모드에서 만든 플레이리스트는 키즈 모드 보관함에 (비어 있어도)
+        if (mKids) {
+            kidsMark("pl:" + p.id)
+            first?.let { kidsMark(it.id) }
+        }
         savePlists(listOf(p) + plists())
         return p
     }
@@ -460,6 +467,7 @@ object Prefs {
     fun addToPlist(id: String, v: Vid): Boolean {
         val p = plist(id) ?: return false
         if (p.songs.any { it.id == v.id }) return false
+        if (mKids) kidsMark(v.id)
         // 새로 담은 곡은 맨 아래 (멜론·유튜브 뮤직처럼), 많이 담아도 1000곡까지
         savePlists(plists().map { if (it.id == id) it.copy(songs = (it.songs + v).take(1000), at = System.currentTimeMillis()) else it })
         return true
@@ -516,6 +524,29 @@ object Prefs {
     var mChartSaver: Boolean
         get() = sp.getBoolean("m_chart_saver", true)
         set(v) = sp.edit().putBoolean("m_chart_saver", v).apply()
+
+    /** 키즈 모드 (깃털뮤직): 홈·차트·추천·검색·이어 듣기가 동요만 */
+    var mKids: Boolean
+        get() = sp.getBoolean("m_kids", false)
+        set(v) = sp.edit().putBoolean("m_kids", v).apply()
+
+    /** 키즈 모드에서 듣고·좋아요·담은 곡 (키즈 모드 보관함은 이 곡들만 보여 줌) — 최근 3000곡 */
+    private var kidsIds: LinkedHashSet<String>? = null
+
+    private fun kidsSet(): LinkedHashSet<String> =
+        kidsIds ?: LinkedHashSet(str("m_kids_ids").split('\n').filter { it.isNotEmpty() }).also { kidsIds = it }
+
+    @Synchronized
+    fun kidsMark(id: String) {
+        if (id.isEmpty()) return
+        val s = kidsSet()
+        if (!s.add(id)) return
+        while (s.size > 3000) s.remove(s.first())
+        putStr("m_kids_ids", s.joinToString("\n"))
+    }
+
+    @Synchronized
+    fun kidsHas(id: String): Boolean = kidsSet().contains(id)
 
     /** 목록이 끝나면 비슷한 곡으로 이어 듣기 */
     var mRadio: Boolean

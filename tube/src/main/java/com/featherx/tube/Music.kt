@@ -403,6 +403,8 @@ object Mq {
     }
 
     // ── 이어 듣기 (비슷한 곡) ──
+    /** 키즈 모드: 이어 들을 곡을 여기서만 (동요) — null을 돌려주면 보통 이어 듣기 */
+    @Volatile var radioFrom: ((Set<String>) -> List<Vid>?)? = null
     private var radioBusy = false
     private var radioFor: String? = null
 
@@ -429,9 +431,11 @@ object Mq {
         radioFor = seed.id
         val g = gen
         val many = order.size <= 1
+        val exclude = HashSet<String>().apply { songs.forEach { add(it.id); add(Match.norm(it.title)) } }
         Yt.io.execute {
-            val s = Resolve.find(seed)
-            val l = if (s == null) emptyList() else Yt.mix(s.id).ifEmpty { try { Yt.musicRelated(Yt.info(s.id)) } catch (_: Throwable) { emptyList() } }
+            val kids = radioFrom?.invoke(exclude)
+            val s = if (kids != null) null else Resolve.find(seed)
+            val l = kids ?: if (s == null) emptyList() else Yt.mix(s.id).ifEmpty { try { Yt.musicRelated(Yt.info(s.id)) } catch (_: Throwable) { emptyList() } }
             main.post {
                 radioBusy = false
                 if (g != gen || songs.isEmpty() || radioFor != seed.id) return@post

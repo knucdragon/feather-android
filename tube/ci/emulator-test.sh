@@ -415,6 +415,44 @@ if [ -s out/feathermusic.apk ]; then
   sleep 8
   shot 41_music_restored
   timeout 15 adb shell dumpsys meminfo $MUS | grep -E "TOTAL PSS|TOTAL:" > "$OUT/music_mem.txt" 2>&1
+  # ── 키즈 모드: 오른쪽 위 '키즈' → 동요 차트·동요 추천 (지금 홈과 같은 짜임) ──
+  tap_text "키즈" mk1
+  sleep 30
+  shot 43_music_kids_home
+  for n in b c d e; do
+    adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/5)) 400
+    sleep 3
+    shot 43${n}_music_kids_scroll
+  done
+  tap_text "홈" mk2
+  sleep 2
+  tap_text "동요 종합 TOP100" mk3
+  sleep 5
+  shot 43f_music_kids_chart_all
+  tap_text "1위부터 재생" mk4
+  sleep 12
+  shot 43g_music_kids_play
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  # 검색도 동요만
+  tap_text "검색" mk5
+  sleep 1
+  adb shell input text "baby%sshark"
+  adb shell input keyevent KEYCODE_ENTER
+  sleep 8
+  shot 43h_music_kids_search
+  tap_text "홈" mk5b
+  sleep 2
+  # 짧게 누르면 안 꺼짐 → 길게 눌러 끔
+  tap_text "키즈 모드" mk6
+  sleep 1
+  shot 43i_music_kids_tap
+  XY=$(python3 tube/ci/find.py "$OUT/ui_mk6.xml" "키즈 모드")
+  [ -n "$XY" ] && adb shell input swipe $XY $XY 1500
+  sleep 3
+  shot 43j_music_kids_off
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2
@@ -480,6 +518,6 @@ fi
 
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|com.featherx.music|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
-grep -E "tube-(chart|resolve|lyrics)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
+grep -E "tube-(chart|resolve|lyrics|kids)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0

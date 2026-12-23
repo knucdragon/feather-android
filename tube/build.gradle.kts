@@ -12,7 +12,7 @@ val buildNo = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0).coerceIn(
 val tubeCode = tubeVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val tubeName = if (buildNo > 0) "$tubeVersion.$buildNo" else tubeVersion
 // 깃털뮤직은 판 번호를 따로 (같은 엔진을 쓰지만 앱은 따로)
-val musicVersion = "0.1.2"
+val musicVersion = "0.1.3"
 val musicCode = musicVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val musicName = if (buildNo > 0) "$musicVersion.$buildNo" else musicVersion
 

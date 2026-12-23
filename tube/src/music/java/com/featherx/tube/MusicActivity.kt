@@ -131,6 +131,10 @@ class MusicActivity : Activity() {
         Ui.init(this)
         Lyrics.init(this)
         Charts.init(this)
+        KidsRec.init(this)
+        chartKind = Charts.allKey()
+        // 키즈 모드: 이어 듣기도 동요만
+        Mq.radioFrom = { ex -> if (Prefs.mKids) KidsRec.pool(ex) else null }
         Ai.init(this)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
@@ -258,6 +262,10 @@ class MusicActivity : Activity() {
         topNormal.addView(Ui.tv(this, Brand.name, 20f, Ui.fg, Ui.title(this)).apply { letterSpacing = -0.03f }, Ui.lp(-2, -2).apply { marginStart = dp(6) })
         topNormal.setOnClickListener { selectTab(Tab.HOME) }
         topNormal.addView(View(this), Ui.lp(0, 1, 1f))
+        // 키즈 모드 단추 (켜면 동요만 — 끌 때는 길게 눌러야 해서 아이가 잘못 눌러도 안 꺼짐)
+        kidsHolder = FrameLayout(this)
+        topNormal.addView(kidsHolder, Ui.lp(-2, -2).apply { marginEnd = dp(2) })
+        updateKidsBtn()
         topNormal.addView(Ui.icon(this, R.drawable.ic_search, Ui.fg, desc = "검색") { selectTab(Tab.SEARCH) })
         topNormal.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg, desc = "설정") { openSettings() })
         top.addView(topNormal, Ui.flp(-1, -1))
@@ -265,7 +273,7 @@ class MusicActivity : Activity() {
         topSearch = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(4), 0, dp(12), 0); visibility = View.GONE }
         topSearch.addView(Ui.icon(this, R.drawable.ic_back, Ui.fg, desc = "닫기") { closeSearch() })
         searchBox = EditText(this).apply {
-            hint = "노래·가수 검색"
+            hint = if (Prefs.mKids) "동요 검색" else "노래·가수 검색"
             setHintTextColor(Ui.fg3)
             setTextColor(Ui.fg)
             textSize = 16f
@@ -438,13 +446,17 @@ class MusicActivity : Activity() {
 
     // ── 홈 ──
     private fun homeSig(): String =
-        "${Prefs.history().firstOrNull()?.id}|${Prefs.history().size}|${Prefs.liked().size}|${Prefs.liked().firstOrNull()?.id}|${Prefs.plists().joinToString(",") { it.id + it.songs.size + it.name }}"
+        "${Prefs.mKids}|${Prefs.history().firstOrNull()?.id}|${Prefs.history().size}|${Prefs.liked().size}|${Prefs.liked().firstOrNull()?.id}|${Prefs.plists().joinToString(",") { it.id + it.songs.size + it.name }}"
 
     private fun renderHome(force: Boolean) {
         val sig = homeSig() + "|" + Ai.signedIn()
         if (!force && sig == homeKey && homeBox.childCount > 0) return
         homeKey = sig
         homeBox.removeAllViews()
+        if (Prefs.mKids) {
+            renderKidsHome()
+            return
+        }
         val hist = Prefs.history()
         val liked = Prefs.liked()
         val lists = Prefs.plists()
@@ -500,6 +512,140 @@ class MusicActivity : Activity() {
         }
     }
 
+    // ── 키즈 모드 (동요만) ──
+    private lateinit var kidsHolder: FrameLayout
+
+    /** 오른쪽 위 '키즈' 단추 — 켜져 있으면 노란 '키즈 모드' */
+    private fun updateKidsBtn() {
+        kidsHolder.removeAllViews()
+        val on = Prefs.mKids
+        val bg = if (on) (if (Ui.dark) 0xFF4A3B12.toInt() else 0xFFFFEDB3.toInt()) else Ui.soft
+        val fg = if (on) (if (Ui.dark) 0xFFFFD66B.toInt() else 0xFF7A4B00.toInt()) else Ui.fg
+        val b = Ui.pill(this, "🧸", if (on) "키즈 모드" else "키즈", bg, fg) {
+            if (!Prefs.mKids) setKids(true) else snack("키즈 모드를 끄려면 길게 눌러 주세요", "🧸")
+        }
+        b.contentDescription = if (on) "키즈 모드 켜짐, 끄려면 길게 누르기" else "키즈 모드 켜기"
+        b.setOnLongClickListener {
+            if (Prefs.mKids) setKids(false) else setKids(true)
+            true
+        }
+        kidsHolder.addView(b, Ui.flp(-2, -2, Gravity.CENTER_VERTICAL))
+    }
+
+    /** 키즈 모드 켜고 끄기 — 홈·차트·검색·보관함·이어 듣기가 함께 바뀜 */
+    private fun setKids(on: Boolean) {
+        if (Prefs.mKids == on) return
+        Prefs.mKids = on
+        chartKind = Charts.allKey()
+        updateKidsBtn()
+        searchBox.hint = if (on) "동요 검색" else "노래·가수 검색"
+        searchedFor = ""
+        searchList.removeAllViews()
+        homeKey = ""
+        selectTab(Tab.HOME)
+        homeScroll.scrollTo(0, 0)
+        snack(if (on) "키즈 모드 — 동요만 나와요\n끌 때는 '키즈 모드'를 길게 눌러요" else "키즈 모드를 껐어요", if (on) "🧸" else "🎵")
+    }
+
+    /** 키즈 모드면 키즈 모드에서 듣고·좋아요·담은 곡만 */
+    private fun myHist(): List<Vid> = Prefs.history().let { l -> if (Prefs.mKids) l.filter { Prefs.kidsHas(it.id) } else l }
+    private fun myLiked(): List<Vid> = Prefs.liked().let { l -> if (Prefs.mKids) l.filter { Prefs.kidsHas(it.id) } else l }
+    private fun myLists(): List<Plist> = Prefs.plists().let { l ->
+        if (!Prefs.mKids) l
+        else l.filter { p -> Prefs.kidsHas("pl:" + p.id) || (p.songs.isNotEmpty() && p.songs.all { Prefs.kidsHas(it.id) }) }
+    }
+
+    private fun kidsGreeting(): String {
+        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        return when (h) {
+            in 5..10 -> "동요로 아침을 열어요"
+            in 11..17 -> "신나는 동요 시간이에요"
+            in 18..20 -> "저녁엔 함께 노래해요"
+            else -> "꿀잠 잘 시간이에요"
+        }
+    }
+
+    /** 키즈 홈: 지금 홈과 같은 짜임 — 바로가기 · 빠른 선곡 · 다시 듣기 · 동요 차트 · 좋아하는 동요 · 동요 추천 · 플레이리스트 */
+    private fun renderKidsHome() {
+        val hist = myHist()
+        val liked = myLiked()
+        val lists = myLists()
+        homeBox.addView(Ui.tv(this, kidsGreeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
+        homeBox.addView(Ui.tv(this, "키즈 모드 · 동요만 나와요 (끌 때는 위의 '키즈 모드'를 길게)", 12.5f, Ui.fg3).apply { setPadding(dp(18), 0, dp(18), dp(10)) })
+        val lullaby = KidsRec.SHELVES.last()
+        val pinkfong = KidsRec.SHELVES.first()
+        val tiles = ArrayList<Tile>()
+        tiles += Tile("동요 종합 TOP100", Charts.cached("kall").firstOrNull()?.v, "🏆") { openChart("kall") }
+        tiles += Tile("멜론 동요 TOP100", Charts.cached("kmelon").firstOrNull()?.v, "🏆") { openChart("kmelon") }
+        if (liked.isNotEmpty()) tiles += Tile("좋아하는 동요", null, "❤️") { openDetail(K_LIKED) }
+        if (hist.isNotEmpty()) tiles += Tile("최근 들은 동요", hist.first(), "🕘") { openDetail(K_RECENT) }
+        tiles += Tile(pinkfong.title, KidsRec.cached(pinkfong).firstOrNull(), pinkfong.emoji) { playShelf(pinkfong) }
+        tiles += Tile(lullaby.title, null, lullaby.emoji) { playShelf(lullaby) }
+        lists.take(2).forEach { p -> tiles += Tile(p.name, p.songs.firstOrNull(), "📂") { openDetail(K_PL + p.id) } }
+        homeBox.addView(tileGrid(tiles))
+        val quickBox = Ui.lin(this)
+        homeBox.addView(quickBox)
+        if (hist.isNotEmpty()) {
+            homeBox.addView(section("🕘", "다시 듣기", "모두 보기") { openDetail(K_RECENT) })
+            homeBox.addView(shelf(hist.take(20)) { v -> Mq.start(listOf(v), 0); showNp(true) })
+        }
+        homeBox.addView(chartPreview())
+        if (liked.isNotEmpty()) {
+            homeBox.addView(section("❤️", "좋아하는 동요", "모두 보기") { openDetail(K_LIKED) })
+            homeBox.addView(shelf(liked.take(20)) { v -> Mq.tapIn(liked, liked.indexOfFirst { it.id == v.id }, K_LIKED); showNp(true) })
+        }
+        // 동요 추천 (주제별) — 받아 둔 것부터 바로, 없거나 묵은 것은 차례로 받음
+        homeBox.addView(Ui.tv(this, "동요 추천", 19f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(22), dp(18), dp(0)) })
+        val boxes = KidsRec.SHELVES.map { sh -> Ui.lin(this).also { b -> homeBox.addView(b); KidsRec.cached(sh).takeIf { it.isNotEmpty() }?.let { fillRec(b, sh, it) } } }
+        homeBox.addView(section("📂", "내 플레이리스트", "새로 만들기") { newPlist(null) })
+        homeBox.addView(plistShelf(lists))
+        Yt.io.execute {
+            val quick = Charts.get("kall").take(20).map { it.v }.ifEmpty { KidsRec.get(pinkfong) }
+            main.post {
+                if (isDestroyed || !Prefs.mKids || quick.isEmpty()) return@post
+                quickBox.addView(section("⚡", "빠른 선곡", "모두 재생") { Mq.start(quick, 0, false, src = "quick"); showNp(true) })
+                quickBox.addView(quickGrid(quick))
+            }
+        }
+        // 추천은 한 번에 하나씩 (가볍게) — 낮은 우선순위 일꾼에서
+        KidsRec.worker.execute {
+            KidsRec.SHELVES.forEachIndexed { i, sh ->
+                if (isDestroyed || !Prefs.mKids) return@execute
+                val before = KidsRec.cached(sh).map { it.id }
+                val l = KidsRec.get(sh)
+                if (l.isNotEmpty() && l.map { it.id } != before) main.post { if (!isDestroyed && Prefs.mKids) fillRec(boxes[i], sh, l) }
+            }
+        }
+    }
+
+    private fun fillRec(box: LinearLayout, sh: KidsRec.Shelf, l: List<Vid>) {
+        box.removeAllViews()
+        box.addView(section(sh.emoji, sh.title, "모두 재생") { Mq.start(l, 0, false, src = "kids:" + sh.q); showNp(true) })
+        box.addView(shelf(l) { v -> Mq.tapIn(l, l.indexOfFirst { it.id == v.id }, "kids:" + sh.q); showNp(true) })
+    }
+
+    /** 주제 하나 바로 재생 (받아 둔 게 없으면 받은 뒤) */
+    private fun playShelf(sh: KidsRec.Shelf) {
+        val c = KidsRec.cached(sh)
+        if (c.isNotEmpty()) {
+            Mq.start(c, 0, false, src = "kids:" + sh.q)
+            showNp(true)
+            return
+        }
+        snack("${sh.title} 불러오는 중…", sh.emoji)
+        Yt.io.execute {
+            val l = KidsRec.get(sh)
+            main.post {
+                if (isDestroyed) return@post
+                if (l.isEmpty()) snack("지금은 불러오지 못했어요", "📡")
+                else {
+                    Mq.start(l, 0, false, src = "kids:" + sh.q)
+                    showNp(true)
+                }
+            }
+        }
+    }
+
     private fun greeting(): String {
         val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
         return when (h) {
@@ -510,9 +656,10 @@ class MusicActivity : Activity() {
         }
     }
 
+    private class Tile(val name: String, val art: Vid?, val emoji: String, val open: () -> Unit)
+
     /** 바로가기 격자 (두 칸씩, 최대 8개) */
     private fun shortcuts(hist: List<Vid>, liked: List<Vid>, lists: List<Plist>): View {
-        class Tile(val name: String, val art: Vid?, val emoji: String, val open: () -> Unit)
         val tiles = ArrayList<Tile>()
         if (liked.isNotEmpty()) tiles += Tile("좋아요 표시한 곡", null, "❤️") { openDetail(K_LIKED) }
         if (hist.isNotEmpty()) tiles += Tile("최근 들은 곡", hist.first(), "🕘") { openDetail(K_RECENT) }
@@ -520,6 +667,10 @@ class MusicActivity : Activity() {
         tiles += Tile("멜론 TOP100", Charts.cached("melon").firstOrNull()?.v, "🏆") { openChart("melon") }
         lists.take(3).forEach { p -> tiles += Tile(p.name, p.songs.firstOrNull(), "📂") { openDetail(K_PL + p.id) } }
         tiles += Tile("내 음악 결산", null, "📊") { openStats() }
+        return tileGrid(tiles)
+    }
+
+    private fun tileGrid(tiles: List<Tile>): View {
         val grid = Ui.lin(this).apply { setPadding(dp(16), 0, dp(16), dp(4)) }
         tiles.take(8).chunked(2).forEach { pair ->
             val row = Ui.lin(this, false)
@@ -739,7 +890,7 @@ class MusicActivity : Activity() {
         val hs = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER }
         val row = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), padTop, dp(8), dp(6)) }
         var sel: View? = null
-        Charts.KINDS.forEach { k ->
+        Charts.kinds().forEach { k ->
             val pill = Ui.pill(this, null, k.name, if (k.key == kind) Ui.blueSoft else Ui.soft) { if (k.key != kind) pick(k.key) }
             pill.contentDescription = k.name + " 차트"
             if (k.key == kind) sel = pill
@@ -760,7 +911,8 @@ class MusicActivity : Activity() {
 
     private fun chartPreview(): View {
         val box = Ui.lin(this)
-        box.addView(section("🏆", "인기 차트 TOP100", "모두 보기") { openChart(chartKind) })
+        if (Charts.kinds().none { it.key == chartKind }) chartKind = Charts.allKey()
+        box.addView(section("🏆", if (Prefs.mKids) "동요 차트 TOP100" else "인기 차트 TOP100", "모두 보기") { openChart(chartKind) })
         val tabs = android.widget.FrameLayout(this)
         val list = Ui.lin(this)
         fun load(kind: String) {
@@ -770,7 +922,7 @@ class MusicActivity : Activity() {
             list.removeAllViews()
             val cached = Charts.cached(kind)
             if (cached.isNotEmpty()) fillChart(list, cached.take(5), cached, kind)
-            else list.addView(Ui.tv(this, if (kind == "all") "7개 차트를 모으는 중…" else "불러오는 중…", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
+            else list.addView(Ui.tv(this, loadingText(kind), 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
             Yt.io.execute {
                 val l = Charts.get(kind)
                 main.post {
@@ -810,9 +962,9 @@ class MusicActivity : Activity() {
         tx.addView(Ui.tv(this, Charts.name(kind) + " TOP100", 21f, Ui.fg, Ui.title(this)))
         tx.addView(Ui.tv(this, Charts.about(kind), 12.5f, Ui.fg2), Ui.lp(-1, -2).apply { topMargin = dp(4) })
         head.addView(tx, Ui.lp(0, -2, 1f))
-        if (kind == "all") head.addView(Ui.tv(this, "순위 매기는 법", 13f, ACC, Ui.semi(this)).apply {
+        if (kind == "all" || kind == "kall") head.addView(Ui.tv(this, "순위 매기는 법", 13f, ACC, Ui.semi(this)).apply {
             setPadding(dp(10), dp(8), dp(4), dp(8))
-            setOnClickListener { chartHow() }
+            setOnClickListener { chartHow(kind) }
         })
         box.addView(head)
         // 기준 시각 · 받은 때 + ↻ 새로 받기
@@ -848,7 +1000,7 @@ class MusicActivity : Activity() {
             }
         }
         val cached = Charts.cached(kind)
-        if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, if (kind == "all") "7개 차트를 모으는 중…" else "불러오는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
+        if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, loadingText(kind), 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
         var busy = true
         refresh.alpha = 0.4f
         Yt.io.execute {
@@ -888,19 +1040,28 @@ class MusicActivity : Activity() {
     }
 
     /** 깃털 종합 순위 매기는 법 */
-    private fun chartHow() {
-        Sheet.open(this, "깃털 종합 TOP100 · 순위 매기는 법") { c, _ ->
+    private fun loadingText(kind: String) = when (kind) {
+        "all" -> "7개 차트를 모으는 중…"
+        "kall" -> "동요 차트를 모으는 중…"
+        else -> "불러오는 중…"
+    }
+
+    private fun chartHow(kind: String) {
+        val kids = kind == "kall"
+        Sheet.open(this, "${Charts.name(kind)} TOP100 · 순위 매기는 법") { c, _ ->
             fun para(t: String, size: Float = 13.5f, col: Int = Ui.fg2) =
                 c.addView(Ui.tv(this, t, size, col).apply { setPadding(dp(20), dp(6), dp(20), dp(6)); setLineSpacing(0f, 1.25f) })
             para("① 차트마다 순위를 점수로 바꿔요\n1위 100점 · 2위 73점 · 10위 35점 · 50위 17점 · 100위 13점\n(순위가 2배 내려가면 27% 줄어요 — 스포티파이 한국 일간 재생 수가 실제로 이렇게 줄어요)")
             para("② 차트마다 이용자 수만큼 무게를 줘요 (월간 이용자, 와이즈앱·리테일 2026년 10월)")
-            val total = Match.USERS.values.sum()
-            Match.USERS.forEach { (k, u) ->
+            val users = if (kids) Match.USERS.filterKeys { it == "melon" || it == "genie" } else Match.USERS
+            if (kids) para("   멜론 '어린이/태교' · 지니 '동요/태교' 일간 차트를 써요", 13f, Ui.fg)
+            val total = users.values.sum()
+            users.forEach { (k, u) ->
                 para("   ${Charts.name(k)} ${u.toInt()}만 명 → ${"%.1f".format(u / total * 100)}%" + if (k in setOf("flo", "apple", "bugs")) " (추정)" else "", 13f, Ui.fg)
             }
             para("③ 같은 곡끼리 묶어 더해요\n제목·가수가 한글/영어로 달라도 같은 곡으로 봐요 (예: 체포하겠어 = You're Under Arrest)\n종합 점수 = Σ(무게 × 순위 점수) — 모든 차트 1위면 100점")
             para("④ 차트가 하나라도 새로 오면 폰에서 다시 셈해요 (인터넷 안 씀)")
-            Charts.stamp("all").takeIf { it.isNotEmpty() }?.let { para("   지금 넣은 차트: $it", 13f, Ui.fg) }
+            Charts.stamp(kind).takeIf { it.isNotEmpty() }?.let { para("   지금 넣은 차트: $it", 13f, Ui.fg) }
             para("못 불러온 차트는 빼고 나머지 무게로 다시 나눠요. 이용자 수로 매긴 추정이라 실제 재생 수와는 달라요.", 12f, Ui.fg3)
         }
     }
@@ -1123,8 +1284,10 @@ class MusicActivity : Activity() {
         searchedFor = q
         searchList.removeAllViews()
         searchList.addView(Ui.tv(this, "찾는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(18), dp(20), dp(18)) })
+        val kids = Prefs.mKids
         Yt.io.execute {
-            val l = try { Yt.music(q) } catch (_: Throwable) { null }
+            // 키즈 모드: '동요'를 붙여 찾고, 모음·긴 영상은 뺌
+            val l = try { if (kids) KidsRec.pick(Yt.musicSongs(KidsRec.query(q))) else Yt.music(q) } catch (_: Throwable) { null }
             main.post {
                 if (isDestroyed || searchedFor != q) return@post
                 searchList.removeAllViews()
@@ -1133,10 +1296,10 @@ class MusicActivity : Activity() {
                     return@post
                 }
                 if (l.isEmpty()) {
-                    searchList.addView(state("🤔", "찾는 노래가 없어요", "다른 낱말로 찾아 주세요"))
+                    searchList.addView(state("🤔", if (kids) "찾는 동요가 없어요" else "찾는 노래가 없어요", "다른 낱말로 찾아 주세요"))
                     return@post
                 }
-                searchList.addView(Ui.tv(this, "노래", 15f, Ui.fg, Ui.title(this)).apply { setPadding(dp(20), dp(10), dp(20), dp(6)) })
+                searchList.addView(Ui.tv(this, if (kids) "동요" else "노래", 15f, Ui.fg, Ui.title(this)).apply { setPadding(dp(20), dp(10), dp(20), dp(6)) })
                 // 검색한 노래를 누르면 그 곡부터, 끝나면 비슷한 곡으로 이어 듣기 (유튜브 뮤직처럼)
                 Fill.list(searchList, l, 10, 10) { v -> songRow(v, from = null) { Mq.start(listOf(v), 0); showNp(true) } }
                 searchScroll.scrollTo(0, 0)
@@ -1147,8 +1310,8 @@ class MusicActivity : Activity() {
     // ── 보관함 ──
     private fun renderLib() {
         libBox.removeAllViews()
-        val liked = Prefs.liked()
-        val hist = Prefs.history()
+        val liked = myLiked()
+        val hist = myHist()
         fun big(emoji: String, title: String, sub: String, key: String) {
             val r = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) }
             val box = Ui.lin(this, true, Gravity.CENTER).apply { background = Ui.rect(Ui.soft, dp(10).toFloat()) }
@@ -1169,12 +1332,13 @@ class MusicActivity : Activity() {
             libBox.addView(r)
         }
         libBox.addView(Ui.tv(this, "보관함", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(14), dp(18), dp(8)) })
-        big("❤️", "좋아요 표시한 곡", "${liked.size}곡", K_LIKED)
-        big("🕘", "최근 들은 곡", "${hist.size}곡", K_RECENT)
-        big("🏆", "인기 차트 TOP100", "멜론 · 유튜브 뮤직", "chart")
+        val kids = Prefs.mKids
+        big("❤️", if (kids) "좋아하는 동요" else "좋아요 표시한 곡", "${liked.size}곡", K_LIKED)
+        big("🕘", if (kids) "최근 들은 동요" else "최근 들은 곡", "${hist.size}곡", K_RECENT)
+        big("🏆", if (kids) "동요 차트 TOP100" else "인기 차트 TOP100", if (kids) "멜론 · 지니 동요" else "멜론 · 유튜브 뮤직", "chart")
         big("📊", "내 음악 결산", "많이 들은 곡 · 1년 전 오늘", "stats")
         libBox.addView(section("📂", "내 플레이리스트", "새로 만들기") { newPlist(null) })
-        val lists = Prefs.plists()
+        val lists = myLists()
         if (lists.isEmpty()) {
             libBox.addView(Ui.tv(this, "아직 플레이리스트가 없어요\n노래의 ⋮ → '플레이리스트에 담기'로 만들 수 있어요", 13.5f, Ui.fg3).apply {
                 setPadding(dp(20), dp(6), dp(20), dp(12))
@@ -1197,8 +1361,8 @@ class MusicActivity : Activity() {
 
     // ── 목록 보기 (좋아요·최근·플레이리스트) ──
     private fun detailSongs(key: String): Pair<String, List<Vid>>? = when {
-        key == K_LIKED -> "좋아요 표시한 곡" to Prefs.liked()
-        key == K_RECENT -> "최근 들은 곡" to Prefs.history()
+        key == K_LIKED -> (if (Prefs.mKids) "좋아하는 동요" else "좋아요 표시한 곡") to myLiked()
+        key == K_RECENT -> (if (Prefs.mKids) "최근 들은 동요" else "최근 들은 곡") to myHist()
         key.startsWith(K_PL) -> Prefs.plist(key.removePrefix(K_PL))?.let { it.name to it.songs }
         else -> null
     }
@@ -1520,6 +1684,10 @@ class MusicActivity : Activity() {
     private fun openSettings() {
         fun onOff(b: Boolean) = if (b) "켬" else "끔"
         Sheet.open(this, "설정") { c, d ->
+            Sheet.row(this, c, "🧸", "키즈 모드 (동요만)", onOff(Prefs.mKids)) {
+                d.dismiss()
+                setKids(!Prefs.mKids)
+            }
             Sheet.row(this, c, "🔁", "이어 듣기 (비슷한 곡 자동 재생)", onOff(Prefs.mRadio)) {
                 d.dismiss()
                 Prefs.mRadio = !Prefs.mRadio

@@ -202,7 +202,8 @@ object Match {
     private fun durScore(got: Long, want: Long): Int {
         if (got <= 0) return 0
         if (got > 900 && (want <= 0 || want < 900)) return -100
-        if (got < 45 && (want <= 0 || want >= 45)) return -60
+        // 너무 짧은 것 (동요는 30초대도 있어 30초 아래만)
+        if (got < 30 && (want <= 0 || want >= 30)) return -60
         if (want > 0) {
             val d = abs(got - want)
             return when {
