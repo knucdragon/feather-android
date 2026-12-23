@@ -947,22 +947,42 @@ object Ai {
     fun email(): String = sp.getString("email", "").orEmpty()
 
     fun logout() {
-        sp.edit().remove("access").remove("refresh").remove("exp").remove("email").remove("model").apply()
+        sp.edit().remove("access").remove("refresh").remove("exp").remove("email").remove("model").remove("idt").apply()
     }
+
+    @Volatile
+    private var pending: ServerSocket? = null
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     private fun random(n: Int) = ByteArray(n).also { rnd.nextBytes(it) }
 
-    /** 설치마다 하나 (ChatGPT가 이 폰의 깃털뮤직을 알아보게) */
-    private fun hostId(): String = sp.getString("host", null) ?: UUID.randomUUID().toString().also { sp.edit().putString("host", it).apply() }
+    /**
+     * 설치마다 하나 (ChatGPT가 이 폰의 깃털뮤직을 알아보게) — 'urn:uuid:<UUID>' 형식이어야 받아 줌
+     * (0.1.1.33까지는 UUID만 보내 'Invalid authorize request · ext_agent_host_id'로 막힘 → 같은 UUID에 앞머리만 붙여 그대로 씀)
+     */
+    private fun hostId(): String {
+        val old = sp.getString("host", null).orEmpty().trim()
+        if (old.startsWith("urn:uuid:") || old.startsWith("urn:ietf:params:oauth:jwk-thumbprint:") || old.startsWith("did:key:")) return old
+        val id = "urn:uuid:" + (if (UUID_RE.matches(old)) old.lowercase() else UUID.randomUUID().toString())
+        sp.edit().putString("host", id).apply()
+        return id
+    }
+
+    private val UUID_RE = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
     /**
      * 로그인 시작 (화면 스레드) — 결과는 화면 스레드로 done(성공, 알림 말)
      */
     fun login(a: Activity, done: (Boolean, String) -> Unit) {
-        val server = try { ServerSocket(0, 4, InetAddress.getByName("127.0.0.1")) } catch (e: Exception) {
-            done(false, "로그인 준비를 하지 못했어요")
-            return
+        // 앞서 열어 둔 받는 곳은 닫음 (다시 누른 경우 — 1455 자리를 비움)
+        pending?.let { try { it.close() } catch (_: Exception) {} }
+        // 받는 곳: OpenAI 안내대로 127.0.0.1:1455 먼저, 쓰고 있으면 빈 자리 (주소는 숫자만 바뀌어도 됨)
+        val lo = InetAddress.getByName("127.0.0.1")
+        val server = try { ServerSocket(1455, 4, lo) } catch (_: Exception) {
+            try { ServerSocket(0, 4, lo) } catch (e: Exception) {
+                done(false, "로그인 준비를 하지 못했어요")
+                return
+            }
         }
         val redirect = "http://127.0.0.1:${server.localPort}$PATH"
         val verifier = b64(random(48))
@@ -981,10 +1001,19 @@ object Ai {
             .appendQueryParameter("nonce", nonce)
             .appendQueryParameter("code_challenge_method", "S256")
             .appendQueryParameter("code_challenge", challenge)
-        if (saved.isEmpty()) b.appendQueryParameter("agent_name_hint", "깃털뮤직")
-        else if (email().isNotEmpty()) b.appendQueryParameter("login_hint", email())
+        if (saved.isEmpty()) {
+            b.appendQueryParameter("agent_name_hint", "깃털뮤직")
+        } else {
+            // 다시 로그인: 지난번 계정 알려 줌 (주소는 기록에 남기지 않음)
+            if (email().isNotEmpty()) b.appendQueryParameter("login_hint", email())
+            sp.getString("idt", "").orEmpty().takeIf { it.isNotEmpty() }?.let { b.appendQueryParameter("id_token_hint", it) }
+        }
+        pending = server
         Thread {
             val r = waitCallback(server, state)
+            // 새로 로그인을 시작해 닫힌 것이면 알리지 않음
+            if (r == null && pending !== server) return@Thread
+            if (pending === server) pending = null
             val result: Pair<Boolean, String> = if (r == null) {
                 false to "로그인을 마치지 못했어요"
             } else if (r["error"] != null) {
@@ -997,6 +1026,7 @@ object Ai {
         try {
             a.startActivity(Intent(Intent.ACTION_VIEW, b.build()))
         } catch (_: Exception) {
+            pending = null
             try { server.close() } catch (_: Exception) {}
             done(false, "브라우저를 열지 못했어요")
         }
@@ -1072,6 +1102,7 @@ object Ai {
         if (claims != null && claims.optString("nonce").isNotEmpty() && claims.optString("nonce") != nonce) return false to "로그인 확인에 실패했어요"
         save(j, client)
         claims?.optString("email")?.takeIf { it.isNotEmpty() }?.let { sp.edit().putString("email", it).apply() }
+        j.optString("id_token").takeIf { it.isNotEmpty() }?.let { sp.edit().putString("idt", it).apply() }
         return true to "ChatGPT에 연결했어요" + (email().takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: "")
     }
 
