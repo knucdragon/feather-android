@@ -418,6 +418,9 @@ if [ -s out/feathermusic.apk ]; then
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2
+  # '업데이트'는 설정 맨 아래 → 밀어 올린 뒤
+  adb shell input swipe $((W/2)) $((H*4/5)) $((W/2)) $((H/4)) 300
+  sleep 1
   tap_text "업데이트" m13u
   sleep 2
   shot 41b_music_update_menu
@@ -434,7 +437,8 @@ if [ -s out/feathermusic.apk ]; then
     SHA=$(sha256sum "$U/next.apk" | cut -d' ' -f1)
     SIZE=$(stat -c %s "$U/next.apk")
     printf '{"apps":{"%s":{"ver":"%s","code":%s,"size":%s,"sha256":"%s","url":"http://127.0.0.1:8765/next.apk","notes":["시험 판"]}}}' "$MUS" "$NVER" "$NCODE" "$SIZE" "$SHA" > "$U/update.json"
-    (cd "$U" && nohup python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/upd_http.txt 2>&1 &)
+    python3 -m http.server 8765 --bind 127.0.0.1 --directory "$U" > /tmp/upd_http.txt 2>&1 < /dev/null &
+    HTTPPID=$!
     sleep 2
     adb reverse tcp:8765 tcp:8765
     BEFORE=$(adb shell dumpsys package $MUS | grep -m1 -o "versionCode=[0-9]*" | tr -d '\r')
@@ -467,6 +471,8 @@ if [ -s out/feathermusic.apk ]; then
     sleep 3.5
     shot 42_music_updated
     adb reverse --remove tcp:8765 || true
+    # 시험용 서버를 꼭 끔 (남아 있으면 시험이 끝나지 않음)
+    kill $HTTPPID 2>/dev/null || true
   fi
   adb shell run-as $MUS cat files/crash.txt > "$OUT/crash_music.txt" 2>/dev/null || true
   adb shell run-as $MUS cat shared_prefs/tube.xml > "$OUT/music_prefs.xml" 2>/dev/null || true

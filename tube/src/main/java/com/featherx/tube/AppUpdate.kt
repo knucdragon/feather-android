@@ -151,7 +151,10 @@ object AppUpdate {
     private fun cleanup() {
         val cur = current()
         val e = sp.edit()
-        if (sp.getLong("r_code", 0) in 1..cur) {
+        val r = sp.getLong("r_code", 0)
+        if (r in 1..cur) {
+            // 이 앱이 스스로 바꾼 판이면 기억 (다음에 열 때 '새 판으로 바꿨어요')
+            if (r == cur) e.putLong("done", r).putString("done_notes", sp.getString("r_notes", "").orEmpty())
             apk().delete()
             e.remove("r_code").remove("r_ver").remove("r_size").remove("r_sha").remove("r_notes").remove("need_confirm")
         }
@@ -427,7 +430,8 @@ object AppUpdate {
     fun onReplaced(c: Context) {
         val manual = sp.getBoolean("manual", false)
         sp.edit().remove("manual").apply()
-        if (!manual || sp.getLong("r_code", 0) != current()) return
+        val cur = current()
+        if (!manual || (sp.getLong("r_code", 0) != cur && sp.getLong("done", 0) != cur)) return
         try {
             val nm = c.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(NotificationChannel("update", "업데이트", NotificationManager.IMPORTANCE_LOW))
@@ -472,10 +476,11 @@ object AppUpdate {
         val cur = versionName()
         val seen = sp.getString("seen", "").orEmpty()
         if (seen != cur) {
-            val mine = sp.getLong("r_code", 0) == current()
-            sp.edit().putString("seen", cur).apply()
+            val code = current()
+            val mine = sp.getLong("r_code", 0) == code || sp.getLong("done", 0) == code
+            val notes = (if (sp.getLong("done", 0) == code) sp.getString("done_notes", "") else sp.getString("r_notes", "")).orEmpty().split('\n').filter { it.isNotEmpty() }
+            sp.edit().putString("seen", cur).remove("done").remove("done_notes").apply()
             if (seen.isNotEmpty() && mine) {
-                val notes = sp.getString("r_notes", "").orEmpty().split('\n').filter { it.isNotEmpty() }
                 io.execute { cleanup() }
                 show("새 판으로 바꿨어요 · $cur" + (if (notes.isNotEmpty()) "\n" + notes.take(2).joinToString(" · ") else ""), "✨", null, null)
                 return@Runnable
