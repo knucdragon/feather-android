@@ -315,10 +315,22 @@ if [ -s out/feathermusic.apk ]; then
   shot 39_1_music_quality
   tap_text "높음" m10h
   sleep 2
+  # 차트 새로 받기 설정 (자동 · 데이터에서는 3시간에 한 번)
+  tap_text "설정" m10s2
+  sleep 2
+  tap_text "차트 새로 받기" m10r
+  sleep 2
+  shot 39_2_music_chart_refresh_menu
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
   # 인기 차트: 깃털 종합 (7개 차트 모아 다시 매김)
   tap_text "깃털 종합 TOP100" m11a
   sleep 40
   shot 39a_music_chart_all
+  # ↻ 새로 받기 (방금 받았으면 인터넷 안 씀 → '아직 새 순위가 없어요')
+  tap_text "차트 새로 받기" m11r
+  sleep 3
+  shot 39a0_music_chart_refresh
   tap_text "순위 매기는 법" m11a1
   sleep 2
   shot 39a1_music_chart_how

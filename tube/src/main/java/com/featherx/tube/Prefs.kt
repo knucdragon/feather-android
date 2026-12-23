@@ -507,6 +507,16 @@ object Prefs {
         get() = sp.getInt("m_audioq", 0).coerceIn(0, 3)
         set(v) = sp.edit().putInt("m_audioq", v).apply()
 
+    /** 차트 새로 받기: 0 자동(사이트가 바꿀 때 맞춰) · 1 1시간마다 · 2 하루 한 번 · 3 직접 누를 때만 */
+    var mChartRefresh: Int
+        get() = sp.getInt("m_chart_refresh", 0).coerceIn(0, 3)
+        set(v) = sp.edit().putInt("m_chart_refresh", v).apply()
+
+    /** 모바일 데이터에서는 차트를 3시간에 한 번만 */
+    var mChartSaver: Boolean
+        get() = sp.getBoolean("m_chart_saver", true)
+        set(v) = sp.edit().putBoolean("m_chart_saver", v).apply()
+
     /** 목록이 끝나면 비슷한 곡으로 이어 듣기 */
     var mRadio: Boolean
         get() = sp.getBoolean("m_radio", true)

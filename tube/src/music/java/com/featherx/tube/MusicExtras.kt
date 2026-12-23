@@ -371,13 +371,13 @@ object Charts {
 
     val KINDS = listOf(
         Kind("all", "깃털 종합", "7개 차트를 이용자 수만큼 반영해 다시 매김"),
-        Kind("melon", "멜론", "TOP100 · 24시간+1시간 집계"),
-        Kind("genie", "지니", "실시간 TOP200 중 100위까지"),
-        Kind("bugs", "벅스", "실시간 · 1시간 집계"),
-        Kind("flo", "FLO", "FLO 차트 · 24시간 집계"),
-        Kind("spotify", "스포티파이", "한국 일간 · kworb 집계"),
-        Kind("apple", "애플 뮤직", "한국 인기곡 · 매일"),
-        Kind("youtube", "유튜브 뮤직", "한국 인기곡 TOP100 · 매주"),
+        Kind("melon", "멜론", "TOP100 · 24시간+1시간 · 매시 갱신"),
+        Kind("genie", "지니", "실시간 TOP200 중 100위 · 매시 갱신"),
+        Kind("bugs", "벅스", "실시간 · 매시 갱신"),
+        Kind("flo", "FLO", "24시간 집계 · 매시 갱신"),
+        Kind("spotify", "스포티파이", "한국 일간 · 하루 한 번 (kworb 집계)"),
+        Kind("apple", "애플 뮤직", "한국 인기곡 · 매일 오후 4~5시"),
+        Kind("youtube", "유튜브 뮤직", "한국 인기곡 TOP100 · 매주 월요일 새벽"),
     )
 
     /** 종합차트에 넣는 차트 (국내 차트를 앞에 — 한글 제목·가수 이름이 먼저 자리 잡게) */
@@ -386,15 +386,18 @@ object Charts {
     fun name(kind: String): String = KINDS.firstOrNull { it.key == kind }?.name ?: kind
     fun about(kind: String): String = KINDS.firstOrNull { it.key == kind }?.about.orEmpty()
 
-    /** 다시 받기까지 (분) — 주간·일간 차트는 길게 */
-    private fun ttl(kind: String): Long = when (kind) {
-        "youtube" -> 360
-        "spotify", "apple" -> 120
-        else -> 30
-    } * 60_000L
+    /**
+     * 받아 둔 차트: 받은 때 · 차트에 적힌 기준 시각 · 곡들
+     * (종합은 basis 대신 src에 그때 넣은 차트들)
+     */
+    class Snap(val at: Long, val basis: Long, val list: List<Entry>, val src: String = "")
 
     private var dir: File? = null
-    private val mem = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Entry>>>()
+    private val mem = java.util.concurrent.ConcurrentHashMap<String, Snap>()
+    /** 받는 동안 사이트에서 읽은 기준 시각 */
+    private val seenBasis = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** 못 받은 때 (15분 동안은 다시 두드리지 않음) */
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "tube-chart").apply { isDaemon = true } }
 
     fun init(c: Context) {
@@ -402,27 +405,57 @@ object Charts {
     }
 
     /** 기억해 둔 차트 (오래돼도) — 화면 스레드 OK */
-    fun cached(kind: String): List<Entry> = mem[kind]?.second ?: readDisk(kind)?.second.orEmpty()
+    fun cached(kind: String): List<Entry> = snap(kind)?.list.orEmpty()
+
+    /** 받은 때·기준 시각 — 화면 스레드 OK */
+    fun snap(kind: String): Snap? = mem[kind] ?: readDisk(kind)?.also { mem[kind] = it }
+
+    /** 화면에 보일 기준 ('22:00 기준 · 3분 전 받음') */
+    fun stamp(kind: String): String {
+        val now = System.currentTimeMillis()
+        if (kind == "all") {
+            val s = snap("all") ?: return ""
+            val src = s.src.split(',').filter { it.isNotEmpty() }
+            return SOURCES.filter { it in src }.joinToString(" · ") { k ->
+                val x = snap(k)
+                name(k) + " " + ChartClock.shortText(k, x?.basis ?: 0, x?.at ?: 0, now)
+            } + " · " + ChartClock.ago(s.at, now).removeSuffix(" 받음") + " 계산"
+        }
+        val s = snap(kind) ?: return ""
+        return listOf(ChartClock.basisText(kind, s.basis, s.at, now), ChartClock.ago(s.at, now)).filter { it.isNotEmpty() }.joinToString(" · ")
+    }
+
+    /** 사이트가 새 순위를 냈을 때인지 (설정 '차트 새로 받기'에 따라) */
+    private fun due(kind: String, s: Snap?): Boolean {
+        val now = System.currentTimeMillis()
+        failedAt[kind]?.let { if (now - it < 15 * 60_000L) return false }
+        if (s == null || s.list.isEmpty()) return true
+        val saver = Prefs.mChartSaver && !Net.unmetered()
+        return ChartClock.due(kind, Prefs.mChartRefresh, saver, s.at, s.basis, now)
+    }
 
     private val locks = java.util.concurrent.ConcurrentHashMap<String, Any>()
 
-    /** 백그라운드에서만 — 같은 차트를 두 곳에서 동시에 물으면 한 번만 받음 */
-    fun get(kind: String, fresh: Boolean = false): List<Entry> {
-        fun fromCache(): Pair<Long, List<Entry>>? = mem[kind] ?: readDisk(kind)?.also { mem[kind] = it }
-        fun ok(h: Pair<Long, List<Entry>>?) = !fresh && h != null && System.currentTimeMillis() - h.first < ttl(kind) && h.second.isNotEmpty()
-        fromCache().takeIf { ok(it) }?.let { return it.second }
+    /**
+     * 백그라운드에서만 — 같은 차트를 두 곳에서 동시에 물으면 한 번만 받음
+     * @param force ↻ 새로 받기 (1분 안에 또 누르면 기억해 둔 것)
+     */
+    fun get(kind: String, force: Boolean = false): List<Entry> {
+        if (kind == "all") return synchronized(locks.getOrPut(kind) { Any() }) { combined(force) }
+        val s = snap(kind)
+        if (!force && !due(kind, s)) return s?.list.orEmpty()
         return synchronized(locks.getOrPut(kind) { Any() }) {
-            val again = fromCache()
-            if (ok(again) || (fresh && again != null && System.currentTimeMillis() - again.first < 60_000L && again.second.isNotEmpty())) again!!.second else load(kind, again, fresh)
+            val again = snap(kind)
+            val recent = again != null && again.list.isNotEmpty() && System.currentTimeMillis() - again.at < 60_000L
+            if ((force && recent) || (!force && !due(kind, again))) again?.list.orEmpty() else load(kind, again)
         }
     }
 
-    private fun load(kind: String, have: Pair<Long, List<Entry>>?, fresh: Boolean): List<Entry> {
+    private fun load(kind: String, have: Snap?): List<Entry> {
         val now = System.currentTimeMillis()
-        val t0 = now
+        seenBasis.remove(kind)
         val l = try {
             when (kind) {
-                "all" -> combined(fresh)
                 "melon" -> melon()
                 "genie" -> genie()
                 "bugs" -> bugs()
@@ -436,19 +469,35 @@ object Charts {
             android.util.Log.w("tube-chart", "$kind 실패", e)
             emptyList()
         }
-        android.util.Log.d("tube-chart", "$kind ${l.size}곡 ${System.currentTimeMillis() - t0}ms: " + l.take(3).joinToString(" | ") { "${it.rank} ${it.v.title} / ${it.v.channel} ${it.change}" })
-        if (l.isEmpty()) return have?.second.orEmpty()
-        mem[kind] = now to l
-        writeDisk(kind, now, l)
+        // 폰 시계보다 앞선 기준은 믿지 않음 (시계가 틀린 폰)
+        val basis = (seenBasis[kind] ?: 0L).takeIf { it <= now + 10 * 60_000L } ?: 0L
+        android.util.Log.d(
+            "tube-chart",
+            "$kind ${l.size}곡 ${System.currentTimeMillis() - now}ms 기준 ${ChartClock.basisText(kind, basis, now, now)}: " +
+                l.take(3).joinToString(" | ") { "${it.rank} ${it.v.title} / ${it.v.channel} ${it.change}" },
+        )
+        if (l.isEmpty()) {
+            failedAt[kind] = now
+            return have?.list.orEmpty()
+        }
+        failedAt.remove(kind)
+        val s = Snap(now, basis, l)
+        mem[kind] = s
+        writeDisk(kind, s)
         return l
     }
 
     // ── 깃털 종합: 7개 차트를 같은 곡끼리 묶어 점수를 매김 (Match.group·Match.score) ──
-    private fun combined(fresh: Boolean): List<Entry> {
-        val futures = SOURCES.map { k -> k to pool.submit<List<Entry>> { get(k, fresh) } }
+    // 인터넷에서 받지 않음 — 차트가 하나라도 새로 오면 폰에서 다시 셈
+    private fun combined(force: Boolean): List<Entry> {
+        val futures = SOURCES.map { k -> k to pool.submit<List<Entry>> { get(k, force) } }
         val got = futures.associate { (k, f) -> k to (try { f.get(45, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) { emptyList() }) }
         val loaded = got.filterValues { it.isNotEmpty() }.keys
-        if (loaded.size < 2) return emptyList()
+        val old = snap("all")
+        if (loaded.size < 2) return old?.list.orEmpty()
+        val src = SOURCES.filter { it in loaded }.joinToString(",")
+        val newest = loaded.maxOf { snap(it)?.at ?: 0L }
+        if (old != null && old.list.isNotEmpty() && old.src == src && old.at >= newest) return old.list
         val lists = SOURCES.filter { it in loaded }.map { k ->
             got.getValue(k).map { e ->
                 val (t, a) = if (k == "youtube") Match.videoTitle(e.v.title, e.v.channel) else e.v.title to e.v.channel
@@ -470,13 +519,22 @@ object Charts {
             Resolve.song(first.title, first.artist, art, dur, ex)
         }
         val changes = withChange("all", vids)
-        return groups.mapIndexed { i, g -> Entry(i + 1, vids[i], changes[i].change, g.items.mapValues { it.value.rank }, g.score) }
+        val out = groups.mapIndexed { i, g -> Entry(i + 1, vids[i], changes[i].change, g.items.mapValues { it.value.rank }, g.score) }
+        val s = Snap(System.currentTimeMillis(), 0L, out, src)
+        mem["all"] = s
+        writeDisk("all", s)
+        android.util.Log.d("tube-chart", "all ${out.size}곡 ($src): " + out.take(3).joinToString(" | ") { "${it.rank} ${it.v.title}" })
+        return out
     }
 
     // ── 멜론 ──
     private fun melon(): List<Entry> {
         val (_, html) = Http.get("https://www.melon.com/chart/index.htm", PC + ("Referer" to "https://www.melon.com/"))
         html ?: return emptyList()
+        // 기준 시각: <span class="year">2026.12.23</span> … <span class="hour">19:00</span>
+        val ymd = Regex("<span class=\"year\">\\s*(\\d{4})\\.(\\d{2})\\.(\\d{2})").find(html)?.groupValues
+        val hh = Regex("<span class=\"hour\">\\s*(\\d{1,2}):00").find(html)?.groupValues?.get(1)?.toIntOrNull()
+        if (ymd != null && hh != null) seenBasis["melon"] = ChartClock.kst(ymd[1].toInt(), ymd[2].toInt(), ymd[3].toInt(), hh)
         val out = ArrayList<Entry>()
         val rows = html.split("<tr class=\"lst").drop(1)
         for (r in rows) {
@@ -509,6 +567,10 @@ object Charts {
         for (pg in 1..2) {
             val (_, html) = Http.get("https://www.genie.co.kr/chart/top200?ditc=D&rtm=Y&pg=$pg", PC + ("Referer" to "https://www.genie.co.kr/chart/top200"))
             html ?: break
+            // 기준 시각: 쪽 넘김 주소의 ymd=20261223&hh=19
+            if (pg == 1) Regex("ymd=(\\d{4})(\\d{2})(\\d{2})&(?:amp;)?hh=(\\d{1,2})").find(html)?.groupValues?.let { g ->
+                seenBasis["genie"] = ChartClock.kst(g[1].toInt(), g[2].toInt(), g[3].toInt(), g[4].toInt())
+            }
             for (r in html.split("<tr class=\"list\"").drop(1)) {
                 val b = r.substringBefore("</tr>")
                 val sid = Regex("songid=\"(\\d+)\"").find(b)?.groupValues?.get(1) ?: continue
@@ -534,6 +596,10 @@ object Charts {
     private fun bugs(): List<Entry> {
         val (_, html) = Http.get("https://music.bugs.co.kr/chart/track/realtime/total", PC + ("Referer" to "https://music.bugs.co.kr/"))
         html ?: return emptyList()
+        // 기준 시각 (주소에 chartdate=20261223&charthour=19 가 있으면) — 없으면 받은 시각으로
+        val cd = Regex("chartdate=(\\d{4})(\\d{2})(\\d{2})").find(html)?.groupValues
+        val ch = Regex("charthour=(\\d{1,2})").find(html)?.groupValues?.get(1)?.toIntOrNull()
+        if (cd != null && ch != null) seenBasis["bugs"] = ChartClock.kst(cd[1].toInt(), cd[2].toInt(), cd[3].toInt(), ch)
         val out = ArrayList<Entry>()
         for (r in html.split(Regex("<tr[\\s>]")).drop(1)) {
             val b = r.substringBefore("</tr>")
@@ -561,7 +627,15 @@ object Charts {
         val body = Http.get("https://www.music-flo.com/api/meta/v1/chart/track/1?size=100", h).second
             ?: Http.get("https://www.music-flo.com/api/display/v1/browser/chart/1/track/list?size=100", h).second
             ?: return emptyList()
-        val tl = JSONObject(body).optJSONObject("data")?.optJSONArray("trackList") ?: return emptyList()
+        val data = JSONObject(body).optJSONObject("data") ?: return emptyList()
+        val tl = data.optJSONArray("trackList") ?: return emptyList()
+        // 기준 시각: updateDateTime '2026-12-23 19:01:05' + basedOnUpdate '19시 기준'
+        Regex("(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}):").find(data.optString("updateDateTime"))?.groupValues?.let { g ->
+            val h = Regex("(\\d{1,2})시").find(data.optString("basedOnUpdate"))?.groupValues?.get(1)?.toIntOrNull() ?: g[4].toInt()
+            // 밤 0시에 '23시 기준'을 올리면 전날 23시
+            val b = ChartClock.kst(g[1].toInt(), g[2].toInt(), g[3].toInt(), h)
+            seenBasis["flo"] = if (h > g[4].toInt()) b - 24 * 3_600_000L else b
+        }
         val out = ArrayList<Entry>()
         for (i in 0 until minOf(100, tl.length())) {
             val t = tl.optJSONObject(i) ?: continue
@@ -588,6 +662,10 @@ object Charts {
     // ── 스포티파이: kworb.net의 한국 일간 차트 (스포티파이 공식 차트는 로그인 필요) + 공식 'Top 50 - South Korea'에서 곡 길이 ──
     private fun spotify(): List<Entry> {
         val html = Http.get("https://kworb.net/spotify/country/kr_daily.html", PC).second ?: return emptyList()
+        // 기준 날짜: 'Spotify Daily Chart - South Korea - 2026/12/21'
+        Regex("South Korea - (\\d{4})/(\\d{2})/(\\d{2})").find(html)?.groupValues?.let { g ->
+            seenBasis["spotify"] = ChartClock.utcDay(g[1].toInt(), g[2].toInt(), g[3].toInt())
+        }
         val durs = HashMap<String, Long>()
         val durByTitle = HashMap<String, Long>()
         try {
@@ -632,6 +710,7 @@ object Charts {
     private fun apple(): List<Entry> {
         val body = Http.get("https://rss.applemarketingtools.com/api/v2/kr/music/most-played/100/songs.json", PC).second ?: return emptyList()
         val a = JSONObject(body).optJSONObject("feed")?.optJSONArray("results") ?: return emptyList()
+        seenBasis["apple"] = ChartClock.appleBasis(System.currentTimeMillis())
         val l = (0 until minOf(100, a.length())).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null
             Resolve.song(o.optString("name"), o.optString("artistName"), Yt.bigArt(o.optString("artworkUrl100"), 200))
@@ -689,6 +768,7 @@ object Charts {
             if (found != null && found != id) l = try { ytmPlaylist(found) } catch (_: Throwable) { emptyList() }.ifEmpty { Yt.playlist(found) }
         }
         if (l.isEmpty()) return emptyList()
+        seenBasis["youtube"] = ChartClock.youtubeLatest(System.currentTimeMillis())
         return withChange("yt2", l.take(100)) { it.id }
     }
 
@@ -799,39 +879,44 @@ object Charts {
         return null
     }
 
-    private fun readDisk(kind: String): Pair<Long, List<Entry>>? = try {
+    private fun readDisk(kind: String): Snap? = try {
         val f = File(dir ?: return null, "$kind.json")
         if (!f.exists()) {
             null
         } else {
             val j = JSONObject(f.readText())
             val a = j.getJSONArray("e")
-            j.getLong("at") to (0 until a.length()).mapNotNull { k ->
-                val e = a.getJSONObject(k)
-                Vid.of(e.getJSONObject("v"))?.let { v ->
-                    e.optString("x").takeIf { it.isNotEmpty() }?.let { Resolve.note(v.id, it) }
-                    val rk = e.optJSONObject("k")
-                    val ranks = HashMap<String, Int>()
-                    rk?.keys()?.forEach { key -> ranks[key] = rk.optInt(key) }
-                    Entry(e.getInt("r"), v, e.optString("c", "–"), ranks, e.optDouble("s", -1.0))
-                }
-            }
+            Snap(
+                j.getLong("at"),
+                j.optLong("b"),
+                (0 until a.length()).mapNotNull { k ->
+                    val e = a.getJSONObject(k)
+                    Vid.of(e.getJSONObject("v"))?.let { v ->
+                        e.optString("x").takeIf { it.isNotEmpty() }?.let { Resolve.note(v.id, it) }
+                        val rk = e.optJSONObject("k")
+                        val ranks = HashMap<String, Int>()
+                        rk?.keys()?.forEach { key -> ranks[key] = rk.optInt(key) }
+                        Entry(e.getInt("r"), v, e.optString("c", "–"), ranks, e.optDouble("s", -1.0))
+                    }
+                },
+                j.optString("src"),
+            )
         }
     } catch (_: Exception) {
         null
     }
 
-    private fun writeDisk(kind: String, at: Long, l: List<Entry>) {
+    private fun writeDisk(kind: String, s: Snap) {
         try {
             val a = JSONArray()
-            l.forEach { e ->
+            s.list.forEach { e ->
                 val o = JSONObject().put("r", e.rank).put("c", e.change).put("v", e.v.json())
                 Resolve.extra(e.v.id).takeIf { it.isNotEmpty() }?.let { o.put("x", it) }
                 if (e.ranks.isNotEmpty()) o.put("k", JSONObject().also { k -> e.ranks.forEach { (src, r) -> k.put(src, r) } })
                 if (e.score >= 0) o.put("s", e.score)
                 a.put(o)
             }
-            File(dir ?: return, "$kind.json").writeText(JSONObject().put("at", at).put("e", a).toString())
+            File(dir ?: return, "$kind.json").writeText(JSONObject().put("at", s.at).put("b", s.basis).put("src", s.src).put("e", a).toString())
         } catch (_: Exception) {
         }
     }

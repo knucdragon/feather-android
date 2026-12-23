@@ -813,6 +813,16 @@ class MusicActivity : Activity() {
             setOnClickListener { chartHow() }
         })
         box.addView(head)
+        // 기준 시각 · 받은 때 + ↻ 새로 받기
+        val stampRow = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), 0, dp(10), dp(4)) }
+        val stampTv = Ui.tv(this, Charts.stamp(kind), 12f, Ui.fg3).apply { setLineSpacing(0f, 1.2f) }
+        stampRow.addView(stampTv, Ui.lp(0, -2, 1f))
+        val refresh = Ui.tv(this, "↻ 새로 받기", 13f, ACC, Ui.semi(this)).apply {
+            setPadding(dp(10), dp(8), dp(8), dp(8))
+            contentDescription = "차트 새로 받기"
+        }
+        stampRow.addView(refresh)
+        box.addView(stampRow)
         box.addView(chartPills(kind, dp(2)) { if (it != kind) openChart(it) })
         val btns = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(2), dp(16), dp(8)) }
         val list = Ui.lin(this)
@@ -837,9 +847,41 @@ class MusicActivity : Activity() {
         }
         val cached = Charts.cached(kind)
         if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, if (kind == "all") "7개 차트를 모으는 중…" else "불러오는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
+        var busy = true
+        refresh.alpha = 0.4f
         Yt.io.execute {
             val l = Charts.get(kind)
-            main.post { if (!isDestroyed && detail === sc && l !== cached) show(l) }
+            main.post {
+                if (isDestroyed || detail !== sc) return@post
+                busy = false
+                refresh.alpha = 1f
+                stampTv.text = Charts.stamp(kind)
+                if (l !== cached) show(l)
+            }
+        }
+        refresh.setOnClickListener {
+            if (busy) return@setOnClickListener
+            busy = true
+            refresh.text = "받는 중…"
+            val before = Charts.cached(kind).map { it.v.title + "|" + it.v.channel }
+            Yt.io.execute {
+                val l = Charts.get(kind, force = true)
+                main.post {
+                    if (isDestroyed || detail !== sc) return@post
+                    busy = false
+                    refresh.text = "↻ 새로 받기"
+                    stampTv.text = Charts.stamp(kind)
+                    when {
+                        l.isEmpty() -> snack("지금은 차트를 받지 못했어요", "📡")
+                        l.map { it.v.title + "|" + it.v.channel } == before ->
+                            snack("아직 새 순위가 없어요" + ChartClock.nextText(kind).let { if (it.isEmpty()) "" else " · $it" }, "🕒")
+                        else -> {
+                            show(l)
+                            snack("새 순위로 바꿨어요", "🏆")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -855,6 +897,8 @@ class MusicActivity : Activity() {
                 para("   ${Charts.name(k)} ${u.toInt()}만 명 → ${"%.1f".format(u / total * 100)}%" + if (k in setOf("flo", "apple", "bugs")) " (추정)" else "", 13f, Ui.fg)
             }
             para("③ 같은 곡끼리 묶어 더해요\n제목·가수가 한글/영어로 달라도 같은 곡으로 봐요 (예: 체포하겠어 = You're Under Arrest)\n종합 점수 = Σ(무게 × 순위 점수) — 모든 차트 1위면 100점")
+            para("④ 차트가 하나라도 새로 오면 폰에서 다시 셈해요 (인터넷 안 씀)")
+            Charts.stamp("all").takeIf { it.isNotEmpty() }?.let { para("   지금 넣은 차트: $it", 13f, Ui.fg) }
             para("못 불러온 차트는 빼고 나머지 무게로 다시 나눠요. 이용자 수로 매긴 추정이라 실제 재생 수와는 달라요.", 12f, Ui.fg3)
         }
     }
@@ -1498,6 +1542,10 @@ class MusicActivity : Activity() {
                 d.dismiss()
                 qualityMenu()
             }
+            Sheet.row(this, c, "🔄", "차트 새로 받기", CHART_REFRESH[Prefs.mChartRefresh].substringBefore(" (")) {
+                d.dismiss()
+                chartRefreshMenu()
+            }
             Sheet.row(this, c, "🔊", "소리 고르게 (곡마다 음량 맞춤)", if (AudioFx.supported) onOff(Prefs.stableVol) else "이 폰은 안 됨") {
                 d.dismiss()
                 if (!AudioFx.supported) return@row
@@ -1566,6 +1614,35 @@ class MusicActivity : Activity() {
                     snack("음질 $label · 다음 곡부터 바뀌어요", "🎼")
                 }
             }
+        }
+    }
+
+    /** 차트 새로 받기 (앱을 열어 차트를 볼 때만 — 뒤에서 몰래 받지 않음) */
+    private val CHART_REFRESH = arrayOf("자동 (권장)", "1시간마다", "하루 한 번", "직접 누를 때만")
+
+    private fun chartRefreshMenu() {
+        val about = arrayOf("사이트 갱신에 맞춰", "1시간 지났으면", "날짜 바뀌면", "↻ 누를 때만")
+        Sheet.open(this, "🔄 차트 새로 받기") { c, d ->
+            CHART_REFRESH.forEachIndexed { i, label ->
+                Sheet.row(this, c, if (i == Prefs.mChartRefresh) "✅" else "🔄", label, about[i]) {
+                    d.dismiss()
+                    Prefs.mChartRefresh = i
+                    snack("차트 새로 받기: ${label.substringBefore(" (")}", "🔄")
+                }
+            }
+            Sheet.row(this, c, "📶", "데이터에서는 3시간에 한 번", if (Prefs.mChartSaver) "켬" else "끔") {
+                d.dismiss()
+                Prefs.mChartSaver = !Prefs.mChartSaver
+                snack(if (Prefs.mChartSaver) "모바일 데이터에서는 차트를 3시간에 한 번만 받아요" else "모바일 데이터에서도 와이파이처럼 받아요", "📶")
+            }
+            c.addView(
+                Ui.tv(
+                    this,
+                    "앱을 열어 차트를 볼 때만 받아요 · 7개 차트 한 번에 약 2MB\n" +
+                        "멜론·지니·FLO·벅스 매시 정각 · 스포티파이 하루 한 번(한국 시각 하루 반 늦게) · 애플 뮤직 매일 오후 4~5시 · 유튜브 뮤직 매주 월요일 새벽",
+                    12f, Ui.fg3,
+                ).apply { setPadding(dp(20), dp(10), dp(20), dp(4)); setLineSpacing(0f, 1.25f) },
+            )
         }
     }
 
