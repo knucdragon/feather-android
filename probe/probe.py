@@ -150,7 +150,7 @@ for (rk, t, a, sid) in melon[:2]:
         get(f"melon_lyric_{rk}", f"https://www.melon.com/song/lyricInfo.json?songId={sid}", {"Referer": "https://www.melon.com/"})
 # LRCLIB 적중률 (멜론 상위 30곡)
 hit = syn = 0
-for (rk, t, a, sid) in melon[:30]:
+for (rk, t, a, sid) in melon[:0]:
     s, body = get(f"lrclib_{rk}", "https://lrclib.net/api/search?" + urllib.parse.urlencode({"track_name": t, "artist_name": a}), save=False)
     try:
         arr = json.loads(body)
@@ -167,7 +167,7 @@ try:
     from ytmusicapi import YTMusic
     yt = YTMusic(language="ko", location="KR")
     cands = {}
-    probes = [(0, "꿈꾸던 어른이 되었나요?", "머무르")] + [(r, t, a) for (r, t, a, _) in melon[:40]]
+    probes = [(0, "꿈꾸던 어른이 되었나요?", "머무르")] + [(r, t, a) for (r, t, a, _) in melon[:5]]
     for (r, t, a) in probes:
         q = f"{t} {a}".strip()
         res = []
@@ -189,7 +189,7 @@ try:
     # 유튜브 뮤직 가사 (모바일 앱 방식 = 시간 붙은 가사) 적중률: 각 곡의 첫 '노래' 후보로
     have = timed = 0
     lyr = {}
-    for k, res in list(cands.items())[:30]:
+    for k, res in list(cands.items())[:3]:
         song = next((x for x in res if x.get("f") == "songs" and x.get("id")), None)
         if not song:
             continue
@@ -234,6 +234,35 @@ try:
 except Exception as e:
     ytc = []
     log("  실패 " + repr(e)[:200])
+
+# 종합 검증용 TSV (src rank title artist dur)
+try:
+    rows_out = []
+    for r, t, a, _ in melon: rows_out.append(("melon", r, t, a, -1))
+    for r, t, a, _ in genie[:100]: rows_out.append(("genie", r, t, a, -1))
+    jf = json.load(open(f"{OUT}/raw/flo2.txt", encoding="utf-8"))
+    for i, t in enumerate(jf["data"]["trackList"][:100]):
+        m_, s_ = t["playTime"].split(":")
+        rows_out.append(("flo", i + 1, t["name"], t["representationArtist"]["name"], int(m_) * 60 + int(s_)))
+    ja = json.load(open(f"{OUT}/raw/apple.txt", encoding="utf-8"))["feed"]["results"]
+    for i, x in enumerate(ja[:100]): rows_out.append(("apple", i + 1, x["name"], x["artistName"], -1))
+    kwb = requests.get("https://kworb.net/spotify/country/kr_daily.html", headers=H, timeout=20).content.decode("utf-8")
+    nd = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)</script>', emb).group(1))
+    durs = {t["uri"].split(":")[-1]: t["duration"] // 1000 for t in nd["props"]["pageProps"]["state"]["data"]["entity"]["trackList"]}
+    for row in re.findall(r'<tr[^>]*>([\s\S]*?)</tr>', kwb):
+        tds = re.findall(r'<td[^>]*>([\s\S]*?)</td>', row)
+        if len(tds) < 3 or not tds[0].strip().isdigit(): continue
+        rk = int(tds[0])
+        if rk > 100: break
+        tr = re.search(r'<a href="../track/([^".]+)\.html">([\s\S]*?)</a>', tds[2])
+        arts = [html.unescape(x) for x in re.findall(r'<a href="../artist/[^"]+">([\s\S]*?)</a>', tds[2][:tr.start()])]
+        rows_out.append(("spotify", rk, html.unescape(tr.group(2)), ", ".join(arts), durs.get(tr.group(1), -1)))
+    for r, t, a, d, v in ytc: rows_out.append(("youtube", r, t, a, d or -1))
+    with open(f"{OUT}/charts.tsv", "w", encoding="utf-8") as f:
+        for x in rows_out: f.write("\t".join(str(y).replace("\t", " ").replace("\n", " ") for y in x) + "\n")
+    log(f"  종합 검증용 {len(rows_out)}줄")
+except Exception:
+    log("  종합 검증용 TSV 실패 " + traceback.format_exc()[-300:])
 
 with open(f"{OUT}/charts.json", "w", encoding="utf-8") as f:
     json.dump({"melon": melon, "genie": genie, "bugs": bugs, "ytm": ytc}, f, ensure_ascii=False, indent=1)
