@@ -953,11 +953,11 @@ class MusicActivity : Activity() {
         // 제목·가수·좋아요·담기
         val info = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(18), 0, dp(6), 0) }
         val tx = Ui.lin(this)
-        npTitle = Ui.tv(this, "", 21f, Color.WHITE, Ui.semi(this), 1).apply {
+        npTitle = Ui.tv(this, "", 21f, Color.WHITE, Ui.semi(this)).apply {
+            setSingleLine(true)
             ellipsize = TextUtils.TruncateAt.MARQUEE
             marqueeRepeatLimit = -1
             isSelected = true
-            isSingleLine = true
         }
         npSub = Ui.tv(this, "", 15f, 0xB3FFFFFF.toInt(), null, 1)
         tx.addView(npTitle)
@@ -1102,7 +1102,8 @@ class MusicActivity : Activity() {
                 c.addView(queueRow(cur, -1, d))
             }
             val next = Mq.upNext()
-            c.addView(Ui.tv(this, if (next.isEmpty()) (if (Prefs.mRadio) "곧 비슷한 곡을 이어 붙여요" else "다음 곡이 없어요") else "다음 곡 ${next.size}곡", 13f, Ui.fg2, Ui.semi(this)).apply { setPadding(dp(20), dp(12), dp(20), dp(4)) })
+            val label = if (next.isEmpty()) (if (Prefs.mRadio) "곧 비슷한 곡을 이어 붙여요" else "다음 곡이 없어요") else "다음 곡 ${next.size}곡"
+            c.addView(Ui.tv(this, label, 13f, Ui.fg2, Ui.semi(this)).apply { setPadding(dp(20), dp(12), dp(20), dp(4)) })
             val list = Ui.lin(this)
             c.addView(list)
             Fill.list(list, next, 20, 20) { (p, v) -> queueRow(v, p, d) }
