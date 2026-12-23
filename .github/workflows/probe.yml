@@ -1,0 +1,28 @@
+name: music-probe
+
+# 깃털뮤직 자료 확인용 (배포 안 함) — music-probe 브랜치에 올리면 결과를 music-probe-out 브랜치에
+on:
+  push:
+    branches: [music-probe]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests ytmusicapi
+      - run: python probe/probe.py "$RUNNER_TEMP/out" || true
+      - name: 결과 올림
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b o
+          git config user.name ci; git config user.email ci@localhost
+          git add -A; git commit -qm "probe ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:music-probe-out
