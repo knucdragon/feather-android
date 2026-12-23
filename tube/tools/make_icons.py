@@ -4,6 +4,7 @@
   깃털 PDF 산호 빨강+문서 / 브라우저 파랑+지구본 / 플레이어 보라+재생 단추 / 뷰 초록+사진
   깃털 튜브 : 딸기 분홍 + 꼬마 텔레비전(안테나·재생 화면)
   카튜브    : 귤 주황 + 꼬마 자동차(문에 재생 표시)
+  깃털뮤직  : 포도 보라 + 노란 음표(♫)
 
   python3 tube/tools/make_icons.py   → 런처 아이콘(적응형 앞면 PNG)·위 막대 로고·미리보기
 필요: rsvg-convert, Pillow
@@ -20,6 +21,7 @@ APPS = {
     # 이름: (밝은 색, 진한 색, 깃대 색, 소품, 바탕색, 판 폴더)
     "tube": ("#FFA8CB", "#E64980", "#C2255C", "tv", "#FFF0F6", "main"),
     "car": ("#FFC078", "#F76707", "#D9480F", "car", "#FFF4E6", "car"),
+    "music": ("#D0BFFF", "#7950F2", "#5F3DC4", "note", "#F3F0FF", "music"),
 }
 
 # 깃털이 몸통 (깃털x 공통 모양)
@@ -71,6 +73,23 @@ def badge(kind):
             '<circle cx="-36" cy="34" r="17" fill="#fff"/><circle cx="-36" cy="34" r="13" fill="#343A40"/><circle cx="-36" cy="34" r="5" fill="#ADB5BD"/>'
             '<circle cx="38" cy="34" r="17" fill="#fff"/><circle cx="38" cy="34" r="13" fill="#343A40"/><circle cx="38" cy="34" r="5" fill="#ADB5BD"/>'
             '<circle cx="58" cy="6" r="6" fill="#FFE066"/>'
+            '</g>')
+    if kind == "note":
+        parts = [
+            '<path d="M-34 -50 L54 -70 L54 -46 L-34 -26 Z"/>',
+            '<rect x="-34" y="-46" width="13" height="80" rx="4"/>',
+            '<rect x="41" y="-66" width="13" height="80" rx="4"/>',
+            '<ellipse cx="-46" cy="34" rx="25" ry="19" transform="rotate(-22 -46 34)"/>',
+            '<ellipse cx="29" cy="14" rx="25" ry="19" transform="rotate(-22 29 14)"/>',
+        ]
+        shape = "".join(parts)
+        return (
+            '<g transform="translate(182 188) scale(0.9)">'
+            # 흰 테두리로 깃털과 떨어져 보이게
+            f'<g fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round">{shape}</g>'
+            f'<g fill="#FCC419" stroke="#E67700" stroke-width="4" stroke-linejoin="round">{shape}</g>'
+            '<ellipse cx="-52" cy="28" rx="8" ry="4" fill="#fff" opacity="0.7" transform="rotate(-22 -52 28)"/>'
+            '<ellipse cx="23" cy="8" rx="8" ry="4" fill="#fff" opacity="0.7" transform="rotate(-22 23 8)"/>'
             '</g>')
     return ""
 

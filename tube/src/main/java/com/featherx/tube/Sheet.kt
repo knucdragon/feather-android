@@ -13,7 +13,7 @@ import android.widget.ScrollView
 
 /** 아래에서 올라오는 작은 판 (유튜브 플레이어 ⚙ 메뉴처럼) */
 object Sheet {
-    fun open(a: MainActivity, title: String?, build: (LinearLayout, Dialog) -> Unit): Dialog {
+    fun open(a: android.app.Activity, title: String?, build: (LinearLayout, Dialog) -> Unit): Dialog {
         val d = Dialog(a)
         d.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val col = Ui.lin(a).apply { setPadding(0, Ui.dp(a, 10), 0, Ui.dp(a, 18)) }
@@ -41,7 +41,7 @@ object Sheet {
     }
 
     /** 한 줄: 그림 · 이름 · (오른쪽) 지금 값 */
-    fun row(a: MainActivity, col: LinearLayout, emoji: String, title: String, value: String, onClick: () -> Unit) {
+    fun row(a: android.app.Activity, col: LinearLayout, emoji: String, title: String, value: String, onClick: () -> Unit) {
         val r = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 20), Ui.dp(a, 13), Ui.dp(a, 20), Ui.dp(a, 13)) }
         r.addView(Ui.emo(a, emoji, 19f), Ui.lp(Ui.dp(a, 28), -2))
         r.addView(Ui.tv(a, title, 15.5f, Ui.fg, Ui.semi(a), 1), Ui.lp(0, -2, 1f).apply { marginStart = Ui.dp(a, 12) })
@@ -52,7 +52,7 @@ object Sheet {
     }
 
     /** 하나 고르기 (지금 값에 ✓) */
-    fun pick(a: MainActivity, title: String, options: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    fun pick(a: android.app.Activity, title: String, options: List<String>, selected: Int, onPick: (Int) -> Unit) {
         open(a, title) { col, d ->
             options.forEachIndexed { n, label ->
                 val r = Ui.lin(a, false, Gravity.CENTER_VERTICAL).apply { setPadding(Ui.dp(a, 20), Ui.dp(a, 13), Ui.dp(a, 20), Ui.dp(a, 13)) }

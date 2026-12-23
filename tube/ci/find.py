@@ -4,6 +4,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 path, want = sys.argv[1], sys.argv[2]
+# 셋째 값 first = 화면 위쪽(먼저 나온) 칸, 없으면 마지막 칸
+pick = 0 if len(sys.argv) > 3 and sys.argv[3] == "first" else -1
 try:
     root = ET.parse(path).getroot()
 except Exception:
@@ -30,4 +32,4 @@ for n in root.iter("node"):
             hits.append((clickable(n), (x1 + x2) // 2, (y1 + y2) // 2))
 if hits:
     good = [h for h in hits if h[0]] or hits
-    print(good[-1][1], good[-1][2])
+    print(good[pick][1], good[pick][2])

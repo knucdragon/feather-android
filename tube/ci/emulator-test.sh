@@ -46,7 +46,7 @@ shot() { timeout 20 adb exec-out screencap -p > "$OUT/$1.png"; echo "$(date +%T)
 ui() { timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; timeout 15 adb pull /sdcard/ui.xml "$OUT/ui_$1.xml" >/dev/null 2>&1; }
 tap_text() {
   ui "$2"
-  XY=$(python3 tube/ci/find.py "$OUT/ui_$2.xml" "$1")
+  XY=$(python3 tube/ci/find.py "$OUT/ui_$2.xml" "$1" $3)
   if [ -n "$XY" ]; then adb shell input tap $XY; else echo "못 찾음: $1"; fi
 }
 
@@ -229,7 +229,91 @@ sleep 8
 shot 21_cartube_car
 adb shell run-as $CAR cat files/crash.txt > "$OUT/crash_car.txt" 2>/dev/null || true
 
+# ── 5) 깃털뮤직 (소리만 듣는 음악 앱) ──
+MUS=com.featherx.music
+if [ -s out/feathermusic.apk ]; then
+  adb install -r -g out/feathermusic.apk
+  {
+    echo "## 깃털뮤직"
+    adb shell dumpsys package $MUS | grep -iE "versionName|appCategory" | head
+    echo "## 오토 미디어 앱(MediaBrowserService)"
+    adb shell cmd package query-services --brief -a android.media.browse.MediaBrowserService
+  } > "$OUT/music_manifest.txt" 2>&1
+  adb shell cmd deviceidle whitelist +$MUS || true
+  adb shell am start -W -n $MUS/com.featherx.tube.MusicActivity > "$OUT/music_start.txt" 2>&1
+  sleep 12
+  shot 30_music_home
+  tap_text "검색" m1
+  sleep 2
+  adb shell input text "IU"
+  adb shell input keyevent 66
+  sleep 12
+  shot 31_music_search
+  # 첫 노래 → 지금 재생 중
+  ui m2
+  XY=$(python3 tube/ci/find.py "$OUT/ui_m2.xml" "더 보기" first)
+  if [ -n "$XY" ]; then adb shell input tap $((W/3)) ${XY#* }; else echo "못 찾음: 첫 노래" >> "$OUT/progress.txt"; fi
+  sleep 12
+  shot 32_music_now
+  tap_text "셔플" m3
+  sleep 1
+  tap_text "반복" m4
+  sleep 2
+  shot 33_music_now_modes
+  tap_text "다음 곡" m5
+  sleep 3
+  shot 34_music_queue
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  # 좋아요 + 새 플레이리스트에 담기
+  tap_text "좋아요" m6
+  sleep 2
+  tap_text "플레이리스트에 담기" m7
+  sleep 2
+  adb shell input text "Drive"
+  sleep 1
+  tap_text "만들기" m8
+  sleep 2
+  shot 35_music_now_liked
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+  shot 36_music_mini
+  tap_text "보관함" m9
+  sleep 3
+  shot 37_music_library
+  tap_text "Drive" m10
+  sleep 3
+  shot 38_music_playlist
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  tap_text "홈" m11
+  sleep 4
+  shot 39_music_home_after
+  # 가로로 지금 재생 중
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 1
+  sleep 4
+  ui m12
+  XY=$(python3 tube/ci/find.py "$OUT/ui_m12.xml" "다음 곡" first)
+  if [ -n "$XY" ]; then adb shell input tap $((W/4)) ${XY#* }; fi
+  sleep 4
+  shot 40_music_now_land
+  adb shell settings put system user_rotation 0
+  sleep 3
+  shot 40b_music_now_port
+  timeout 15 adb shell dumpsys media_session > "$OUT/music_session.txt" 2>&1
+  # 껐다 켜면 마지막 곡이 작은 플레이어에 (재생은 ▶를 누를 때)
+  adb shell am force-stop $MUS
+  sleep 1
+  adb shell am start -W -n $MUS/com.featherx.tube.MusicActivity >> "$OUT/music_start.txt" 2>&1
+  sleep 8
+  shot 41_music_restored
+  timeout 15 adb shell dumpsys meminfo $MUS | grep -E "TOTAL PSS|TOTAL:" > "$OUT/music_mem.txt" 2>&1
+  adb shell run-as $MUS cat files/crash.txt > "$OUT/crash_music.txt" 2>/dev/null || true
+  adb shell run-as $MUS cat shared_prefs/tube.xml > "$OUT/music_prefs.xml" 2>/dev/null || true
+fi
+
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
-grep -E "AndroidRuntime|FATAL|com.featherx.tube|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
+grep -E "AndroidRuntime|FATAL|com.featherx.tube|com.featherx.music|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0

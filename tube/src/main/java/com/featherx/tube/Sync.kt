@@ -16,10 +16,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
-/** 앱 이름·짝 앱 (깃털 튜브 = 폰 앱, 카튜브 = 오토 화면 앱) */
+/** 앱 이름·짝 앱 (깃털 튜브 = 폰 앱, 카튜브 = 오토 화면 앱, 깃털뮤직 = 소리만 듣는 음악 앱 — 짝 앱 없음) */
 object Brand {
     val car: Boolean get() = BuildConfig.CAR
-    val name: String get() = if (car) "카튜브" else "깃털 튜브"
+    val music: Boolean get() = BuildConfig.MUSIC
+    val name: String get() = if (music) "깃털뮤직" else if (car) "카튜브" else "깃털 튜브"
     val peerName: String get() = if (car) "깃털 튜브" else "카튜브"
     val peerPkg: String get() = if (car) "com.featherx.tube" else "com.featherx.tube.car"
 }
@@ -40,6 +41,8 @@ object Sync {
     }
 
     private fun <T> peer(c: Context, f: (android.content.ContentProviderClient) -> T?): T? {
+        // 깃털뮤직은 따로 씀 (깃털 튜브에 음악 기록·설정을 보내지 않음)
+        if (BuildConfig.MUSIC) return null
         val client = try {
             c.contentResolver.acquireUnstableContentProviderClient("${Brand.peerPkg}.sync")
         } catch (_: Throwable) {
@@ -54,7 +57,7 @@ object Sync {
         }
     }
 
-    fun peerInstalled(c: Context): Boolean = try {
+    fun peerInstalled(c: Context): Boolean = if (BuildConfig.MUSIC) false else try {
         c.packageManager.getPackageInfo(Brand.peerPkg, 0)
         true
     } catch (_: Exception) {
@@ -63,7 +66,7 @@ object Sync {
 
     /** 이쪽 구독·기록·설정이 바뀜 → 잠깐 모았다가 짝 앱에 보냄 */
     fun changed() {
-        if (!::app.isInitialized) return
+        if (BuildConfig.MUSIC || !::app.isInitialized) return
         pending?.cancel(false)
         pending = io.schedule({ push(app) }, 800, TimeUnit.MILLISECONDS)
     }

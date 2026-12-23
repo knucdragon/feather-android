@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  깃털뮤직: 깃털 튜브의 재생 엔진으로 소리만 듣는 음악 앱
+  - 깃털 튜브 화면·구독 새 영상 확인·짝 앱 맞추기·시험용 수신기는 뺌
+  - 안드로이드 오토 '미디어 앱'으로 신고 (달리는 중에도 오토 화면에서 듣기)
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.RECEIVE_BOOT_COMPLETED"
+        tools:node="remove" />
+
+    <application>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <activity
+            android:name=".MainActivity"
+            tools:node="remove" />
+        <service
+            android:name=".FeedJob"
+            tools:node="remove" />
+        <receiver
+            android:name=".TestReceiver"
+            tools:node="remove" />
+        <provider
+            android:name=".SyncProvider"
+            android:authorities="${applicationId}.sync"
+            tools:node="remove" />
+
+        <activity
+            android:name=".MusicActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 유튜브 뮤직 링크를 깃털뮤직으로 (유튜브 링크는 깃털 튜브 몫) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="music.youtube.com" />
+            </intent-filter>
+            <!-- 유튜브·유튜브 뮤직 앱에서 '공유 → 깃털뮤직' -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <service android:name=".PlaybackService">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

@@ -66,7 +66,7 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain :tube:assemblePhoneRelease :tube:assembleCarRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
+          gradle --no-daemon --console=plain :tube:assemblePhoneRelease :tube:assembleCarRelease :tube:assembleMusicRelease :tubeprobe:assembleDebug 2>&1 | tee build.log
 
       - name: 키 파일 지우기
         if: always()
@@ -78,6 +78,7 @@ jobs:
           mkdir -p dist
           cp tube/build/outputs/apk/phone/release/*.apk dist/gittube.apk 2>/dev/null || true
           cp tube/build/outputs/apk/car/release/*.apk dist/cartube.apk 2>/dev/null || true
+          cp tube/build/outputs/apk/music/release/*.apk dist/feathermusic.apk 2>/dev/null || true
           {
             echo "# 깃튜브 빌드 ${{ github.run_number }} (${GITHUB_SHA::7})"
             echo
@@ -106,6 +107,7 @@ jobs:
           mkdir -p out
           cp dist/gittube.apk out/
           cp dist/cartube.apk out/
+          cp dist/feathermusic.apk out/ || true
           cp tubeprobe/build/outputs/apk/debug/*.apk out/tubeprobe.apk
           [ -s "$RUNNER_TEMP/prev.apk" ] && cp "$RUNNER_TEMP/prev.apk" out/prev.apk || true
 

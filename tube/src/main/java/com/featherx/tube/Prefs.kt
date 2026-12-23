@@ -37,6 +37,21 @@ data class Vid(
     }
 }
 
+/** 깃털뮤직 플레이리스트 (로그인 없이 이 폰에만) */
+data class Plist(val id: String, val name: String, val songs: List<Vid>, val at: Long = 0) {
+    fun json(): JSONObject = JSONObject().put("id", id).put("n", name).put("at", at)
+        .put("s", JSONArray().also { a -> songs.forEach { a.put(it.json()) } })
+
+    companion object {
+        fun of(o: JSONObject): Plist? {
+            val id = o.optString("id")
+            if (id.isEmpty()) return null
+            val a = o.optJSONArray("s") ?: JSONArray()
+            return Plist(id, o.optString("n"), (0 until a.length()).mapNotNull { n -> a.optJSONObject(n)?.let { Vid.of(it) } }, o.optLong("at"))
+        }
+    }
+}
+
 /** 구독한 채널 (로그인 없이 이 폰에만) */
 data class Chan(val url: String, val name: String, val avatar: String = "", val since: Long = 0) {
     fun json(): JSONObject = JSONObject().put("u", url).put("n", name).put("a", avatar).put("s", since)
@@ -404,6 +419,67 @@ object Prefs {
         touched()
         listeners.toList().forEach { it() }
     }
+
+    // ── 깃털뮤직: 플레이리스트 (화면 스레드에서만) ──
+    private var plCache: List<Plist>? = null
+
+    fun plists(): List<Plist> = plCache ?: list("m_lists").mapNotNull { Plist.of(it) }.also { plCache = it }
+    fun plist(id: String): Plist? = plists().firstOrNull { it.id == id }
+
+    private fun savePlists(l: List<Plist>) {
+        plCache = l
+        save("m_lists", l.map { it.json() })
+        listeners.toList().forEach { it() }
+    }
+
+    fun newPlist(name: String, first: Vid? = null): Plist {
+        val now = System.currentTimeMillis()
+        val p = Plist("p" + now.toString(36), name.trim().ifEmpty { "새 플레이리스트" }.take(40), listOfNotNull(first), now)
+        savePlists(listOf(p) + plists())
+        return p
+    }
+
+    fun renamePlist(id: String, name: String) {
+        val t = name.trim().take(40)
+        if (t.isEmpty()) return
+        savePlists(plists().map { if (it.id == id) it.copy(name = t) else it })
+    }
+
+    fun deletePlist(id: String) {
+        savePlists(plists().filter { it.id != id })
+    }
+
+    /** @return false = 이미 들어 있음 */
+    fun addToPlist(id: String, v: Vid): Boolean {
+        val p = plist(id) ?: return false
+        if (p.songs.any { it.id == v.id }) return false
+        // 새로 담은 곡은 맨 아래 (멜론·유튜브 뮤직처럼), 많이 담아도 1000곡까지
+        savePlists(plists().map { if (it.id == id) it.copy(songs = (it.songs + v).take(1000), at = System.currentTimeMillis()) else it })
+        return true
+    }
+
+    fun removeFromPlist(id: String, songId: String) {
+        savePlists(plists().map { if (it.id == id) it.copy(songs = it.songs.filter { s -> s.id != songId }) else it })
+    }
+
+    // ── 깃털뮤직: 셔플·반복·이어 듣기·마지막 재생 목록 ──
+    var mShuffle: Boolean
+        get() = sp.getBoolean("m_shuffle", false)
+        set(v) = sp.edit().putBoolean("m_shuffle", v).apply()
+
+    /** 0 반복 안 함 · 1 전체 반복 · 2 한 곡 반복 */
+    var mRepeat: Int
+        get() = sp.getInt("m_repeat", 0).coerceIn(0, 2)
+        set(v) = sp.edit().putInt("m_repeat", v).apply()
+
+    /** 목록이 끝나면 비슷한 곡으로 이어 듣기 */
+    var mRadio: Boolean
+        get() = sp.getBoolean("m_radio", true)
+        set(v) = sp.edit().putBoolean("m_radio", v).apply()
+
+    var mQueue: String
+        get() = sp.getString("m_queue", "") ?: ""
+        set(v) = sp.edit().putString("m_queue", v).apply()
 
     // ── 구독 ──
     fun subs(): List<Chan> {

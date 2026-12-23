@@ -180,6 +180,7 @@ object Hub {
     fun peek(): ExoPlayer? = p
 
     fun released() {
+        if (BuildConfig.MUSIC) Mq.unhook()
         AudioOut.detach()
         AudioFx.detach()
         p = null
@@ -200,7 +201,7 @@ object Hub {
             .setLoadControl(loadControl())
             .setMediaSourceFactory(TubeSourceFactory(ctx))
             .setAudioAttributes(
-                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
+                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(if (BuildConfig.MUSIC) C.AUDIO_CONTENT_TYPE_MUSIC else C.AUDIO_CONTENT_TYPE_MOVIE).build(),
                 true,
             )
             .setHandleAudioBecomingNoisy(true)
@@ -288,6 +289,8 @@ object Hub {
             }
         })
         AudioOut.attach(ctx, pl)
+        // 깃털뮤직: 재생 순서(셔플·반복·이어 듣기)를 맞춤
+        if (BuildConfig.MUSIC) Mq.hook(pl)
         applyVideo(pl)
         applyText(pl)
         AudioFx.attach(pl.audioSessionId)

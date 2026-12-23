@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 깃털뮤직: 포도 보라 -->
+    <color name="accent">#FF7950F2</color>
+    <color name="launcher_bg">#FFF3F0FF</color>
+</resources>

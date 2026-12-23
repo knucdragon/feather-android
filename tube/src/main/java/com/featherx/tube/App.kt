@@ -33,6 +33,7 @@ class App : Application() {
         Ui.init(this)
         Yt.init(this)
         Net.init(this)
+        if (BuildConfig.MUSIC) Mq.init(this)
         // 썸네일·채널 그림·RSS를 폰에 잠깐 기억 (다시 열 때 바로 뜨고 데이터를 아낌) — 시작을 늦추지 않게 바탕에서
         Thread {
             try {

@@ -35,14 +35,18 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         val pl = Hub.player(this)
+        // 알림을 누르면 앱 화면으로 (깃털뮤직은 음악 화면 — 클래스를 직접 부르지 않아 다른 앱엔 들어가지 않음)
+        val screen = if (BuildConfig.MUSIC) Intent().setClassName(this, "com.featherx.tube.MusicActivity") else Intent(this, MainActivity::class.java)
         val open = PendingIntent.getActivity(
             this, 0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("expand", true),
+            screen.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("expand", true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaLibrarySession.Builder(this, pl, Cb()).setSessionActivity(open).build()
+        // 깃털뮤직: 알림·블루투스·오토의 ⏮⏭·셔플·반복을 깃털뮤직 재생 순서대로
+        val sp: Player = if (BuildConfig.MUSIC) Mq.sessionPlayer(pl) else pl
+        session = MediaLibrarySession.Builder(this, sp, Cb()).setSessionActivity(open).build()
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
-        Yt.io.execute { Sync.pull(this) }
+        if (!BuildConfig.MUSIC) Yt.io.execute { Sync.pull(this) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -82,7 +86,61 @@ class PlaybackService : MediaLibraryService() {
     private fun find(id: String): Vid? {
         shown.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
         searches.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
-        return Prefs.history().firstOrNull { it.id == id }
+        return Prefs.history().firstOrNull { it.id == id } ?: if (BuildConfig.MUSIC) Prefs.liked().firstOrNull { it.id == id } else null
+    }
+
+    /** 깃털뮤직 오토 목록: 최근 들은 곡 · 좋아요 · 내 플레이리스트 */
+    private fun musicChildren(parentId: String, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+        fun songs(key: String, l: List<Vid>): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            shown[key] = l
+            return Futures.immediateFuture(LibraryResult.ofItemList(items(l), params))
+        }
+        return when {
+            parentId == ROOT -> Futures.immediateFuture(
+                LibraryResult.ofItemList(
+                    ImmutableList.of(
+                        folder(RECENT, "🕘 최근 들은 곡", "다시 듣기"),
+                        folder(M_LIKED, "❤️ 좋아요 표시한 곡", "${Prefs.liked().size}곡"),
+                        folder(M_LISTS, "📂 내 플레이리스트", "${Prefs.plists().size}개"),
+                    ),
+                    params,
+                ),
+            )
+            parentId == RECENT -> songs(RECENT, Prefs.history().take(60))
+            parentId == M_LIKED -> songs(M_LIKED, Prefs.liked().take(200))
+            parentId == M_LISTS -> Futures.immediateFuture(
+                LibraryResult.ofItemList(ImmutableList.copyOf(Prefs.plists().map { folder("pl:" + it.id, it.name, "${it.songs.size}곡") }), params),
+            )
+            parentId.startsWith("pl:") -> songs(parentId, Prefs.plist(parentId.removePrefix("pl:"))?.songs?.take(300) ?: emptyList())
+            else -> Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+        }
+    }
+
+    /** 깃털뮤직: 고른 곡부터 그 목록 끝까지 (셔플이면 섞어서) — 플레이어엔 첫 곡만, 나머지는 재생 순서가 이어 붙임 */
+    private fun musicSet(mediaItems: MutableList<MediaItem>, startIndex: Int): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
+        if (mediaItems.size == 1 && !q.isNullOrBlank()) {
+            val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            Yt.io.execute {
+                val l = try { Yt.music(q).take(25) } catch (_: Throwable) { emptyList() }
+                main.post {
+                    searches[q] = l
+                    if (l.isEmpty()) f.setException(IllegalStateException("no result"))
+                    else f.set(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l, 0), 0, C.TIME_UNSET))
+                }
+            }
+            return f
+        }
+        if (mediaItems.size == 1) {
+            val id = mediaItems[0].mediaId
+            val list = (shown.values + searches.values).firstOrNull { l -> l.any { it.id == id } }
+            if (list != null) {
+                return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(list, list.indexOfFirst { it.id == id }), 0, C.TIME_UNSET))
+            }
+        }
+        val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 } }
+        if (vids.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no song"))
+        return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(vids, startIndex.coerceIn(0, vids.size - 1)), 0, C.TIME_UNSET))
     }
 
     private fun <T> later(work: () -> T): ListenableFuture<T> {
@@ -122,6 +180,7 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             if (page > 0) return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+            if (BuildConfig.MUSIC) return musicChildren(parentId, params)
             return when (parentId) {
                 ROOT -> Futures.immediateFuture(
                     LibraryResult.ofItemList(
@@ -175,7 +234,7 @@ class PlaybackService : MediaLibraryService() {
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<Void>> {
             Yt.io.execute {
-                val l = try { Yt.search(query).take(30) } catch (_: Throwable) { emptyList() }
+                val l = try { if (BuildConfig.MUSIC) Yt.music(query).take(30) else Yt.search(query).take(30) } catch (_: Throwable) { emptyList() }
                 main.post {
                     searches.clear()
                     searches[query] = l
@@ -196,7 +255,7 @@ class PlaybackService : MediaLibraryService() {
             if (page > 0) return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
             searches[query]?.let { return Futures.immediateFuture(LibraryResult.ofItemList(items(it), params)) }
             return later {
-                val l = Yt.search(query).take(30)
+                val l = if (BuildConfig.MUSIC) Yt.music(query).take(30) else Yt.search(query).take(30)
                 main.post { searches[query] = l }
                 LibraryResult.ofItemList(items(l), params)
             }
@@ -208,6 +267,12 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> {
+            // 깃털뮤직: 재생 목록 끝에 붙임 (플레이어엔 넣지 않고 재생 순서에)
+            if (BuildConfig.MUSIC) {
+                val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 } }
+                main.post { vids.forEach { Mq.add(it) } }
+                return Futures.immediateFuture(ArrayList())
+            }
             val out = mediaItems.mapNotNull { m ->
                 if (m.localConfiguration != null) m
                 else (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 }?.let { Hub.item(it, audioOnlyNow()) }
@@ -223,6 +288,7 @@ class PlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            if (BuildConfig.MUSIC) return musicSet(mediaItems, startIndex)
             // "OK 구글, 깃털 튜브에서 ○○ 틀어 줘" — 검색해서 첫 영상부터
             val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
             // 오토·블루투스에서 새로 고른 영상: 폰에서 직접 골랐던 화질은 풀고 자동으로
@@ -264,5 +330,7 @@ class PlaybackService : MediaLibraryService() {
         const val RECENT = "recent"
         const val SUBS = "subs"
         const val NEXT = "next"
+        const val M_LIKED = "m_liked"
+        const val M_LISTS = "m_lists"
     }
 }

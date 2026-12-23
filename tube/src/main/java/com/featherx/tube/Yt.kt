@@ -128,6 +128,45 @@ object Yt {
         return SearchInfo.getInfo(yt, h).relatedItems.orEmpty().filterIsInstance<StreamInfoItem>().mapNotNull { vid(it) }.filter { !it.short }
     }
 
+    // ── 깃털뮤직 ──
+    /** 유튜브 뮤직 앨범아트(정사각)는 작은 그림 주소로 옴 → 큰 그림으로 */
+    private val ART_SIZE = Regex("=(w\\d+-h\\d+|s\\d+)[^/=]*$")
+
+    fun bigArt(u: String, px: Int = 544): String =
+        if ((u.contains("googleusercontent.com") || u.contains("ggpht.com")) && ART_SIZE.containsMatchIn(u)) u.replace(ART_SIZE, "=w$px-h$px-l90-rj") else u
+
+    /** 정사각 앨범아트인지 (아니면 영상 썸네일 → 가운데를 잘라 씀) */
+    fun squareArt(u: String): Boolean = u.contains("googleusercontent.com") || u.contains("ggpht.com")
+
+    /** 앨범아트 주소: 정사각 그림이 있으면 그것, 없으면 영상 썸네일(검은 띠 없는 것) */
+    fun art(v: Vid, big: Boolean = false): String =
+        if (squareArt(v.thumb)) bigArt(v.thumb, if (big) 720 else 226)
+        else if (big) "https://i.ytimg.com/vi/${v.id}/hq720.jpg" else thumb(v.id)
+
+    /** 음악 검색: 유튜브 뮤직 '노래' (앨범아트·가수 이름), 못 찾으면 일반 동영상 검색 */
+    fun music(q: String): List<Vid> {
+        val yt = ServiceList.YouTube
+        val l = try {
+            val h = yt.searchQHFactory.fromQuery(q, listOf("music_songs"), "")
+            SearchInfo.getInfo(yt, h).relatedItems.orEmpty().filterIsInstance<StreamInfoItem>()
+                .mapNotNull { s -> vid(s)?.let { v -> v.copy(thumb = bigArt(image(s.thumbnails, 120).ifEmpty { v.thumb }), short = false) } }
+                .filter { !it.live }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+        return l.ifEmpty { search(q) }
+    }
+
+    /** 이어 듣기에 붙일 비슷한 곡 (실시간·쇼츠·한 시간짜리 모음은 뺌) */
+    fun musicRelated(i: StreamInfo): List<Vid> =
+        related(i).filter { !it.live && (it.duration <= 0 || it.duration in 60..900) }
+
+    /** 인기 음악 (유튜브 인기 목록 중 음악, 없으면 빈 목록) */
+    fun hotMusic(fresh: Boolean = false): List<Vid> {
+        val id = kiosks().firstOrNull { it.contains("music", true) } ?: return emptyList()
+        return kiosk(id, fresh)
+    }
+
     // ── 목록 기억 (앱을 껐다 켜도 홈·구독이 바로 뜨고, 유튜브에 같은 걸 또 묻지 않게) ──
     private var dir: java.io.File? = null
 
