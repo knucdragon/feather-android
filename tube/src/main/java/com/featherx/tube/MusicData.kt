@@ -160,8 +160,8 @@ object Resolve {
 
     fun init(c: Context) {
         file = File(c.filesDir, "resolve.tsv")
-        // 기억해 둔 결과를 미리 읽어 둠 (차트 곡을 누르면 검색 없이 바로)
-        Yt.pre.execute { load() }
+        // 기억해 둔 결과를 미리 읽어 둠 (차트 곡을 누르면 검색 없이 바로) — 앱이 다 열린 뒤에
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Yt.pre.execute { load() } }, 4000)
     }
 
     fun pending(v: Vid): Boolean = v.id.startsWith("?")
