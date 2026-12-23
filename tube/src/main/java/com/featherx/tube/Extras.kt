@@ -181,6 +181,16 @@ object Replays {
  * 기기에 처리기가 없으면 설정을 숨김
  */
 object AudioFx {
+    /** 이퀄라이저 미리 맞춤 (150Hz·1k·4k·20k 아래 구간별 dB) */
+    val EQ = linkedMapOf(
+        "bass" to floatArrayOf(6f, 1f, 0f, 0f),
+        "vocal" to floatArrayOf(-2f, 1f, 4f, 1f),
+        "treble" to floatArrayOf(0f, 0f, 2f, 5f),
+        "night" to floatArrayOf(-2f, 0f, -2f, -4f),
+        "car" to floatArrayOf(4f, 0f, 2f, 3f),
+    )
+    val EQ_NAMES = linkedMapOf("off" to "기본", "bass" to "저음 강조", "vocal" to "목소리 또렷", "treble" to "고음 선명", "night" to "밤에 부드럽게", "car" to "차에서")
+
     private var dp: DynamicsProcessing? = null
     private var session = 0
 
@@ -230,13 +240,19 @@ object AudioFx {
     fun apply() {
         val voice = Prefs.voice
         val stable = Prefs.stableVol
-        val key = "$session/$voice/$stable"
+        // 깃털뮤직 이퀄라이저 (깃털 튜브는 늘 끔)
+        val eqName = if (BuildConfig.MUSIC) Prefs.eq else "off"
+        val key = "$session/$voice/$stable/$eqName"
         if (dp != null && key == appliedKey) return
         release()
-        if ((!voice && !stable) || session <= 0 || !supported) return
+        if ((!voice && !stable && eqName == "off") || session <= 0 || !supported) return
         try {
             val cut = floatArrayOf(150f, 1000f, 4000f, 20000f)
-            val gain = if (voice) floatArrayOf(-4f, 0f, 5f, 1.5f) else floatArrayOf(0f, 0f, 0f, 0f)
+            val gain = when {
+                eqName != "off" -> EQ[eqName] ?: floatArrayOf(0f, 0f, 0f, 0f)
+                voice -> floatArrayOf(-4f, 0f, 5f, 1.5f)
+                else -> floatArrayOf(0f, 0f, 0f, 0f)
+            }
             val eq = DynamicsProcessing.Eq(true, true, cut.size)
             for (i in cut.indices) eq.setBand(i, DynamicsProcessing.EqBand(true, cut[i], gain[i]))
             val mbc = DynamicsProcessing.Mbc(true, stable, 1)

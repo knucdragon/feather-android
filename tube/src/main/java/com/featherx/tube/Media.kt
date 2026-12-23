@@ -169,8 +169,32 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
         .setReadTimeoutMs(20_000)
         .setAllowCrossProtocolRedirects(true)
         .setKeepPostFor302Redirects(true)
-    private val dashDs = DataSource.Factory { YtDataSource(http.createDataSource(), true) }
-    private val progDs = DataSource.Factory { YtDataSource(http.createDataSource(), false) }
+    private val appCtx: Context = ctx.applicationContext
+
+    // 깃털뮤직: 들은 곡 임시 저장 (같은 곡을 다시 들으면 저장해 둔 소리부터) — 설정은 곡을 받을 때마다 확인
+    private fun cached(up: DataSource.Factory): DataSource.Factory {
+        if (!BuildConfig.MUSIC) return up
+        var cf: DataSource.Factory? = null
+        return DataSource.Factory {
+            if (!Prefs.mCache) {
+                up.createDataSource()
+            } else {
+                val f = cf ?: try {
+                    androidx.media3.datasource.cache.CacheDataSource.Factory()
+                        .setCache(MusicCache.get(appCtx))
+                        .setUpstreamDataSourceFactory(up)
+                        .setCacheKeyFactory { spec -> MusicCache.key(spec.uri.toString()) }
+                        .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+                } catch (_: Throwable) {
+                    null
+                }.also { cf = it }
+                f?.createDataSource() ?: up.createDataSource()
+            }
+        }
+    }
+
+    private val dashDs = cached(DataSource.Factory { YtDataSource(http.createDataSource(), true) })
+    private val progDs = cached(DataSource.Factory { YtDataSource(http.createDataSource(), false) })
     private val dash = DashMediaSource.Factory(dashDs)
     private val prog = ProgressiveMediaSource.Factory(progDs)
     private val hls = HlsMediaSource.Factory(http).setAllowChunklessPreparation(true)
@@ -230,6 +254,7 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
     private fun part(s: Stream, dur: Long, item: MediaItem?): MediaSource {
         val base = (item?.buildUpon() ?: MediaItem.Builder()).setUri(s.content)
         val itag = s.itagItem ?: return prog.createMediaSource(base.setMimeType(null).build())
+        if (BuildConfig.MUSIC && Prefs.mCache && item != null) MusicCache.remember(s.content, "${item.mediaId}-${itag.id}")
         val manifest: String? = try {
             when (s.deliveryMethod) {
                 DeliveryMethod.PROGRESSIVE_HTTP -> YoutubeProgressiveDashManifestCreator.fromProgressiveStreamingUrl(s.content, itag, dur)

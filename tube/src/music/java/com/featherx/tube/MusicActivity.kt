@@ -89,6 +89,22 @@ class MusicActivity : Activity() {
     private lateinit var npRepeat: ImageView
     private var npArtFor: String? = null
     private var seeking = false
+    private lateinit var npArtWrap: View
+    private lateinit var npAb: TextView
+
+    // 가사 (앨범아트 자리에)
+    private lateinit var lyrPanel: LinearLayout
+    private lateinit var lyrScroll: ScrollView
+    private lateinit var lyrBox: LinearLayout
+    private lateinit var lyrInfo: TextView
+    private lateinit var lyrAb: TextView
+    private lateinit var lyrLabel: TextView
+    private var lyrFor: String? = null
+    private var lyr: Lyrics.Result? = null
+    private var lyrCur = -1
+    private var lyrTouchAt = 0L
+    private var abPendingA = -1L
+    private var abPendingFor: String? = null
 
     private var tab = Tab.HOME
     private var insetTop = 0
@@ -106,6 +122,9 @@ class MusicActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ui.init(this)
+        Lyrics.init(this)
+        Charts.init(this)
+        Ai.init(this)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
         } else {
@@ -188,6 +207,12 @@ class MusicActivity : Activity() {
         if (i.getBooleanExtra("expand", false)) {
             i.removeExtra("expand")
             if (Mq.current() != null) showNp(false)
+            return
+        }
+        // ChatGPT 로그인을 마치고 돌아옴
+        if (i.data?.scheme == "feathermusic") {
+            i.data = null
+            renderHome(true)
             return
         }
         val text = when (i.action) {
@@ -319,7 +344,7 @@ class MusicActivity : Activity() {
         row.addView(tx, Ui.lp(0, -2, 1f))
         miniPlay = Ui.icon(this, R.drawable.ic_play, Ui.fg, 44, 9, "재생") { Mq.toggle() }
         row.addView(miniPlay)
-        row.addView(Ui.icon(this, R.drawable.ic_next, Ui.fg, 44, 10, "다음 곡") { Mq.next() })
+        row.addView(Ui.icon(this, R.drawable.ic_next, Ui.fg, 44, 10, "다음 곡으로 넘기기") { Mq.next() })
         mini.addView(row)
         Ui.press(row, null, 0f)
         row.setOnClickListener { showNp(true) }
@@ -404,7 +429,7 @@ class MusicActivity : Activity() {
         "${Prefs.history().firstOrNull()?.id}|${Prefs.history().size}|${Prefs.liked().size}|${Prefs.liked().firstOrNull()?.id}|${Prefs.plists().joinToString(",") { it.id + it.songs.size + it.name }}"
 
     private fun renderHome(force: Boolean) {
-        val sig = homeSig()
+        val sig = homeSig() + "|" + Ai.signedIn()
         if (!force && sig == homeKey && homeBox.childCount > 0) return
         homeKey = sig
         homeBox.removeAllViews()
@@ -414,43 +439,317 @@ class MusicActivity : Activity() {
         // 빠른 시작
         val quick = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(6), dp(16), dp(6)) }
         val qs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(quick) }
-        if (liked.isNotEmpty()) quick.addView(Ui.pill(this, "🔀", "좋아요 셔플") { Mq.start(liked, -1, true); showNp(true) }, pillLp())
+        if (liked.isNotEmpty()) quick.addView(Ui.pill(this, "🔀", "좋아요 셔플") { Mq.start(liked, -1, true, src = K_LIKED); showNp(true) }, pillLp())
+        quick.addView(Ui.pill(this, "🏆", "인기 차트") { openChart("melon") }, pillLp())
         if (hist.isNotEmpty()) quick.addView(Ui.pill(this, "🕘", "최근 들은 곡") { openDetail(K_RECENT) }, pillLp())
-        quick.addView(Ui.pill(this, "🔍", "노래 찾기") { selectTab(Tab.SEARCH) }, pillLp())
+        quick.addView(Ui.pill(this, "📊", "내 음악 결산") { openStats() }, pillLp())
         homeBox.addView(qs, Ui.lp(-1, -2))
+
+        // AI DJ (ChatGPT)
+        homeBox.addView(djCard())
 
         if (hist.isEmpty() && liked.isEmpty()) {
             homeBox.addView(state("🎧", "듣고 싶은 노래를 찾아보세요", "영상 없이 소리만 받아 가볍고 데이터를 아껴요\n좋아요·플레이리스트는 이 폰에만 저장돼요"))
         }
+        // 나를 위한 믹스 · 1년 전 오늘 (들은 기록에서 — 백그라운드로 읽음)
+        val mixBox = Ui.lin(this)
+        val agoBox = Ui.lin(this)
+        homeBox.addView(mixBox)
         if (hist.isNotEmpty()) {
             homeBox.addView(section("🕘", "다시 듣기", "모두 보기") { openDetail(K_RECENT) })
             homeBox.addView(shelf(hist.take(20)) { v -> Mq.start(listOf(v), 0); showNp(true) })
         }
+        homeBox.addView(agoBox)
         if (liked.isNotEmpty()) {
             homeBox.addView(section("❤️", "좋아요 표시한 곡", "모두 보기") { openDetail(K_LIKED) })
-            homeBox.addView(shelf(liked.take(20)) { v -> Mq.start(liked, liked.indexOfFirst { it.id == v.id }); showNp(true) })
+            homeBox.addView(shelf(liked.take(20)) { v -> Mq.tapIn(liked, liked.indexOfFirst { it.id == v.id }, K_LIKED); showNp(true) })
         }
         homeBox.addView(section("📂", "내 플레이리스트", "새로 만들기") { newPlist(null) })
         homeBox.addView(plistShelf(lists))
-        // 인기 음악 (한 번 받아 30분 기억)
-        homeBox.addView(section("🔥", "인기 음악", null, null))
-        val hot = Ui.lin(this)
-        hot.addView(Ui.tv(this, "불러오는 중…", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
-        homeBox.addView(hot)
+        // 인기 차트 미리 보기 (멜론 · 유튜브 뮤직)
+        homeBox.addView(chartPreview())
         Yt.io.execute {
-            val l = try { Yt.hotMusic() } catch (_: Throwable) { emptyList() }
+            val seeds = Plays.seeds(6).ifEmpty { liked.take(6) }
+            val ago = Plays.yearAgo()
             main.post {
                 if (isDestroyed) return@post
-                hot.removeAllViews()
-                if (l.isEmpty()) {
-                    hot.addView(Ui.tv(this, "지금은 인기 음악을 불러오지 못했어요", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
+                if (seeds.isNotEmpty()) {
+                    mixBox.addView(section("🎛️", "나를 위한 믹스", null, null))
+                    mixBox.addView(mixShelf(seeds))
+                }
+                if (ago.isNotEmpty()) {
+                    agoBox.addView(section("📅", "1년 전 오늘 들은 곡", "모두 재생") { Mq.start(ago, 0, false, src = "ago"); showNp(true) })
+                    agoBox.addView(shelf(ago.take(20)) { v -> Mq.tapIn(ago, ago.indexOfFirst { it.id == v.id }, "ago"); showNp(true) })
+                }
+            }
+        }
+    }
+
+    /** 곡 하나로 만드는 믹스 카드 (누르면 그 곡 + 비슷한 곡) */
+    private fun mixShelf(seeds: List<Vid>): View {
+        val row = Ui.lin(this, false).apply { setPadding(dp(16), 0, dp(8), 0) }
+        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+        val w = dp(136)
+        seeds.forEach { v ->
+            val b = Ui.lin(this)
+            val f = FrameLayout(this)
+            val iv = artView(dp(10).toFloat())
+            Img.load(iv, Yt.art(v), 360)
+            f.addView(iv, Ui.flp(-1, -1))
+            // 보라 띠: '믹스'임을 알 수 있게
+            f.addView(Ui.tv(this, "MIX", 11f, Color.WHITE, Ui.title(this)).apply {
+                background = Ui.rect(ACC, dp(6).toFloat())
+                setPadding(dp(7), dp(2), dp(7), dp(2))
+            }, Ui.flp(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(8), 0, 0, dp(8)) })
+            b.addView(f, Ui.lp(w, w))
+            b.addView(Ui.tv(this, "${v.channel.ifEmpty { v.title }} 믹스", 13.5f, Ui.fg, Ui.semi(this), 1), Ui.lp(w, -2).apply { topMargin = dp(8) })
+            b.addView(Ui.tv(this, "'${v.title}'와 비슷한 곡", 12f, Ui.fg2, null, 1), Ui.lp(w, -2).apply { topMargin = dp(3) })
+            Ui.press(b, null, dp(10).toFloat())
+            b.setOnClickListener {
+                Mq.mix(v)
+                showNp(true)
+            }
+            row.addView(b, Ui.lp(w, -2).apply { marginEnd = dp(12) })
+        }
+        return hs
+    }
+
+    // ── AI DJ ──
+    private var djBusy = false
+
+    private fun djCard(): View {
+        val card = Ui.lin(this).apply {
+            background = Ui.rect(if (Ui.dark) 0xFF231C3A.toInt() else 0xFFF3F0FF.toInt(), dp(16).toFloat())
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL)
+        head.addView(Ui.emo(this, "🎧", 20f), Ui.lp(-2, -2).apply { marginEnd = dp(8) })
+        head.addView(Ui.tv(this, "AI DJ", 18f, Ui.fg, Ui.title(this)), Ui.lp(0, -2, 1f))
+        if (Ai.signedIn()) head.addView(Ui.tv(this, "ChatGPT 연결됨", 11.5f, ACC, Ui.semi(this)))
+        card.addView(head)
+        card.addView(Ui.tv(this, "지금 기분이나 상황을 말하면 ChatGPT가 노래 20곡을 골라 틀어 드려요", 13f, Ui.fg2).apply { setLineSpacing(0f, 1.25f) }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+        if (!Ai.signedIn()) {
+            val btn = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(18), 0, dp(18), 0) }
+            btn.addView(Ui.tv(this, "ChatGPT로 계속하기", 14.5f, Color.WHITE, Ui.semi(this)))
+            Ui.press(btn, Ui.rect(0xFF000000.toInt(), dp(22).toFloat()), dp(22).toFloat())
+            btn.setOnClickListener { aiLogin() }
+            card.addView(btn, Ui.lp(-2, dp(44)).apply { topMargin = dp(12) })
+            card.addView(Ui.tv(this, "본인 ChatGPT 계정으로 로그인해 요금제 사용량으로 써요 (Plus·Pro 권장, API 키 필요 없음)", 11.5f, Ui.fg3).apply { setLineSpacing(0f, 1.2f) }, Ui.lp(-1, -2).apply { topMargin = dp(8) })
+        } else {
+            val row = Ui.lin(this, false, Gravity.CENTER_VERTICAL)
+            val box = EditText(this).apply {
+                hint = "예: 비 오는 날 퇴근길에 듣기 좋은 노래"
+                setHintTextColor(Ui.fg3)
+                setTextColor(Ui.fg)
+                textSize = 14.5f
+                typeface = Ui.reg(this@MusicActivity)
+                setSingleLine(true)
+                imeOptions = EditorInfo.IME_ACTION_GO
+                background = Ui.rect(Ui.bg, dp(20).toFloat())
+                setPadding(dp(14), 0, dp(14), 0)
+            }
+            box.setOnEditorActionListener { _, _, ev ->
+                if (ev == null || ev.action == KeyEvent.ACTION_DOWN) askDj(box.text.toString())
+                true
+            }
+            row.addView(box, Ui.lp(0, dp(42), 1f))
+            val go = Ui.tv(this, "틀기", 14.5f, Color.WHITE, Ui.semi(this)).apply {
+                gravity = Gravity.CENTER
+                Ui.press(this, Ui.rect(ACC, dp(21).toFloat()), dp(21).toFloat())
+                setOnClickListener { askDj(box.text.toString()) }
+            }
+            row.addView(go, Ui.lp(dp(64), dp(42)).apply { marginStart = dp(8) })
+            card.addView(row, Ui.lp(-1, -2).apply { topMargin = dp(12) })
+            val chips = Ui.lin(this, false).apply { setPadding(0, dp(10), 0, 0) }
+            listOf("☔" to "비 오는 날 감성", "🚗" to "퇴근길 신나게", "📚" to "집중할 때 잔잔하게", "📼" to "90년대 발라드", "🌙" to "잠들기 전").forEach { (e, t) ->
+                chips.addView(Ui.pill(this, e, t) { askDj(t) }, pillLp())
+            }
+            card.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
+        }
+        val wrap = FrameLayout(this).apply { setPadding(dp(16), dp(10), dp(16), dp(2)) }
+        wrap.addView(card, Ui.flp(-1, -2))
+        return wrap
+    }
+
+    private fun aiLogin() {
+        snack("브라우저에서 ChatGPT에 로그인하고 허락을 눌러 주세요", "🎧")
+        Ai.login(this) { ok, msg ->
+            snack(msg, if (ok) "🎧" else "⚠️")
+            renderHome(true)
+        }
+    }
+
+    private fun askDj(raw: String) {
+        val q = raw.trim()
+        if (q.isEmpty()) {
+            snack("듣고 싶은 분위기를 적어 주세요", "🎧")
+            return
+        }
+        if (djBusy) return
+        djBusy = true
+        hideKeyboard()
+        snack("AI DJ가 노래를 고르는 중이에요…", "🎧")
+        Yt.io.execute {
+            val r: Any = try {
+                Ai.dj(q, Plays.topArtists())
+            } catch (e: Ai.AiError) {
+                e.message ?: "AI DJ가 답하지 못했어요"
+            } catch (_: Throwable) {
+                "AI DJ가 답하지 못했어요"
+            }
+            main.post {
+                djBusy = false
+                if (isDestroyed) return@post
+                if (r is Ai.Mix) {
+                    Mq.start(r.songs, 0, shuffleOn = false, src = "ai")
+                    showNp(true)
+                    snack(r.title + (if (r.comment.isNotBlank()) " — ${r.comment}" else ""), "🎧")
+                } else {
+                    snack(r.toString(), "⚠️")
+                    if (!Ai.signedIn()) renderHome(true)
+                }
+            }
+        }
+    }
+
+    // ── 인기 차트 ──
+    private var chartKind = "melon"
+
+    private fun chartPreview(): View {
+        val box = Ui.lin(this)
+        box.addView(section("🏆", "인기 차트 TOP100", "모두 보기") { openChart(chartKind) })
+        val tabs = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), 0, dp(16), dp(4)) }
+        val list = Ui.lin(this)
+        fun load(kind: String) {
+            chartKind = kind
+            tabs.removeAllViews()
+            listOf("melon" to "멜론", "youtube" to "유튜브 뮤직").forEach { (k, label) ->
+                tabs.addView(Ui.pill(this, null, label, if (k == kind) Ui.blueSoft else Ui.soft) { load(k) }, pillLp())
+            }
+            list.removeAllViews()
+            val cached = Charts.cached(kind)
+            if (cached.isNotEmpty()) fillChart(list, cached.take(5), cached, kind)
+            else list.addView(Ui.tv(this, "불러오는 중…", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
+            Yt.io.execute {
+                val l = Charts.get(kind)
+                main.post {
+                    if (isDestroyed || chartKind != kind) return@post
+                    list.removeAllViews()
+                    if (l.isEmpty()) {
+                        list.addView(Ui.tv(this, "지금은 차트를 불러오지 못했어요", 13.5f, Ui.fg3).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) })
+                    } else {
+                        fillChart(list, l.take(5), l, kind)
+                    }
+                }
+            }
+        }
+        load(chartKind)
+        box.addView(tabs)
+        box.addView(list)
+        return box
+    }
+
+    private fun fillChart(host: LinearLayout, show: List<Charts.Entry>, all: List<Charts.Entry>, kind: String) {
+        val songs = all.map { it.v }
+        show.forEach { e ->
+            host.addView(songRow(e.v, rank = e.rank, from = null, change = e.change) {
+                Mq.tapIn(songs, all.indexOf(e), "chart:$kind")
+                showNp(true)
+            })
+        }
+    }
+
+    /** 차트 TOP100 전체 */
+    private fun openChart(kind: String) {
+        chartKind = kind
+        val (sc, box) = pushPage("chart:$kind")
+        val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(2), dp(20), dp(6)) }
+        head.addView(Ui.emo(this, "🏆", 26f), Ui.lp(-2, -2).apply { marginEnd = dp(10) })
+        val tx = Ui.lin(this)
+        tx.addView(Ui.tv(this, if (kind == "melon") "멜론 TOP100" else "유튜브 뮤직 TOP100", 21f, Ui.fg, Ui.title(this)))
+        tx.addView(Ui.tv(this, if (kind == "melon") "24시간 집계 · 곡을 틀 때 유튜브 뮤직에서 찾아요" else "한국 · 매주 갱신", 12.5f, Ui.fg2), Ui.lp(-1, -2).apply { topMargin = dp(4) })
+        head.addView(tx, Ui.lp(0, -2, 1f))
+        box.addView(head)
+        val tabs = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(2), dp(16), dp(8)) }
+        listOf("melon" to "멜론", "youtube" to "유튜브 뮤직").forEach { (k, label) ->
+            tabs.addView(Ui.pill(this, null, label, if (k == kind) Ui.blueSoft else Ui.soft) { if (k != kind) openChart(k) }, pillLp())
+        }
+        box.addView(tabs)
+        val btns = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), 0, dp(16), dp(8)) }
+        val list = Ui.lin(this)
+        box.addView(btns)
+        box.addView(list)
+        fun show(l: List<Charts.Entry>) {
+            list.removeAllViews()
+            btns.removeAllViews()
+            if (l.isEmpty()) {
+                list.addView(state("📡", "차트를 불러오지 못했어요", "잠시 뒤에 다시 열어 주세요"))
+                return
+            }
+            val songs = l.map { it.v }
+            btns.addView(bigBtn("▶", "1위부터 재생", true) { Mq.start(songs, 0, false, src = "chart:$kind"); showNp(true) }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
+            btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = "chart:$kind"); showNp(true) }, Ui.lp(0, dp(46), 1f))
+            Fill.list(list, l, 15, 15) { e ->
+                songRow(e.v, rank = e.rank, from = null, change = e.change) {
+                    Mq.tapIn(songs, l.indexOf(e), "chart:$kind")
+                    showNp(true)
+                }
+            }
+        }
+        val cached = Charts.cached(kind)
+        if (cached.isNotEmpty()) show(cached) else list.addView(Ui.tv(this, "불러오는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
+        Yt.io.execute {
+            val l = Charts.get(kind)
+            main.post { if (!isDestroyed && detail === sc && l !== cached) show(l) }
+        }
+    }
+
+    // ── 내 음악 결산 ──
+    private fun openStats() {
+        val (sc, box) = pushPage("stats")
+        val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(2), dp(20), dp(10)) }
+        head.addView(Ui.emo(this, "📊", 26f), Ui.lp(-2, -2).apply { marginEnd = dp(10) })
+        val tx = Ui.lin(this)
+        tx.addView(Ui.tv(this, "내 음악 결산", 21f, Ui.fg, Ui.title(this)))
+        tx.addView(Ui.tv(this, "30초 넘게 들은 곡만 세요 · 이 폰에만 저장", 12.5f, Ui.fg2), Ui.lp(-1, -2).apply { topMargin = dp(4) })
+        head.addView(tx, Ui.lp(0, -2, 1f))
+        box.addView(head)
+        val body = Ui.lin(this)
+        body.addView(Ui.tv(this, "세는 중…", 14f, Ui.fg3).apply { setPadding(dp(20), dp(14), dp(20), dp(14)) })
+        box.addView(body)
+        Yt.io.execute {
+            val c = java.util.Calendar.getInstance()
+            val today = Plays.day(c)
+            val y = c.get(java.util.Calendar.YEAR)
+            val m = c.get(java.util.Calendar.MONTH) + 1
+            val thisMonth = Plays.top(y * 10000 + m * 100 + 1, today, 30)
+            val pc = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MONTH, -1) }
+            val py = pc.get(java.util.Calendar.YEAR)
+            val pm = pc.get(java.util.Calendar.MONTH) + 1
+            val lastMonth = Plays.top(py * 10000 + pm * 100 + 1, py * 10000 + pm * 100 + 31, 30)
+            val year = Plays.top(y * 10000 + 101, today, 50)
+            val ago = Plays.yearAgo()
+            main.post {
+                if (isDestroyed || detail !== sc) return@post
+                body.removeAllViews()
+                if (thisMonth.isEmpty() && lastMonth.isEmpty() && year.isEmpty() && ago.isEmpty()) {
+                    body.addView(state("🎵", "아직 들은 기록이 없어요", "노래를 30초 넘게 들으면 여기에 쌓여요"))
                     return@post
                 }
-                val top = l.take(30)
-                var rank = 0
-                Fill.list(hot, top, 6, 6) { v ->
-                    rank++
-                    songRow(v, rank = rank, from = null) { Mq.start(top, top.indexOfFirst { it.id == v.id }); showNp(true) }
+                fun block(emoji: String, title: String, l: List<Plays.Count>, src: String) {
+                    if (l.isEmpty()) return
+                    val songs = l.map { it.v }
+                    body.addView(section(emoji, title, "모두 재생") { Mq.start(songs, 0, false, src = src); showNp(true) })
+                    l.take(10).forEachIndexed { i, x ->
+                        body.addView(songRow(x.v, rank = i + 1, from = null, change = "${x.n}번") { Mq.tapIn(songs, i, src); showNp(true) })
+                    }
+                }
+                block("🗓️", "${m}월에 많이 들은 곡", thisMonth, "stats:m")
+                block("⏪", "${pm}월에 많이 들은 곡", lastMonth, "stats:pm")
+                block("🏅", "${y}년 많이 들은 곡", year, "stats:y")
+                if (ago.isNotEmpty()) {
+                    body.addView(section("📅", "1년 전 오늘 들은 곡", "모두 재생") { Mq.start(ago, 0, false, src = "ago"); showNp(true) })
+                    ago.take(10).forEachIndexed { i, v -> body.addView(songRow(v, from = null) { Mq.tapIn(ago, i, "ago"); showNp(true) }) }
                 }
             }
         }
@@ -547,9 +846,23 @@ class MusicActivity : Activity() {
 
     // ── 곡 한 줄 ──
     /** @param from 이 목록에서 빼기 메뉴용 (K_LIKED·K_RECENT·K_PL+ID, 없으면 null) */
-    private fun songRow(v: Vid, rank: Int = 0, from: String?, onClick: () -> Unit): View {
+    /** @param change 순위 옆 작은 글 (▲3·▼2·NEW·–·5번) */
+    private fun songRow(v: Vid, rank: Int = 0, from: String?, change: String? = null, onClick: () -> Unit): View {
         val r = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(7), dp(4), dp(7)) }
-        if (rank > 0) r.addView(Ui.tv(this, rank.toString(), 15f, if (rank <= 3) ACC else Ui.fg2, Ui.title(this)).apply { gravity = Gravity.CENTER }, Ui.lp(dp(26), -2).apply { marginEnd = dp(6) })
+        if (rank > 0) {
+            val rc = Ui.lin(this, true, Gravity.CENTER_HORIZONTAL)
+            rc.addView(Ui.tv(this, rank.toString(), 15f, if (rank <= 3) ACC else Ui.fg2, Ui.title(this)).apply { gravity = Gravity.CENTER })
+            if (change != null) {
+                val col = when {
+                    change.startsWith("▲") -> 0xFFF04452.toInt()
+                    change.startsWith("▼") -> 0xFF3182F6.toInt()
+                    change == "NEW" -> ACC
+                    else -> Ui.fg3
+                }
+                rc.addView(Ui.tv(this, change, 10f, col, Ui.semi(this)).apply { gravity = Gravity.CENTER }, Ui.lp(-2, -2).apply { topMargin = dp(1) })
+            }
+            r.addView(rc, Ui.lp(dp(30), -2).apply { marginEnd = dp(6) })
+        }
         val iv = artView(dp(6).toFloat())
         r.addView(iv, Ui.lp(dp(50), dp(50)))
         Img.load(iv, Yt.art(v), 160)
@@ -644,12 +957,20 @@ class MusicActivity : Activity() {
             tx.addView(Ui.tv(this, sub, 13f, Ui.fg2, null, 1), Ui.lp(-1, -2).apply { topMargin = dp(4) })
             r.addView(tx, Ui.lp(0, -2, 1f))
             Ui.press(r, null, 0f)
-            r.setOnClickListener { openDetail(key) }
+            r.setOnClickListener {
+                when (key) {
+                    "chart" -> openChart(chartKind)
+                    "stats" -> openStats()
+                    else -> openDetail(key)
+                }
+            }
             libBox.addView(r)
         }
         libBox.addView(Ui.tv(this, "보관함", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(14), dp(18), dp(8)) })
         big("❤️", "좋아요 표시한 곡", "${liked.size}곡", K_LIKED)
         big("🕘", "최근 들은 곡", "${hist.size}곡", K_RECENT)
+        big("🏆", "인기 차트 TOP100", "멜론 · 유튜브 뮤직", "chart")
+        big("📊", "내 음악 결산", "많이 들은 곡 · 1년 전 오늘", "stats")
         libBox.addView(section("📂", "내 플레이리스트", "새로 만들기") { newPlist(null) })
         val lists = Prefs.plists()
         if (lists.isEmpty()) {
@@ -680,8 +1001,8 @@ class MusicActivity : Activity() {
         else -> null
     }
 
-    private fun openDetail(key: String) {
-        val (name, songs) = detailSongs(key) ?: return
+    /** 위에 덮는 목록 화면 하나 (뒤로 단추 포함) — (화면, 내용 칸) */
+    private fun pushPage(key: String, anim: Boolean = true, more: (() -> Unit)? = null): Pair<ScrollView, LinearLayout> {
         closeDetail()
         detailKey = key
         val box = Ui.lin(this).apply { setPadding(0, 0, 0, dp(24)) }
@@ -690,12 +1011,26 @@ class MusicActivity : Activity() {
             setBackgroundColor(Ui.bg)
             addView(box, ViewGroup.LayoutParams(-1, -2))
         }
-        // 머리: 그림 · 이름 · 곡 수 · ▶ 재생 · 🔀 셔플
         val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(4), dp(4), dp(8), 0) }
         head.addView(Ui.icon(this, R.drawable.ic_back, Ui.fg, desc = "뒤로") { closeDetail() })
         head.addView(View(this), Ui.lp(0, 1, 1f))
-        if (key.startsWith(K_PL)) Prefs.plist(key.removePrefix(K_PL))?.let { p -> head.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg, desc = "플레이리스트 메뉴") { plistMenu(p) }) }
+        if (more != null) head.addView(Ui.icon(this, R.drawable.ic_more, Ui.fg, desc = "메뉴") { more() })
         box.addView(head)
+        detail = sc
+        content.addView(sc, Ui.flp(-1, -1))
+        if (anim) {
+            sc.alpha = 0f
+            sc.translationX = dp(24).toFloat()
+            sc.animate().alpha(1f).translationX(0f).setDuration(160).start()
+        }
+        return sc to box
+    }
+
+    private fun openDetail(key: String, anim: Boolean = true) {
+        val (name, songs) = detailSongs(key) ?: return
+        val pl = if (key.startsWith(K_PL)) Prefs.plist(key.removePrefix(K_PL)) else null
+        val (_, box) = pushPage(key, anim, pl?.let { p -> { plistMenu(p) } })
+        // 머리: 그림 · 이름 · 곡 수 · ▶ 재생 · 🔀 셔플
         val top = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(4), dp(20), dp(12)) }
         val artSize = dp(112)
         val art: View = when {
@@ -712,20 +1047,16 @@ class MusicActivity : Activity() {
         box.addView(top)
         if (songs.isNotEmpty()) {
             val btns = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), 0, dp(16), dp(8)) }
-            btns.addView(bigBtn("▶", "재생", true) { Mq.start(songs, 0, false); showNp(true) }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
-            btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true); showNp(true) }, Ui.lp(0, dp(46), 1f))
+            btns.addView(bigBtn("▶", "재생", true) { Mq.start(songs, 0, false, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
+            btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f))
             box.addView(btns)
         } else {
             box.addView(state("🎵", "아직 담긴 노래가 없어요", "노래의 ⋮ → '플레이리스트에 담기'"))
         }
         val list = Ui.lin(this)
         box.addView(list)
-        Fill.list(list, songs, 14, 14) { v -> songRow(v, from = key) { Mq.start(songs, songs.indexOfFirst { it.id == v.id }); showNp(true) } }
-        detail = sc
-        content.addView(sc, Ui.flp(-1, -1))
-        sc.alpha = 0f
-        sc.translationX = dp(24).toFloat()
-        sc.animate().alpha(1f).translationX(0f).setDuration(160).start()
+        // 같은 목록을 셔플로 듣는 중이면 섞인 순서는 그대로 두고 그 곡만 바로
+        Fill.list(list, songs, 14, 14) { v -> songRow(v, from = key) { Mq.tapIn(songs, songs.indexOfFirst { it.id == v.id }, key); showNp(true) } }
     }
 
     private fun bigBtn(sym: String, label: String, primary: Boolean, onClick: () -> Unit): View {
@@ -748,15 +1079,14 @@ class MusicActivity : Activity() {
     /** 좋아요·플레이리스트가 바뀌면 보고 있는 목록을 다시 */
     private fun refreshDetail() {
         val k = detailKey ?: return
+        // 차트·결산 화면은 그대로
+        if (!(k == K_LIKED || k == K_RECENT || k.startsWith(K_PL))) return
         val y = detail?.scrollY ?: 0
         if (detailSongs(k) == null) {
             closeDetail()
             return
         }
-        openDetail(k)
-        detail?.alpha = 1f
-        detail?.translationX = 0f
-        detail?.animate()?.cancel()
+        openDetail(k, anim = false)
         detail?.post { detail?.scrollTo(0, y) }
     }
 
@@ -784,14 +1114,29 @@ class MusicActivity : Activity() {
                 Mq.add(v)
                 snack("재생목록 끝에 넣었어요", "➕")
             }
+            Sheet.row(this, c, "🎛️", "이 곡으로 믹스", "비슷한 곡을 이어서") {
+                d.dismiss()
+                Mq.mix(v)
+                showNp(true)
+            }
             val liked = Prefs.isLiked(v.id)
             Sheet.row(this, c, if (liked) "💔" else "❤️", if (liked) "좋아요 취소" else "좋아요", "") {
                 d.dismiss()
-                toggleLike(v)
+                real(v) { toggleLike(it) }
             }
             Sheet.row(this, c, "📂", "플레이리스트에 담기", "") {
                 d.dismiss()
-                pickPlist(v)
+                real(v) { pickPlist(it) }
+            }
+            Sheet.row(this, c, "📺", "영상으로 보기", "깃털 튜브") {
+                d.dismiss()
+                real(v) { watchVideo(it) }
+            }
+            if (from == K_NOW) {
+                Sheet.row(this, c, "🌙", "잠자기 타이머", sleepLabel()) {
+                    d.dismiss()
+                    sleepMenu()
+                }
             }
             when {
                 from == K_RECENT -> Sheet.row(this, c, "🗑️", "최근 들은 곡에서 빼기", "") {
@@ -807,7 +1152,72 @@ class MusicActivity : Activity() {
             }
             Sheet.row(this, c, "🔗", "공유", "") {
                 d.dismiss()
-                share(v)
+                real(v) { share(it) }
+            }
+        }
+    }
+
+    /** 차트·AI 추천 곡이면 유튜브 뮤직에서 찾은 뒤에 (찾은 곡으로) */
+    private fun real(v: Vid, then: (Vid) -> Unit) {
+        if (!Resolve.pending(v)) {
+            then(v)
+            return
+        }
+        Resolve.known(v)?.let {
+            then(it)
+            return
+        }
+        snack("유튜브에서 이 곡을 찾는 중…", "🔍")
+        Yt.io.execute {
+            val r = Resolve.find(v)
+            main.post {
+                if (isDestroyed) return@post
+                if (r == null) snack("유튜브에서 이 곡을 찾지 못했어요", "🤔") else then(r)
+            }
+        }
+    }
+
+    /** 깃털 튜브에서 지금 자리부터 영상으로 (소리는 멈춤) */
+    private fun watchVideo(v: Vid) {
+        val pl = Hub.peek()
+        val sec = if (Mq.current()?.id == v.id && pl != null && pl.mediaItemCount > 0) pl.currentPosition / 1000 else 0L
+        val url = "https://www.youtube.com/watch?v=${v.id}" + (if (sec > 0) "&t=${sec}s" else "")
+        val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage("com.featherx.tube")
+        try {
+            startActivity(i)
+            if (Mq.current()?.id == v.id) pl?.pause()
+        } catch (_: Exception) {
+            snack("깃털 튜브가 없어서 열지 못했어요", "📺")
+        }
+    }
+
+    private fun sleepLabel(): String = when {
+        Hub.sleepAtEnd -> "이 곡 끝나면"
+        Hub.sleepAt > 0 -> "${maxOf(1L, (Hub.sleepAt - System.currentTimeMillis() + 59_999) / 60_000)}분 남음"
+        else -> "꺼짐"
+    }
+
+    /** 잠자기 타이머 (깃털 튜브와 같은 타이머) */
+    private fun sleepMenu() {
+        Sheet.open(this, "🌙 잠자기 타이머 · ${sleepLabel()}") { c, d ->
+            listOf(15, 30, 45, 60, 90).forEach { m ->
+                Sheet.row(this, c, "⏱️", "${m}분 뒤", "") {
+                    d.dismiss()
+                    Hub.setSleep(m)
+                    snack("${m}분 뒤에 멈출게요", "🌙")
+                }
+            }
+            Sheet.row(this, c, "🎵", "이 곡 끝나면", "") {
+                d.dismiss()
+                Hub.setSleep(-1)
+                snack("이 곡이 끝나면 멈출게요", "🌙")
+            }
+            if (Hub.sleepAt > 0 || Hub.sleepAtEnd) {
+                Sheet.row(this, c, "✖️", "타이머 끄기", "") {
+                    d.dismiss()
+                    Hub.setSleep(0)
+                    snack("잠자기 타이머를 껐어요", "🌙")
+                }
             }
         }
     }
@@ -906,19 +1316,72 @@ class MusicActivity : Activity() {
     }
 
     private fun openSettings() {
+        fun onOff(b: Boolean) = if (b) "켬" else "끔"
         Sheet.open(this, "설정") { c, d ->
-            Sheet.row(this, c, "🔁", "이어 듣기 (비슷한 곡 자동 재생)", if (Prefs.mRadio) "켬" else "끔") {
+            Sheet.row(this, c, "🔁", "이어 듣기 (비슷한 곡 자동 재생)", onOff(Prefs.mRadio)) {
                 d.dismiss()
                 Prefs.mRadio = !Prefs.mRadio
                 Mq.radioChanged()
                 snack(if (Prefs.mRadio) "목록이 끝나면 비슷한 곡을 이어서 들려 드려요" else "목록이 끝나면 멈춰요", "🔁")
             }
-            Sheet.row(this, c, "🧹", "최근 들은 곡 지우기", "${Prefs.history().size}곡") {
+            Sheet.row(this, c, "🔀", "덜 반복되는 셔플", onOff(Prefs.mFresh)) {
+                d.dismiss()
+                Prefs.mFresh = !Prefs.mFresh
+                snack(if (Prefs.mFresh) "셔플 때 최근 들은 곡은 뒤로, 같은 가수는 떨어뜨려요" else "셔플을 완전히 무작위로 섞어요", "🔀")
+            }
+            val offtopic = Prefs.sb && "music_offtopic" in Prefs.sbCats
+            Sheet.row(this, c, "🎬", "음악 아닌 부분 건너뛰기", onOff(offtopic)) {
+                d.dismiss()
+                val cats = Prefs.sbCats.toMutableSet()
+                if (offtopic) cats.remove("music_offtopic") else cats.add("music_offtopic")
+                Prefs.sbCats = cats
+                if (!offtopic) Prefs.sb = true
+                snack(if (!offtopic) "뮤직비디오 속 드라마·대사 부분을 건너뛰어요" else "뮤직비디오를 처음부터 끝까지 들려 드려요", "🎬")
+            }
+            Sheet.row(this, c, "🔊", "소리 고르게 (곡마다 음량 맞춤)", if (AudioFx.supported) onOff(Prefs.stableVol) else "이 폰은 안 됨") {
+                d.dismiss()
+                if (!AudioFx.supported) return@row
+                Prefs.stableVol = !Prefs.stableVol
+                AudioFx.apply()
+                snack(if (Prefs.stableVol) "작은 소리는 키우고 큰 소리는 눌러 고르게 들려요" else "원래 음량으로 들려요", "🔊")
+            }
+            Sheet.row(this, c, "🎚️", "이퀄라이저", if (AudioFx.supported) AudioFx.EQ_NAMES[Prefs.eq] ?: "기본" else "이 폰은 안 됨") {
+                d.dismiss()
+                if (AudioFx.supported) eqMenu()
+            }
+            Sheet.row(this, c, "🌊", "곡 사이 부드럽게", onOff(Prefs.mFade)) {
+                d.dismiss()
+                Prefs.mFade = !Prefs.mFade
+                Hub.peek()?.let { if (!Prefs.mFade) it.volume = 1f }
+                snack(if (Prefs.mFade) "곡 끝은 작아지고 다음 곡은 살며시 커져요" else "곡 사이를 그대로 이어요", "🌊")
+            }
+            Sheet.row(this, c, "📦", "들은 곡 임시 저장", onOff(Prefs.mCache) + (if (Prefs.mCache) " · ${MusicCache.used() shr 20}MB" else "")) {
+                d.dismiss()
+                cacheMenu()
+            }
+            Sheet.row(this, c, "🎧", "AI DJ · ChatGPT", if (Ai.signedIn()) Ai.email().ifEmpty { "연결됨" } else "연결 안 됨") {
+                d.dismiss()
+                if (!Ai.signedIn()) {
+                    aiLogin()
+                } else {
+                    AlertDialog.Builder(this)
+                        .setMessage("ChatGPT 연결을 끊을까요? AI DJ를 쓰려면 다시 로그인해야 해요.")
+                        .setPositiveButton("끊기") { _, _ ->
+                            Ai.logout()
+                            renderHome(true)
+                            snack("ChatGPT 연결을 끊었어요", "🎧")
+                        }
+                        .setNegativeButton("취소", null)
+                        .show()
+                }
+            }
+            Sheet.row(this, c, "🧹", "들은 기록 지우기", "최근 들은 곡 ${Prefs.history().size}곡 · 결산") {
                 d.dismiss()
                 AlertDialog.Builder(this)
-                    .setMessage("최근 들은 곡 기록을 모두 지울까요?")
+                    .setMessage("최근 들은 곡과 결산(많이 들은 곡·1년 전 오늘) 기록을 모두 지울까요?")
                     .setPositiveButton("지우기") { _, _ ->
                         Prefs.clearList("history")
+                        Plays.clear()
                         homeKey = ""
                         renderHome(true)
                         if (tab == Tab.LIB) renderLib()
@@ -927,6 +1390,33 @@ class MusicActivity : Activity() {
                     .show()
             }
             Sheet.row(this, c, "🪶", "${Brand.name} 판", BuildConfig.VERSION_NAME) {}
+        }
+    }
+
+    private fun eqMenu() {
+        Sheet.open(this, "🎚️ 이퀄라이저") { c, d ->
+            AudioFx.EQ_NAMES.forEach { (k, label) ->
+                Sheet.row(this, c, if (k == Prefs.eq) "✅" else "🎵", label, "") {
+                    d.dismiss()
+                    Prefs.eq = k
+                    snack("이퀄라이저: $label", "🎚️")
+                }
+            }
+        }
+    }
+
+    private fun cacheMenu() {
+        Sheet.open(this, "📦 들은 곡 임시 저장") { c, d ->
+            Sheet.row(this, c, if (Prefs.mCache) "✅" else "⬜", "다시 들을 때 데이터 아끼기", "최대 ${MusicCache.MAX shr 20}MB") {
+                d.dismiss()
+                Prefs.mCache = !Prefs.mCache
+                snack(if (Prefs.mCache) "새로 받는 곡부터 폰에 잠깐 저장해요" else "새로 받는 곡부터 저장하지 않아요", "📦")
+            }
+            Sheet.row(this, c, "🧹", "저장한 곡 비우기", "${MusicCache.used() shr 20}MB") {
+                d.dismiss()
+                MusicCache.clear()
+                snack("저장해 둔 곡을 비웠어요", "📦")
+            }
         }
     }
 
@@ -943,13 +1433,15 @@ class MusicActivity : Activity() {
         val top = Ui.lin(this, false, Gravity.CENTER_VERTICAL)
         top.addView(Ui.icon(this, R.drawable.ic_down, Color.WHITE, desc = "닫기") { hideNp() })
         top.addView(Ui.tv(this, "지금 재생 중", 13.5f, 0xCCFFFFFF.toInt(), Ui.semi(this)).apply { gravity = Gravity.CENTER }, Ui.lp(0, -2, 1f))
-        top.addView(Ui.icon(this, R.drawable.ic_more, Color.WHITE, desc = "더 보기") { Mq.current()?.let { songMenu(it, null) } })
+        top.addView(Ui.icon(this, R.drawable.ic_more, Color.WHITE, desc = "더 보기") { Mq.current()?.let { songMenu(it, K_NOW) } })
         // 앨범아트
         npArt = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; elevation = dp(8).toFloat() }
         Ui.clip(npArt, dp(12).toFloat(), 0xFF2A2A2A.toInt())
         // 남은 높이와 폭 중 작은 쪽에 맞춘 정사각 (작은 폰에서도 버튼이 잘리지 않게)
         val artBox = FrameLayout(this)
-        artBox.addView(Square(this).apply { addView(npArt, Ui.flp(-1, -1)) }, Ui.flp(-1, -1, Gravity.CENTER))
+        npArtWrap = Square(this).apply { addView(npArt, Ui.flp(-1, -1)) }
+        artBox.addView(npArtWrap, Ui.flp(-1, -1, Gravity.CENTER))
+        artBox.addView(buildLyrics(), Ui.flp(-1, -1))
         // 제목·가수·좋아요·담기
         val info = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(18), 0, dp(6), 0) }
         val tx = Ui.lin(this)
@@ -990,7 +1482,17 @@ class MusicActivity : Activity() {
         val times = Ui.lin(this, false).apply { setPadding(dp(18), 0, dp(18), 0) }
         npPos = Ui.tv(this, "0:00", 12f, 0xB3FFFFFF.toInt())
         npDur = Ui.tv(this, "0:00", 12f, 0xB3FFFFFF.toInt())
+        npAb = Ui.tv(this, "", 11.5f, ACC_LIGHT, Ui.semi(this), 1).apply {
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+            setOnClickListener {
+                Mq.setAb(-1, -1)
+                snack("구간 반복을 껐어요", "🔁")
+            }
+        }
         times.addView(npPos, Ui.lp(0, -2, 1f))
+        times.addView(npAb, Ui.lp(-2, -2))
+        times.addView(View(this), Ui.lp(0, 1, 1f))
         times.addView(npDur)
         // 버튼: 셔플 · 이전 · 재생 · 다음 · 반복
         val ctr = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(10), 0, dp(10), 0) }
@@ -1017,15 +1519,24 @@ class MusicActivity : Activity() {
         ctr.addView(View(this), Ui.lp(0, 1, 1f))
         ctr.addView(npPlay, Ui.lp(dp(72), dp(72)))
         ctr.addView(View(this), Ui.lp(0, 1, 1f))
-        ctr.addView(Ui.icon(this, R.drawable.ic_next, Color.WHITE, 60, 12, "다음 곡") { Mq.next() })
+        ctr.addView(Ui.icon(this, R.drawable.ic_next, Color.WHITE, 60, 12, "다음 곡으로 넘기기") { Mq.next() })
         ctr.addView(View(this), Ui.lp(0, 1, 1f))
         ctr.addView(npRepeat)
         // 아래: 다음 곡 목록
-        val queueBtn = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(18), 0, dp(20), 0) }
-        queueBtn.addView(ImageView(this).apply { setImageResource(R.drawable.ic_queue); imageTintList = ColorStateList.valueOf(Color.WHITE) }, Ui.lp(dp(20), dp(20)).apply { marginEnd = dp(8) })
-        queueBtn.addView(Ui.tv(this, "다음 곡", 14f, Color.WHITE, Ui.semi(this)))
-        Ui.press(queueBtn, Ui.rect(0x26FFFFFF, dp(20).toFloat()), dp(20).toFloat())
-        queueBtn.setOnClickListener { openQueue() }
+        val queueBtn = Ui.lin(this, false, Gravity.CENTER)
+        fun npBtn(icon: Int, label: String, onClick: () -> Unit): Pair<View, TextView> {
+            val b = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(16), 0, dp(18), 0) }
+            b.addView(ImageView(this).apply { setImageResource(icon); imageTintList = ColorStateList.valueOf(Color.WHITE) }, Ui.lp(dp(20), dp(20)).apply { marginEnd = dp(8) })
+            val t = Ui.tv(this, label, 14f, Color.WHITE, Ui.semi(this))
+            b.addView(t)
+            Ui.press(b, Ui.rect(0x26FFFFFF, dp(20).toFloat()), dp(20).toFloat())
+            b.setOnClickListener { onClick() }
+            return b to t
+        }
+        val (lyrBtn, lyrT) = npBtn(R.drawable.ic_lyrics, "가사") { toggleLyrics() }
+        lyrLabel = lyrT
+        queueBtn.addView(lyrBtn, Ui.lp(-2, dp(40)).apply { marginEnd = dp(10) })
+        queueBtn.addView(npBtn(R.drawable.ic_queue, "다음 곡") { openQueue() }.first, Ui.lp(-2, dp(40)))
 
         if (!land) {
             c.addView(top, Ui.lp(-1, dp(52)))
@@ -1034,7 +1545,7 @@ class MusicActivity : Activity() {
             c.addView(npSeek, Ui.lp(-1, -2).apply { topMargin = dp(14); leftMargin = dp(2); rightMargin = dp(2) })
             c.addView(times, Ui.lp(-1, -2).apply { topMargin = dp(2) })
             c.addView(ctr, Ui.lp(-1, -2).apply { topMargin = dp(10) })
-            c.addView(queueBtn, Ui.lp(-2, dp(40)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(14); bottomMargin = dp(18) })
+            c.addView(queueBtn, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(14); bottomMargin = dp(18) })
             wrap.addView(c, Ui.lp(-1, -1))
         } else {
             // 가로: 왼쪽 앨범아트, 오른쪽 조작
@@ -1047,7 +1558,7 @@ class MusicActivity : Activity() {
             c.addView(npSeek, Ui.lp(-1, -2).apply { topMargin = dp(10) })
             c.addView(times, Ui.lp(-1, -2))
             c.addView(ctr, Ui.lp(-1, -2).apply { topMargin = dp(6) })
-            c.addView(queueBtn, Ui.lp(-2, dp(40)).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(10) })
+            c.addView(queueBtn, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(10) })
             c.addView(View(this), Ui.lp(-1, 0, 1f))
             wrap.addView(c, Ui.lp(0, -1, 1.1f))
         }
@@ -1207,8 +1718,192 @@ class MusicActivity : Activity() {
         npRepeat.imageTintList = ColorStateList.valueOf(if (Mq.repeat > 0) ACC_LIGHT else Color.WHITE)
         updateLike()
         if (np.visibility == View.VISIBLE && npArtFor != v.id) loadNpArt(v)
+        if (lyrPanel.visibility == View.VISIBLE && lyrFor != v.id) loadLyrics()
+        if (Mq.abA >= 0) {
+            npAb.text = "구간 반복 ${fmt(Mq.abA)}~${fmt(Mq.abB)} ✕"
+            npAb.visibility = View.VISIBLE
+        } else {
+            npAb.visibility = View.GONE
+        }
+        updateAbLabel()
         updateProgress()
         if (started) tick()
+    }
+
+    // ── 가사 ──
+    private fun buildLyrics(): View {
+        lyrPanel = Ui.lin(this).apply { visibility = View.GONE }
+        lyrScroll = ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(36))
+        }
+        lyrBox = Ui.lin(this).apply { setPadding(dp(2), dp(10), dp(2), dp(60)) }
+        lyrScroll.addView(lyrBox, ViewGroup.LayoutParams(-1, -2))
+        // 손으로 넘기면 3초 동안은 저절로 따라가지 않음
+        lyrScroll.setOnTouchListener { _, _ ->
+            lyrTouchAt = android.os.SystemClock.uptimeMillis()
+            false
+        }
+        lyrPanel.addView(lyrScroll, Ui.lp(-1, 0, 1f))
+        val bar = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(0, dp(6), 0, 0) }
+        lyrInfo = Ui.tv(this, "", 11.5f, 0x99FFFFFF.toInt(), null, 1)
+        bar.addView(lyrInfo, Ui.lp(0, -2, 1f))
+        lyrAb = Ui.tv(this, "구간 반복", 12.5f, Color.WHITE, Ui.semi(this), 1).apply {
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            Ui.press(this, Ui.rect(0x26FFFFFF, dp(15).toFloat()), dp(15).toFloat())
+            setOnClickListener { abButton() }
+        }
+        bar.addView(lyrAb)
+        lyrPanel.addView(bar)
+        return lyrPanel
+    }
+
+    private fun toggleLyrics() {
+        val on = lyrPanel.visibility != View.VISIBLE
+        lyrPanel.visibility = if (on) View.VISIBLE else View.GONE
+        npArtWrap.visibility = if (on) View.INVISIBLE else View.VISIBLE
+        lyrLabel.text = if (on) "앨범아트" else "가사"
+        if (on) {
+            loadLyrics()
+            updateLyrics(true)
+        }
+        tick()
+    }
+
+    private fun lyrMsg(t: String) {
+        lyrBox.removeAllViews()
+        lyrBox.addView(Ui.tv(this, t, 15f, 0xB3FFFFFF.toInt(), Ui.semi(this)).apply { setPadding(dp(4), dp(24), dp(4), 0) })
+    }
+
+    private fun loadLyrics() {
+        val v = Mq.current() ?: return
+        if (lyrFor == v.id) return
+        lyr = null
+        lyrCur = -1
+        lyrInfo.text = ""
+        if (Resolve.pending(v)) {
+            lyrFor = null
+            lyrMsg("노래를 찾는 중…")
+            return
+        }
+        lyrFor = v.id
+        lyrMsg("가사를 찾는 중…")
+        val dur = (durMs() / 1000).takeIf { it > 0 } ?: v.duration
+        Yt.io.execute {
+            val r = try { Lyrics.get(v, dur) } catch (_: Throwable) { null }
+            main.post {
+                if (isDestroyed || lyrFor != v.id) return@post
+                lyr = r
+                lyrBox.removeAllViews()
+                if (r == null || r.lines.all { it.text.isBlank() }) {
+                    lyrMsg("이 곡의 가사를 찾지 못했어요")
+                    return@post
+                }
+                lyrInfo.text = (if (r.synced) "실시간 가사 · " else "가사 · ") + r.source
+                r.lines.forEachIndexed { i, l -> lyrBox.addView(lyricLine(i, l, r.synced)) }
+                lyrScroll.scrollTo(0, 0)
+                updateLyrics(true)
+            }
+        }
+    }
+
+    private fun lyricLine(i: Int, l: Lyrics.Line, synced: Boolean): View =
+        Ui.tv(this, l.text.ifBlank { " " }, 19f, if (synced) 0x66FFFFFF else 0xD9FFFFFF.toInt(), Ui.semi(this)).apply {
+            setPadding(dp(4), dp(7), dp(4), dp(7))
+            setLineSpacing(0f, 1.15f)
+            if (synced) {
+                Ui.press(this, null, dp(8).toFloat())
+                setOnClickListener {
+                    Hub.peek()?.seekTo(l.ms)
+                    lyrTouchAt = 0
+                }
+                setOnLongClickListener {
+                    abLine(i)
+                    true
+                }
+            }
+        }
+
+    /** 지금 부르는 줄을 밝게, 가운데쯤으로 */
+    private fun updateLyrics(jump: Boolean = false) {
+        val r = lyr ?: return
+        if (lyrPanel.visibility != View.VISIBLE || !r.synced || lyrBox.childCount != r.lines.size) return
+        val p = posMs() + 250
+        var idx = -1
+        for (k in r.lines.indices) if (r.lines[k].ms <= p) idx = k else break
+        if (idx == lyrCur && !jump) return
+        (lyrBox.getChildAt(lyrCur) as? TextView)?.setTextColor(0x66FFFFFF)
+        lyrCur = idx
+        val tv = lyrBox.getChildAt(idx) as? TextView ?: return
+        tv.setTextColor(Color.WHITE)
+        if (android.os.SystemClock.uptimeMillis() - lyrTouchAt > 3000) {
+            val y = (tv.top + tv.height / 2 - lyrScroll.height * 0.4f).toInt().coerceAtLeast(0)
+            if (jump) lyrScroll.scrollTo(0, y) else lyrScroll.smoothScrollTo(0, y)
+        }
+    }
+
+    // ── 구간 반복 ──
+    private fun abButton() {
+        if (Mq.abA >= 0) {
+            Mq.setAb(-1, -1)
+            abPendingA = -1
+            snack("구간 반복을 껐어요", "🔁")
+            return
+        }
+        val p = posMs()
+        if (abPendingA < 0 || abPendingFor != Mq.current()?.id) {
+            abPendingA = p
+            abPendingFor = Mq.current()?.id
+            snack("${fmt(p)}부터 — 끝낼 곳에서 한 번 더 눌러 주세요", "🔁")
+            updateAbLabel()
+            return
+        }
+        if (p <= abPendingA + 1000) {
+            snack("끝 지점은 시작보다 뒤여야 해요", "🔁")
+            return
+        }
+        Mq.setAb(abPendingA, p)
+        snack("${fmt(abPendingA)}~${fmt(p)} 구간을 되풀이해요", "🔁")
+        abPendingA = -1
+    }
+
+    /** 가사 줄을 길게 눌러 시작 줄 → 끝 줄 */
+    private fun abLine(i: Int) {
+        val r = lyr ?: return
+        val line = r.lines.getOrNull(i) ?: return
+        when {
+            Mq.abA >= 0 -> {
+                Mq.setAb(-1, -1)
+                snack("구간 반복을 껐어요", "🔁")
+            }
+            abPendingA < 0 || abPendingFor != Mq.current()?.id -> {
+                abPendingA = line.ms
+                abPendingFor = Mq.current()?.id
+                snack("이 줄부터 — 끝낼 줄을 길게 눌러 주세요", "🔁")
+            }
+            else -> {
+                val end = r.lines.getOrNull(i + 1)?.ms ?: durMs()
+                if (end <= abPendingA + 1000) {
+                    snack("끝 줄은 시작 줄보다 뒤여야 해요", "🔁")
+                } else {
+                    Mq.setAb(abPendingA, end)
+                    snack("${fmt(abPendingA)}~${fmt(end)} 구간을 되풀이해요", "🔁")
+                    abPendingA = -1
+                }
+            }
+        }
+        updateAbLabel()
+    }
+
+    private fun updateAbLabel() {
+        val pending = abPendingA >= 0 && abPendingFor == Mq.current()?.id
+        lyrAb.text = when {
+            Mq.abA >= 0 -> "반복 끄기"
+            pending -> "끝 지점 정하기"
+            else -> "구간 반복"
+        }
+        lyrAb.setTextColor(if (Mq.abA >= 0 || pending) ACC_LIGHT else Color.WHITE)
     }
 
     private fun updateLike() {
@@ -1269,13 +1964,15 @@ class MusicActivity : Activity() {
             npSeek.progress = (f * 1000).toInt()
             npPos.text = fmt(p)
             npDur.text = if (d > 0) fmt(d) else "-:--"
+            updateLyrics()
         }
     }
 
     private val ticker = object : Runnable {
         override fun run() {
             updateProgress()
-            if (started && playing()) main.postDelayed(this, if (np.visibility == View.VISIBLE) 500L else 1000L)
+            val fast = np.visibility == View.VISIBLE && lyrPanel.visibility == View.VISIBLE && lyr?.synced == true
+            if (started && playing()) main.postDelayed(this, if (fast) 200L else if (np.visibility == View.VISIBLE) 500L else 1000L)
         }
     }
 
@@ -1360,5 +2057,7 @@ class MusicActivity : Activity() {
         const val K_LIKED = "liked"
         const val K_RECENT = "recent"
         const val K_PL = "pl:"
+        /** 지금 재생 중 화면에서 연 메뉴 */
+        const val K_NOW = "now"
     }
 }

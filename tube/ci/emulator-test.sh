@@ -265,6 +265,23 @@ if [ -s out/feathermusic.apk ]; then
   shot 34_music_queue
   adb shell input keyevent KEYCODE_BACK
   sleep 1
+  # 이 곡으로 믹스 (지금 재생 중 ⋮)
+  tap_text "더 보기" m5a first
+  sleep 2
+  shot 34a_music_menu
+  tap_text "이 곡으로 믹스" m5b
+  sleep 12
+  tap_text "다음 곡" m5c
+  sleep 3
+  shot 34b_music_mix_queue
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  # 가사 (재생이 막혀도 가사 찾기는 됨)
+  tap_text "가사" m5d
+  sleep 10
+  shot 34c_music_lyrics
+  tap_text "앨범아트" m5e
+  sleep 1
   # 좋아요 + 새 플레이리스트에 담기
   tap_text "좋아요" m6
   sleep 2
@@ -289,12 +306,36 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "홈" m11
   sleep 4
   shot 39_music_home_after
+  # 인기 차트 (멜론 · 유튜브 뮤직)
+  tap_text "인기 차트" m11a
+  sleep 12
+  shot 39a_music_chart_melon
+  ui m11b
+  XY=$(python3 tube/ci/find.py "$OUT/ui_m11b.xml" "더 보기" first)
+  if [ -n "$XY" ]; then adb shell input tap $((W/3)) ${XY#* }; fi
+  sleep 12
+  shot 39b_music_chart_play
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  tap_text "유튜브 뮤직" m11c first
+  sleep 15
+  shot 39c_music_chart_yt
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  tap_text "내 음악 결산" m11d
+  sleep 4
+  shot 39d_music_stats
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/5)) 400
+  sleep 2
+  shot 39e_music_home_scrolled
   # 가로로 지금 재생 중
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1
   sleep 4
   ui m12
-  XY=$(python3 tube/ci/find.py "$OUT/ui_m12.xml" "다음 곡" first)
+  XY=$(python3 tube/ci/find.py "$OUT/ui_m12.xml" "다음 곡으로 넘기기" first)
   if [ -n "$XY" ]; then adb shell input tap $((W/4)) ${XY#* }; fi
   sleep 4
   shot 40_music_now_land

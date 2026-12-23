@@ -19,6 +19,9 @@ import org.json.JSONObject
  * - 셔플: 지금 곡은 그대로 두고 나머지를 섞음, 끄면 원래 순서의 그 자리로
  * - 반복: 안 함 → 전체 → 한 곡
  * - 이어 듣기: 목록이 끝나 가면 마지막 곡과 비슷한 곡을 붙여 계속 (끌 수 있음)
+ * - 믹스: 곡 하나로 비슷한 곡 목록을 바로 만듦 (멜론 믹스업처럼)
+ * - 차트·AI 추천 곡('?노래 가수')은 틀 차례가 오면 유튜브 뮤직에서 찾아 넣음
+ * - 구간 반복(A~B), 곡 사이 부드럽게(페이드), 30초 넘게 들은 곡은 들은 기록에
  * 플레이어·화면 스레드에서만 씀
  */
 object Mq {
@@ -39,6 +42,11 @@ object Mq {
         private set
     /** 앱을 다시 열었을 때 이어 들을 위치 (아직 플레이어에 넣지 않은 경우) */
     private var savedMs = 0L
+    /** 지금 재생 목록을 어디서 틀었는지 (같은 목록에서 곡을 누르면 섞인 순서를 그대로 두려고) */
+    var source: String? = null
+        private set
+    /** 재생 목록을 새로 틀 때마다 +1 (늦게 온 결과가 새 목록을 흩뜨리지 않게) */
+    private var gen = 0
 
     val listeners = ArrayList<() -> Unit>()
     /** 화면에 짧게 알릴 말 (곡을 넘겼을 때 등) */
@@ -52,6 +60,7 @@ object Mq {
 
     fun init(c: Context) {
         app = c.applicationContext
+        Plays.init(app)
         restore()
     }
 
@@ -72,8 +81,10 @@ object Mq {
      * @param idx 처음 틀 곡 (songs 위치, 셔플이면 무작위로 하려면 -1)
      * @param shuffleOn null = 지금 셔플 설정 그대로
      */
-    fun start(list: List<Vid>, idx: Int, shuffleOn: Boolean? = null, startMs: Long = 0) {
+    fun start(list: List<Vid>, idx: Int, shuffleOn: Boolean? = null, startMs: Long = 0, src: String? = null) {
         if (list.isEmpty()) return
+        gen++
+        source = src
         songs.clear()
         songs.addAll(list.take(1000))
         if (shuffleOn != null) setShuffleFlag(shuffleOn)
@@ -86,6 +97,8 @@ object Mq {
     /** 오토·블루투스에서 고른 목록: 순서만 정하고 플레이어에 넣을 첫 항목을 돌려줌 (넣는 건 재생 세션이) */
     fun prepare(list: List<Vid>, idx: Int): List<MediaItem> {
         if (list.isEmpty()) return emptyList()
+        gen++
+        source = null
         songs.clear()
         songs.addAll(list.take(1000))
         val first = idx.coerceIn(0, songs.size - 1)
@@ -104,6 +117,33 @@ object Mq {
         if (p !in order.indices) return
         pos = p
         savedMs = 0
+        if (abFor != null) setAb(-1, -1)
+        val si = order[p]
+        // 차트·AI 추천 곡: 유튜브 뮤직에서 찾은 뒤에 틂
+        if (Resolve.pending(songs[si])) {
+            val g = gen
+            hooked?.let {
+                it.stop()
+                it.clearMediaItems()
+            }
+            changed()
+            resolveAt(si) { ok ->
+                if (g != gen || pos != p) return@resolveAt
+                if (ok) {
+                    playAt(p, startMs, play)
+                } else {
+                    val n = nextPos()
+                    if (n != null && fails < 5) {
+                        fails++
+                        notice?.invoke("유튜브에서 이 곡을 찾지 못해 다음 곡으로 넘겼어요")
+                        playAt(n)
+                    } else {
+                        notice?.invoke("유튜브에서 이 곡을 찾지 못했어요")
+                    }
+                }
+            }
+            return
+        }
         val pl = Hub.player(app)
         Hub.manualHeight = 0
         pl.repeatMode = if (repeat == 2) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
@@ -200,10 +240,63 @@ object Mq {
         maybeRadio()
     }
 
-    /** 지금 곡을 맨 앞에, 나머지는 섞음 */
+    /**
+     * 지금 곡을 맨 앞에, 나머지는 섞음
+     * 덜 반복되는 셔플(기본): 최근에 들은 곡일수록 뒤로, 같은 가수가 잇달아 나오지 않게
+     */
     private fun shuffled(first: Int?): IntArray {
-        val rest = songs.indices.filter { it != first }.shuffled()
-        return (listOfNotNull(first) + rest).toIntArray()
+        val rest = songs.indices.filter { it != first }
+        if (!Prefs.mFresh) return (listOfNotNull(first) + rest.shuffled()).toIntArray()
+        val recent = HashMap<String, Int>()
+        Prefs.history().take(80).forEachIndexed { i, v -> if (!recent.containsKey(v.id)) recent[v.id] = i }
+        val rnd = java.util.Random()
+        val mixed = rest.map { i ->
+            val r = recent[songs[i].id]
+            i to rnd.nextDouble() + (if (r != null) 0.25 + 0.6 * (1 - r / 80.0) else 0.0)
+        }.sortedBy { it.second }.map { it.first }.toMutableList()
+        // 같은 가수가 붙어 있으면 뒤쪽의 다른 가수 곡과 자리를 바꿈
+        for (k in 1 until mixed.size) {
+            val prev = songs[mixed[k - 1]].channel
+            if (prev.isNotEmpty() && songs[mixed[k]].channel == prev) {
+                val j = (k + 1 until mixed.size).firstOrNull { songs[mixed[it]].channel != prev } ?: continue
+                val t = mixed[k]
+                mixed[k] = mixed[j]
+                mixed[j] = t
+            }
+        }
+        return (listOfNotNull(first) + mixed).toIntArray()
+    }
+
+    /**
+     * 목록에서 곡을 누름: 같은 목록을 셔플로 듣는 중이면 섞인 순서는 그대로 두고 그 곡만 바로 (스포티파이처럼)
+     * 아니면 그 목록을 그 곡부터 새로
+     */
+    fun tapIn(list: List<Vid>, idx: Int, src: String) {
+        val id = list.getOrNull(idx)?.id ?: return
+        if (shuffle && source == src && pos >= 0 && order.isNotEmpty()) {
+            if (current()?.id == id) {
+                play()
+                return
+            }
+            val p = order.indices.firstOrNull { it != pos && songs[order[it]].id == id }
+            if (p != null) {
+                val o = order.toMutableList()
+                val si = o.removeAt(p)
+                if (p < pos) pos--
+                o.add(pos + 1, si)
+                order = o.toIntArray()
+                syncNext()
+                next()
+                return
+            }
+        }
+        start(list, idx, src = src)
+    }
+
+    /** 곡 하나로 믹스: 그 곡부터, 비슷한 곡을 바로 이어 붙임 */
+    fun mix(v: Vid) {
+        start(listOf(Resolve.known(v) ?: v), 0, shuffleOn = false, src = "mix")
+        maybeRadio(force = true)
     }
 
     // ── 곡 넣기·빼기 ──
@@ -251,6 +344,8 @@ object Mq {
     }
 
     fun clear() {
+        gen++
+        source = null
         songs.clear()
         order = IntArray(0)
         pos = -1
@@ -269,21 +364,32 @@ object Mq {
         changed()
     }
 
-    /** 끝에서 두 곡 안쪽이면 마지막 곡과 비슷한 곡을 미리 받아 붙여 둠 (지금 곡 정보는 재생하려고 이미 받아 둠) */
-    private fun maybeRadio() {
-        if (!Prefs.mRadio || repeat != 0 || radioBusy) return
-        if (order.isEmpty() || pos < order.size - 2) return
-        val seed = songs.getOrNull(order.last()) ?: return
+    /**
+     * 끝에서 두 곡 안쪽이면 마지막 곡과 비슷한 곡을 미리 받아 붙여 둠
+     * 유튜브 믹스(그 곡으로 만든 재생목록)를 먼저, 안 되면 관련 영상(재생하려고 이미 받아 둔 정보)
+     * @param force 믹스: 설정과 위치에 상관없이 바로
+     */
+    private fun maybeRadio(force: Boolean = false) {
+        if (radioBusy) return
+        if (!force) {
+            if (!Prefs.mRadio || repeat != 0) return
+            if (order.isEmpty() || pos < order.size - 2) return
+        }
+        val seed = songs.getOrNull(order.lastOrNull() ?: return) ?: return
         if (radioFor == seed.id) return
         radioBusy = true
         radioFor = seed.id
+        val g = gen
+        val many = order.size <= 1
         Yt.io.execute {
-            val l = try { Yt.musicRelated(Yt.info(seed.id)) } catch (_: Throwable) { emptyList() }
+            val s = Resolve.find(seed)
+            val l = if (s == null) emptyList() else Yt.mix(s.id).ifEmpty { try { Yt.musicRelated(Yt.info(s.id)) } catch (_: Throwable) { emptyList() } }
             main.post {
                 radioBusy = false
-                if (songs.isEmpty() || radioFor != seed.id) return@post
+                if (g != gen || songs.isEmpty() || radioFor != seed.id) return@post
                 val have = songs.map { it.id }.toHashSet()
-                val add = l.filter { have.add(it.id) }.take(15)
+                s?.let { have += it.id }
+                val add = l.filter { have.add(it.id) }.take(if (many) 25 else 15)
                 if (add.isEmpty()) {
                     wantNext = false
                     return@post
@@ -333,11 +439,130 @@ object Mq {
             }
             pl.removeMediaItems(idx + 1, pl.mediaItemCount)
         }
-        if (want != null && n != null && pl.playbackState == Player.STATE_READY) pl.addMediaItem(slot(n))
+        if (want == null || n == null || pl.playbackState != Player.STATE_READY) return
+        // 다음 곡이 차트·AI 추천 곡이면 먼저 찾아 둠 (못 찾으면 목록에서 뺌)
+        if (Resolve.pending(want)) {
+            val g = gen
+            resolveAt(order[n]) { ok ->
+                if (g != gen) return@resolveAt
+                if (!ok) {
+                    val k = order.indices.firstOrNull { it > pos && songs[order[it]].id == want.id }
+                    if (k != null) removeAt(k) else syncNext()
+                } else {
+                    syncNext()
+                }
+            }
+            return
+        }
+        pl.addMediaItem(slot(n))
+    }
+
+    // ── 차트·AI 추천 곡 찾기 ──
+    private val waiting = HashMap<String, ArrayList<(Boolean) -> Unit>>()
+    private val unfound = HashSet<String>()
+
+    /** songs[si]가 '?노래 가수'면 유튜브 뮤직에서 찾아 바꿔 넣고 then(찾았는지) — 같은 곡을 두 번 찾지 않음 */
+    private fun resolveAt(si: Int, then: (Boolean) -> Unit) {
+        val v = songs.getOrNull(si) ?: return then(false)
+        if (!Resolve.pending(v)) return then(true)
+        if (v.id in unfound) return then(false)
+        waiting[v.id]?.let {
+            it += then
+            return
+        }
+        waiting[v.id] = arrayListOf(then)
+        Yt.io.execute {
+            val r = Resolve.find(v)
+            main.post {
+                if (r != null) {
+                    for (i in songs.indices) if (songs[i].id == v.id) songs[i] = r
+                } else {
+                    unfound += v.id
+                }
+                changed()
+                waiting.remove(v.id)?.forEach { it(r != null) }
+            }
+        }
+    }
+
+    // ── 구간 반복 (A~B) ──
+    var abA = -1L
+        private set
+    var abB = -1L
+        private set
+    private var abFor: String? = null
+
+    /** a~b(ms) 사이를 되풀이 (a < 0 이면 끔) */
+    fun setAb(a: Long, b: Long) {
+        main.removeCallbacks(abRun)
+        if (a < 0 || b <= a) {
+            abA = -1
+            abB = -1
+            abFor = null
+        } else {
+            abA = a
+            abB = b
+            abFor = current()?.id
+            hooked?.let { if (it.currentPosition !in a..b) it.seekTo(a) }
+            main.post(abRun)
+        }
+        changed()
+    }
+
+    private val abRun = object : Runnable {
+        override fun run() {
+            val pl = hooked ?: return
+            if (abFor == null || current()?.id != abFor) {
+                setAb(-1, -1)
+                return
+            }
+            if (pl.currentPosition >= abB) pl.seekTo(abA)
+            main.postDelayed(this, 150)
+        }
+    }
+
+    // ── 곡 사이 부드럽게 (시작 1.5초는 커지고 끝 3초는 작아짐) ──
+    private val fadeRun = object : Runnable {
+        override fun run() {
+            val pl = hooked ?: return
+            if (!Prefs.mFade) {
+                pl.volume = 1f
+                return
+            }
+            val d = pl.duration
+            val p = pl.currentPosition
+            var v = 1f
+            if (p < 1500) v = minOf(v, 0.15f + 0.85f * p / 1500f)
+            if (d > 6000 && repeat != 2) v = minOf(v, ((d - p) / 3000f).coerceIn(0.1f, 1f))
+            pl.volume = v.coerceIn(0f, 1f)
+            if (pl.isPlaying) main.postDelayed(this, 100)
+        }
+    }
+
+    // ── 들은 기록: 30초(짧은 곡은 절반) 넘게 들으면 한 번 ──
+    private var recordedItem: MediaItem? = null
+    private val listenRun = object : Runnable {
+        override fun run() {
+            val pl = hooked ?: return
+            val m = pl.currentMediaItem
+            if (m != null && m !== recordedItem && m.localConfiguration?.tag is Slot) {
+                val d = pl.duration
+                val need = if (d > 0) minOf(30_000L, d / 2) else 30_000L
+                if (pl.currentPosition >= need) {
+                    recordedItem = m
+                    current()?.takeIf { it.id == m.mediaId }?.let { Plays.add(it) }
+                }
+            }
+            if (pl.isPlaying) main.postDelayed(this, 5000)
+        }
     }
 
     private fun onTransition(m: MediaItem?, reason: Int) {
-        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) return
+        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+            // 한 곡 반복도 다시 들은 것으로
+            recordedItem = null
+            return
+        }
         val t = m?.localConfiguration?.tag as? Slot ?: return
         // 순서를 바꾼 뒤(셔플 등)에는 다음 곡 항목을 늘 새로 붙이므로 표가 맞음 — 안 맞으면 곡으로 찾음
         pos = when {
@@ -373,6 +598,14 @@ object Mq {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (!isPlaying) save()
+                main.removeCallbacks(listenRun)
+                main.removeCallbacks(fadeRun)
+                if (isPlaying) {
+                    main.postDelayed(listenRun, 5000)
+                    main.post(fadeRun)
+                } else if (!Prefs.mFade) {
+                    pl.volume = 1f
+                }
                 changed()
             }
 

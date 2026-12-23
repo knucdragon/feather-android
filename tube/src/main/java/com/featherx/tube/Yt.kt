@@ -132,11 +132,17 @@ object Yt {
     /** 유튜브 뮤직 앨범아트(정사각)는 작은 그림 주소로 옴 → 큰 그림으로 */
     private val ART_SIZE = Regex("=(w\\d+-h\\d+|s\\d+)[^/=]*$")
 
-    fun bigArt(u: String, px: Int = 544): String =
-        if ((u.contains("googleusercontent.com") || u.contains("ggpht.com")) && ART_SIZE.containsMatchIn(u)) u.replace(ART_SIZE, "=w$px-h$px-l90-rj") else u
+    fun bigArt(u: String, px: Int = 544): String = when {
+        (u.contains("googleusercontent.com") || u.contains("ggpht.com")) && ART_SIZE.containsMatchIn(u) -> u.replace(ART_SIZE, "=w$px-h$px-l90-rj")
+        // 멜론 앨범아트: .../melon/resize/120/... → 원하는 크기
+        u.contains("melon.co.kr") && MELON_SIZE.containsMatchIn(u) -> u.replace(MELON_SIZE, "/resize/$px")
+        else -> u
+    }
+
+    private val MELON_SIZE = Regex("/resize/\\d+")
 
     /** 정사각 앨범아트인지 (아니면 영상 썸네일 → 가운데를 잘라 씀) */
-    fun squareArt(u: String): Boolean = u.contains("googleusercontent.com") || u.contains("ggpht.com")
+    fun squareArt(u: String): Boolean = u.contains("googleusercontent.com") || u.contains("ggpht.com") || u.contains("melon.co.kr")
 
     /** 앨범아트 주소: 정사각 그림이 있으면 그것, 없으면 영상 썸네일(검은 띠 없는 것) */
     fun art(v: Vid, big: Boolean = false): String =
@@ -160,6 +166,32 @@ object Yt {
     /** 이어 듣기에 붙일 비슷한 곡 (실시간·쇼츠·한 시간짜리 모음은 뺌) */
     fun musicRelated(i: StreamInfo): List<Vid> =
         related(i).filter { !it.live && (it.duration <= 0 || it.duration in 60..900) }
+
+    /** 유튜브 믹스: 그 곡으로 만든 재생목록 (비슷한 노래 20여 곡, 실시간·쇼츠·긴 모음 뺌) */
+    fun mix(id: String): List<Vid> = try {
+        val pi = org.schabi.newpipe.extractor.playlist.PlaylistInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id&list=RD$id")
+        pi.relatedItems.orEmpty().mapNotNull { vid(it) }
+            .filter { it.id != id && !it.live && !it.short && (it.duration <= 0 || it.duration in 60..900) }
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    /** 유튜브 재생목록의 곡들 (인기 차트 등) */
+    fun playlist(id: String): List<Vid> = try {
+        val pi = org.schabi.newpipe.extractor.playlist.PlaylistInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/playlist?list=$id")
+        val out = ArrayList<Vid>()
+        pi.relatedItems.orEmpty().mapNotNullTo(out) { vid(it) }
+        var page = pi.nextPage
+        // 100곡까지 (한 번에 다 안 오면 다음 쪽)
+        while (out.size < 100 && page != null) {
+            val more = org.schabi.newpipe.extractor.playlist.PlaylistInfo.getMoreItems(ServiceList.YouTube, "https://www.youtube.com/playlist?list=$id", page)
+            more.items.orEmpty().mapNotNullTo(out) { vid(it) }
+            page = more.nextPage
+        }
+        out.take(100)
+    } catch (_: Throwable) {
+        emptyList()
+    }
 
     /** 인기 음악 (유튜브 인기 목록 중 음악, 없으면 빈 목록) */
     fun hotMusic(fresh: Boolean = false): List<Vid> {

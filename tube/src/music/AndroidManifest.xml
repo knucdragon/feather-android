@@ -48,6 +48,13 @@
                 <data android:scheme="https" />
                 <data android:host="music.youtube.com" />
             </intent-filter>
+            <!-- ChatGPT 로그인을 마치고 깃털뮤직으로 돌아오기 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="feathermusic" android:host="ai" />
+            </intent-filter>
             <!-- 유튜브·유튜브 뮤직 앱에서 '공유 → 깃털뮤직' -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

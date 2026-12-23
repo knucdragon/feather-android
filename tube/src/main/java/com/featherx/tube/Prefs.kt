@@ -28,7 +28,8 @@ data class Vid(
     companion object {
         fun of(o: JSONObject): Vid? {
             val id = o.optString("id")
-            if (id.length != 11) return null
+            // '?노래 가수' = 아직 유튜브에서 찾지 않은 차트·AI 추천 곡 (깃털뮤직 재생 목록에서만)
+            if (id.length != 11 && !(id.length > 1 && id.startsWith("?"))) return null
             return Vid(
                 id, o.optString("t"), o.optString("c"), o.optString("cu"), o.optString("th"), o.optString("a"),
                 o.optLong("d", -1), o.optLong("v", -1), o.optString("dt"), o.optBoolean("l"), false, o.optLong("at", -1),
@@ -78,6 +79,10 @@ object Prefs {
     }
 
     private fun flag(k: String, def: Boolean) = sp.getBoolean(k, def)
+
+    /** 짧은 글 값 (깃털뮤직 차트 기억 등 — 짝 앱과 맞추지 않음) */
+    fun str(k: String): String = sp.getString(k, "") ?: ""
+    fun putStr(k: String, v: String) = sp.edit().putString(k, v).apply()
     private fun put(k: String, v: Boolean) {
         sp.edit().putBoolean(k, v).apply()
         touched()
@@ -228,7 +233,9 @@ object Prefs {
     var sb: Boolean get() = flag("sb", true); set(v) = put("sb", v)
     /** 자동으로 건너뛸 구간 종류 (처음엔 광고·자기 홍보·구독 요청) */
     var sbCats: Set<String>
-        get() = sp.getStringSet("sbCats", null)?.toSet() ?: setOf("sponsor", "selfpromo", "interaction")
+        get() = sp.getStringSet("sbCats", null)?.toSet()
+            // 깃털뮤직은 뮤직비디오 속 음악 아닌 부분(드라마·대사)도 처음부터 건너뜀
+            ?: if (BuildConfig.MUSIC) setOf("music_offtopic", "sponsor", "selfpromo", "interaction") else setOf("sponsor", "selfpromo", "interaction")
         set(v) {
             sp.edit().putStringSet("sbCats", HashSet(v)).apply()
             touched()
@@ -471,6 +478,29 @@ object Prefs {
     var mRepeat: Int
         get() = sp.getInt("m_repeat", 0).coerceIn(0, 2)
         set(v) = sp.edit().putInt("m_repeat", v).apply()
+
+    /** 덜 반복되는 셔플 (최근 들은 곡은 뒤로) */
+    var mFresh: Boolean
+        get() = sp.getBoolean("m_fresh", true)
+        set(v) = sp.edit().putBoolean("m_fresh", v).apply()
+
+    /** 곡 사이 부드럽게 (끝은 작아지고 시작은 커짐) */
+    var mFade: Boolean
+        get() = sp.getBoolean("m_fade", false)
+        set(v) = sp.edit().putBoolean("m_fade", v).apply()
+
+    /** 들은 곡 임시 저장 (다시 들을 때 데이터 아낌) */
+    var mCache: Boolean
+        get() = sp.getBoolean("m_cache", true)
+        set(v) = sp.edit().putBoolean("m_cache", v).apply()
+
+    /** 이퀄라이저: off · bass · vocal · treble · night · car */
+    var eq: String
+        get() = sp.getString("eq", "off") ?: "off"
+        set(v) {
+            sp.edit().putString("eq", v).apply()
+            AudioFx.apply()
+        }
 
     /** 목록이 끝나면 비슷한 곡으로 이어 듣기 */
     var mRadio: Boolean

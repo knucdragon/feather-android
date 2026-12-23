@@ -122,6 +122,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-session:$media3")
+    implementation("androidx.media3:media3-database:$media3")
     implementation("androidx.media3:media3-ui:$media3")
     // 홈·쇼츠·검색 화면은 유튜브 모바일 웹 (깃털 브라우저와 같은 웹 엔진 부품)
     implementation("androidx.webkit:webkit:1.18.0")
