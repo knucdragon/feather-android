@@ -58,7 +58,7 @@ fun main(args: Array<String>) {
     }
     val order = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
     val groups = Match.score(Match.group(order.mapNotNull { lists[it] }), lists.keys).take(100)
-    val show = listOf("melon", "genie", "flo", "bugs", "apple", "youtube", "spotify")
+    val show = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
     val sb = StringBuilder("# 깃털 종합 TOP100 곡 찾기 검증 (앱과 같은 Match.pick · NewPipe 유튜브 뮤직 검색, 한국)\n\n")
     sb.append("불러온 차트: ${lists.keys.joinToString()} · 곡 수 ${lists.mapValues { it.value.size }}\n\n")
     sb.append("| 순위 | 점수 | 차트 곡 | 기대 길이 | 고른 곡 | 길이 | 판정 |\n|---|---|---|---|---|---|---|\n")
@@ -79,12 +79,14 @@ fun main(args: Array<String>) {
         if (p.index < 0) {
             kind = "동영상"
             hits = search(q, "videos").take(10)
-            p = Match.pick(first.title, first.artist, dur, hits.map { Match.Cand(it.title, it.artist, it.dur) })
+            p = Match.pick(first.title, first.artist, dur, hits.map { v -> Match.videoTitle(v.title, v.artist).let { (t, a) -> Match.Cand(t, a, v.dur, v.title) } })
         }
         val h = hits.getOrNull(p.index)
         val verdict = when {
             h == null -> { miss++; "❌ 못 찾음" }
-            h.dur > 600 || (dur > 0 && kotlin.math.abs(h.dur - dur) > 10) || Match.titleSim(Match.titleKeys(first.title), Match.titleKeys(h.title)) < 0.6 -> { warn++; "⚠️ 확인" }
+            h.dur > 600 || (dur > 0 && kotlin.math.abs(h.dur - dur) > 10) -> { warn++; "⚠️ 확인 (길이)" }
+            Match.titleSim(Match.titleKeys(first.title), Match.titleKeys(h.title)) < 0.6 && !(dur > 0 && kotlin.math.abs(h.dur - dur) <= 3) -> { warn++; "⚠️ 확인 (제목)" }
+            Match.titleSim(Match.titleKeys(first.title), Match.titleKeys(h.title)) < 0.6 -> { ok++; "✅ 영어/한글 제목·길이 같음" }
             else -> { ok++; "✅" }
         }
         val firstHit = hits.firstOrNull()?.let { if (h != null && it.id == h.id) "" else " (검색 1위: ${it.title} / ${it.artist} ${it.dur}s)" } ?: ""

@@ -149,11 +149,29 @@ object Match {
         return out
     }
 
-    /** 자음 뼈대 ('choeyuri'·'choiyuree' → 'chyr') */
-    private fun skeleton(s: String): String = s.filter { it !in "aeiouwy" && it in 'a'..'z' }
+    /** 자음 뼈대 ('choeyuri'·'choiyuree' → 'chr', 'kodeukunseuteu'·'codekunst' → 'kdknst') */
+    private fun skeleton(s: String): String {
+        val b = StringBuilder()
+        for (ch in s) {
+            val c = when (ch) {
+                'c', 'q' -> 'k'
+                'f' -> 'p'
+                'v' -> 'b'
+                'z' -> 'j'
+                'l' -> 'r'
+                'x' -> 'k'
+                in "aeiouwy" -> continue
+                in 'a'..'z' -> ch
+                else -> continue
+            }
+            if (b.isEmpty() || b.last() != c) b.append(c)
+        }
+        return b.toString()
+    }
 
     // ── 1. 유튜브 뮤직 검색 결과 고르기 ──
-    class Cand(val title: String, val artist: String, val dur: Long, val album: String = "")
+    /** 후보: title·artist는 맞춰 볼 이름, raw는 원래 제목 (거를 말은 원래 제목에서 찾음) */
+    class Cand(val title: String, val artist: String, val dur: Long, val raw: String = title)
     class Pick(val index: Int, val score: Int, val why: String)
 
     /** (거를 말, 깎을 점수) — 찾는 곡 제목에 없는데 후보에만 있으면 깎음 */
@@ -165,6 +183,10 @@ object Match {
         Regex("(?i)\\b(remix|sped\\s*up|speed\\s*up|slowed|reverb|nightcore|8d|lo-?fi|mashup)\\b|리믹스") to 50,
         Regex("(?i)\\b(piano|guitar|acoustic|orchestra|music\\s*box|lullaby|bass)\\b|피아노|어쿠스틱|오르골|자장가|악보") to 45,
         Regex("(?i)\\blive\\b|라이브|직캠|fancam|무대|\\bstage\\b|콘서트|concert|@") to 40,
+        // 방송 무대·예능 영상
+        Regex("(?i)뮤직뱅크|music\\s*bank|인기가요|inkigayo|엠카운트다운|m\\s*countdown|쇼챔피언|show\\s*champion|음악중심|music\\s*core|the\\s*show|더\\s*시즌즈|스케치북|비긴어게인|불후의|\\bkbs\\b|\\bmbc\\b|\\bsbs\\b|\\bjtbc\\b|\\bmnet\\b|\\bep\\.?\\s*\\d|방송") to 40,
+        // 영상 제목 모양 (노래 제목에는 거의 없음): 'ㅣ'·'|' 구분, 앞머리 [태그], 이모지
+        Regex("[|｜ㅣ]|^\\s*[\\[【]|[\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]") to 25,
         Regex("(?i)\\b(english|eng|chinese|japanese|jp|cn|spanish|korean)\\s*(ver|version)") to 35,
         Regex("(?i)\\bver\\.?\\b|version|버전") to 15,
         Regex("(?i)\\blyrics?\\b|가사|해석|sub\\b|traducida|和訳") to 12,
@@ -202,16 +224,21 @@ object Match {
     fun pick(title: String, artist: String, wantDur: Long, cands: List<Cand>): Pick {
         val tk = titleKeys(title)
         val ak = artistKeys(artist)
+        val hangulTitle = hasHangul(title)
         var best = Pick(-1, Int.MIN_VALUE, "후보 없음")
         cands.forEachIndexed { i, c ->
             val ts = titleSim(tk, titleKeys(c.title))
             val asim = if (ak.isEmpty()) 0.5 else artistSim(ak, artistKeys(c.artist))
             val ds = durScore(c.dur, wantDur)
-            // 거를 말은 후보 제목에서만 (앨범 이름 'I.O.I : LOOP' 같은 것에 걸리지 않게)
-            val pen = penalty("$title $artist", c.title)
+            // 거를 말은 후보 원래 제목에서만 (앨범 이름 'I.O.I : LOOP' 같은 것에 걸리지 않게)
+            var pen = penalty("$title $artist", c.raw)
+            // 가수가 전혀 다르면 (같은 제목의 다른 가수 노래) 깎음
+            if (ak.isNotEmpty() && asim == 0.0) pen += 15
             val durMatch = wantDur > 0 && c.dur > 0 && abs(c.dur - wantDur) <= 3
+            // 제목이 한글↔영어로 달라 맞춰 볼 수 없을 때만 '가수·길이가 같으면 같은 곡'으로 봄
+            val crossTitle = hangulTitle != hasHangul(c.title)
             val s = (55 * ts + 35 * asim).toInt() + ds - pen - 2 * i
-            val ok = s >= 50 && (ts >= 0.5 || (asim >= 0.8 && durMatch))
+            val ok = s >= 50 && (ts >= 0.5 || (crossTitle && asim >= 0.8 && durMatch))
             if (ok && s > best.score) best = Pick(i, s, "제목 ${"%.2f".format(ts)} 가수 ${"%.2f".format(asim)} 길이 ${c.dur}s(${ds}) 감점 $pen")
         }
         return best
@@ -222,19 +249,27 @@ object Match {
      * '🎤진영&최유리 - 생각을 멈추다 보면 | 들어봐!…' → ('생각을 멈추다 보면', '진영&최유리')
      */
     fun videoTitle(title: String, channel: String): Pair<String, String> {
-        if (!Regex("\\s[-–]\\s|\\[|[|｜]|(?i)\\bm/?v\\b|official").containsMatchIn(title)) return title to channel
+        if (!Regex("\\s[-–]\\s|\\[|[|｜ㅣ]|(?i)\\bm/?v\\b|official").containsMatchIn(title)) return title to channel
         var t = title.replace(Regex("^[^\\p{L}\\p{N}\\[(]+"), "")
         t = t.replace(Regex("(?i)\\[(mv|m/v|official[^]]*|special[^]]*|가사[^]]*|lyrics?[^]]*|4k|hd|live[^]]*)]"), " ")
             .replace(Regex("(?i)\\((official[^)]*|m/?v|music video|lyrics?[^)]*|audio|visualizer)\\)"), " ")
             .replace(Regex("(?i)\\b(official (music )?video|official audio)\\b"), " ")
-            .replace(Regex("\\s*[|｜].*$"), "")
+            .replace(Regex("\\s*[|｜ㅣ].*$"), "")
             .trim()
         var a = channel
         val dash = Regex("\\s[-–]\\s").find(t)
         if (dash != null && dash.range.first in 1..40) {
             a = t.substring(0, dash.range.first).trim()
             t = t.substring(dash.range.last + 1).trim()
+        } else {
+            // 'YENA (최예나)_사쿠란보 (Sakuranbo) : J-POP REMAKE Vol.5'
+            val u = t.indexOf('_')
+            if (u in 1..30) {
+                a = t.substring(0, u).trim()
+                t = t.substring(u + 1).trim()
+            }
         }
+        t = t.replace(Regex("\\s:\\s.*$"), "")
         return t.replace(Regex("\\s+"), " ").trim().ifEmpty { title } to a
     }
 
@@ -242,6 +277,8 @@ object Match {
     class Item(val src: String, val rank: Int, val title: String, val artist: String, val dur: Long, val tag: Any? = null) {
         val tk = titleKeys(title)
         val ak = artistKeys(artist)
+        /** 유튜브 차트는 뮤직비디오 길이일 수 있어 길이로 '다른 곡'이라 단정하지 않음 */
+        val sureDur = dur > 0 && src != "youtube"
     }
 
     class Group {
@@ -249,6 +286,8 @@ object Match {
         val tk = LinkedHashSet<String>()
         val ak = LinkedHashSet<String>()
         var dur = -1L
+        /** 음원 길이 (유튜브 차트 길이 빼고) */
+        var sureDur = -1L
         var score = 0.0
     }
 
@@ -276,7 +315,9 @@ object Match {
                 if (g == null) {
                     val strong = item.tk.filter { it.length >= 3 && (dup[it] ?: 0) <= 1 }
                     val one = strong.flatMap { byTitle[it].orEmpty() }.distinct()
-                    if (one.size == 1 && free(one[0])) g = one[0]
+                    val c = one.singleOrNull()
+                    // 가수 이름만 한글/영어로 다른 경우 ('베스티'·'BESTie') — 같은 제목의 다른 가수 노래(캐럴 등)는 묶지 않음
+                    if (c != null && free(c) && crossScript(item.ak, c.ak) && !(item.sureDur && c.sureDur > 0 && abs(item.dur - c.sureDur) > 5)) g = c
                 }
                 // ③은 한쪽 제목만 한글일 때만 (같은 가수의 한글 제목 두 곡이 길이가 비슷해 묶이지 않게)
                 if (g == null && item.dur > 0) {
@@ -294,10 +335,41 @@ object Match {
                 g.tk += item.tk
                 g.ak += item.ak
                 if (g.dur <= 0 && item.dur > 0) g.dur = item.dur
+                if (g.sureDur <= 0 && item.sureDur) g.sureDur = item.dur
                 item.tk.forEach { k -> byTitle.getOrPut(k) { ArrayList() }.let { l -> if (l.none { it === g }) l += g } }
             }
         }
+        // 한 번 더: 나중에 들어온 곡이 다리가 되어 같은 곡임이 드러난 묶음끼리 합침 (차트 순서에 따라 갈리지 않게)
+        var i = 0
+        while (i < groups.size) {
+            val a = groups[i]
+            var j = i + 1
+            while (j < groups.size) {
+                val b = groups[j]
+                if (b.items.keys.none { it in a.items } && a.tk.any { it in b.tk } && artistSim(a.ak, b.ak) >= 0.8) {
+                    a.items.putAll(b.items)
+                    a.tk += b.tk
+                    a.ak += b.ak
+                    if (a.dur <= 0) a.dur = b.dur
+                    if (a.sureDur <= 0) a.sureDur = b.sureDur
+                    groups.removeAt(j)
+                } else {
+                    j++
+                }
+            }
+            i++
+        }
         return groups
+    }
+
+    /** 한쪽 가수 이름은 한글만, 다른 쪽은 한글이 없음 */
+    private fun crossScript(a: Set<String>, b: Set<String>): Boolean {
+        if (a.isEmpty() || b.isEmpty()) return false
+        val ah = a.all { hasHangul(it) }
+        val bh = b.all { hasHangul(it) }
+        val an = a.none { hasHangul(it) }
+        val bn = b.none { hasHangul(it) }
+        return (ah && bn) || (an && bh)
     }
 
     // ── 3. 깃털뮤직 종합차트 점수 ──
