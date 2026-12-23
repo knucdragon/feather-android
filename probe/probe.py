@@ -167,7 +167,7 @@ try:
     from ytmusicapi import YTMusic
     yt = YTMusic(language="ko", location="KR")
     cands = {}
-    probes = [(0, "꿈꾸던 어른이 되었나요?", "머무르")] + [(r, t, a) for (r, t, a, _) in melon[:40]] + [(r, t, a) for (r, t, a, _) in genie[:10]]
+    probes = [(0, "꿈꾸던 어른이 되었나요?", "머무르")] + [(r, t, a) for (r, t, a, _) in melon[:40]]
     for (r, t, a) in probes:
         q = f"{t} {a}".strip()
         res = []
@@ -186,10 +186,56 @@ try:
     with open(f"{OUT}/ytm_candidates.json", "w", encoding="utf-8") as f:
         json.dump(cands, f, ensure_ascii=False, indent=1)
     log(f"  {len(cands)}곡 후보 저장")
+    # 유튜브 뮤직 가사 (모바일 앱 방식 = 시간 붙은 가사) 적중률: 각 곡의 첫 '노래' 후보로
+    have = timed = 0
+    lyr = {}
+    for k, res in list(cands.items())[:30]:
+        song = next((x for x in res if x.get("f") == "songs" and x.get("id")), None)
+        if not song:
+            continue
+        try:
+            wp = yt.get_watch_playlist(song["id"], limit=1)
+            bid = wp.get("lyrics")
+            if not bid:
+                lyr[k] = "가사 없음"
+                continue
+            have += 1
+            ly = yt.get_lyrics(bid, timestamps=True)
+            if ly and ly.get("hasTimestamps"):
+                timed += 1
+                lyr[k] = f"시간 있음 {len(ly['lyrics'])}줄 {ly.get('source')}"
+            else:
+                lyr[k] = f"시간 없음 {ly.get('source') if ly else ''}"
+        except Exception as e:
+            lyr[k] = "오류 " + repr(e)[:120]
+    log(f"  유튜브 뮤직 가사 30곡: 가사 {have}, 시간 붙음 {timed}")
+    with open(f"{OUT}/ytm_lyrics.json", "w", encoding="utf-8") as f:
+        json.dump(lyr, f, ensure_ascii=False, indent=1)
+    # 모바일 앱 가사 응답 원본 한 개
+    try:
+        first = next(x for x in list(cands.values())[1] if x.get("f") == "songs")
+        bid = yt.get_watch_playlist(first["id"], limit=1).get("lyrics")
+        r = requests.post("https://music.youtube.com/youtubei/v1/browse?prettyPrint=false",
+                          json={"context": {"client": {"clientName": "ANDROID_MUSIC", "clientVersion": "7.21.50", "hl": "ko", "gl": "KR"}}, "browseId": bid},
+                          headers={"User-Agent": "com.google.android.apps.youtube.music/7.21.50 (Linux; U; Android 14) gzip", "Content-Type": "application/json"}, timeout=20)
+        with open(f"{OUT}/raw/ytm_timed_raw.txt", "w", encoding="utf-8") as f:
+            f.write(r.text[:200000])
+        log(f"  안드로이드 뮤직 가사 원본: {r.status_code} {len(r.text)}B timedLyricsModel={'timedLyricsModel' in r.text}")
+    except Exception as e:
+        log("  원본 실패 " + repr(e)[:200])
 except Exception:
     log("  ytmusicapi 실패 " + traceback.format_exc()[-400:])
 
+log("\n## 유튜브 뮤직 차트 재생목록")
+try:
+    pl = yt.get_playlist("PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m", limit=100)
+    ytc = [(i + 1, t.get("title"), ", ".join(a.get("name", "") for a in (t.get("artists") or [])), t.get("duration_seconds"), t.get("videoId")) for i, t in enumerate(pl.get("tracks", []))]
+    log(f"  {pl.get('title')} {len(ytc)}곡: {ytc[:8]}")
+except Exception as e:
+    ytc = []
+    log("  실패 " + repr(e)[:200])
+
 with open(f"{OUT}/charts.json", "w", encoding="utf-8") as f:
-    json.dump({"melon": melon, "genie": genie, "bugs": bugs}, f, ensure_ascii=False, indent=1)
+    json.dump({"melon": melon, "genie": genie, "bugs": bugs, "ytm": ytc}, f, ensure_ascii=False, indent=1)
 with open(f"{OUT}/summary.md", "w", encoding="utf-8") as f:
     f.write("\n".join(summary))
