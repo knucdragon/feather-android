@@ -24,3 +24,8 @@ android {
         checkReleaseBuilds = false
     }
 }
+
+dependencies {
+    // 오토처럼 MediaBrowserCompat으로 붙음 (오토가 쓰는 것 — 프레임워크 MediaBrowser는 목록 바뀜 알림을 못 받음)
+    implementation("androidx.media:media:1.7.0")
+}
