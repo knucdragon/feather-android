@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q requests ytmusicapi
-      - run: mkdir -p "$RUNNER_TEMP/out" && python probe/kidsplay.py "$RUNNER_TEMP/out" || true
+      - run: mkdir -p "$RUNNER_TEMP/out" && python probe/kidsplay2.py "$RUNNER_TEMP/out" || true
       - if: false
         uses: actions/setup-java@v4
         with:
