@@ -46,6 +46,7 @@ fun search(q: String, filter: String): List<Hit> = try {
 } catch (e: Exception) { System.err.println("검색 실패 $q: $e"); emptyList() }
 
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "alt") { altMain(File(args[1])); return }
     NewPipe.init(Dl, Localization("ko", "KR"), ContentCountry("KR"))
     val tsv = File(args[0])
     val out = File(args[1])

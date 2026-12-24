@@ -18,19 +18,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q requests ytmusicapi
-      - run: mkdir -p "$RUNNER_TEMP/out" && python probe/kidsplay2.py "$RUNNER_TEMP/out" || true
-      - if: false
-        uses: actions/setup-java@v4
+      - run: mkdir -p "$RUNNER_TEMP/out"
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - if: false
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - if: false
-        name: 종합 TOP100 곡 찾기 검증 (앱과 같은 Match.pick)
-        run: gradle -q -p probe/jvm run --args="$RUNNER_TEMP/out/charts.tsv $RUNNER_TEMP/out/verify.md" > "$RUNNER_TEMP/out/verify.log" 2>&1 || true
+      - name: 어린이용 영상 두 번째 통로 (앱 AltPlayer 그대로)
+        run: gradle -q -p probe/jvm run --args="alt $RUNNER_TEMP/out" > "$RUNNER_TEMP/out/alt.log" 2>&1 || true
       - name: 결과 올림
         run: |
           cd "$RUNNER_TEMP/out"
