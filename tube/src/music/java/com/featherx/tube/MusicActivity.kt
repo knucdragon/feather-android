@@ -1772,6 +1772,15 @@ class MusicActivity : Activity() {
                 d.dismiss()
                 AppUpdate.menu(this) { snack(it, "🔄") }
             }
+            Sheet.row(this, c, "🧾", "진단 정보 복사", "노래가 멈추거나 문제가 있을 때 이 내용을 보내 주세요") {
+                d.dismiss()
+                val app = application as App
+                val info = PlayLog.report(this, app.crashLog())
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("${Brand.name} 진단", info))
+                app.clearCrash()
+                snack("복사했어요 · 카톡 등에 붙여 넣어 보내 주세요", "📋")
+            }
         }
     }
 

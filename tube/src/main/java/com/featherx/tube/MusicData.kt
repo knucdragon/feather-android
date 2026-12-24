@@ -283,19 +283,24 @@ object MusicCache {
 
     @Volatile
     private var cache: SimpleCache? = null
-    private val keys = ConcurrentHashMap<String, String>()
+    /** 재생 주소 → 저장 이름 (최근 400개, 오래된 것부터 잊음 — 듣는 중인 곡 이름이 갑자기 사라지지 않게) */
+    private val keys = object : LinkedHashMap<String, String>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean = size > 400
+    }
 
     fun get(c: Context): SimpleCache = cache ?: synchronized(this) {
         cache ?: SimpleCache(File(c.cacheDir, "music"), LeastRecentlyUsedCacheEvictor(MAX), StandaloneDatabaseProvider(c.applicationContext)).also { cache = it }
     }
 
-    /** 재생 주소는 받을 때마다 바뀌므로 '곡 ID-형식'으로 기억 */
+    /**
+     * 재생 주소는 받을 때마다 바뀌므로 '곡 ID-형식-바이트 수'로 기억
+     * - 같은 형식 번호라도 소리 크기를 고른 판(DRC)은 다른 파일 → 바이트 수로 나눔 (섞이면 곡 중간에 깨지거나 멈춤)
+     */
     fun remember(url: String, key: String) {
-        if (keys.size > 400) keys.clear()
-        keys[url] = key
+        synchronized(keys) { keys[url] = key }
     }
 
-    fun key(url: String): String = keys[url] ?: url
+    fun key(url: String): String = synchronized(keys) { keys[url] } ?: url
 
     fun used(): Long = try { cache?.cacheSpace ?: 0L } catch (_: Throwable) { 0L }
 

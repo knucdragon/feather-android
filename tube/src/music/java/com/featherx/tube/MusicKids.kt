@@ -32,9 +32,7 @@ object KidsRec {
     private val BAD = Regex("(?i)모음|메들리|medley|연속|이어\\s*(듣기|보기)|\\d+\\s*(분|시간)|\\bhours?\\b|full\\s*album|노래방|반주|\\bmr\\b|\\binst")
     private var dir: File? = null
     /** 추천 받기는 한 번에 하나씩, 낮은 우선순위로 (곡 미리 받기와 안 겹치게 따로) */
-    val worker: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
-        Thread(r, "tube-kids").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
-    }
+    val worker: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor(PlayLog.threads("tube-kids", Thread.MIN_PRIORITY))
     private val mem = java.util.concurrent.ConcurrentHashMap<String, List<Vid>>()
 
     fun init(c: Context) {

@@ -25,12 +25,12 @@ import java.util.concurrent.TimeUnit
  * - 화면·오토·플레이어가 같은 정보를 두 번 받지 않게 한 곳에서
  */
 object Yt {
-    val io: ExecutorService = Executors.newFixedThreadPool(4) { r -> Thread(r, "tube-io").apply { isDaemon = true } }
+    val io: ExecutorService = Executors.newFixedThreadPool(4, PlayLog.threads("tube-io"))
     /** 재생에 바로 필요한 일 (재생 주소 풀기·차례 온 차트 곡 찾기) — 가사·차트 받기에 밀리지 않게 따로 */
-    val fast: ExecutorService = Executors.newFixedThreadPool(2) { r -> Thread(r, "tube-play").apply { isDaemon = true; priority = Thread.NORM_PRIORITY + 1 } }
+    val fast: ExecutorService = Executors.newFixedThreadPool(2, PlayLog.threads("tube-play", Thread.NORM_PRIORITY + 1))
     /** 미리 받아 두기 (다음다음 곡) — 하나씩 천천히 */
-    val pre: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "tube-pre").apply { isDaemon = true; priority = Thread.MIN_PRIORITY } }
-    private val feedPool: ExecutorService = Executors.newFixedThreadPool(4) { r -> Thread(r, "tube-feed").apply { isDaemon = true } }
+    val pre: ExecutorService = Executors.newSingleThreadExecutor(PlayLog.threads("tube-pre", Thread.MIN_PRIORITY))
+    private val feedPool: ExecutorService = Executors.newFixedThreadPool(4, PlayLog.threads("tube-feed"))
 
     private val ID = Regex("(?:[?&]v=|youtu\\.be/|/shorts/|/live/|/embed/|/v/)([A-Za-z0-9_-]{11})")
     private val BARE = Regex("^[A-Za-z0-9_-]{11}$")

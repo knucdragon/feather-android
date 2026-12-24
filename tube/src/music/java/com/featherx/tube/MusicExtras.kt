@@ -425,7 +425,7 @@ object Charts {
     private val seenBasis = java.util.concurrent.ConcurrentHashMap<String, Long>()
     /** 못 받은 때 (15분 동안은 다시 두드리지 않음) */
     private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
-    private val pool = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r, "tube-chart").apply { isDaemon = true } }
+    private val pool = java.util.concurrent.Executors.newFixedThreadPool(3, PlayLog.threads("tube-chart"))
 
     fun init(c: Context) {
         dir = File(c.cacheDir, "charts").apply { mkdirs() }

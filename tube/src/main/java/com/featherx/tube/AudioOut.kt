@@ -101,6 +101,7 @@ object AudioOut {
     /** 고른 이어폰을 플레이어에 알림 (이어폰 연결·해제, 설정, 오토 연결이 바뀔 때마다) */
     fun apply() {
         val d = pick()
+        if (d?.id != current?.id) PlayLog.add("소리 출력 → " + (d?.let { label(it) } ?: if (CarState.connected) "차" else "폰"))
         current = d
         player?.let {
             it.setPreferredAudioDevice(d)

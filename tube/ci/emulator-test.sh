@@ -536,5 +536,6 @@ fi
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|com.featherx.music|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
 grep -E "tube-(chart|resolve|lyrics|kids|auto)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
+grep -E " tube-log" "$OUT/logcat_full.txt" | tail -200 > "$OUT/playlog.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0

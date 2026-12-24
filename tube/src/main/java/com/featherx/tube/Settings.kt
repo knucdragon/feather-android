@@ -151,14 +151,7 @@ object Settings {
         }
         val app = a.application as App
         row(a, col, "🧾", "진단 정보 복사", "문제가 있을 때 이 내용을 보내 주세요") {
-            val info = buildString {
-                append(Brand.name).append(' ').append(try { a.packageManager.getPackageInfo(a.packageName, 0).versionName } catch (_: Exception) { "?" })
-                append(" · 안드로이드 ").append(android.os.Build.VERSION.RELEASE).append(" · ").append(android.os.Build.MODEL).append('\n')
-                append(Brand.peerName).append(if (Sync.peerInstalled(a)) " 있음" else " 없음").append('\n')
-                append("오토 연결: ").append(CarState.connected).append(" · 소리: ").append(AudioOut.route().third).append('\n')
-                append("마지막 재생 오류: ").append(Hub.lastError ?: "없음").append('\n')
-                app.crashLog()?.let { append("\n[앱 꺼짐 기록]\n").append(it.take(4000)) }
-            }
+            val info = PlayLog.report(a, app.crashLog())
             (a.getSystemService(ClipboardManager::class.java))?.setPrimaryClip(ClipData.newPlainText("${Brand.name} 진단", info))
             app.clearCrash()
             a.snack("복사했어요", "📋")

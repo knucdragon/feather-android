@@ -268,7 +268,7 @@ object Img {
     private val mem = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 1024 / 10).toInt()) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount / 1024
     }
-    private val pool = Executors.newFixedThreadPool(3) { r -> Thread(r, "tube-img").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
+    private val pool = Executors.newFixedThreadPool(3, PlayLog.threads("tube-img", Thread.NORM_PRIORITY - 1))
     private val main = Handler(Looper.getMainLooper())
 
     fun load(v: ImageView, url: String?, maxW: Int = 720) {

@@ -272,6 +272,7 @@ object Hub {
                 // 오래 멈춰 뒀다가 다시 틀면 재생 주소가 만료됨(403) → 한 번은 조용히 새 주소로 그 자리부터
                 if (id.isNotEmpty() && expired(error) && renewed[id]?.let { System.currentTimeMillis() - it < 60_000 } != true) {
                     renewed[id] = System.currentTimeMillis()
+                    PlayLog.add("재생 주소 만료 → 새로 받아 그 자리부터")
                     Yt.forget(id)
                     reload(play = true)
                     return
@@ -290,6 +291,7 @@ object Hub {
             }
         })
         AudioOut.attach(ctx, pl)
+        PlayLog.attach(pl)
         // 깃털뮤직: 재생 순서(셔플·반복·이어 듣기)를 맞춤
         if (BuildConfig.MUSIC) Mq.hook(pl)
         applyVideo(pl)
@@ -516,13 +518,17 @@ object Hub {
         val pos = pl.currentPosition
         if (idx + 1 < pl.mediaItemCount) {
             val n = pl.getMediaItemAt(idx + 1)
-            pl.replaceMediaItem(idx + 1, item(vidOf(n), isAudioOnly(n), true, isQueued(n)))
+            pl.replaceMediaItem(idx + 1, keepTag(item(vidOf(n), isAudioOnly(n), true, isQueued(n)), n))
         }
-        pl.replaceMediaItem(idx, item(vidOf(m), isAudioOnly(m), true, isQueued(m)))
+        // 깃털뮤직: 재생 순서 표(Slot)를 그대로 — 빠지면 다음 곡이 안 붙어 이 곡 끝에서 멈춤
+        pl.replaceMediaItem(idx, keepTag(item(vidOf(m), isAudioOnly(m), true, isQueued(m)), m))
         pl.seekTo(idx, pos)
         pl.prepare()
         if (play) pl.play()
     }
+
+    private fun keepTag(nu: MediaItem, old: MediaItem): MediaItem =
+        old.localConfiguration?.tag?.let { nu.buildUpon().setTag(it).build() } ?: nu
 
     /** 자막 켜기·끄기 (끌 때는 다시 받지 않고 숨기기만) */
     fun applyText(pl: ExoPlayer? = p) {

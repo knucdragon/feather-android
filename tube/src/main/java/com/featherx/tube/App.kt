@@ -24,10 +24,12 @@ class App : Application() {
                 val w = StringWriter()
                 e.printStackTrace(PrintWriter(w))
                 File(filesDir, "crash.txt").writeText("${System.currentTimeMillis()} ${t.name}\n$w")
+                PlayLog.add("앱 오류로 꺼짐 ${t.name} · ${e.javaClass.simpleName}: ${e.message?.take(80)}")
             } catch (_: Throwable) {
             }
             prev?.uncaughtException(t, e)
         }
+        PlayLog.init(this)
         Prefs.init(this)
         Sync.init(this)
         Ui.init(this)

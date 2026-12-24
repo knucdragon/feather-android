@@ -258,7 +258,9 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
     private fun part(s: Stream, dur: Long, item: MediaItem?): MediaSource {
         val base = (item?.buildUpon() ?: MediaItem.Builder()).setUri(s.content)
         val itag = s.itagItem ?: return prog.createMediaSource(base.setMimeType(null).build())
-        if (BuildConfig.MUSIC && Prefs.mCache && item != null) MusicCache.remember(s.content, "${item.mediaId}-${itag.id}")
+        if (BuildConfig.MUSIC && Prefs.mCache && item != null) {
+            MusicCache.remember(s.content, "${item.mediaId}-${itag.id}-${itag.contentLength}" + (if (itag.isDrc == true) "-drc" else ""))
+        }
         val manifest: String? = try {
             when (s.deliveryMethod) {
                 DeliveryMethod.PROGRESSIVE_HTTP -> YoutubeProgressiveDashManifestCreator.fromProgressiveStreamingUrl(s.content, itag, dur)

@@ -49,8 +49,9 @@ object Mq {
     private var gen = 0
 
     val listeners = ArrayList<() -> Unit>()
-    /** 화면에 짧게 알릴 말 (곡을 넘겼을 때 등) */
+    /** 화면에 짧게 알릴 말 (곡을 넘겼을 때 등) — 진단 기록에도 남김 */
     var notice: ((String) -> Unit)? = null
+        get() = { m: String -> PlayLog.add("알림: $m"); field?.invoke(m) }
     /** 잇달아 재생하지 못한 곡 수 (세 곡째면 멈추고 알림) */
     private var fails = 0
     private val main = Handler(Looper.getMainLooper())
@@ -686,6 +687,7 @@ object Mq {
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_READY) {
                     fails = 0
+                    netTries = 0
                     syncNext()
                     main.removeCallbacks(prefetchRun)
                     main.postDelayed(prefetchRun, 1500)
@@ -708,12 +710,15 @@ object Mq {
             }
 
             // 재생할 수 없는 곡(지역 제한·삭제 등)은 유튜브 뮤직처럼 다음 곡으로 (주소 만료는 Hub가 먼저 새로 받음)
+            // 인터넷이 잠깐 끊긴 것은 넘기지 않고 그 자리에서 다시 (연결되면 이어서)
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: return
                 // 두 통로(기본·어린이용) 모두 유튜브가 막은 곡인지 — 인터넷 문제와 문구를 나눔
                 val blocked = generateSequence<Throwable>(error) { it.cause }.take(10).any { it is Yt.Blocked }
+                val net = !blocked && isNetwork(error)
                 main.postDelayed({
                     if (hooked !== pl || pl.playerError == null || pl.currentMediaItem?.mediaId != id) return@postDelayed
+                    if (net && netRetry(pl, id)) return@postDelayed
                     val n = nextPos()
                     when {
                         fails >= 2 -> {
@@ -737,6 +742,90 @@ object Mq {
 
     fun unhook() {
         hooked = null
+    }
+
+    // ── 인터넷이 끊겼을 때: 다음 곡으로 넘기지 않고 그 자리에서 기다렸다가 이어서 ──
+    private var netFor: String? = null
+    private var netTries = 0
+    private var netSince = 0L
+    private var netCb: android.net.ConnectivityManager.NetworkCallback? = null
+
+    private fun isNetwork(e: PlaybackException): Boolean {
+        if (e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+            e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+        ) return true
+        return generateSequence<Throwable>(e) { it.cause }.take(10).any {
+            it is java.net.UnknownHostException || it is java.net.SocketTimeoutException || it is java.net.ConnectException ||
+                it is java.net.SocketException || it is javax.net.ssl.SSLException || it is java.net.NoRouteToHostException ||
+                (it is java.io.InterruptedIOException && it !is java.nio.channels.ClosedByInterruptException)
+        }
+    }
+
+    /** @return 다시 해 보기로 했으면 true (아니면 원래대로 다음 곡) */
+    private fun netRetry(pl: ExoPlayer, id: String): Boolean {
+        val now = System.currentTimeMillis()
+        if (netFor != id || now - netSince > 10 * 60_000L) {
+            netFor = id
+            netTries = 0
+            netSince = now
+        }
+        if (Net.online()) {
+            // 연결은 되는데 받다가 끊김: 2·4·8초 뒤 세 번까지 그 자리부터
+            if (netTries >= 3) return false
+            netTries++
+            val wait = 2_000L shl (netTries - 1)
+            PlayLog.add("인터넷 끊김 → ${wait / 1000}초 뒤 그 자리부터 다시 ($netTries/3)")
+            main.postDelayed({ resumeHere(pl, id) }, wait)
+            if (netTries == 1) notice?.invoke("인터넷이 잠깐 끊겨 다시 받고 있어요")
+            return true
+        }
+        // 인터넷이 아예 없음: 연결되면 이어서 (10분 안에)
+        PlayLog.add("인터넷 없음 → 연결되면 이어서")
+        notice?.invoke("인터넷이 끊겨 멈췄어요. 연결되면 이어서 들려 드릴게요")
+        watchNet()
+        return true
+    }
+
+    private fun resumeHere(pl: ExoPlayer, id: String) {
+        if (hooked !== pl || pl.playerError == null || pl.currentMediaItem?.mediaId != id) return
+        pl.prepare()
+        pl.play()
+    }
+
+    private fun watchNet() {
+        if (netCb != null) return
+        val cm = app.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
+                if (!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return
+                main.post {
+                    unwatchNet()
+                    val pl = hooked ?: return@post
+                    val id = netFor ?: return@post
+                    if (System.currentTimeMillis() - netSince > 10 * 60_000L) return@post
+                    PlayLog.add("인터넷 다시 연결 → 이어서")
+                    netTries = 0
+                    resumeHere(pl, id)
+                }
+            }
+        }
+        try {
+            cm.registerDefaultNetworkCallback(cb)
+            netCb = cb
+        } catch (_: Throwable) {
+        }
+        // 10분 지나면 그만 기다림
+        main.removeCallbacks(netGiveUp)
+        main.postDelayed(netGiveUp, 10 * 60_000L)
+    }
+
+    private val netGiveUp = Runnable { unwatchNet() }
+
+    private fun unwatchNet() {
+        main.removeCallbacks(netGiveUp)
+        val cb = netCb ?: return
+        netCb = null
+        try { app.getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } catch (_: Throwable) {}
     }
 
     // ── 알림·잠금 화면·블루투스·오토 버튼 → 이 순서대로 ──

@@ -41,7 +41,7 @@ object AppUpdate {
     private lateinit var app: Application
     private val sp by lazy { app.getSharedPreferences("update", Context.MODE_PRIVATE) }
     private val main = Handler(Looper.getMainLooper())
-    private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "tube-update").apply { isDaemon = true; priority = Thread.MIN_PRIORITY } }
+    private val io = Executors.newSingleThreadExecutor(PlayLog.threads("tube-update", Thread.MIN_PRIORITY))
 
     /** 시험용 (셸만 보낼 수 있는 UpdateTest로만 바뀜) */
     @Volatile private var testManifest: String? = null
@@ -335,9 +335,8 @@ object AppUpdate {
         if (CarState.connected) return
         if (System.currentTimeMillis() - sp.getLong("fail_at", 0) < EVERY) return
         val p = Hub.peek()
+        if (busyNow()) return
         if (p != null && p.currentMediaItem != null) {
-            val busy = p.isPlaying || (p.playWhenReady && p.playbackState == Player.STATE_BUFFERING)
-            if (busy) return
             val rest = Hub.activeAt + idleMs - System.currentTimeMillis()
             if (Hub.activeAt > 0 && rest > 0) {
                 later(rest + 1_000)
@@ -345,6 +344,26 @@ object AppUpdate {
             }
         }
         io.execute { install(user = false) }
+    }
+
+    /**
+     * 재생 중인지 (메인 스레드) — 전화·알림 소리로 잠깐 멈춘 것(재생 대기)도 재생 중으로 봄
+     * 업데이트가 깔리면 앱이 꺼져 노래가 끊기므로
+     */
+    private fun busyNow(): Boolean {
+        val p = Hub.peek() ?: return false
+        if (p.currentMediaItem == null) return false
+        return p.isPlaying || (p.playWhenReady && (p.playbackState == Player.STATE_BUFFERING || p.playbackState == Player.STATE_READY))
+    }
+
+    /** 설치를 맡기기 바로 전에 한 번 더: 그새 화면을 열었거나 다시 틀었으면 그만둠 (바탕 스레드에서 부름) */
+    private fun stillIdle(): Boolean {
+        var ok = false
+        val l = java.util.concurrent.CountDownLatch(1)
+        main.post {
+            try { ok = visible == 0 && !busyNow() && !CarState.connected } finally { l.countDown() }
+        }
+        return l.await(2, java.util.concurrent.TimeUnit.SECONDS) && ok
     }
 
     /** 지금 바꾸기 (설정에서 누름 — 앱이 잠깐 꺼짐) */
@@ -382,17 +401,33 @@ object AppUpdate {
                 // 스스로 업데이트: 확인 창 없이 (안드로이드 12+, 안 되면 STATUS_PENDING_USER_ACTION)
                 if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
+            if (!user && !stillIdle()) {
+                installing = false
+                return
+            }
             val id = pi.createSession(params)
+            var aborted = false
             pi.openSession(id).use { s ->
                 s.openWrite("base.apk", 0, r.size).use { out ->
                     apk().inputStream().use { it.copyTo(out, 64 * 1024) }
                     s.fsync(out)
                 }
-                val i = Intent(app, UpdateReceiver::class.java).setAction(ACTION_STATUS)
-                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-                s.commit(PendingIntent.getBroadcast(app, 7, i, flags).intentSender)
+                if (!user && !stillIdle()) {
+                    aborted = true
+                } else {
+                    val i = Intent(app, UpdateReceiver::class.java).setAction(ACTION_STATUS)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                    s.commit(PendingIntent.getBroadcast(app, 7, i, flags).intentSender)
+                }
+            }
+            if (aborted) {
+                try { pi.abandonSession(id) } catch (_: Exception) {}
+                installing = false
+                log("설치 직전에 다시 재생·화면 → 다음에 쉴 때")
+                return
             }
             log("설치 맡김 ${r.ver} (${if (user) "직접" else "쉴 때"})")
+            PlayLog.add("업데이트 설치 맡김 ${r.ver} (${if (user) "직접" else "쉴 때"}) — 곧 앱이 바뀌며 꺼짐")
         } catch (e: Exception) {
             installing = false
             sp.edit().putLong("fail_at", System.currentTimeMillis()).apply()
