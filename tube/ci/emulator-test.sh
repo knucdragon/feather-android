@@ -467,10 +467,10 @@ if [ -s out/feathermusic.apk ]; then
   # 오토 재생 화면 '키즈 모드' 버튼: 오토 연결 흉내 → 미디어 세션 버튼(custom actions)에 보이는지, 끊으면 사라지는지
   adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $MUS/com.featherx.tube.TestReceiver --ez on true
   sleep 3
-  { echo "[오토 연결]"; adb shell dumpsys media_session | grep -A40 "com.featherx.music" | grep -E "custom actions|Action:" | head -6; } > "$OUT/music_aa_button.txt" 2>&1 || true
+  { echo "[오토 연결]"; adb shell dumpsys media_session; } > "$OUT/music_aa_button.txt" 2>&1 || true
   adb shell am broadcast -a com.featherx.tube.TEST_CAR -n $MUS/com.featherx.tube.TestReceiver --ez on false
   sleep 3
-  { echo "[오토 끊김]"; adb shell dumpsys media_session | grep -A40 "com.featherx.music" | grep -E "custom actions|Action:" | head -6; } >> "$OUT/music_aa_button.txt" 2>&1 || true
+  { echo "[오토 끊김]"; adb shell dumpsys media_session | grep -E "package=|custom actions"; } >> "$OUT/music_aa_button.txt" 2>&1 || true
   XY=$(python3 tube/ci/find.py "$OUT/ui_mk7.xml" "키즈")
   sleep 1
   tap_text "키즈 모드" mk8

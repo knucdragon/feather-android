@@ -54,13 +54,13 @@ class PlaybackService : MediaLibraryService() {
                 main.post {
                     session?.let { s ->
                         listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib").forEach { s.notifyChildrenChanged(it, 1, null) }
-                        s.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
+                        setModeButton()
                     }
                 }
             }
             // 오토에 연결·해제되면 '키즈 모드' 버튼을 붙이고 뗌 (폰만 쓸 때는 잠금 화면에 안 보이게)
             CarState.listeners += carChanged
-            session?.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
+            if (CarState.connected) setModeButton()
         }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
         if (!BuildConfig.MUSIC) Yt.io.execute { Sync.pull(this) }
@@ -73,7 +73,23 @@ class PlaybackService : MediaLibraryService() {
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0 || p.playbackState == Player.STATE_ENDED) stopSelf()
     }
 
-    private val carChanged: () -> Unit = { main.post { session?.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton())) } }
+    private val carChanged: () -> Unit = { main.post { setModeButton() } }
+
+    /** 깃털뮤직: 오토 재생 화면 '키즈 모드' 버튼을 지금 상태대로 (오토 연결 중에만) */
+    private fun setModeButton() {
+        val s = session ?: return
+        val b = AutoMusic.modeButton()
+        s.setMediaButtonPreferences(listOfNotNull(b))
+        // 기록: 오토가 실제로 보는 버튼 (안드로이드 미디어 세션의 custom actions)
+        main.postDelayed({
+            val acts = try {
+                android.media.session.MediaController(this, s.platformToken).playbackState?.customActions?.joinToString { it.name } ?: "-"
+            } catch (e: Throwable) {
+                e.javaClass.simpleName
+            }
+            PlayLog.add("오토 버튼 ${b?.displayName ?: "없음"} → 세션 [$acts]")
+        }, 600)
+    }
 
     override fun onDestroy() {
         refresh = null
