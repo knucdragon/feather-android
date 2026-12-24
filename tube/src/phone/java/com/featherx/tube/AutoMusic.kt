@@ -17,6 +17,8 @@ object AutoMusic {
 
     const val MODE = "mode:kids"
 
+    @Volatile var rootLimit = 4
+
     fun setKids(on: Boolean) {}
 
     fun startList(): List<Vid> = emptyList()
