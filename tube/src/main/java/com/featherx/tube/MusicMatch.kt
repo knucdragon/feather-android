@@ -89,10 +89,23 @@ object Match {
         return best
     }
 
+    /** 어린이 콘텐츠 이름 — 차트는 한글('핑크퐁'), 유튜브는 영어 채널('Pinkfong 한국어')이라 맞춰 볼 수 없어 같은 이름으로 묶음 */
+    private val KIDS = listOf(
+        listOf("핑크퐁", "pinkfong"), listOf("아기상어", "babyshark"), listOf("뽀로로", "pororo"), listOf("베베핀", "bebefinn"),
+        listOf("꼬마버스타요", "타요", "tayo"), listOf("티니핑", "teenieping"), listOf("주니토니", "junytony"),
+        listOf("로보카폴리", "robocarpoli"), listOf("헬로카봇", "hellocarbot"), listOf("콩순이", "kongsuni"), listOf("코코몽", "cocomong"),
+        listOf("브레드이발소", "breadbarbershop"), listOf("슈퍼윙스", "superwings"), listOf("미니특공대", "miniforce"),
+        listOf("애플비", "applebee"), listOf("베이비버스", "babybus"), listOf("코코멜론", "cocomelon"),
+    )
+
+    private fun kidsTag(k: String): Int = KIDS.indexOfFirst { names -> names.any { k.contains(it) } }
+
     fun artistSim(a: Set<String>, b: Set<String>): Double {
         var best = 0.0
         for (x in a) for (y in b) {
             if (x == y) return 1.0
+            val kt = kidsTag(x)
+            if (kt >= 0 && kt == kidsTag(y)) best = maxOf(best, 0.95)
             val s = if (x.length <= y.length) x else y
             val l = if (s === x) y else x
             if (s.length >= 3 && l.contains(s)) best = maxOf(best, 0.85)
@@ -222,9 +235,12 @@ object Match {
      * 점수 = 제목 55 + 가수 35 + 길이(±) − 거를 말 − 순서 2
      * 받아들임: 50점 이상이고 제목이 절반 넘게 같거나, 제목이 영어/한글로 달라도 가수와 길이(±3초)가 맞을 때
      */
+    /** 가수 자리에 들어가는 갈래 이름 (동요 차트의 '동요'·'자장가'·'캐롤' 등) — 가수를 모르는 것으로 봄 */
+    private val GENERIC = setOf("동요", "자장가", "캐롤", "캐럴", "어린이", "키즈", "kids", "variousartists", "va", "태교", "태교음악", "동화", "전래동요", "인기동요", "유아", "아기", "클래식")
+
     fun pick(title: String, artist: String, wantDur: Long, cands: List<Cand>): Pick {
         val tk = titleKeys(title)
-        val ak = artistKeys(artist)
+        val ak = artistKeys(artist).filterNot { it in GENERIC }.toSet()
         val hangulTitle = hasHangul(title)
         var best = Pick(-1, Int.MIN_VALUE, "후보 없음")
         cands.forEachIndexed { i, c ->
