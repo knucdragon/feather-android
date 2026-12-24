@@ -267,6 +267,11 @@ object AutoMusic {
 class AutoTest : android.content.BroadcastReceiver() {
     override fun onReceive(c: Context, i: android.content.Intent) {
         if (i.action != "com.featherx.tube.TEST_AUTO") return
+        // 오토 연결 흉내 (재생 화면 '키즈 모드' 버튼 시험) — 깃털뮤직엔 TestReceiver가 없어서 여기서
+        if (i.hasExtra("car")) {
+            CarState.set(i.getBooleanExtra("car", false))
+            return
+        }
         AutoMusic.init(c)
         // 앱이 열려 있을 때만 쓰는 시험이라 끝날 때까지 프로세스가 살아 있음
         Yt.io.execute {
