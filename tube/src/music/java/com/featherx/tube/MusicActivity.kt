@@ -544,6 +544,7 @@ class MusicActivity : Activity() {
         homeKey = ""
         selectTab(Tab.HOME)
         homeScroll.scrollTo(0, 0)
+        PlaybackService.refresh?.invoke()
         snack(if (on) "키즈 모드 — 동요만 나와요\n끌 때는 '키즈 모드'를 길게 눌러요" else "키즈 모드를 껐어요", if (on) "🧸" else "🎵")
     }
 

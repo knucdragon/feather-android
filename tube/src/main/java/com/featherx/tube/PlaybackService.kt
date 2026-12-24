@@ -45,6 +45,15 @@ class PlaybackService : MediaLibraryService() {
         // 깃털뮤직: 알림·블루투스·오토의 ⏮⏭·셔플·반복을 깃털뮤직 재생 순서대로
         val sp: Player = if (BuildConfig.MUSIC) Mq.sessionPlayer(pl) else pl
         session = MediaLibrarySession.Builder(this, sp, Cb()).setSessionActivity(open).build()
+        if (BuildConfig.MUSIC) {
+            AutoMusic.init(this)
+            // 키즈 모드를 켜고 끄면 오토 탭도 바로 바뀌게
+            refresh = {
+                main.post {
+                    session?.let { s -> listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib").forEach { s.notifyChildrenChanged(it, 1, null) } }
+                }
+            }
+        }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
         if (!BuildConfig.MUSIC) Yt.io.execute { Sync.pull(this) }
     }
@@ -57,6 +66,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        refresh = null
         session?.let {
             it.player.release()
             it.release()
@@ -89,30 +99,17 @@ class PlaybackService : MediaLibraryService() {
         return Prefs.history().firstOrNull { it.id == id } ?: if (BuildConfig.MUSIC) Prefs.liked().firstOrNull { it.id == id } else null
     }
 
-    /** 깃털뮤직 오토 목록: 최근 들은 곡 · 좋아요 · 내 플레이리스트 */
+    /**
+     * 깃털뮤직 오토 목록 (AutoMusic): 🏠 홈 · 🏆 차트 · 🎼 장르 · 📚 보관함 (키즈 모드면 동요만)
+     * 차트·믹스처럼 인터넷이 드는 목록은 백그라운드에서
+     */
     private fun musicChildren(parentId: String, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-        fun songs(key: String, l: List<Vid>): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-            shown[key] = l
-            return Futures.immediateFuture(LibraryResult.ofItemList(items(l), params))
-        }
-        return when {
-            parentId == ROOT -> Futures.immediateFuture(
-                LibraryResult.ofItemList(
-                    ImmutableList.of(
-                        folder(RECENT, "🕘 최근 들은 곡", "다시 듣기"),
-                        folder(M_LIKED, "❤️ 좋아요 표시한 곡", "${Prefs.liked().size}곡"),
-                        folder(M_LISTS, "📂 내 플레이리스트", "${Prefs.plists().size}개"),
-                    ),
-                    params,
-                ),
-            )
-            parentId == RECENT -> songs(RECENT, Prefs.history().take(60))
-            parentId == M_LIKED -> songs(M_LIKED, Prefs.liked().take(200))
-            parentId == M_LISTS -> Futures.immediateFuture(
-                LibraryResult.ofItemList(ImmutableList.copyOf(Prefs.plists().map { folder("pl:" + it.id, it.name, "${it.songs.size}곡") }), params),
-            )
-            parentId.startsWith("pl:") -> songs(parentId, Prefs.plist(parentId.removePrefix("pl:"))?.songs?.take(300) ?: emptyList())
-            else -> Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.of(), params))
+        if (parentId == ROOT) return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(AutoMusic.root()), params))
+        val audio = audioOnlyNow()
+        return later {
+            val p = try { AutoMusic.children(parentId, audio) } catch (_: Throwable) { null }
+            main.post { p?.lists?.forEach { (k, v) -> shown[k] = v } }
+            LibraryResult.ofItemList(ImmutableList.copyOf(p?.items.orEmpty()), params)
         }
     }
 
@@ -130,6 +127,12 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             return f
+        }
+        // 목록 맨 위 '🔀 섞어 듣기'
+        if (mediaItems.size == 1 && mediaItems[0].mediaId.startsWith("shuffle:")) {
+            val l = shown[mediaItems[0].mediaId.removePrefix("shuffle:")].orEmpty()
+            if (l.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no list"))
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l.shuffled(), 0), 0, C.TIME_UNSET))
         }
         if (mediaItems.size == 1) {
             val id = mediaItems[0].mediaId
@@ -332,5 +335,8 @@ class PlaybackService : MediaLibraryService() {
         const val NEXT = "next"
         const val M_LIKED = "m_liked"
         const val M_LISTS = "m_lists"
+
+        /** 깃털뮤직: 키즈 모드를 바꾸면 오토 목록을 다시 받게 */
+        @Volatile var refresh: (() -> Unit)? = null
     }
 }

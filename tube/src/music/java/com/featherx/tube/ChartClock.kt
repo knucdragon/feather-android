@@ -30,8 +30,12 @@ object ChartClock {
     val KST: ZoneId = ZoneId.of("Asia/Seoul")
     private val PT: ZoneId = ZoneId.of("America/Los_Angeles")
     private val EVERY_HOUR = setOf("melon", "genie", "flo", "bugs")
-    /** 키즈 모드 동요 차트: 멜론 '어린이/태교'·지니 '동요/태교' 일간 (전날 것을 다음 날 낮에 올림) */
-    private val DAILY_KIDS = setOf("kmelon", "kgenie")
+    /** 일간 차트: 키즈 모드 동요(멜론 '어린이/태교'·지니 '동요/태교')·멜론 장르(mg…) — 전날 것을 다음 날 낮에 올림 */
+    private val DAY_CHARTS: Set<String> = object : AbstractSet<String>() {
+        override val size = 0
+        override fun iterator(): Iterator<String> = emptyList<String>().iterator()
+        override fun contains(element: String) = element == "kmelon" || element == "kgenie" || element.startsWith("mg")
+    }
 
     /**
      * 새로 받을 때인지
@@ -61,7 +65,7 @@ object ChartClock {
                     "apple" -> ptDay(now - 30 * MIN) != ptDay(fetched - 30 * MIN)
                     "youtube" -> fetched < youtubeLatest(now)
                     // 어제 것까지 받았으면 날짜가 바뀔 때까지 쉼, 그보다 묵었으면 3시간마다 다시 봄
-                    in DAILY_KIDS -> if (basis > 0 && basis >= kstMidnight(now) - DAY) since >= DAY else since >= 3 * HOUR
+                    in DAY_CHARTS -> if (basis > 0 && basis >= kstMidnight(now) - DAY) since >= DAY else since >= 3 * HOUR
                     else -> since >= 30 * MIN
                 }
             }
@@ -116,7 +120,7 @@ object ChartClock {
             "spotify" -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(ZoneOffset.UTC).let { "${it.monthValue}월 ${it.dayOfMonth}일 집계" } else ""
             "apple" -> ptDay(fetched - 30 * MIN).let { "${it.monthValue}월 ${it.dayOfMonth}일 갱신" }
             "youtube" -> Instant.ofEpochMilli(youtubeLatest(fetched)).atZone(KST).let { "${it.monthValue}월 ${it.dayOfMonth}일 주간" }
-            in DAILY_KIDS -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(KST).let { "${it.monthValue}월 ${it.dayOfMonth}일 일간" } else ""
+            in DAY_CHARTS -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(KST).let { "${it.monthValue}월 ${it.dayOfMonth}일 일간" } else ""
             else -> ""
         }
     }
@@ -132,7 +136,7 @@ object ChartClock {
             "spotify" -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(ZoneOffset.UTC).let { "${it.monthValue}/${it.dayOfMonth}" } else "–"
             "apple" -> ptDay(fetched - 30 * MIN).let { "${it.monthValue}/${it.dayOfMonth}" }
             "youtube" -> Instant.ofEpochMilli(youtubeLatest(fetched)).atZone(KST).let { "${it.monthValue}/${it.dayOfMonth} 주간" }
-            in DAILY_KIDS -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(KST).let { "${it.monthValue}/${it.dayOfMonth}" } else "–"
+            in DAY_CHARTS -> if (basis > 0) Instant.ofEpochMilli(basis).atZone(KST).let { "${it.monthValue}/${it.dayOfMonth}" } else "–"
             else -> ""
         }
     }
@@ -155,7 +159,7 @@ object ChartClock {
         "spotify" -> "하루 한 번 바뀌어요 (한국 시각으로 하루 반쯤 늦게 나와요)"
         "apple" -> "매일 오후 4~5시쯤 바뀌어요"
         "youtube" -> "매주 월요일 새벽에 바뀌어요"
-        in DAILY_KIDS -> "하루 한 번 바뀌어요 (전날 순위를 다음 날 올려요)"
+        in DAY_CHARTS -> "하루 한 번 바뀌어요 (전날 순위를 다음 날 올려요)"
         else -> ""
     }
 }

@@ -415,6 +415,10 @@ if [ -s out/feathermusic.apk ]; then
   sleep 8
   shot 41_music_restored
   timeout 15 adb shell dumpsys meminfo $MUS | grep -E "TOTAL PSS|TOTAL:" > "$OUT/music_mem.txt" 2>&1
+  # ── 안드로이드 오토 목록 (탭 4개·차트·장르·믹스) — 오토 화면 대신 목록을 열어 로그로 ──
+  adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest
+  sleep 40
+  adb logcat -d | grep "tube-auto" > "$OUT/music_auto_tree.txt" || true
   # ── 키즈 모드: 오른쪽 위 '키즈' → 동요 차트·동요 추천 (지금 홈과 같은 짜임) ──
   tap_text "키즈" mk1
   sleep 30
@@ -454,6 +458,18 @@ if [ -s out/feathermusic.apk ]; then
   [ -n "$XY" ] && adb shell input swipe $XY $XY 1500
   sleep 3
   shot 43j_music_kids_off
+  # 키즈 모드 오토 목록 (켰다가 다시 끔)
+  tap_text "키즈" mk7
+  sleep 3
+  adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest
+  sleep 25
+  adb logcat -d | grep "tube-auto" > "$OUT/music_auto_tree_kids.txt" || true
+  XY=$(python3 tube/ci/find.py "$OUT/ui_mk7.xml" "키즈")
+  sleep 1
+  tap_text "키즈 모드" mk8
+  XY=$(python3 tube/ci/find.py "$OUT/ui_mk8.xml" "키즈 모드")
+  [ -n "$XY" ] && adb shell input swipe $XY $XY 1500
+  sleep 2
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2
@@ -519,6 +535,6 @@ fi
 
 timeout 30 adb logcat -d > "$OUT/logcat_full.txt"
 grep -E "AndroidRuntime|FATAL|com.featherx.tube|com.featherx.music|ExoPlayer|MediaCodec.*error|tube-" "$OUT/logcat_full.txt" | tail -300 > "$OUT/logcat.txt" || true
-grep -E "tube-(chart|resolve|lyrics|kids)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
+grep -E "tube-(chart|resolve|lyrics|kids|auto)" "$OUT/logcat_full.txt" > "$OUT/music_charts_log.txt" || true
 adb shell run-as $APP cat files/crash.txt > "$OUT/crash.txt" 2>/dev/null || true
 exit 0

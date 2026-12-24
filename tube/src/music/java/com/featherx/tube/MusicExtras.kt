@@ -387,6 +387,12 @@ object Charts {
         Kind("kgenie", "지니 동요", "동요/태교 일간 TOP100 · 하루 한 번"),
     )
 
+    /** 멜론 장르 일간 TOP100 (오토 '장르' 탭) */
+    val GENRE_KINDS = listOf(
+        "0100" to "발라드", "0200" to "댄스", "0300" to "랩/힙합", "0400" to "R&B/Soul", "0500" to "인디",
+        "0600" to "록/메탈", "0700" to "트로트", "0800" to "포크/블루스", "0900" to "POP", "1500" to "OST",
+    ).map { (c, n) -> Kind("mg$c", n, "멜론 $n 일간 TOP100 · 하루 한 번") }
+
     /** 종합차트에 넣는 차트 (국내 차트를 앞에 — 한글 제목·가수 이름이 먼저 자리 잡게) */
     val SOURCES = listOf("melon", "genie", "flo", "bugs", "apple", "spotify", "youtube")
     val KIDS_SOURCES = listOf("kmelon", "kgenie")
@@ -397,8 +403,8 @@ object Charts {
     /** 종합 차트 이름 */
     fun allKey(): String = if (Prefs.mKids) "kall" else "all"
 
-    fun name(kind: String): String = (KINDS + KIDS_KINDS).firstOrNull { it.key == kind }?.name ?: kind
-    fun about(kind: String): String = (KINDS + KIDS_KINDS).firstOrNull { it.key == kind }?.about.orEmpty()
+    fun name(kind: String): String = (KINDS + KIDS_KINDS + GENRE_KINDS).firstOrNull { it.key == kind }?.name ?: kind
+    fun about(kind: String): String = (KINDS + KIDS_KINDS + GENRE_KINDS).firstOrNull { it.key == kind }?.about.orEmpty()
 
     /** 동요 차트의 바탕 차트 (무게·차트별 순위 표시는 멜론·지니로) */
     private fun base(k: String) = when (k) {
@@ -477,7 +483,8 @@ object Charts {
         val now = System.currentTimeMillis()
         seenBasis.remove(kind)
         val l = try {
-            when (kind) {
+            if (kind.startsWith("mg")) melon("https://www.melon.com/chart/day/index.htm?classCd=GN" + kind.removePrefix("mg"), kind)
+            else when (kind) {
                 "melon" -> melon()
                 "genie" -> genie()
                 "bugs" -> bugs()

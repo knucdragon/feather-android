@@ -30,6 +30,16 @@
             android:authorities="${applicationId}.sync"
             tools:node="remove" />
 
+        <!-- 시험용: 셸(에뮬레이터 시험)만 보낼 수 있음 — 오토 목록을 열어 로그로 -->
+        <receiver
+            android:name=".AutoTest"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.featherx.tube.TEST_AUTO" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".MusicActivity"
             android:exported="true"
