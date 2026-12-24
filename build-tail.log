@@ -1,0 +1,335 @@
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+w: file:///home/runner/work/feather-android/feather-android/app/build.gradle.kts:25:9: 'resourceConfigurations: MutableSet<String>' is deprecated. Support for resource configurations will be removed. For language resource configurations in applications, use androidResources.localeFilters.
+
+> Configure project :tube
+w: file:///home/runner/work/feather-android/feather-android/tube/build.gradle.kts:29:9: 'resourceConfigurations: MutableSet<String>' is deprecated. Support for resource configurations will be removed. For language resource configurations in applications, use androidResources.localeFilters.
+
+> Task :tube:preBuild UP-TO-DATE
+> Task :tube:prePhoneReleaseBuild UP-TO-DATE
+> Task :tube:mergePhoneReleaseJniLibFolders
+> Task :tube:mergePhoneReleaseNativeLibs NO-SOURCE
+> Task :tube:stripPhoneReleaseDebugSymbols NO-SOURCE
+> Task :tube:extractPhoneReleaseNativeSymbolTables NO-SOURCE
+> Task :tube:mergePhoneReleaseNativeDebugMetadata NO-SOURCE
+> Task :tube:mergePhoneReleaseArtProfile
+> Task :tube:buildKotlinToolingMetadata
+> Task :tube:expandPhoneReleaseL8ArtProfileWildcards
+> Task :tube:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :tube:generatePhoneReleaseBuildConfig
+> Task :tube:checkPhoneReleaseDuplicateClasses
+> Task :tube:generatePhoneReleaseResValues
+> Task :tube:checkPhoneReleaseAarMetadata
+> Task :tube:mapPhoneReleaseSourceSetPaths
+> Task :tube:generatePhoneReleaseResources
+> Task :tube:packagePhoneReleaseResources
+> Task :tube:createPhoneReleaseCompatibleScreenManifests
+> Task :tube:extractDeepLinksPhoneRelease
+> Task :tube:parsePhoneReleaseLocalResources
+> Task :tube:processPhoneReleaseMainManifest
+> Task :tube:processPhoneReleaseManifest
+> Task :tube:extractProguardFiles
+> Task :tube:javaPreCompilePhoneRelease
+> Task :tube:mergePhoneReleaseStartupProfile
+> Task :tube:mergePhoneReleaseShaders
+> Task :tube:compilePhoneReleaseShaders NO-SOURCE
+> Task :tube:generatePhoneReleaseAssets UP-TO-DATE
+> Task :tube:processPhoneReleaseManifestForPackage
+> Task :tube:mergePhoneReleaseResources
+> Task :tube:mergePhoneReleaseAssets
+> Task :tube:compressPhoneReleaseAssets
+> Task :tube:extractPhoneReleaseVersionControlInfo
+> Task :tube:validateSigningPhoneRelease
+> Task :tube:writePhoneReleaseAppMetadata
+> Task :tube:writePhoneReleaseSigningConfigVersions
+> Task :tube:preCarReleaseBuild UP-TO-DATE
+> Task :tube:mergeCarReleaseJniLibFolders
+> Task :tube:mergeCarReleaseNativeLibs NO-SOURCE
+> Task :tube:stripCarReleaseDebugSymbols NO-SOURCE
+> Task :tube:extractCarReleaseNativeSymbolTables NO-SOURCE
+> Task :tube:mergeCarReleaseNativeDebugMetadata NO-SOURCE
+> Task :tube:mergeCarReleaseArtProfile
+> Task :tube:expandCarReleaseL8ArtProfileWildcards FROM-CACHE
+> Task :tube:checkCarReleaseDuplicateClasses
+> Task :tube:generateCarReleaseBuildConfig
+> Task :tube:checkCarReleaseAarMetadata
+> Task :tube:generateCarReleaseResValues FROM-CACHE
+> Task :tube:mapCarReleaseSourceSetPaths
+> Task :tube:generateCarReleaseResources
+> Task :tube:processPhoneReleaseResources
+> Task :tube:mergeCarReleaseResources
+> Task :tube:packageCarReleaseResources
+> Task :tube:createCarReleaseCompatibleScreenManifests
+> Task :tube:extractDeepLinksCarRelease
+> Task :tube:parseCarReleaseLocalResources
+> Task :tube:processCarReleaseMainManifest
+> Task :tube:processCarReleaseManifest
+> Task :tube:javaPreCompileCarRelease FROM-CACHE
+> Task :tube:mergeCarReleaseStartupProfile
+> Task :tube:mergeCarReleaseShaders
+> Task :tube:compileCarReleaseShaders NO-SOURCE
+> Task :tube:processCarReleaseManifestForPackage
+> Task :tube:generateCarReleaseAssets UP-TO-DATE
+> Task :tube:mergeCarReleaseAssets
+> Task :tube:compressCarReleaseAssets FROM-CACHE
+> Task :tube:extractCarReleaseVersionControlInfo
+> Task :tube:validateSigningCarRelease
+> Task :tube:writeCarReleaseAppMetadata
+> Task :tube:writeCarReleaseSigningConfigVersions
+> Task :tube:preMusicReleaseBuild UP-TO-DATE
+> Task :tube:mergeMusicReleaseJniLibFolders
+> Task :tube:mergeMusicReleaseNativeLibs NO-SOURCE
+> Task :tube:stripMusicReleaseDebugSymbols NO-SOURCE
+> Task :tube:extractMusicReleaseNativeSymbolTables NO-SOURCE
+> Task :tube:mergeMusicReleaseNativeDebugMetadata NO-SOURCE
+> Task :tube:mergeMusicReleaseArtProfile
+> Task :tube:expandMusicReleaseL8ArtProfileWildcards FROM-CACHE
+> Task :tube:generateMusicReleaseBuildConfig
+> Task :tube:checkMusicReleaseAarMetadata
+> Task :tube:checkMusicReleaseDuplicateClasses
+> Task :tube:generateMusicReleaseResValues FROM-CACHE
+> Task :tube:mapMusicReleaseSourceSetPaths
+> Task :tube:generateMusicReleaseResources
+> Task :tube:processCarReleaseResources
+> Task :tube:packageMusicReleaseResources
+> Task :tube:parseMusicReleaseLocalResources
+> Task :tube:createMusicReleaseCompatibleScreenManifests
+> Task :tube:extractDeepLinksMusicRelease
+> Task :tube:processMusicReleaseMainManifest
+> Task :tube:processMusicReleaseManifest
+> Task :tube:processMusicReleaseManifestForPackage
+> Task :tube:javaPreCompileMusicRelease FROM-CACHE
+> Task :tube:mergeMusicReleaseStartupProfile
+> Task :tube:mergeMusicReleaseShaders
+> Task :tube:compileMusicReleaseShaders NO-SOURCE
+> Task :tube:generateMusicReleaseAssets UP-TO-DATE
+> Task :tube:mergeMusicReleaseAssets
+> Task :tube:compressMusicReleaseAssets FROM-CACHE
+> Task :tube:extractMusicReleaseVersionControlInfo
+> Task :tube:validateSigningMusicRelease
+> Task :tube:writeMusicReleaseAppMetadata
+> Task :tube:writeMusicReleaseSigningConfigVersions
+> Task :tubeprobe:preBuild UP-TO-DATE
+> Task :tubeprobe:preDebugBuild UP-TO-DATE
+> Task :tubeprobe:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :tubeprobe:javaPreCompileDebug FROM-CACHE
+> Task :tube:mergeMusicReleaseResources
+> Task :tubeprobe:checkDebugAarMetadata
+> Task :tubeprobe:generateDebugResValues FROM-CACHE
+> Task :tubeprobe:mapDebugSourceSetPaths
+> Task :tubeprobe:generateDebugResources
+> Task :tubeprobe:mergeDebugResources
+> Task :tubeprobe:packageDebugResources
+> Task :tubeprobe:parseDebugLocalResources
+> Task :tubeprobe:createDebugCompatibleScreenManifests
+> Task :tubeprobe:extractDeepLinksDebug
+> Task :tubeprobe:processDebugMainManifest
+> Task :tubeprobe:processDebugManifest
+> Task :tubeprobe:processDebugManifestForPackage
+> Task :tube:processMusicReleaseResources
+> Task :tubeprobe:processDebugResources
+
+> Task :tubeprobe:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :tubeprobe:mergeDebugShaders
+> Task :tubeprobe:compileDebugShaders NO-SOURCE
+> Task :tubeprobe:generateDebugAssets UP-TO-DATE
+> Task :tubeprobe:mergeDebugAssets
+> Task :tubeprobe:compressDebugAssets
+> Task :tubeprobe:desugarDebugFileDependencies
+> Task :tubeprobe:dexBuilderDebug
+> Task :tube:compilePhoneReleaseKotlin
+> Task :tube:compileCarReleaseKotlin
+> Task :tube:compileMusicReleaseKotlin
+> Task :tubeprobe:mergeDebugGlobalSynthetics
+> Task :tubeprobe:processDebugJavaRes NO-SOURCE
+> Task :tubeprobe:mergeDebugJavaResource
+> Task :tubeprobe:checkDebugDuplicateClasses
+> Task :tubeprobe:mergeExtDexDebug
+> Task :tubeprobe:mergeLibDexDebug
+> Task :tubeprobe:mergeProjectDexDebug
+> Task :tubeprobe:mergeDebugJniLibFolders
+> Task :tubeprobe:mergeDebugNativeLibs NO-SOURCE
+> Task :tubeprobe:stripDebugDebugSymbols NO-SOURCE
+> Task :tubeprobe:validateSigningDebug
+> Task :tubeprobe:writeDebugAppMetadata
+> Task :tubeprobe:writeDebugSigningConfigVersions
+> Task :tubeprobe:packageDebug
+> Task :tubeprobe:createDebugApkListingFileRedirect
+> Task :tubeprobe:assembleDebug
+
+> Task :tube:compilePhoneReleaseKotlin
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:200:16 'field fps: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:229:31 'field resolutionString: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/MainActivity.kt:1260:27 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Music.kt:495:29 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Watch.kt:888:22 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Yt.kt:451:36 'field resolution: String!' is deprecated. Deprecated in Java.
+
+> Task :tube:compileCarReleaseKotlin
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:200:16 'field fps: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:229:31 'field resolutionString: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/MainActivity.kt:1260:27 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Music.kt:495:29 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Watch.kt:888:22 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Yt.kt:451:36 'field resolution: String!' is deprecated. Deprecated in Java.
+
+> Task :tube:compileMusicReleaseKotlin
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:200:16 'field fps: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/AltPlayer.kt:229:31 'field resolutionString: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/MainActivity.kt:1260:27 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Music.kt:495:29 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Watch.kt:888:22 Condition is always 'false'.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/main/java/com/featherx/tube/Yt.kt:451:36 'field resolution: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/feather-android/feather-android/tube/src/music/java/com/featherx/tube/MusicActivity.kt:2798:27 'fun onBackPressed(): Unit' is deprecated. Deprecated in Java.
+
+> Task :tube:compileCarReleaseJavaWithJavac
+> Task :tube:compilePhoneReleaseJavaWithJavac
+> Task :tube:mergePhoneReleaseGeneratedProguardFiles
+> Task :tube:processPhoneReleaseJavaRes
+> Task :tube:mergeCarReleaseGeneratedProguardFiles
+> Task :tube:processCarReleaseJavaRes
+> Task :tube:expandPhoneReleaseArtProfileWildcards
+> Task :tube:mergeCarReleaseJavaResource
+> Task :tube:expandCarReleaseArtProfileWildcards
+> Task :tube:mergePhoneReleaseJavaResource
+> Task :tube:compileMusicReleaseJavaWithJavac
+> Task :tube:mergeMusicReleaseGeneratedProguardFiles
+> Task :tube:processMusicReleaseJavaRes
+> Task :tube:mergeMusicReleaseJavaResource
+> Task :tube:expandMusicReleaseArtProfileWildcards
+
+> Task :tube:minifyPhoneReleaseWithR8
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+
+> Task :tube:convertShrunkResourcesToBinaryPhoneRelease
+> Task :tube:optimizePhoneReleaseResources
+> Task :tube:l8DexDesugarLibPhoneRelease
+> Task :tube:compilePhoneReleaseArtProfile
+> Task :tube:packagePhoneRelease
+> Task :tube:createPhoneReleaseApkListingFileRedirect
+> Task :tube:assemblePhoneRelease
+
+> Task :tube:minifyCarReleaseWithR8
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+
+> Task :tube:convertShrunkResourcesToBinaryCarRelease
+> Task :tube:optimizeCarReleaseResources
+> Task :tube:l8DexDesugarLibCarRelease
+> Task :tube:compileCarReleaseArtProfile
+> Task :tube:packageCarRelease
+> Task :tube:createCarReleaseApkListingFileRedirect
+> Task :tube:assembleCarRelease
+
+> Task :tube:minifyMusicReleaseWithR8
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+
+> Task :tube:convertShrunkResourcesToBinaryMusicRelease
+> Task :tube:optimizeMusicReleaseResources
+> Task :tube:l8DexDesugarLibMusicRelease
+> Task :tube:compileMusicReleaseArtProfile
+> Task :tube:packageMusicRelease
+> Task :tube:createMusicReleaseApkListingFileRedirect
+> Task :tube:assembleMusicRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798101576147.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/feather-android/feather-android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 24s
+154 actionable tasks: 144 executed, 10 from cache
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+WARNING: R8: An error occurred when parsing kotlin metadata. This normally happens when using a newer version of kotlin than the kotlin version released when this version of R8 was created. To find compatible kotlin versions, please see: https://developer.android.com/studio/build/kotlin-d8-r8-versions
+
+> Task :tube:convertShrunkResourcesToBinaryMusicRelease
+> Task :tube:optimizeMusicReleaseResources
+> Task :tube:l8DexDesugarLibMusicRelease
+> Task :tube:compileMusicReleaseArtProfile
+> Task :tube:packageMusicRelease
+> Task :tube:createMusicReleaseApkListingFileRedirect
+> Task :tube:assembleMusicRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798101898858.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/feather-android/feather-android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 9s
+42 actionable tasks: 16 executed, 26 up-to-date
