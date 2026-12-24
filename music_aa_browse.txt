@@ -1,0 +1,80 @@
+12-24 09:01:07.278  6532  6532 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:07.671  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 157s(25) 감점 0
+12-24 09:01:07.671  6532  6758 D tube-resolve: BAD ATEEZ(에이티즈) → 3F9jlnANW08 BAD / ATEEZ (157s) 391ms
+12-24 09:01:07.673  6532  6532 I tube-log: ♪ BAD · 목록 바뀜
+12-24 09:01:07.674  6532  6532 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:07.761  6532  6532 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:09.261  6532  6532 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:03:23.660  8233  8245 I tube-log: 앱 시작 · 0.1.7.51
+12-24 09:03:23.663  8233  8245 I tube-log: 지난번 앱 꺼짐 12-24 09:03:22 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 8222
+12-24 09:04:14.439  8233  8233 I tube-log: 키즈 모드 켬
+12-24 09:04:15.140  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:05:12.620  8233  8510 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 193s(5) 감점 0
+12-24 09:05:12.620  8233  8510 D tube-resolve: Steal The Show (From "Elemental") LAUV → SzQG_qK4LVo Steal The Show / Lauv (193s) 394ms
+12-24 09:05:12.628  8233  8233 I tube-log: ♪ Steal The Show (From "El · 목록 바뀜
+12-24 09:05:12.634  8233  8233 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:152
+12-24 09:05:12.881  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:05:14.381  8233  8233 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:14.383  8233  8233 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:14.760  8233  8510 D tube-resolve:   노래 10개 중 1 (79) 제목 0.79 가수 0.95 길이 99s(5) 감점 0
+12-24 09:05:14.760  8233  8510 D tube-resolve: 상어 가족 핑크퐁 → PA8UW7i9f3Y 할로윈 상어 가족 / Pinkfong 한국어 (99s) 376ms
+12-24 09:05:14.762  8233  8233 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:05:14.765  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:14.991  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:16.505  8233  8233 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:16.507  8233  8233 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:17.380  8233  8510 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 128s(5) 감점 0
+12-24 09:05:17.380  8233  8510 D tube-resolve: 바나나차차 뽀로로 → cyJgx5kFAfI 바나나차차 (BANANA CHACHA) /  뽀로로 (Pororo the Little Penguin) (128s) 870ms
+12-24 09:05:17.382  8233  8233 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:05:17.385  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:17.689  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:19.190  8233  8233 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+12-24 09:05:45.192  8233  8233 I tube-log: 키즈 모드 끔
+12-24 09:05:45.800  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:05:51.405  8233  8233 I tube-log: 키즈 모드 켬
+12-24 09:05:52.044  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:20.109  8233  8233 I tube-log: 오토 버튼 키즈 모드 끄기 → 세션 [키즈 모드 끄기]
+12-24 09:06:23.128  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:28.977  8233  8233 I tube-log: 키즈 모드 끔
+12-24 09:06:29.583  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:32.629  8750  8750 I tube-browse: 연결됨 root=root
+12-24 09:06:32.641  8750  8750 I tube-browse: 탭 받음 #1: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드 | 
+12-24 09:06:36.632  8750  8750 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+12-24 09:06:38.633  8750  8750 I tube-browse: 누름: mode:kids (1)
+12-24 09:06:38.636  8233  8233 I tube-log: 키즈 모드 켬
+12-24 09:06:38.648  8750  8750 I tube-browse: 탭 받음 #2: 🏠 동요 홈 | 🏆 동요 차트 | 📚 보관함 | 🎵 일반 모드 | 
+12-24 09:06:38.648  8750  8750 I tube-browse: 키즈 탭 안: mode:kids=🎵 키즈 모드 끄기 | 
+12-24 09:06:38.651  8233  8233 I tube-log: ♪ Steal The Show (From "El · 목록 바뀜
+12-24 09:06:38.653  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:06:39.244  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:39.815  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:06:41.317  8233  8233 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:06:41.318  8233  8233 I tube-log: ♪ - · 목록 바뀜
+12-24 09:06:41.321  8233  8233 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:06:41.321  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:06:41.547  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:06:43.049  8233  8233 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:06:43.050  8233  8233 I tube-log: ♪ - · 목록 바뀜
+12-24 09:06:43.053  8233  8233 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:06:43.054  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:06:43.221  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:06:44.722  8233  8233 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+12-24 09:07:01.644  8750  8750 I tube-browse: 켠 뒤: 상태=7 Source error 곡=바나나차차 버튼=[] 탭 받은 횟수=2
+12-24 09:07:06.636  8750  8750 I tube-browse: 누름: mode:kids (2)
+12-24 09:07:06.637  8233  8233 I tube-log: 키즈 모드 끔
+12-24 09:07:06.645  8750  8750 I tube-browse: 탭 받음 #3: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드 | 
+12-24 09:07:06.645  8750  8750 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+12-24 09:07:06.646  8233  8233 I tube-log: ♪ Blueming (Blueming) · 목록 바뀜
+12-24 09:07:06.646  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:06.777  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:07.245  8233  8233 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:08.278  8233  8233 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:08.282  8233  8233 I tube-log: ♪ BBIBBI (삐삐) · 목록 바뀜
+12-24 09:07:08.283  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:08.408  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:09.910  8233  8233 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:09.917  8233  8233 I tube-log: ♪ Celebrity (Celebrity) · 목록 바뀜
+12-24 09:07:09.919  8233  8233 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:10.061  8233  8233 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:11.562  8233  8233 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:07:26.644  8750  8750 I tube-browse: 끈 뒤: 상태=7 Source error 곡=Celebrity (Celebrity) 버튼=[] 탭 받은 횟수=3

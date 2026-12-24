@@ -1,0 +1,13 @@
+    metadata: null
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=25425, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      metadata: null
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=25467, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      metadata: null
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=27384, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      metadata: null
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=27511, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      metadata: null
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=31245, actions=2616839, custom actions=[], active item id=-1, error=null}
+      metadata: size=0, description=null, null, null
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=197552, actions=7339653, custom actions=[], active item id=0, error=null}
+      metadata: null

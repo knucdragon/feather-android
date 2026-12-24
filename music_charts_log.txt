@@ -1,0 +1,94 @@
+12-24 08:56:51.208  6532  6556 D tube-chart: flo 100곡 845ms 기준 17:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 / 베스티 (BESTie) – | 3 이 밤을 빌려 말해요 / PLAVE –
+12-24 08:56:52.077  6532  6554 D tube-chart: melon 100곡 1714ms 기준 17:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 (Love Options) / 베스티 – | 3 체포하겠어 / 아일릿(ILLIT) –
+12-24 08:56:52.250  6532  6556 D tube-chart: bugs 0곡 1041ms 기준 17:00 기준: 
+12-24 08:56:53.128  6532  6554 D tube-chart: apple 100곡 1050ms 기준 12월 24일 갱신: 1 Love Options / 베스티 – | 2 Love is Blind / 코드 쿤스트 & 정국 – | 3 체포하겠어 / 아일릿 –
+12-24 08:56:53.255  6532  6556 D tube-chart: spotify 100곡 1005ms 기준 12월 22일 집계: 1 Love Options / BESTie – | 2 체포하겠어 / ILLIT – | 3 NEON / A2O ▲1
+12-24 08:56:53.454  6532  6554 D tube-chart: youtube 99곡 325ms 기준 12월 21일 주간: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 체포하겠어 / 아일릿 (ILLIT) – | 3 연애의 조건 / 베스티 –
+12-24 08:56:54.600  6532  6555 D tube-chart: genie 100곡 4237ms 기준 17:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 (Love Options) / 베스티 – | 3 체포하겠어 / 아일릿(ILLIT) –
+12-24 08:56:54.643  6532  6553 D tube-chart: all 100곡 (melon,genie,flo,apple,spotify,youtube): 1 꿈꾸던 어른이 되었나요? | 2 연애의 조건 (Love Options) | 3 체포하겠어
+12-24 08:57:21.279  6532  6696 D tube-lyrics: Unknown Planet / IU → LyricFind 29줄 시간 있음
+12-24 08:57:23.146  6532  6737 D tube-lyrics: Dear my crazy soulmate / 이지금 [IU ] → Musixmatch 37줄 시간 있음
+12-24 08:57:24.787  6532  6737 D tube-lyrics: Celebrity (Celebrity) / 이지금 [IU ] → LyricFind 51줄 시간 있음
+12-24 08:57:55.913  6532  6553 D tube-lyrics: Blueming (Blueming) / 이지금 [IU ] → Musixmatch 45줄 시간 있음
+12-24 08:57:57.501  6532  6553 D tube-lyrics: LILAC (라일락) / 이지금 [IU ] → LyricFind 58줄 시간 있음
+12-24 09:00:06.420  6532  6554 D tube-chart: flo 100곡 818ms 기준 17:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 / 베스티 (BESTie) – | 3 이 밤을 빌려 말해요 / PLAVE –
+12-24 09:00:06.557  6532  6555 D tube-chart: melon 100곡 955ms 기준 17:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 (Love Options) / 베스티 – | 3 체포하겠어 / 아일릿(ILLIT) –
+12-24 09:00:07.415  6532  6555 D tube-chart: apple 100곡 857ms 기준 12월 24일 갱신: 1 Love Options / 베스티 – | 2 Love is Blind / 코드 쿤스트 & 정국 – | 3 체포하겠어 / 아일릿 –
+12-24 09:00:07.429  6532  6554 D tube-chart: bugs 0곡 1008ms 기준 17:00 기준: 
+12-24 09:00:07.686  6532  6556 D tube-chart: genie 100곡 2084ms 기준 18:00 기준: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 연애의 조건 (Love Options) / 베스티 – | 3 체포하겠어 / 아일릿(ILLIT) –
+12-24 09:00:07.763  6532  6554 D tube-chart: youtube 99곡 333ms 기준 12월 21일 주간: 1 꿈꾸던 어른이 되었나요? / 머무르 – | 2 체포하겠어 / 아일릿 (ILLIT) – | 3 연애의 조건 / 베스티 –
+12-24 09:00:08.041  6532  6555 D tube-chart: spotify 100곡 625ms 기준 12월 22일 집계: 1 Love Options / BESTie – | 2 체포하겠어 / ILLIT – | 3 NEON / A2O ▲1
+12-24 09:00:08.070  6532  6557 D tube-chart: all 100곡 (melon,genie,flo,apple,spotify,youtube): 1 꿈꾸던 어른이 되었나요? | 2 연애의 조건 (Love Options) | 3 체포하겠어
+12-24 09:00:16.227  6532  6738 D tube-resolve:   노래 10개 중 0 (109) 제목 1.00 가수 0.85 길이 208s(25) 감점 0
+12-24 09:00:16.227  6532  6738 D tube-resolve: 꿈꾸던 어른이 되었나요? 머무르 → JJx_WQXOeK0 꿈꾸던 어른이 되었나요? / MEOMURU (208s) 351ms
+12-24 09:00:18.491  6532  6738 D tube-resolve:   노래 10개 중 0 (108) 제목 1.00 가수 0.80 길이 195s(25) 감점 0
+12-24 09:00:18.491  6532  6738 D tube-resolve: 연애의 조건 (Love Options) 베스티 → jWwdHeJ8XeU Love Options / BESTie (195s) 410ms
+12-24 09:00:19.751  6532  6557 D tube-lyrics: 꿈꾸던 어른이 되었나요? / 머무르 → 지니 36줄 시간 있음
+12-24 09:00:19.752  6532  6553 D tube-lyrics: 연애의 조건 (Love Options) / 베스티 → 지니 50줄 시간 있음
+12-24 09:00:21.190  6532  6738 D tube-resolve:   노래 10개 중 0 (60) 제목 0.00 가수 1.00 길이 182s(25) 감점 0
+12-24 09:00:21.190  6532  6738 D tube-resolve: 체포하겠어 아일릿(ILLIT) → qsqvJpOgrWw You’re Under Arrest / ILLIT (182s) 909ms
+12-24 09:00:21.371  6532  6557 D tube-lyrics: 체포하겠어 / 아일릿(ILLIT) → 지니 46줄 시간 있음
+12-24 09:00:46.898  6532  6738 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 208s(25) 감점 0
+12-24 09:00:46.898  6532  6738 D tube-resolve: NEON A2O , A2O LITE → rlYOsUfpi3M NEON / A2O (208s) 738ms
+12-24 09:00:47.575  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 191s(25) 감점 0
+12-24 09:00:47.575  6532  6758 D tube-resolve: With RESCENE (리센느) → rodFpxo7wkE With / RESCENE (191s) 402ms
+12-24 09:00:48.295  6532  6553 D tube-lyrics: With / RESCENE (리센느) → 지니 71줄 시간 있음
+12-24 09:00:49.760  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 182s(25) 감점 0
+12-24 09:00:49.760  6532  6758 D tube-resolve: LOVE ATTACK RESCENE (리센느) → 1uDzUPzS2w8 LOVE ATTACK / RESCENE (182s) 428ms
+12-24 09:00:49.944  6532  6553 D tube-lyrics: LOVE ATTACK / RESCENE (리센느) → 지니 87줄 시간 있음
+12-24 09:00:52.452  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 164s(25) 감점 0
+12-24 09:00:52.452  6532  6758 D tube-resolve: REDRED CORTIS (코르티스) → 5sOgJQ3N03Q REDRED / CORTIS (164s) 933ms
+12-24 09:00:52.635  6532  6553 D tube-lyrics: REDRED / CORTIS (코르티스) → 지니 79줄 시간 있음
+12-24 09:01:03.032  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 242s(25) 감점 0
+12-24 09:01:03.032  6532  6758 D tube-resolve: All I Want for Christmas Is You Mariah Carey → fRyhqobl0sk All I Want for Christmas Is You / Mariah Carey (242s) 925ms
+12-24 09:01:05.541  6532  6758 D tube-resolve:   노래 10개 중 0 (60) 제목 0.00 가수 1.00 길이 197s(25) 감점 0
+12-24 09:01:05.541  6532  6758 D tube-resolve: 생각을 멈추다 보면 최유리 → jWYFI10cZfw When I stop thinking / 최유리 (197s) 897ms
+12-24 09:01:07.671  6532  6758 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 157s(25) 감점 0
+12-24 09:01:07.671  6532  6758 D tube-resolve: BAD ATEEZ(에이티즈) → 3F9jlnANW08 BAD / ATEEZ (157s) 391ms
+12-24 09:03:17.300  6532  6557 D tube-lyrics: BAD / ATEEZ(에이티즈) → 지니 50줄 시간 있음
+12-24 09:03:25.040  8233  8260 D tube-chart: bugs 0곡 1348ms 기준 18:00 기준: 
+12-24 09:03:32.334  8233  8328 D tube-auto: 뿌리: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드
+12-24 09:03:32.335  8233  8328 D tube-auto: [🏠 홈] 19개: (⚡ 빠른 선곡) Blueming (Blueming) | (⚡ 빠른 선곡) BBIBBI (삐삐) | (⚡ 빠른 선곡) Celebrity (Celebrity) | (⚡ 빠른 선곡) Ah puh (어푸 (Ah puh)) | (⚡ 빠른 선곡) eight(Prod.&Feat. SUGA of BTS) (에잇(Prod.&Feat. SUGA of BTS)) | (⚡ 빠른 선곡) dlwlrma (이 지금) | (⚡ 빠른 선곡) Palette (feat. G-DRAGON) (팔레트 (feat. G-DRAGON)) | (⚡ 빠른 선곡) Twenty-three (스물셋) | (🎛️ 나를 위한 믹스) LILAC (라일락) 믹스▸ | (🏆 인기 차트) 깃털 종합 TOP100▸ | (🏆 인기 차트) 멜론 TOP100▸ | (🕘 다시 듣기) BAD | (🕘 다시 듣기) 생각을 멈추다 보면 | (🕘 다시 듣기) All I Want for Christmas Is You
+12-24 09:03:33.470  8233  8328 D tube-auto:   LILAC (라일락) 믹스 → 25개: 🔀 섞어 듣기 / 24곡 | Blueming (Blueming) / 이지금 [IU Official] | BBIBBI (삐삐) / 이지금 [IU Official] | Celebrity (Celebrity) / 이지금 [IU Official]
+12-24 09:03:33.472  8233  8328 D tube-auto:   깃털 종합 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | 꿈꾸던 어른이 되었나요? / 1위 · 머무르 | 연애의 조건 (Love Options) / 2위 · 베스티 | 체포하겠어 / 3위 · 아일릿(ILLIT)
+12-24 09:03:33.472  8233  8328 D tube-auto: [🏆 차트] 18개: (🏆 차트) 깃털 종합 TOP100▸ | (🏆 차트) 멜론 TOP100▸ | (🏆 차트) 지니 TOP100▸ | (🏆 차트) 벅스 TOP100▸ | (🏆 차트) FLO TOP100▸ | (🏆 차트) 스포티파이 TOP100▸ | (🏆 차트) 애플 뮤직 TOP100▸ | (🏆 차트) 유튜브 뮤직 TOP100▸ | (🎼 장르) 발라드▸ | (🎼 장르) 댄스▸ | (🎼 장르) 랩/힙합▸ | (🎼 장르) R&B/Soul▸ | (🎼 장르) 인디▸ | (🎼 장르) 록/메탈▸
+12-24 09:03:33.473  8233  8328 D tube-auto:   깃털 종합 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | 꿈꾸던 어른이 되었나요? / 1위 · 머무르 | 연애의 조건 (Love Options) / 2위 · 베스티 | 체포하겠어 / 3위 · 아일릿(ILLIT)
+12-24 09:03:33.474  8233  8328 D tube-auto:   멜론 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | 꿈꾸던 어른이 되었나요? / 1위 · 머무르 | 연애의 조건 (Love Options) / 2위 · 베스티 | 체포하겠어 / 3위 · 아일릿(ILLIT)
+12-24 09:03:33.474  8233  8328 D tube-auto: [📚 보관함] 3개: 🕘 최근 들은 곡▸ | ❤️ 좋아요 표시한 곡▸ | 📂 내 플레이리스트▸
+12-24 09:03:33.474  8233  8328 D tube-auto:   🕘 최근 들은 곡 → 15개: 🔀 섞어 듣기 / 14곡 | BAD / ATEEZ(에이티즈) | 생각을 멈추다 보면 / 최유리 | All I Want for Christmas Is You / Mariah Carey
+12-24 09:03:33.474  8233  8328 D tube-auto:   ❤️ 좋아요 표시한 곡 → 1개: LILAC (라일락) / 이지금 [IU Official]
+12-24 09:03:33.474  8233  8328 D tube-auto: [🧸 키즈 모드] 1개: (🧸 키즈 모드) 🧸 키즈 모드 켜기
+12-24 09:04:15.106  8233  8369 D tube-kids: 핑크퐁 인기 동요 20곡: 여섯 마리 아기 오리 (89s) | 동그라미를 만들자 (79s) | 팅팅탱탱 리듬파티 (78s)
+12-24 09:04:15.465  8233  8369 D tube-kids: 뽀로로와 친구들 17곡: 잘자라 우리 아가 (170s) | 오프닝 주제곡 (Opening Song) (44s) | 반짝반짝 작은 별 (155s)
+12-24 09:04:15.640  8233  8259 D tube-chart: kmelon 100곡 1186ms 기준 12월 23일 일간: 1 Steal The Show (From "Elemental") / LAUV – | 2 Hello Mr. My Yesterday (명탐정 코난 10기 주제가 한국어버전) / 애쉬그레이 – | 3 Into the Unknown (From "Frozen 2"/Soundtrack Version) / Idina Menzel , AURORA –
+12-24 09:04:15.807  8233  8369 D tube-kids: 타요 · 탈것 동요 17곡: 출동! 중장비 포코 가족 (Wheels on the Poco family (Korean Ver.)) (108s) | 칙칙폭폭 기차놀이 Story (301s) | 타요의 빠방쇼: 바다에 갔어요 (324s)
+12-24 09:04:16.184  8233  8369 D tube-kids: 베베핀 동요 20곡: 참지 말고 응가해요! (178s) | 아야 아야 아파! (186s) | 아침송 (184s)
+12-24 09:04:16.294  8233  8261 D tube-chart: kgenie 100곡 1836ms 기준 12월 23일 일간: 1 바나나차차 / 뽀로로 – | 2 상어 가족 / 핑크퐁 (Pinkfong) – | 3 브람스 : 자장가 / 자장가 –
+12-24 09:04:16.313  8233  8258 D tube-chart: kall 100곡 (kmelon,kgenie): 1 Steal The Show (From "Elemental") | 2 상어 가족 | 3 바나나차차
+12-24 09:04:16.552  8233  8369 D tube-kids: 만화 주제가 19곡: Flying Wonder Woman (123s) | 정글북 (206s) | Peter Pan's Adventures (109s)
+12-24 09:04:16.959  8233  8369 D tube-kids: 공룡 동요 20곡: 덤벼라, 우리는 초식공룡! (100s) | 뼈뼈뼈! 공룡 뼈 화석 (104s) | 공룡 화석 (82s)
+12-24 09:04:17.376  8233  8369 D tube-kids: 영어 동요 20곡: Edelweiss(에델바이스) (128s) | My Grandfather's clock(할아버지 시계) (144s) | Mary had a little lamb(메리의 작은 양) (88s)
+12-24 09:04:17.730  8233  8369 D tube-kids: 율동 동요 19곡: 씨앗 (102s) | 악어떼 (정글숲 인기율동동요) (47s) | 예쁜 아기곰 (79s)
+12-24 09:04:18.116  8233  8369 D tube-kids: 전래 · 교과서 동요 20곡: 꿈꾸지 않으면 (164s) | 꼬리 꼬리 내 꼬리 (116s) | 조물조물 클레이 놀이 (102s)
+12-24 09:04:18.511  8233  8369 D tube-kids: 꿀잠 자장가 15곡: 나비야 (156s) | 자장가 (90s) | 슈베르트자장가 (122s)
+12-24 09:05:12.620  8233  8510 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 193s(5) 감점 0
+12-24 09:05:12.620  8233  8510 D tube-resolve: Steal The Show (From "Elemental") LAUV → SzQG_qK4LVo Steal The Show / Lauv (193s) 394ms
+12-24 09:05:12.819  8233  8368 D tube-lyrics: Steal The Show (From "Elemental") / LAUV → Musixmatch 43줄 시간 있음
+12-24 09:05:14.760  8233  8510 D tube-resolve:   노래 10개 중 1 (79) 제목 0.79 가수 0.95 길이 99s(5) 감점 0
+12-24 09:05:14.760  8233  8510 D tube-resolve: 상어 가족 핑크퐁 → PA8UW7i9f3Y 할로윈 상어 가족 / Pinkfong 한국어 (99s) 376ms
+12-24 09:05:16.488  8233  8258 D tube-lyrics: 상어 가족 / 핑크퐁 → 지니 36줄 시간 있음
+12-24 09:05:17.380  8233  8510 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 128s(5) 감점 0
+12-24 09:05:17.380  8233  8510 D tube-resolve: 바나나차차 뽀로로 → cyJgx5kFAfI 바나나차차 (BANANA CHACHA) /  뽀로로 (Pororo the Little Penguin) (128s) 870ms
+12-24 09:05:17.565  8233  8257 D tube-lyrics: 바나나차차 / 뽀로로 → 지니 50줄 시간 있음
+12-24 09:05:54.421  8233  8328 D tube-auto: 뿌리: 🏠 동요 홈 | 🏆 동요 차트 | 📚 보관함 | 🎵 일반 모드
+12-24 09:05:54.423  8233  8328 D tube-auto: [🏠 동요 홈] 15개: (⚡ 빠른 선곡) Steal The Show (From "Elemental") | (⚡ 빠른 선곡) 상어 가족 | (⚡ 빠른 선곡) 바나나차차 | (⚡ 빠른 선곡) Hello Mr. My Yesterday (명탐정 코난 10기 주제가 한국어버전) | (⚡ 빠른 선곡) Into the Unknown (From "Frozen 2"/Soundtrack Version) | (⚡ 빠른 선곡) Let It Go | (⚡ 빠른 선곡) 울면 안 돼 | (⚡ 빠른 선곡) 브람스 자장가 | (🧸 동요 추천) 🦈 핑크퐁 인기 동요▸ | (🧸 동요 추천) 🐧 뽀로로와 친구들▸ | (🧸 동요 추천) 🚌 타요 · 탈것 동요▸ | (🧸 동요 추천) 🐣 베베핀 동요▸ | (🕘 다시 듣기) 바나나차차 | (🕘 다시 듣기) 상어 가족
+12-24 09:05:54.423  8233  8328 D tube-auto:   🦈 핑크퐁 인기 동요 → 21개: 🔀 섞어 듣기 / 20곡 | 여섯 마리 아기 오리 / 핑크퐁 | 동그라미를 만들자 / 핑크퐁 | 팅팅탱탱 리듬파티 / Pinkfong 한국어
+12-24 09:05:54.423  8233  8328 D tube-auto:   🐧 뽀로로와 친구들 → 18개: 🔀 섞어 듣기 / 17곡 | 잘자라 우리 아가 / 뽀로로 (Pororo) | 오프닝 주제곡 (Opening Song) / 뽀로로 (Pororo) | 반짝반짝 작은 별 / 뽀로로 (Pororo)
+12-24 09:05:54.423  8233  8328 D tube-auto: [🏆 동요 차트] 13개: (🏆 동요 차트) 동요 종합 TOP100▸ | (🏆 동요 차트) 멜론 동요 TOP100▸ | (🏆 동요 차트) 지니 동요 TOP100▸ | (🧸 동요 추천) 🦈 핑크퐁 인기 동요▸ | (🧸 동요 추천) 🐧 뽀로로와 친구들▸ | (🧸 동요 추천) 🚌 타요 · 탈것 동요▸ | (🧸 동요 추천) 🐣 베베핀 동요▸ | (🧸 동요 추천) 📺 만화 주제가▸ | (🧸 동요 추천) 🦖 공룡 동요▸ | (🧸 동요 추천) 🔤 영어 동요▸ | (🧸 동요 추천) 💃 율동 동요▸ | (🧸 동요 추천) 🎒 전래 · 교과서 동요▸ | (🧸 동요 추천) 🌙 꿀잠 자장가▸
+12-24 09:05:54.424  8233  8328 D tube-auto:   동요 종합 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | Steal The Show (From "Elemental") / 1위 · LAUV | 상어 가족 / 2위 · 핑크퐁 | 바나나차차 / 3위 · 뽀로로
+12-24 09:05:54.425  8233  8328 D tube-auto:   멜론 동요 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | Steal The Show (From "Elemental") / 1위 · LAUV | Hello Mr. My Yesterday (명탐정 코난 10기 주제가 한국어버전) / 2위 · 애쉬그레이 | Into the Unknown (From "Frozen 2"/Soundtrack Version) / 3위 · Idina Menzel , AURORA
+12-24 09:05:54.425  8233  8328 D tube-auto: [📚 보관함] 3개: 🕘 최근 들은 동요▸ | ❤️ 좋아하는 동요▸ | 📂 내 플레이리스트▸
+12-24 09:05:54.425  8233  8328 D tube-auto:   🕘 최근 들은 동요 → 4개: 🔀 섞어 듣기 / 3곡 | 바나나차차 / 뽀로로 | 상어 가족 / 핑크퐁 | Steal The Show (From "Elemental") / LAUV
+12-24 09:05:54.425  8233  8328 D tube-auto:   ❤️ 좋아하는 동요 → 0개: 
+12-24 09:05:54.425  8233  8328 D tube-auto: [🎵 일반 모드] 1개: (🧸 키즈 모드) 🎵 키즈 모드 끄기
+12-24 09:07:55.800  8928  9037 D tube-chart: bugs 0곡 1349ms 기준 18:00 기준: 

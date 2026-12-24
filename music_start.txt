@@ -1,0 +1,14 @@
+Starting: Intent { cmp=com.featherx.music/com.featherx.tube.MusicActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.featherx.music/com.featherx.tube.MusicActivity
+TotalTime: 506
+WaitTime: 507
+Complete
+Starting: Intent { cmp=com.featherx.music/com.featherx.tube.MusicActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.featherx.music/com.featherx.tube.MusicActivity
+TotalTime: 509
+WaitTime: 511
+Complete

@@ -1,0 +1,31 @@
++ echo '## 깃털뮤직'
+## 깃털뮤직
++ adb shell dumpsys package com.featherx.music
++ grep -iE 'versionName|appCategory'
++ head
+    versionName=0.1.7.51
++ echo '## 오토 미디어 앱(MediaBrowserService)'
+## 오토 미디어 앱(MediaBrowserService)
++ adb shell cmd package query-services --brief -a android.media.browse.MediaBrowserService
+7 services found:
+  Service #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.apps.youtube.music/.mediabrowser.MusicBrowserService
+  Service #1:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.bluetooth/com.android.bluetooth.avrcpcontroller.BluetoothMediaBrowserService
+  Service #2:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.googlequicksearchbox/com.google.android.apps.search.podcasts.browser.PodcastBrowserService
+  Service #3:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.googlequicksearchbox/com.google.android.libraries.assistant.auto.tng.media.mediabrowser.NewsMediaBrowserService
+  Service #4:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.youtube/com.google.android.apps.youtube.app.extensions.mediabrowser.impl.MainAppMediaBrowserService
+  Service #5:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.featherx.music/com.featherx.tube.PlaybackService
+  Service #6:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.featherx.tube/.PlaybackService

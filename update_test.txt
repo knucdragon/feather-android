@@ -1,0 +1,47 @@
++ echo 'before: versionCode=107051'
+before: versionCode=107051
++ echo 'after:  versionCode=107052'
+after:  versionCode=107052
++ echo 'expected: versionCode=107052 (0.1.7.52)'
+expected: versionCode=107052 (0.1.7.52)
++ '[' versionCode=107052 = versionCode=107052 ']'
++ echo 'RESULT: OK (확인 창 없이 바뀜)'
+RESULT: OK (확인 창 없이 바뀜)
++ adb shell dumpsys package com.featherx.music
++ grep -E 'installerPackageName|installInitiatingPackageName|lastUpdateTime|versionName'
++ head -6
+    versionName=0.1.7.52
+    lastUpdateTime=2026-12-24 09:07:52
+    installerPackageName=com.featherx.music
++ echo '## http'
+## http
++ cat /tmp/upd_http.txt
+127.0.0.1 - - [24/Dec/2026 09:07:52] "GET /update.json HTTP/1.1" 200 -
+127.0.0.1 - - [24/Dec/2026 09:07:53] "GET /next.apk HTTP/1.1" 200 -
++ echo '## log'
+## log
++ adb logcat -d
++ grep -E 'tube-update|PackageInstaller|InstallPackageHelper'
++ tail -40
+12-24 08:51:43.053  5263  5314 I tube-update: 새 판 없음 (지금 0.7.7.51)
+12-24 08:56:19.323   552  1739 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.markAsSealed(PackageInstallerSession.java:2394)
+12-24 08:56:19.323   552  1739 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.commit(PackageInstallerSession.java:2143)
+12-24 08:56:19.323   552  1739 E SystemServiceRegistry: 	at android.content.pm.PackageInstaller$Session.commit(PackageInstaller.java:1977)
+12-24 08:56:19.566   552   612 D PackageInstallerSession: Marking session 1354514727 as applied
+12-24 08:56:30.407  6324  6420 I tube-update: 새 판 없음 (지금 0.7.7.51-car)
+12-24 08:56:49.950   552  1245 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.markAsSealed(PackageInstallerSession.java:2394)
+12-24 08:56:49.950   552  1245 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.commit(PackageInstallerSession.java:2143)
+12-24 08:56:49.950   552  1245 E SystemServiceRegistry: 	at android.content.pm.PackageInstaller$Session.commit(PackageInstaller.java:1977)
+12-24 08:56:49.998  1360  1366 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/GooglePackageInstaller/GooglePackageInstaller.apk' with 1 weak references
+12-24 08:56:50.142   552   612 D PackageInstallerSession: Marking session 366394407 as applied
+12-24 08:57:00.887  6532  6643 I tube-update: 새 판 없음 (지금 0.1.7.51)
+12-24 09:07:52.219  8233  8336 I tube-update: 새 판 0.1.7.52 받는 중 (6351KB)
+12-24 09:07:52.317  8233  8336 I tube-update: 새 판 0.1.7.52 받음·확인 끝
+12-24 09:07:52.317  8233  8336 I tube-update: 시험 확인: 새 판 0.1.7.52을 받았어요
+12-24 09:07:52.337   552  1185 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.markAsSealed(PackageInstallerSession.java:2394)
+12-24 09:07:52.337   552  1185 E SystemServiceRegistry: 	at com.android.server.pm.PackageInstallerSession.commit(PackageInstallerSession.java:2143)
+12-24 09:07:52.337   552  1185 E SystemServiceRegistry: 	at android.content.pm.IPackageInstallerSession$Stub.onTransact(IPackageInstallerSession.java:462)
+12-24 09:07:52.340  8233  8336 I tube-update: 설치 맡김 0.1.7.52 (쉴 때)
+12-24 09:07:52.620   552   612 D PackageInstallerSession: Marking session 2110720389 as applied
+12-24 09:07:52.622   552   634 W BroadcastLoopers: Found previously unknown looper Thread[PackageInstaller,5,main]
+12-24 09:07:52.703  8928  8928 I tube-update: 설치 결과 0 INSTALL_SUCCEEDED: Session installed
