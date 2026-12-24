@@ -35,8 +35,12 @@ object Match {
         inner.forEach { x -> norm(x).takeIf { it.length >= 2 }?.let { out += it } }
         if (inner.isNotEmpty()) norm(main + " " + inner.joinToString(" ")).takeIf { it.isNotEmpty() }?.let { out += it }
         if (out.isEmpty()) norm(s).takeIf { it.isNotEmpty() }?.let { out += it }
+        // 같은 동요의 다른 이름 (멜론 '상어 가족' = 유튜브 뮤직 핑크퐁 '아기상어')
+        out.toList().forEach { k -> TITLE_ALIAS[k]?.let { out += it } }
         return out
     }
+
+    private val TITLE_ALIAS = mapOf("상어가족" to "아기상어", "아기상어" to "상어가족")
 
     /** 가수 열쇠: 여러 명은 , & / x feat 로 나누고 '아일릿(ILLIT)'은 둘 다 ('(여자)아이들'처럼 앞 괄호는 이름 일부) */
     fun artistKeys(a: String): Set<String> {
