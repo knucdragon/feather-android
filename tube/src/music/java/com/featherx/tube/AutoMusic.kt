@@ -7,10 +7,11 @@ import androidx.media3.common.MediaMetadata
 
 /**
  * 깃털뮤직 안드로이드 오토 목록 (재생 서비스가 부름)
- * 탭 4개: 🏠 홈(빠른 선곡·나를 위한 믹스·인기 차트·다시 듣기) · 🏆 차트 · 🎼 장르(멜론 장르 일간) · 📚 보관함
- * 키즈 모드면: 동요 홈 · 동요 차트 · 동요 추천 · 보관함(동요만)
+ * 탭: 🏠 홈(빠른 선곡·나를 위한 믹스·인기 차트·다시 듣기) · 🏆 차트(+🎼 장르) · 📚 보관함 · 🧸 키즈 모드
+ * 키즈 모드면: 동요 홈 · 동요 차트(+동요 추천) · 보관함(동요만) · 🎵 일반 모드
+ * 오토가 탭 5개를 보여 줄 수 있으면 장르·동요 추천을 따로 탭으로
  * 목록마다 맨 위 '🔀 섞어 듣기', 차트 곡은 '1위 · 가수'처럼 순위를 보여 줌
- * 홈 맨 위 '🧸 키즈 모드 켜기/끄기' + 오토 재생 화면 버튼(오토 연결 중에만)
+ * 맨 끝 탭 '🧸 키즈 모드'(키즈면 '🎵 일반 모드') + 오토 재생 화면 버튼(오토 연결 중에만)
  * 인터넷이 드는 목록(차트·믹스)은 열 때만 받고, 받아 둔 건 그대로 씀
  */
 object AutoMusic {
@@ -22,6 +23,11 @@ object AutoMusic {
     const val RECENT = "recent"
     const val LIKED = "m_liked"
     const val LISTS = "m_lists"
+    /** 보관함 옆 '🧸 키즈 모드' / '🎵 일반 모드' 탭 */
+    const val MODE_TAB = "m_mode"
+
+    /** 오토가 보여 줄 수 있는 탭 수 (오토가 알려 줌, 보통 4) — 4면 장르·동요 추천을 차트 탭 안으로 */
+    @Volatile var rootLimit = 4
 
     private const val BROWSABLE = "android.media.browse.CONTENT_STYLE_BROWSABLE_HINT"
     private const val PLAYABLE = "android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"
@@ -81,7 +87,7 @@ object AutoMusic {
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(if (kids) "🎵 키즈 모드 끄기" else "🧸 키즈 모드 켜기")
-                    .setSubtitle(if (kids) "모든 음악으로 · 빠른 선곡 재생" else "동요만 · 동요 차트·추천으로 바뀌어요")
+                    .setSubtitle(if (kids) "누르면 모든 화면이 원래대로 · 빠른 선곡 재생" else "누르면 모든 화면이 동요로 · 동요 바로 재생")
                     .setArtworkUri(art)
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
@@ -130,17 +136,21 @@ object AutoMusic {
         )
         .build()
 
-    // ── 뿌리: 탭 4개 ──
-    fun root(): List<MediaItem> = if (Prefs.mKids) listOf(
+    // ── 뿌리: 탭 (오토가 4개까지면 장르·동요 추천은 차트 탭 안에) — 맨 끝은 늘 키즈 모드 바꾸기 탭 ──
+    private val wide: Boolean get() = rootLimit >= 5
+
+    fun root(): List<MediaItem> = if (Prefs.mKids) listOfNotNull(
         folder(HOME, "🏠 동요 홈", "빠른 선곡 · 다시 듣기", children = GRID),
-        folder(CHARTS, "🏆 동요 차트", "멜론 · 지니 동요"),
-        folder(KIDS, "🧸 동요 추천", "핑크퐁 · 뽀로로 · 자장가", children = GRID),
+        folder(CHARTS, "🏆 동요 차트", if (wide) "멜론 · 지니 동요" else "멜론 · 지니 동요 · 동요 추천"),
+        if (wide) folder(KIDS, "🧸 동요 추천", "핑크퐁 · 뽀로로 · 자장가", children = GRID) else null,
         folder(LIB, "📚 보관함", "좋아요 · 최근 · 플레이리스트"),
-    ) else listOf(
+        folder(MODE_TAB, "🎵 일반 모드", "키즈 모드 끄기", children = GRID),
+    ) else listOfNotNull(
         folder(HOME, "🏠 홈", "빠른 선곡 · 믹스 · 다시 듣기", children = GRID),
-        folder(CHARTS, "🏆 차트", "깃털 종합 · 멜론 · 지니 · 스포티파이 …"),
-        folder(GENRES, "🎼 장르", "발라드 · 댄스 · 힙합 · 트로트 …"),
+        folder(CHARTS, "🏆 차트", if (wide) "깃털 종합 · 멜론 · 지니 · 스포티파이 …" else "차트 · 장르"),
+        if (wide) folder(GENRES, "🎼 장르", "발라드 · 댄스 · 힙합 · 트로트 …") else null,
         folder(LIB, "📚 보관함", "좋아요 · 최근 · 플레이리스트"),
+        folder(MODE_TAB, "🧸 키즈 모드", "동요만 듣기", children = GRID),
     )
 
     private fun kidsOnly(l: List<Vid>) = if (Prefs.mKids) l.filter { Prefs.kidsHas(it.id) } else l
@@ -165,7 +175,6 @@ object AutoMusic {
             parentId == HOME -> {
                 val out = ArrayList<MediaItem>()
                 val lists = HashMap<String, List<Vid>>()
-                out += modeItem()
                 val q = quick()
                 if (q.isNotEmpty()) {
                     lists["home:quick"] = q
@@ -188,11 +197,22 @@ object AutoMusic {
                 }
                 Page(out, lists)
             }
-            parentId == CHARTS -> Page(
-                Charts.kinds().map { k ->
-                    folder("chart:${k.key}", "${k.name} TOP100", k.about, Charts.cached(k.key).firstOrNull()?.v?.thumb.orEmpty())
-                },
-            )
+            parentId == CHARTS -> {
+                val out = ArrayList<MediaItem>()
+                val head = if (wide) null else if (kids) "🏆 동요 차트" else "🏆 차트"
+                Charts.kinds().forEach { k ->
+                    out += folder("chart:${k.key}", "${k.name} TOP100", k.about, Charts.cached(k.key).firstOrNull()?.v?.thumb.orEmpty(), group = head)
+                }
+                // 탭이 4개뿐인 오토: 장르(키즈면 동요 추천)를 차트 탭 아래에
+                if (!wide && !kids) Charts.GENRE_KINDS.forEach { k ->
+                    out += folder("chart:${k.key}", k.name, "멜론 ${k.name} 일간 TOP100", Charts.cached(k.key).firstOrNull()?.v?.thumb.orEmpty(), group = "🎼 장르")
+                }
+                if (!wide && kids) KidsRec.SHELVES.forEachIndexed { i, sh ->
+                    out += folder("kr:$i", "${sh.emoji} ${sh.title}", "동요 추천", KidsRec.cached(sh).firstOrNull()?.thumb.orEmpty(), group = "🧸 동요 추천")
+                }
+                Page(out)
+            }
+            parentId == MODE_TAB -> Page(listOf(modeItem()))
             parentId == GENRES -> Page(
                 Charts.GENRE_KINDS.map { k ->
                     folder("chart:${k.key}", k.name, "멜론 ${k.name} 일간 TOP100", Charts.cached(k.key).firstOrNull()?.v?.thumb.orEmpty())

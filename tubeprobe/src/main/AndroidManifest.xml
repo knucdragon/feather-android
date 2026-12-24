@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="TubeProbe" android:allowBackup="false" android:hasCode="true" />
+    <!-- 오토 흉내(BrowseProbe)가 깃털뮤직 재생 서비스를 찾을 수 있게 -->
+    <queries>
+        <package android:name="com.featherx.music" />
+    </queries>
+    <application android:label="TubeProbe" android:allowBackup="false" android:hasCode="true">
+        <activity android:name=".BrowseProbe" android:exported="true" />
+    </application>
 </manifest>

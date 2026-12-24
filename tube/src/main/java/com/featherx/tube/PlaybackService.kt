@@ -53,7 +53,7 @@ class PlaybackService : MediaLibraryService() {
             refresh = {
                 main.post {
                     session?.let { s ->
-                        listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib").forEach { s.notifyChildrenChanged(it, 1, null) }
+                        listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib", "m_mode").forEach { s.notifyChildrenChanged(it, 1, null) }
                         setModeButton()
                     }
                 }
@@ -155,36 +155,61 @@ class PlaybackService : MediaLibraryService() {
             }
             return f
         }
-        // 홈 맨 위 '🧸 키즈 모드 켜기/끄기': 바꾸고 바로 그 모드의 빠른 선곡
+        // '🧸 키즈 모드' 탭: 바꾸고(모든 탭이 동요로) 바로 그 모드의 빠른 선곡을 이어서
         if (mediaItems.size == 1 && mediaItems[0].mediaId == AutoMusic.MODE) {
-            val on = !Prefs.mKids
-            AutoMusic.setKids(on)
-            val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
-            Yt.io.execute {
-                val l = AutoMusic.startList()
-                main.post {
-                    if (l.isEmpty()) f.setException(IllegalStateException("no list"))
-                    else f.set(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l, 0), 0, C.TIME_UNSET))
-                }
-            }
-            return f
+            AutoMusic.setKids(!Prefs.mKids)
+            return startFrom { AutoMusic.startList() to 0 }
         }
         // 목록 맨 위 '🔀 섞어 듣기'
         if (mediaItems.size == 1 && mediaItems[0].mediaId.startsWith("shuffle:")) {
             val l = shown[mediaItems[0].mediaId.removePrefix("shuffle:")].orEmpty()
             if (l.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no list"))
-            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l.shuffled(), 0), 0, C.TIME_UNSET))
+            return startFrom { l.shuffled() to 0 }
         }
         if (mediaItems.size == 1) {
             val id = mediaItems[0].mediaId
             val list = (shown.values + searches.values).firstOrNull { l -> l.any { it.id == id } }
-            if (list != null) {
-                return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(list, list.indexOfFirst { it.id == id }), 0, C.TIME_UNSET))
-            }
+            if (list != null) return startFrom { list to list.indexOfFirst { it.id == id } }
         }
         val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 } }
         if (vids.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no song"))
         return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(vids, startIndex.coerceIn(0, vids.size - 1)), 0, C.TIME_UNSET))
+    }
+
+    /**
+     * 깃털뮤직: 목록의 idx 곡부터 — 차트 곡처럼 아직 유튜브에서 안 찾은 곡('?노래 가수')이면 먼저 찾고 넣음
+     * (안 찾은 채로 넣으면 첫 곡이 '재생할 수 없는 곡'이 됨) 못 찾으면 다음 곡(다섯 곡까지)
+     */
+    private fun startFrom(pick: () -> Pair<List<Vid>, Int>): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+        val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+        Yt.fast.execute {
+            try {
+                val (list, idx) = pick()
+                val l = list.toMutableList()
+                var k = idx.coerceIn(0, maxOf(0, l.size - 1))
+                var ok = l.isNotEmpty()
+                if (ok && Resolve.pending(l[k])) {
+                    ok = false
+                    val end = minOf(l.size, k + 5)
+                    while (k < end) {
+                        val r = try { Resolve.find(l[k]) } catch (_: Throwable) { null }
+                        if (r != null) {
+                            l[k] = r
+                            ok = true
+                            break
+                        }
+                        k++
+                    }
+                }
+                main.post {
+                    if (!ok) f.setException(IllegalStateException("no song"))
+                    else f.set(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l, k), 0, C.TIME_UNSET))
+                }
+            } catch (e: Throwable) {
+                f.setException(e)
+            }
+        }
+        return f
     }
 
     private fun <T> later(work: () -> T): ListenableFuture<T> {
@@ -200,6 +225,22 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private inner class Cb : MediaLibrarySession.Callback {
+        /**
+         * 목록 구독은 늘 받아 줌 — 기본값은 onGetItem으로 폴더를 확인하는데, 폴더(탭)는 거기서 못 찾아 구독이 거절됨
+         * → 키즈 모드를 바꿔도 오토가 탭을 다시 받지 않았음
+         */
+        override fun onSubscribe(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> {
+            if (browser.controllerVersion != MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION) {
+                session.notifyChildrenChanged(browser, parentId, Int.MAX_VALUE, params)
+            }
+            return Futures.immediateFuture(LibraryResult.ofVoid())
+        }
+
         /** 깃털뮤직: 재생 화면 '키즈 모드' 버튼 명령을 받을 수 있게 */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             if (!BuildConfig.MUSIC) return super.onConnect(session, controller)
@@ -242,6 +283,8 @@ class PlaybackService : MediaLibraryService() {
                 putInt("android.media.browse.CONTENT_STYLE_PLAYABLE_HINT", 2)
                 putBoolean("android.media.browse.SEARCH_SUPPORTED", true)
             }
+            // 오토가 보여 줄 수 있는 탭 수 (깃털뮤직: 4개면 장르를 차트 탭 안으로)
+            params?.extras?.getInt(androidx.media3.session.MediaConstants.EXTRAS_KEY_ROOT_CHILDREN_LIMIT, 0)?.takeIf { it > 0 }?.let { AutoMusic.rootLimit = it }
             val root = folder(ROOT, Brand.name, "")
             return Futures.immediateFuture(LibraryResult.ofItem(root, LibraryParams.Builder().setExtras(extras).build()))
         }

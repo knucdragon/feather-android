@@ -477,6 +477,13 @@ if [ -s out/feathermusic.apk ]; then
   XY=$(python3 tube/ci/find.py "$OUT/ui_mk8.xml" "키즈 모드")
   [ -n "$XY" ] && adb shell input swipe $XY $XY 1500
   sleep 2
+  # 오토 흉내: 맨 끝 '키즈 모드' 탭 → 타일 누름 → 탭이 동요로 다시 오는지 → 다시 눌러 원래대로
+  adb shell am start -n com.featherx.tubeprobe/.BrowseProbe
+  sleep 62
+  adb logcat -d | grep -E "tube-browse|tube-resolve|tube-log" | grep -vE "WifiThroughput" | tail -80 > "$OUT/music_aa_browse.txt" || true
+  adb shell am force-stop com.featherx.tubeprobe
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity
+  sleep 2
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2
