@@ -18,15 +18,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q requests ytmusicapi
-      - run: mkdir -p "$RUNNER_TEMP/out"
-      - uses: actions/setup-java@v4
+      - run: mkdir -p "$RUNNER_TEMP/out" && python probe/release_check.py "$RUNNER_TEMP/out" || true
+      - if: false
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - if: false
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - name: 어린이용 영상 두 번째 통로 (앱 AltPlayer 그대로)
+      - if: false
+        name: 어린이용 영상 두 번째 통로 (앱 AltPlayer 그대로)
         run: gradle -q -p probe/jvm run --args="alt $RUNNER_TEMP/out" > "$RUNNER_TEMP/out/alt.log" 2>&1 || true
       - name: 결과 올림
         run: |
