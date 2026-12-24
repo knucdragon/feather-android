@@ -200,10 +200,12 @@ object PlayLog {
         if (st.any { it.className.startsWith("androidx.media3.session") }) {
             return if (on) "알림·잠금화면·블루투스·오토 버튼" else "알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼"
         }
-        val mine = st.firstOrNull {
-            it.className.startsWith("com.featherx.tube") && !it.className.startsWith("com.featherx.tube.PlayLog")
-        }
-        return if (mine == null) "앱" else "앱 · ${mine.className.substringAfterLast('.').substringBefore('$')}.${mine.methodName}"
+        // 앱 안에서 부른 곳 (가까운 것부터 셋) — 줄이기 과정에서 합쳐진 이름 없는 함수는 건너뜀
+        val mine = st.filter {
+            it.className.startsWith("com.featherx.tube") && !it.className.startsWith("com.featherx.tube.PlayLog") &&
+                !it.className.contains("ExternalSynthetic") && !it.className.contains("\$\$Lambda")
+        }.map { "${it.className.substringAfterLast('.').substringBefore('$')}.${it.methodName}:${it.lineNumber}" }.distinct().take(3)
+        return if (mine.isEmpty()) "앱" else "앱 · " + mine.joinToString(" ← ")
     }
 
     private fun clock(ms: Long): String {
