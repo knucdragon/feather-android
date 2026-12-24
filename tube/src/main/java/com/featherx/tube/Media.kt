@@ -44,7 +44,7 @@ import java.io.IOException
 /**
  * 유튜브 영상 주소(videoplayback) 받기 — NewPipe 플레이어와 같은 방식
  * - 범위를 주소에 붙이고(&range=) 요청 번호(&rn=)를 붙여 POST로 받음 (유튜브 앱처럼)
- * - 주소를 만든 쪽(visionOS 등)에 맞는 이름표(User-Agent)
+ * - 주소를 만든 쪽(visionOS·어린이용 통로 등)에 맞는 이름표(User-Agent)
  */
 class YtDataSource(private val up: HttpDataSource, private val rangeParam: Boolean) : DataSource {
     private var rn = 0L
@@ -66,7 +66,11 @@ class YtDataSource(private val up: HttpDataSource, private val rangeParam: Boole
             if (len != unset) b.append(pos + len - 1)
         }
         val headers = HashMap(dataSpec.httpRequestHeaders)
-        headers["User-Agent"] = if (YoutubeParsingHelper.isVisionOsStreamingUrl(s)) YoutubeParsingHelper.getVisionOsUserAgent(null) else Net.UA
+        headers["User-Agent"] = when {
+            YoutubeParsingHelper.isVisionOsStreamingUrl(s) -> YoutubeParsingHelper.getVisionOsUserAgent(null)
+            AltPlayer.isOurs(s) -> AltPlayer.UA
+            else -> Net.UA
+        }
         if (YoutubeParsingHelper.isWebStreamingUrl(s)) {
             headers["Origin"] = "https://www.youtube.com"
             headers["Referer"] = "https://www.youtube.com/"

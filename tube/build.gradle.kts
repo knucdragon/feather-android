@@ -7,12 +7,12 @@ plugins {
 
 // 깃털 튜브 — 깃털 브라우저(안드로이드)의 유튜브 전용 스핀오프 (+ 오토 화면용 카튜브, 소리만 듣는 깃털뮤직)
 // 판 번호: tubeVersion만 바꾸면 됨 (GitHub 빌드 번호를 붙임 0.1.0 + 빌드 7 → 0.1.0.7)
-val tubeVersion = "0.7.4"
+val tubeVersion = "0.7.5"
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0).coerceIn(0, 999)
 val tubeCode = tubeVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val tubeName = if (buildNo > 0) "$tubeVersion.$buildNo" else tubeVersion
 // 깃털뮤직은 판 번호를 따로 (같은 엔진을 쓰지만 앱은 따로)
-val musicVersion = "0.1.4"
+val musicVersion = "0.1.5"
 val musicCode = musicVersion.split(".").let { (a, b, c) -> (a.toInt() * 10000 + b.toInt() * 100 + c.toInt()) * 1000 + buildNo }
 val musicName = if (buildNo > 0) "$musicVersion.$buildNo" else musicVersion
 

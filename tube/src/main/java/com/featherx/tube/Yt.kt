@@ -77,13 +77,46 @@ object Yt {
             try {
                 // 기다리는 동안 다른 쪽이 받아 왔으면 그것을
                 if (!fresh) cached(id)?.let { return it }
-                val i = StreamInfo.getInfo(ServiceList.YouTube, watchUrl(id))
+                val i = fetchInfo(id)
                 synchronized(cache) { cache[id] = Hit(i, System.currentTimeMillis()) }
                 return i
             } finally {
                 inflight.remove(id, lock)
             }
         }
+    }
+
+    /**
+     * 기본 통로(NewPipe) → 안 되면 두 번째 통로(어린이용 영상 등, [AltPlayer])
+     * - 두 번째 통로로만 열린 영상은 다음부터 바로 그쪽으로 (요청 한 번 아낌)
+     */
+    private fun fetchInfo(id: String): StreamInfo {
+        var altErr: Throwable? = null
+        if (AltPlayer.knows(id)) {
+            try { return AltPlayer.info(id) } catch (e: Throwable) { altErr = e }
+        }
+        val first = try {
+            StreamInfo.getInfo(ServiceList.YouTube, watchUrl(id))
+        } catch (e: Throwable) {
+            if (!AltPlayer.worth(e)) throw e
+            val e2 = altErr ?: try { return AltPlayer.info(id) } catch (x: Throwable) { x }
+            e.addSuppressed(e2)
+            throw Blocked(e, e2)
+        }
+        // 정보는 왔는데 재생 형식이 하나도 없을 때도 한 번 더
+        val empty = first.audioStreams.isNullOrEmpty() && first.videoStreams.isNullOrEmpty() &&
+            first.videoOnlyStreams.isNullOrEmpty() && first.hlsUrl.isNullOrEmpty()
+        if (!empty || altErr != null) return first
+        return try { AltPlayer.info(id) } catch (_: Throwable) { first }
+    }
+
+    /** 기본·두 번째 통로 모두 못 연 영상 (대개 '어린이용' 지정 영상) — 알림 문구를 따로 쓰려고 */
+    class Blocked(first: Throwable, second: Throwable) :
+        org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException(
+            "두 통로 모두 막힘 · ${first.message} / ${second.message}", first,
+        ) {
+        /** 두 번째 통로가 '봇 확인(로그인)'을 요구했는지 */
+        val loginWall = second is org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
     }
 
     fun forget(id: String) {

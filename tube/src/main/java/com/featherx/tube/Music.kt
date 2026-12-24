@@ -710,18 +710,23 @@ object Mq {
             // 재생할 수 없는 곡(지역 제한·삭제 등)은 유튜브 뮤직처럼 다음 곡으로 (주소 만료는 Hub가 먼저 새로 받음)
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: return
+                // 두 통로(기본·어린이용) 모두 유튜브가 막은 곡인지 — 인터넷 문제와 문구를 나눔
+                val blocked = generateSequence<Throwable>(error) { it.cause }.take(10).any { it is Yt.Blocked }
                 main.postDelayed({
                     if (hooked !== pl || pl.playerError == null || pl.currentMediaItem?.mediaId != id) return@postDelayed
                     val n = nextPos()
                     when {
                         fails >= 2 -> {
                             fails = 0
-                            notice?.invoke("재생하지 못했어요. 인터넷 연결을 확인해 주세요")
+                            notice?.invoke(
+                                if (blocked) "유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요"
+                                else "재생하지 못했어요. 인터넷 연결을 확인해 주세요",
+                            )
                         }
                         n == null -> notice?.invoke("이 곡은 재생할 수 없어요")
                         else -> {
                             fails++
-                            notice?.invoke("재생할 수 없는 곡이라 다음 곡으로 넘겼어요")
+                            notice?.invoke(if (blocked) "유튜브가 막은 곡이라 다음 곡으로 넘겼어요" else "재생할 수 없는 곡이라 다음 곡으로 넘겼어요")
                             playAt(n)
                         }
                     }

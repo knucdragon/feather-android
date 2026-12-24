@@ -1136,6 +1136,7 @@ class Watch(private val a: MainActivity) {
         if (mode == Mode.EXPANDED || mode == Mode.FULL) topBar.visibility = View.VISIBLE
         val raw = (e.cause?.message ?: "") + " " + (e.message ?: "") + " " + e.javaClass.simpleName
         errorText.text = when {
+            generateSequence(e) { it.cause }.take(10).any { it is Yt.Blocked } -> "유튜브가 이 영상(어린이용 영상 등)을 이 앱에서 열지 못하게 했어요.\n웹 플레이어로 보거나 조금 뒤에 다시 시도해 주세요."
             raw.contains("bot", true) || raw.contains("SignInConfirm") -> "유튜브가 이 인터넷 연결을 잠시 막았어요.\n웹 플레이어로 보거나 조금 뒤에 다시 시도해 주세요."
             raw.contains("AgeRestricted") -> "나이 확인이 필요한 영상이라 웹 플레이어로 봐야 해요"
             raw.contains("Private") -> "비공개 영상이에요"
