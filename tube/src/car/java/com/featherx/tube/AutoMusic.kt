@@ -14,4 +14,12 @@ object AutoMusic {
     fun children(parentId: String, audioOnly: Boolean): Page? = null
 
     fun dump(audioOnly: Boolean = true) {}
+
+    const val MODE = "mode:kids"
+
+    fun setKids(on: Boolean) {}
+
+    fun startList(): List<Vid> = emptyList()
+
+    fun modeButton(): androidx.media3.session.CommandButton? = null
 }

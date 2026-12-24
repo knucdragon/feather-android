@@ -149,6 +149,8 @@ class MusicActivity : Activity() {
         Mq.listeners.add(onQueue)
         Prefs.listeners.add(onPrefs)
         AudioOut.listeners.add(onRoute)
+        kidsShown = Prefs.mKids
+        AutoMusic.kidsListeners.add(onKids)
         handleIntent(intent)
         if (savedInstanceState?.getBoolean("np") == true && Mq.current() != null) showNp(false)
         // 플레이어·재생 서비스는 첫 화면을 그린 뒤 한가할 때 (앱이 빨리 뜨게)
@@ -204,6 +206,7 @@ class MusicActivity : Activity() {
         Mq.listeners.remove(onQueue)
         Prefs.listeners.remove(onPrefs)
         AudioOut.listeners.remove(onRoute)
+        AutoMusic.kidsListeners.remove(onKids)
         Hub.peek()?.removeListener(playerUi)
         controller?.let { MediaController.releaseFuture(it) }
         main.removeCallbacksAndMessages(null)
@@ -535,7 +538,19 @@ class MusicActivity : Activity() {
     /** 키즈 모드 켜고 끄기 — 홈·차트·검색·보관함·이어 듣기가 함께 바뀜 */
     private fun setKids(on: Boolean) {
         if (Prefs.mKids == on) return
-        Prefs.mKids = on
+        // 오토 목록·재생 화면 버튼도 함께 바뀜 → 화면은 onKids로
+        AutoMusic.setKids(on)
+        snack(if (on) "키즈 모드 — 동요만 나와요\n끌 때는 '키즈 모드'를 길게 눌러요" else "키즈 모드를 껐어요", if (on) "🧸" else "🎵")
+    }
+
+    /** 키즈 모드가 바뀜 (폰 버튼이든 오토든) → 화면을 맞춤 */
+    private var kidsShown: Boolean? = null
+    private val onKids: () -> Unit = { runOnUiThread { if (!isDestroyed) applyKids() } }
+
+    private fun applyKids() {
+        val on = Prefs.mKids
+        if (kidsShown == on) return
+        kidsShown = on
         chartKind = Charts.allKey()
         updateKidsBtn()
         searchBox.hint = if (on) "동요 검색" else "노래·가수 검색"
@@ -544,8 +559,6 @@ class MusicActivity : Activity() {
         homeKey = ""
         selectTab(Tab.HOME)
         homeScroll.scrollTo(0, 0)
-        PlaybackService.refresh?.invoke()
-        snack(if (on) "키즈 모드 — 동요만 나와요\n끌 때는 '키즈 모드'를 길게 눌러요" else "키즈 모드를 껐어요", if (on) "🧸" else "🎵")
     }
 
     /** 키즈 모드면 키즈 모드에서 듣고·좋아요·담은 곡만 */

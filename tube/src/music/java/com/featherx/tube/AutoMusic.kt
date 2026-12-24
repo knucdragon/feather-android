@@ -10,6 +10,7 @@ import androidx.media3.common.MediaMetadata
  * 탭 4개: 🏠 홈(빠른 선곡·나를 위한 믹스·인기 차트·다시 듣기) · 🏆 차트 · 🎼 장르(멜론 장르 일간) · 📚 보관함
  * 키즈 모드면: 동요 홈 · 동요 차트 · 동요 추천 · 보관함(동요만)
  * 목록마다 맨 위 '🔀 섞어 듣기', 차트 곡은 '1위 · 가수'처럼 순위를 보여 줌
+ * 홈 맨 위 '🧸 키즈 모드 켜기/끄기' + 오토 재생 화면 버튼(오토 연결 중에만)
  * 인터넷이 드는 목록(차트·믹스)은 열 때만 받고, 받아 둔 건 그대로 씀
  */
 object AutoMusic {
@@ -38,6 +39,57 @@ object AutoMusic {
         inited = true
         Charts.init(c)
         KidsRec.init(c)
+        // 오토로만 켠 경우(폰 화면을 안 염)에도 키즈 모드 이어 듣기는 동요로
+        if (Mq.radioFrom == null) Mq.radioFrom = { ex -> if (Prefs.mKids) KidsRec.pool(ex) else null }
+    }
+
+    // ── 키즈 모드 켜고 끄기 (오토 목록 맨 위 항목 · 오토 재생 화면 버튼 · 폰 화면이 함께 씀) ──
+    /** 오토 목록 항목 ID — 누르면 지금과 반대로 바꾸고 바로 틂 */
+    const val MODE = "mode:kids"
+
+    /** 폰 화면이 열려 있으면 화면도 맞춤 */
+    val kidsListeners = ArrayList<() -> Unit>()
+
+    fun setKids(on: Boolean) {
+        if (Prefs.mKids == on) return
+        Prefs.mKids = on
+        PlayLog.add(if (on) "키즈 모드 켬" else "키즈 모드 끔")
+        PlaybackService.refresh?.invoke()
+        kidsListeners.toList().forEach { it() }
+    }
+
+    /** 바꾼 뒤 바로 틀 곡 — 키즈면 동요 빠른 선곡, 아니면 빠른 선곡 (바탕 스레드, 인터넷이 들 수 있음) */
+    fun startList(): List<Vid> = try { quick() } catch (_: Throwable) { emptyList() }
+
+    /** 오토 재생 화면 버튼 (오토에 연결돼 있을 때만 — 폰 잠금 화면에서 아이가 끄지 않게) */
+    fun modeButton(): androidx.media3.session.CommandButton? {
+        if (!CarState.connected) return null
+        val kids = Prefs.mKids
+        return androidx.media3.session.CommandButton.Builder(androidx.media3.session.CommandButton.ICON_UNDEFINED)
+            .setCustomIconResId(if (kids) R.drawable.ic_aa_music else R.drawable.ic_aa_kids)
+            .setDisplayName(if (kids) "키즈 모드 끄기" else "키즈 모드 켜기")
+            .setSessionCommand(androidx.media3.session.SessionCommand(PlaybackService.CMD_KIDS, Bundle.EMPTY))
+            .build()
+    }
+
+    private fun modeItem(): MediaItem {
+        val kids = Prefs.mKids
+        val art = android.net.Uri.parse("android.resource://${BuildConfig.APPLICATION_ID}/" + (if (kids) R.drawable.aa_kids_off else R.drawable.aa_kids_on))
+        val ex = Bundle().apply { putString(GROUP, "🧸 키즈 모드") }
+        return MediaItem.Builder()
+            .setMediaId(MODE)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(if (kids) "🎵 키즈 모드 끄기" else "🧸 키즈 모드 켜기")
+                    .setSubtitle(if (kids) "모든 음악으로 · 빠른 선곡 재생" else "동요만 · 동요 차트·추천으로 바뀌어요")
+                    .setArtworkUri(art)
+                    .setIsPlayable(true)
+                    .setIsBrowsable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
+                    .setExtras(ex)
+                    .build(),
+            )
+            .build()
     }
 
     private val mixes = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<Vid>>>()
@@ -113,6 +165,7 @@ object AutoMusic {
             parentId == HOME -> {
                 val out = ArrayList<MediaItem>()
                 val lists = HashMap<String, List<Vid>>()
+                out += modeItem()
                 val q = quick()
                 if (q.isNotEmpty()) {
                     lists["home:quick"] = q

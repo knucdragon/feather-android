@@ -14,6 +14,8 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -47,12 +49,18 @@ class PlaybackService : MediaLibraryService() {
         session = MediaLibrarySession.Builder(this, sp, Cb()).setSessionActivity(open).build()
         if (BuildConfig.MUSIC) {
             AutoMusic.init(this)
-            // 키즈 모드를 켜고 끄면 오토 탭도 바로 바뀌게
+            // 키즈 모드를 켜고 끄면 오토 탭·재생 화면 버튼도 바로 바뀌게
             refresh = {
                 main.post {
-                    session?.let { s -> listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib").forEach { s.notifyChildrenChanged(it, 1, null) } }
+                    session?.let { s ->
+                        listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib").forEach { s.notifyChildrenChanged(it, 1, null) }
+                        s.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
+                    }
                 }
             }
+            // 오토에 연결·해제되면 '키즈 모드' 버튼을 붙이고 뗌 (폰만 쓸 때는 잠금 화면에 안 보이게)
+            CarState.listeners += carChanged
+            session?.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
         }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
         if (!BuildConfig.MUSIC) Yt.io.execute { Sync.pull(this) }
@@ -65,8 +73,11 @@ class PlaybackService : MediaLibraryService() {
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0 || p.playbackState == Player.STATE_ENDED) stopSelf()
     }
 
+    private val carChanged: () -> Unit = { main.post { session?.setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton())) } }
+
     override fun onDestroy() {
         refresh = null
+        CarState.listeners -= carChanged
         session?.let {
             it.player.release()
             it.release()
@@ -128,6 +139,20 @@ class PlaybackService : MediaLibraryService() {
             }
             return f
         }
+        // 홈 맨 위 '🧸 키즈 모드 켜기/끄기': 바꾸고 바로 그 모드의 빠른 선곡
+        if (mediaItems.size == 1 && mediaItems[0].mediaId == AutoMusic.MODE) {
+            val on = !Prefs.mKids
+            AutoMusic.setKids(on)
+            val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            Yt.io.execute {
+                val l = AutoMusic.startList()
+                main.post {
+                    if (l.isEmpty()) f.setException(IllegalStateException("no list"))
+                    else f.set(MediaSession.MediaItemsWithStartPosition(Mq.prepare(l, 0), 0, C.TIME_UNSET))
+                }
+            }
+            return f
+        }
         // 목록 맨 위 '🔀 섞어 듣기'
         if (mediaItems.size == 1 && mediaItems[0].mediaId.startsWith("shuffle:")) {
             val l = shown[mediaItems[0].mediaId.removePrefix("shuffle:")].orEmpty()
@@ -159,6 +184,37 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private inner class Cb : MediaLibrarySession.Callback {
+        /** 깃털뮤직: 재생 화면 '키즈 모드' 버튼 명령을 받을 수 있게 */
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            if (!BuildConfig.MUSIC) return super.onConnect(session, controller)
+            val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                .add(SessionCommand(CMD_KIDS, Bundle.EMPTY))
+                .build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(cmds)
+                .setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
+                .build()
+        }
+
+        /** 재생 화면 '키즈 모드' 버튼: 켜면 바로 동요, 끄면 지금 곡은 그대로 두고 목록만 */
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (!BuildConfig.MUSIC || customCommand.customAction != CMD_KIDS) return super.onCustomCommand(session, controller, customCommand, args)
+            val on = !Prefs.mKids
+            AutoMusic.setKids(on)
+            if (on) {
+                Yt.io.execute {
+                    val l = AutoMusic.startList()
+                    main.post { if (l.isNotEmpty()) Mq.start(l, 0, src = "kids") }
+                }
+            }
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
@@ -338,5 +394,8 @@ class PlaybackService : MediaLibraryService() {
 
         /** 깃털뮤직: 키즈 모드를 바꾸면 오토 목록을 다시 받게 */
         @Volatile var refresh: (() -> Unit)? = null
+
+        /** 오토 재생 화면 '키즈 모드' 버튼 */
+        const val CMD_KIDS = "com.featherx.music.KIDS"
     }
 }
