@@ -1,0 +1,3 @@
+    metadata: null
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=223619, actions=7339653, custom actions=[], active item id=0, error=null}
+      metadata: null

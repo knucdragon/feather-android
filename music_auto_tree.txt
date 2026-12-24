@@ -1,0 +1,11 @@
+12-24 09:04:12.341  8769  8916 D tube-auto: 뿌리: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드
+12-24 09:04:12.342  8769  8916 D tube-auto: [🏠 홈] 19개: (⚡ 빠른 선곡) Blueming (Blueming) | (⚡ 빠른 선곡) eight(Prod.&Feat. SUGA of BTS) (에잇(Prod.&Feat. SUGA of BTS)) | (⚡ 빠른 선곡) Ah puh (어푸 (Ah puh)) | (⚡ 빠른 선곡) Celebrity (Celebrity) | (⚡ 빠른 선곡) BBIBBI (삐삐) | (⚡ 빠른 선곡) dlwlrma (이 지금) | (⚡ 빠른 선곡) Friday (feat.Jang Yi-jeong) (금요일에 만나요 (feat.장이정 of HISTORY)) | (⚡ 빠른 선곡) strawberry moon (strawberry moon) | (🎛️ 나를 위한 믹스) LILAC (라일락) 믹스▸ | (🏆 인기 차트) 깃털 종합 TOP100▸ | (🏆 인기 차트) 멜론 TOP100▸ | (🕘 다시 듣기) All I Want for Christmas Is You | (🕘 다시 듣기) BAD | (🕘 다시 듣기) LOVE ATTACK
+12-24 09:04:13.674  8769  8916 D tube-auto:   LILAC (라일락) 믹스 → 25개: 🔀 섞어 듣기 / 24곡 | Blueming (Blueming) / 이지금 [IU Official] | BBIBBI (삐삐) / 이지금 [IU Official] | Celebrity (Celebrity) / 이지금 [IU Official]
+12-24 09:04:18.701  8769  8916 D tube-auto:   깃털 종합 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | 꿈꾸던 어른이 되었나요? / 1위 · 머무르 | 연애의 조건 (Love Options) / 2위 · 베스티 | 체포하겠어 / 3위 · 아일릿(ILLIT)
+12-24 09:04:18.702  8769  8916 D tube-auto: [🏆 차트] 18개: (🏆 차트) 깃털 종합 TOP100▸ | (🏆 차트) 멜론 TOP100▸ | (🏆 차트) 지니 TOP100▸ | (🏆 차트) 벅스 TOP100▸ | (🏆 차트) FLO TOP100▸ | (🏆 차트) 스포티파이 TOP100▸ | (🏆 차트) 애플 뮤직 TOP100▸ | (🏆 차트) 유튜브 뮤직 TOP100▸ | (🎼 장르) 발라드▸ | (🎼 장르) 댄스▸ | (🎼 장르) 랩/힙합▸ | (🎼 장르) R&B/Soul▸ | (🎼 장르) 인디▸ | (🎼 장르) 록/메탈▸
+12-24 09:04:18.705  8769  8916 D tube-auto:   깃털 종합 TOP100 → 101개: 🔀 섞어 듣기 / 100곡 | 꿈꾸던 어른이 되었나요? / 1위 · 머무르 | 연애의 조건 (Love Options) / 2위 · 베스티 | 체포하겠어 / 3위 · 아일릿(ILLIT)
+12-24 09:04:18.705  8769  8916 D tube-auto:   멜론 TOP100 → 0개: 
+12-24 09:04:18.705  8769  8916 D tube-auto: [📚 보관함] 3개: 🕘 최근 들은 곡▸ | ❤️ 좋아요 표시한 곡▸ | 📂 내 플레이리스트▸
+12-24 09:04:18.705  8769  8916 D tube-auto:   🕘 최근 들은 곡 → 15개: 🔀 섞어 듣기 / 14곡 | All I Want for Christmas Is You / Mariah Carey | BAD / ATEEZ (에이티즈) | LOVE ATTACK / RESCENE (리센느)
+12-24 09:04:18.705  8769  8916 D tube-auto:   ❤️ 좋아요 표시한 곡 → 1개: LILAC (라일락) / 이지금 [IU Official]
+12-24 09:04:18.705  8769  8916 D tube-auto: [🧸 키즈 모드] 1개: (🧸 키즈 모드) 🧸 키즈 모드 켜기

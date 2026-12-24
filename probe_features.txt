@@ -1,0 +1,4 @@
+--------- beginning of main
+12-24 08:56:26.694  5798  5798 I tube-probe: fx supported=true test=ok
+12-24 08:56:28.421  5798  5822 I tube-probe: sb dQw4w9WgXcQ 0  / videos=139 bytes=52450
+12-24 08:56:28.421  5798  5822 I tube-probe: heat dQw4w9WgXcQ 100 max=1.0

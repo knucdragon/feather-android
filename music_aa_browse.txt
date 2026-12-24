@@ -1,0 +1,80 @@
+12-24 09:01:44.876  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:45.259  7213  7390 D tube-resolve:   노래 10개 중 0 (115) 제목 1.00 가수 1.00 길이 242s(25) 감점 0
+12-24 09:01:45.259  7213  7390 D tube-resolve: All I Want for Christmas Is You Mariah Carey → fRyhqobl0sk All I Want for Christmas Is You / Mariah Carey (242s) 381ms
+12-24 09:01:45.264  7213  7213 I tube-log: ♪ All I Want for Christmas · 목록 바뀜
+12-24 09:01:45.266  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:45.374  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:46.875  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:04:03.274  8769  8783 I tube-log: 앱 시작 · 0.1.7.51
+12-24 09:04:03.297  8769  8783 I tube-log: 지난번 앱 꺼짐 12-24 09:04:01 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 8756
+12-24 09:04:54.571  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:04:55.337  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:05:53.747  8769  9101 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 128s(5) 감점 0
+12-24 09:05:53.747  8769  9101 D tube-resolve: 바나나차차 뽀로로 → cyJgx5kFAfI 바나나차차 (BANANA CHACHA) /  뽀로로 (Pororo the Little Penguin) (128s) 906ms
+12-24 09:05:53.751  8769  8769 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:05:53.757  8769  8769 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:152
+12-24 09:05:54.099  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:55.599  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:55.601  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:56.492  8769  9101 D tube-resolve:   노래 10개 중 0 (77) 제목 0.72 가수 0.95 길이 51s(5) 감점 0
+12-24 09:05:56.492  8769  9101 D tube-resolve: 상어 가족 핑크퐁 (Pinkfong) → uFV5uyuycQI 상어 가족 어디 숨었나 / Pinkfong 한국어 (51s) 889ms
+12-24 09:05:56.497  8769  8769 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:05:56.500  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:56.835  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:58.335  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:58.338  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:59.261  8769  9101 D tube-resolve:   노래 10개 중 1 (64) 제목 0.80 가수 0.50 길이 139s(5) 감점 0
+12-24 09:05:59.261  8769  9101 D tube-resolve: 브람스 : 자장가 자장가 → zkj8b8ps3-k 브람스 : 자장가 - Harp / 멜로디 이펙트 (139s) 921ms
+12-24 09:05:59.264  8769  8769 I tube-log: ♪ 브람스 : 자장가 · 목록 바뀜
+12-24 09:05:59.268  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:59.384  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:06:00.886  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:06:26.183  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:06:26.791  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:32.521  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:06:33.154  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:01.342  8769  8769 I tube-log: 오토 버튼 키즈 모드 끄기 → 세션 [키즈 모드 끄기]
+12-24 09:07:04.376  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:10.352  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:07:10.961  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:14.177  9346  9346 I tube-browse: 연결됨 root=root
+12-24 09:07:14.194  9346  9346 I tube-browse: 탭 받음 #1: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드 | 
+12-24 09:07:18.181  9346  9346 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+12-24 09:07:20.182  9346  9346 I tube-browse: 누름: mode:kids (1)
+12-24 09:07:20.185  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:07:20.199  9346  9346 I tube-browse: 탭 받음 #2: 🏠 동요 홈 | 🏆 동요 차트 | 📚 보관함 | 🎵 일반 모드 | 
+12-24 09:07:20.200  9346  9346 I tube-browse: 키즈 탭 안: mode:kids=🎵 키즈 모드 끄기 | 
+12-24 09:07:20.204  8769  8769 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:07:20.208  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:20.797  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:21.383  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:07:22.886  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:22.888  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:07:22.891  8769  8769 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:07:22.892  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:23.068  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:07:24.570  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:24.572  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:07:24.576  8769  8769 I tube-log: ♪ 브람스 : 자장가 · 목록 바뀜
+12-24 09:07:24.577  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:24.675  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:26.178  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:07:43.183  9346  9346 I tube-browse: 켠 뒤: 상태=7 Source error 곡=브람스 : 자장가 버튼=[] 탭 받은 횟수=2
+12-24 09:07:48.185  9346  9346 I tube-browse: 누름: mode:kids (2)
+12-24 09:07:48.186  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:07:48.198  9346  9346 I tube-browse: 탭 받음 #3: 🏠 홈 | 🏆 차트 | 📚 보관함 | 🧸 키즈 모드 | 
+12-24 09:07:48.198  9346  9346 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+12-24 09:07:48.201  8769  8769 I tube-log: ♪ Blueming (Blueming) · 목록 바뀜
+12-24 09:07:48.204  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:48.313  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:48.795  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:49.815  8769  8769 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:49.818  8769  8769 I tube-log: ♪ eight(Prod.&Feat. SUGA o · 목록 바뀜
+12-24 09:07:49.821  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:49.952  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:51.453  8769  8769 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:51.458  8769  8769 I tube-log: ♪ Ah puh (어푸 (Ah puh)) · 목록 바뀜
+12-24 09:07:51.459  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:51.586  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:53.088  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:08:08.202  9346  9346 I tube-browse: 끈 뒤: 상태=7 Source error 곡=Ah puh (어푸 (Ah puh)) 버튼=[] 탭 받은 횟수=3

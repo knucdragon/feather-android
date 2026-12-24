@@ -1,0 +1,132 @@
+12-24 08:52:02.294  5798  5813 I tube-log: 앱 시작 · 0.7.7.51
+12-24 08:56:53.529  6993  7011 I tube-log: 앱 시작 · 0.7.7.51-car
+12-24 08:57:24.742  7213  7228 I tube-log: 앱 시작 · 0.1.7.51
+12-24 08:57:56.062  7213  7213 I tube-log: ♪ Unknown Planet · 목록 바뀜
+12-24 08:57:56.076  7213  7213 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:152 ← Mq.playAt$default:7 ← Mq.start$default:155
+12-24 08:57:56.473  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:57:57.989  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 08:57:57.995  7213  7213 I tube-log: ♪ Dear my crazy soulmate · 목록 바뀜
+12-24 08:57:57.998  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 08:57:58.147  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:57:59.647  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 08:57:59.651  7213  7213 I tube-log: ♪ Celebrity (Celebrity) · 목록 바뀜
+12-24 08:57:59.656  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 08:57:59.817  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:58:01.318  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 08:58:28.997  7213  7213 I tube-log: ♪ Celebrity (Celebrity) · 목록 바뀜
+12-24 08:58:28.998  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 08:58:29.235  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:58:30.735  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 08:58:30.740  7213  7213 I tube-log: ♪ Blueming (Blueming) · 목록 바뀜
+12-24 08:58:30.744  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 08:58:30.872  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:58:32.373  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 08:58:32.377  7213  7213 I tube-log: ♪ LILAC (라일락) · 목록 바뀜
+12-24 08:58:32.379  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 08:58:32.486  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 08:58:33.987  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:00:53.458  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:00:53.854  7213  7213 I tube-log: ♪ 꿈꾸던 어른이 되었나요? · 목록 바뀜
+12-24 09:00:53.858  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:00:54.206  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:00:55.706  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:00:55.709  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:00:56.245  7213  7213 I tube-log: ♪ 연애의 조건 (Love Options) · 목록 바뀜
+12-24 09:00:56.248  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:00:56.495  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:00:57.996  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:00:57.997  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:00:58.549  7213  7213 I tube-log: ♪ 체포하겠어 · 목록 바뀜
+12-24 09:00:58.553  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:00:58.783  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:00.284  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:01:24.055  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:24.404  7213  7213 I tube-log: ⏸ 멈춤 0:00 · 앱 · Mq.skipTo:47 ← Mq.next:109
+12-24 09:01:25.555  7213  7213 I tube-log: ♪ With · 목록 바뀜
+12-24 09:01:25.560  7213  7213 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:152
+12-24 09:01:25.769  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:27.270  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:01:27.271  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:27.794  7213  7213 I tube-log: ♪ REDRED · 목록 바뀜
+12-24 09:01:27.797  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:28.134  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:29.635  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:01:29.637  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:30.073  7213  7213 I tube-log: ♪ KISS N TELL · 목록 바뀜
+12-24 09:01:30.076  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:30.218  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:31.719  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:01:40.193  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:40.561  7213  7213 I tube-log: ♪ LOVE ATTACK · 목록 바뀜
+12-24 09:01:40.564  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:40.780  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:42.280  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:01:42.282  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:43.120  7213  7213 I tube-log: ♪ BAD · 목록 바뀜
+12-24 09:01:43.122  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:43.373  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:44.874  7213  7213 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:01:44.876  7213  7213 I tube-log: ♪ - · 목록 바뀜
+12-24 09:01:45.264  7213  7213 I tube-log: ♪ All I Want for Christmas · 목록 바뀜
+12-24 09:01:45.266  7213  7213 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:01:45.374  7213  7213 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:01:46.875  7213  7213 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:04:03.274  8769  8783 I tube-log: 앱 시작 · 0.1.7.51
+12-24 09:04:03.297  8769  8783 I tube-log: 지난번 앱 꺼짐 12-24 09:04:01 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 8756
+12-24 09:04:54.571  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:04:55.337  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:05:53.751  8769  8769 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:05:53.757  8769  8769 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:152
+12-24 09:05:54.099  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:55.599  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:55.601  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:56.497  8769  8769 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:05:56.500  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:56.835  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:05:58.335  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:05:58.338  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:05:59.264  8769  8769 I tube-log: ♪ 브람스 : 자장가 · 목록 바뀜
+12-24 09:05:59.268  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:05:59.384  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:06:00.886  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:06:26.183  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:06:26.791  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:06:32.521  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:06:33.154  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:01.342  8769  8769 I tube-log: 오토 버튼 키즈 모드 끄기 → 세션 [키즈 모드 끄기]
+12-24 09:07:04.376  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:10.352  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:07:10.961  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:20.185  8769  8769 I tube-log: 키즈 모드 켬
+12-24 09:07:20.204  8769  8769 I tube-log: ♪ 바나나차차 · 목록 바뀜
+12-24 09:07:20.208  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:20.797  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:21.383  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:07:22.886  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:22.888  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:07:22.891  8769  8769 I tube-log: ♪ 상어 가족 · 목록 바뀜
+12-24 09:07:22.892  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:23.068  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+12-24 09:07:24.570  8769  8769 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:24.572  8769  8769 I tube-log: ♪ - · 목록 바뀜
+12-24 09:07:24.576  8769  8769 I tube-log: ♪ 브람스 : 자장가 · 목록 바뀜
+12-24 09:07:24.577  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:24.675  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:26.178  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:07:48.186  8769  8769 I tube-log: 키즈 모드 끔
+12-24 09:07:48.201  8769  8769 I tube-log: ♪ Blueming (Blueming) · 목록 바뀜
+12-24 09:07:48.204  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:48.313  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:48.795  8769  8769 I tube-log: 오토 버튼 없음 → 세션 []
+12-24 09:07:49.815  8769  8769 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:49.818  8769  8769 I tube-log: ♪ eight(Prod.&Feat. SUGA o · 목록 바뀜
+12-24 09:07:49.821  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:49.952  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:51.453  8769  8769 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+12-24 09:07:51.458  8769  8769 I tube-log: ♪ Ah puh (어푸 (Ah puh)) · 목록 바뀜
+12-24 09:07:51.459  8769  8769 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+12-24 09:07:51.586  8769  8769 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+12-24 09:07:53.088  8769  8769 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+12-24 09:08:33.907  8769  8926 I tube-log: 업데이트 설치 맡김 0.1.7.52 (쉴 때) — 곧 앱이 바뀌며 꺼짐
+12-24 09:08:34.400  9524  9540 I tube-log: 앱 시작 · 0.1.7.52
+12-24 09:08:34.401  9524  9540 I tube-log: 지난번 앱 꺼짐 12-24 09:08:34 · 앱 업데이트 · 그때 뒤에서 재생 중 · stop com.featherx.music due to installPackageLI
