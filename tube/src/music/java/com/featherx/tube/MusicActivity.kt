@@ -415,7 +415,9 @@ class MusicActivity : Activity() {
         col.addView(navBox, Ui.lp(-1, dp(56)))
     }
 
-    private fun selectTab(t: Tab) {
+    private fun selectTab(want: Tab) {
+        // 키즈 모드엔 라디오 탭이 없음
+        val t = if (want == Tab.RADIO && Prefs.mKids) Tab.HOME else want
         closeDetail()
         tab = t
         homeScroll.visibility = if (t == Tab.HOME) View.VISIBLE else View.GONE
@@ -480,7 +482,7 @@ class MusicActivity : Activity() {
             radioBox.removeAllViews()
             radioTiles.clear()
             radioBox.addView(Ui.tv(this, "실시간 라디오", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
-            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요 · ⏮⏭로 옆 방송", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
+            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요 · 이전·다음 버튼으로 옆 방송", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
             if (recent.isNotEmpty()) {
                 radioBox.addView(section("🕘", "최근 들은 방송", null, null))
                 radioBox.addView(stationGrid(recent.map { Radio.vid(it) }, "radio:recent"))
@@ -512,7 +514,7 @@ class MusicActivity : Activity() {
                 sq.addView(iv, Ui.flp(-1, -1))
                 Img.load(iv, Yt.art(v), 240)
                 b.addView(sq, Ui.lp(-1, -2))
-                b.addView(Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+                b.addView(Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
                 Ui.press(b, null, dp(12).toFloat())
                 b.contentDescription = "${v.title} 듣기"
                 b.setOnClickListener {
