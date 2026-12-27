@@ -482,7 +482,7 @@ class MusicActivity : Activity() {
             radioBox.removeAllViews()
             radioTiles.clear()
             radioBox.addView(Ui.tv(this, "실시간 라디오", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
-            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요 · 이전·다음 버튼으로 옆 방송", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
+            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
             if (recent.isNotEmpty()) {
                 radioBox.addView(section("🕘", "최근 들은 방송", null, null))
                 radioBox.addView(stationGrid(recent.map { Radio.vid(it) }, "radio:recent"))
