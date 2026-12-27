@@ -18,6 +18,7 @@ import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.dash.manifest.DashManifestParser
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.CompositeMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -102,6 +103,35 @@ private class ItemTimeline(t: Timeline, private val item: MediaItem) : Forwardin
 }
 
 /**
+ * 실시간 라디오: 어디서부터 들을지 (방송 창 안)
+ * - 방송사 HLS 창은 15~40초 (조각 3~5개), 플레이어 기본값은 창 맨 앞이나 실시간 끝 가까이에 서서
+ *   받아 둘 소리가 몇 초밖에 없거나(휴대폰 인터넷이 잠깐만 느려도 끊김) 뒤로 여유가 없어 창 밖으로 밀려남
+ * - 그래서 창 끝(실시간)에서 '창 − 여유'만큼 뒤에서 시작: 여유 = 조각 하나와 창의 1/4 중 큰 쪽
+ *   (예: 교통방송·SBS 파워FM 30초 창 → 10초 지점, 앞으로 20초를 받아 둠 / KBS 20초 창 → 5초 지점, 앞으로 15초)
+ * - 빠르기 조절(실시간 따라잡기)은 끔 — 소리가 미세하게 빨라졌다 느려졌다 하지 않게
+ */
+private class LiveTimeline(t: Timeline, private val item: MediaItem) : ForwardingTimeline(t) {
+    override fun getWindow(windowIndex: Int, window: Timeline.Window, defaultPositionProjectionUs: Long): Timeline.Window {
+        super.getWindow(windowIndex, window, defaultPositionProjectionUs)
+        window.mediaItem = item
+        val dur = window.durationUs
+        if (!window.isLive() || dur == C.TIME_UNSET || dur <= 0) return window
+        val seg = ((window.manifest as? HlsManifest)?.mediaPlaylist?.targetDurationUs ?: 0L).takeIf { it > 0 } ?: 4_000_000L
+        val slack = maxOf(seg, dur / 4).coerceAtMost(dur)
+        window.defaultPositionUs = slack
+        val offsetMs = (dur - slack) / 1000
+        window.liveConfiguration = MediaItem.LiveConfiguration.Builder()
+            .setTargetOffsetMs(offsetMs)
+            .setMinOffsetMs(0)
+            .setMaxOffsetMs(dur / 1000)
+            .setMinPlaybackSpeed(1f)
+            .setMaxPlaybackSpeed(1f)
+            .build()
+        return window
+    }
+}
+
+/**
  * tube://영상ID — 재생할 차례가 되면 그때 주소를 풀어 붙임
  * (재생 주소는 몇 시간 뒤 만료되므로 미리 풀어 두지 않음. 자동재생·오토 재생 목록도 같은 방식)
  * radio://방송ID — 깃털뮤직 실시간 라디오: 틀 때마다 방송사 공식 주소를 새로 받아 HLS로
@@ -161,7 +191,7 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
     }
 
     override fun onChildSourceInfoRefreshed(childSourceId: Int?, mediaSource: MediaSource, newTimeline: Timeline) {
-        refreshSourceInfo(ItemTimeline(newTimeline, item))
+        refreshSourceInfo(if (item.localConfiguration?.uri?.scheme == "radio") LiveTimeline(newTimeline, item) else ItemTimeline(newTimeline, item))
     }
 
     override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod =
@@ -239,7 +269,9 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
 
     /** 실시간 라디오 (다른 스레드에서) — 임시 저장 없이 바로 받음 */
     fun radio(url: String, item: MediaItem): MediaSource {
-        val mi = MediaItem.Builder().setMediaId(item.mediaId).setUri(url).build()
+        val mi = MediaItem.Builder().setMediaId(item.mediaId).setUri(url)
+            .setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
+            .build()
         return if (url.contains(".m3u8")) hls.createMediaSource(mi) else ProgressiveMediaSource.Factory(http).createMediaSource(mi)
     }
 

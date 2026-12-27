@@ -650,7 +650,9 @@ object Mq {
     private val fadeRun = object : Runnable {
         override fun run() {
             val pl = hooked ?: return
-            if (!Prefs.mFade) {
+            // 실시간 라디오는 부드럽게 켜고 끄기를 안 함 — 라디오의 '위치'는 방송 창 안의 자리라 몇 초마다 0 근처로 돌아가서,
+            // 곡 시작처럼 보고 소리를 줄였다 키워 '나오다 끊기다'처럼 들렸음
+            if (!Prefs.mFade || pl.isCurrentMediaItemLive || Radio.isRadio(pl.currentMediaItem?.mediaId)) {
                 pl.volume = 1f
                 return
             }
@@ -744,6 +746,11 @@ object Mq {
             // 인터넷이 잠깐 끊긴 것은 넘기지 않고 그 자리에서 다시 (연결되면 이어서)
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: return
+                // 라디오가 방송 창 밖으로 밀림(잠깐 끊겼다 돌아옴) → 기다리지 않고 바로 실시간 위치로
+                if (Radio.isRadio(id) && error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    main.post { if (hooked === pl && pl.playerError != null) liveError(pl, id, error) }
+                    return
+                }
                 // 두 통로(기본·어린이용) 모두 유튜브가 막은 곡인지 — 인터넷 문제와 문구를 나눔
                 val blocked = generateSequence<Throwable>(error) { it.cause }.take(10).any { it is Yt.Blocked }
                 val net = !blocked && isNetwork(error)

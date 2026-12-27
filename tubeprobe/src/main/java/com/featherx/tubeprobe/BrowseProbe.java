@@ -21,6 +21,7 @@ import java.util.List;
  * 4) 다시 눌러 원래대로
  * 5) 라디오 탭 → 방송사 묶음 → KBS 1라디오 재생 → 다음 방송 → 말로 찾기('SBS 파워FM')
  * 6) ⭐ 즐겨찾기 칸(폰에서 넣은 TBN 대구·경북)에서 틀고 ⏭ → 즐겨찾기끼리 넘어가는지
+ * 7) SBS 파워FM(30초 창) 60초 듣기 — 2초마다 상태, 끊긴(재생 아님) 횟수
  * am start -n com.featherx.tubeprobe/.BrowseProbe → 로그 'tube-browse'
  */
 public final class BrowseProbe extends Activity {
@@ -29,6 +30,7 @@ public final class BrowseProbe extends Activity {
     private MediaBrowserCompat browser;
     private MediaControllerCompat controller;
     private int rootLoads = 0;
+    private int gaps = 0;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -51,7 +53,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 180_000);
+        h.postDelayed(this::finish, 260_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -133,9 +135,23 @@ public final class BrowseProbe extends Activity {
         }, 78_000);
         h.postDelayed(() -> state("즐겨찾기 다음"), 90_000);
         h.postDelayed(() -> {
+            Log.i(TAG, "60초 듣기: radio:sbs-power");
+            controller.getTransportControls().playFromMediaId("radio:sbs-power", null);
+            for (int k = 1; k <= 30; k++) {
+                final int n = k;
+                h.postDelayed(() -> {
+                    PlaybackStateCompat st = controller.getPlaybackState();
+                    int code = st == null ? -1 : st.getState();
+                    if (n > 3 && code != PlaybackStateCompat.STATE_PLAYING) gaps++;
+                    Log.i(TAG, "  " + (n * 2) + "초: 상태=" + code + " 위치=" + (st == null ? -1 : st.getPosition() / 1000) + "초");
+                    if (n == 30) Log.i(TAG, "60초 듣기 끝: 시작 6초 뒤부터 재생 아닌 순간 " + gaps + "번");
+                }, n * 2000L);
+            }
+        }, 94_000);
+        h.postDelayed(() -> {
             controller.getTransportControls().pause();
             state("멈춤");
-        }, 94_000);
+        }, 158_000);
     }
 
     private void state(String when) {
