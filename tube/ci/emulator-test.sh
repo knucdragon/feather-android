@@ -478,12 +478,28 @@ if [ -s out/feathermusic.apk ]; then
   [ -n "$XY" ] && adb shell input swipe $XY $XY 1500
   sleep 2
   # 오토 흉내: 맨 끝 '키즈 모드' 탭 → 타일 누름 → 탭이 동요로 다시 오는지 → 다시 눌러 원래대로
+  # (이어서 라디오: 라디오 탭 → 방송사 묶음 → KBS 1라디오 → 다음 방송 → 말로 찾기)
   adb shell am start -n com.featherx.tubeprobe/.BrowseProbe
-  sleep 62
-  adb logcat -d | grep -E "tube-browse|tube-resolve|tube-log" | grep -vE "WifiThroughput" | tail -80 > "$OUT/music_aa_browse.txt" || true
+  sleep 128
+  adb logcat -d | grep -E "tube-browse|tube-resolve|tube-log" | grep -vE "WifiThroughput" | tail -160 > "$OUT/music_aa_browse.txt" || true
   adb shell am force-stop com.featherx.tubeprobe
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity
   sleep 2
+  # 폰 라디오 탭: 방송 칸 → 누르면 재생 → 지금 재생 화면(실시간)
+  tap_text "라디오" mr1
+  sleep 3
+  shot 44a_music_radio_tab
+  tap_text "TBN 대구 교통방송" mr2
+  sleep 12
+  shot 44b_music_radio_playing
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity --ez expand true
+  sleep 3
+  shot 44c_music_radio_np
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE
+  sleep 1
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb logcat -d | grep -E "tube-log" | grep -E "라디오|알림" | tail -30 > "$OUT/music_radio_phone.txt" || true
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2

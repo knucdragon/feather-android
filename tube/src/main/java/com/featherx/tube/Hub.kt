@@ -94,7 +94,7 @@ object Hub {
         keepSegs.clear()
         passOver = null
         sbLastPos = -1L
-        if (!Prefs.sb) {
+        if (!Prefs.sb || Radio.isRadio(id)) {
             segListeners.toList().forEach { it(id) }
             return
         }
@@ -319,6 +319,7 @@ object Hub {
     // ── 미디어 항목 ──
     /** @param fresh 같은 영상이라도 새로 풀게 (화질·자막을 바꿨을 때) */
     fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false, queued: Boolean = false): MediaItem {
+        if (Radio.isRadio(v)) return radioItem(v)
         val extras = Bundle().apply {
             putString("cu", v.channelUrl)
             putString("th", v.thumb)
@@ -341,6 +342,32 @@ object Hub {
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
+                    .setExtras(extras)
+                    .build(),
+            )
+            .build()
+    }
+
+    /** 깃털뮤직 실시간 라디오 항목 (radio://방송ID — 틀 때 주소를 받음) */
+    private fun radioItem(v: Vid): MediaItem {
+        val extras = Bundle().apply {
+            putString("th", v.thumb)
+            putBoolean("l", true)
+        }
+        return MediaItem.Builder()
+            .setMediaId(v.id)
+            .setUri("radio://${v.id.removePrefix(Radio.PREFIX)}?m=a")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(v.title)
+                    .setArtist(v.channel)
+                    .setDisplayTitle(v.title)
+                    .setSubtitle(v.channel)
+                    .setStation(v.title)
+                    .setArtworkUri(ArtProvider.uri(v.thumb))
+                    .setIsPlayable(true)
+                    .setIsBrowsable(false)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
                     .setExtras(extras)
                     .build(),
             )
@@ -522,7 +549,8 @@ object Hub {
         }
         // 깃털뮤직: 재생 순서 표(Slot)를 그대로 — 빠지면 다음 곡이 안 붙어 이 곡 끝에서 멈춤
         pl.replaceMediaItem(idx, keepTag(item(vidOf(m), isAudioOnly(m), true, isQueued(m)), m))
-        pl.seekTo(idx, pos)
+        // 실시간 라디오는 지금 방송(실시간 위치)부터
+        if (Radio.isRadio(m.mediaId)) pl.seekToDefaultPosition(idx) else pl.seekTo(idx, pos)
         pl.prepare()
         if (play) pl.play()
     }

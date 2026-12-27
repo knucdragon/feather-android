@@ -43,11 +43,11 @@ import java.util.Locale
 
 /**
  * 깃털뮤직 — 유튜브 음악을 소리만 (영상은 받지 않아 가볍고 데이터를 아낌)
- * 홈(다시 듣기·좋아요·내 플레이리스트·인기 음악) / 검색(유튜브 뮤직 노래) / 보관함
+ * 홈(다시 듣기·좋아요·내 플레이리스트·인기 음악) / 검색(유튜브 뮤직 노래) / 라디오(실시간 방송) / 보관함
  * 작은 플레이어 → 지금 재생 중(앨범아트·좋아요·담기·셔플·반복·다음 곡)
  */
 class MusicActivity : Activity() {
-    private enum class Tab { HOME, SEARCH, LIB }
+    private enum class Tab { HOME, SEARCH, RADIO, LIB }
 
     private val main = Handler(Looper.getMainLooper())
     private lateinit var root: FrameLayout
@@ -62,12 +62,15 @@ class MusicActivity : Activity() {
     private lateinit var searchScroll: ScrollView
     private lateinit var libBox: LinearLayout
     private lateinit var libScroll: ScrollView
+    private lateinit var radioBox: LinearLayout
+    private lateinit var radioScroll: ScrollView
     /** 보관함·홈에서 연 목록 (좋아요·최근·플레이리스트) */
     private var detail: ScrollView? = null
     private var detailKey: String? = null
     private lateinit var navBox: LinearLayout
     private val navIcons = HashMap<Tab, ImageView>()
     private val navLabels = HashMap<Tab, TextView>()
+    private val navItems = HashMap<Tab, View>()
 
     // 작은 플레이어
     private lateinit var mini: LinearLayout
@@ -98,6 +101,14 @@ class MusicActivity : Activity() {
     private lateinit var npLyric: TextView
     /** 소리가 나가는 곳 (이어폰·차·폰) */
     private lateinit var npRoute: TextView
+    // 노래일 때만 / 라디오일 때만 보이는 것
+    private lateinit var npAdd: View
+    private lateinit var npMix: View
+    private lateinit var npSongBtns: View
+    private lateinit var npRadioBtns: View
+    private lateinit var npSleepT: TextView
+    /** 지금 재생 화면이 라디오 모양인지 */
+    private var npLive: Boolean? = null
 
     // 가사 (앨범아트 자리에)
     private lateinit var lyrPanel: LinearLayout
@@ -302,7 +313,9 @@ class MusicActivity : Activity() {
         searchScroll = scroller(searchList)
         libBox = Ui.lin(this).apply { setPadding(0, 0, 0, dp(24)) }
         libScroll = scroller(libBox)
-        listOf(homeScroll, searchScroll, libScroll).forEach { content.addView(it, Ui.flp(-1, -1)) }
+        radioBox = Ui.lin(this).apply { setPadding(0, 0, 0, dp(24)) }
+        radioScroll = scroller(radioBox)
+        listOf(homeScroll, searchScroll, radioScroll, libScroll).forEach { content.addView(it, Ui.flp(-1, -1)) }
 
         buildMini()
         buildNav()
@@ -390,11 +403,15 @@ class MusicActivity : Activity() {
             b.setOnClickListener { if (tab == t) toTop(t) else selectTab(t) }
             navIcons[t] = iv
             navLabels[t] = tv
+            navItems[t] = b
             navBox.addView(b, Ui.lp(0, dp(56), 1f))
         }
         item(Tab.HOME, R.drawable.ic_home, "홈")
         item(Tab.SEARCH, R.drawable.ic_search, "검색")
+        item(Tab.RADIO, R.drawable.ic_radio, "라디오")
         item(Tab.LIB, R.drawable.ic_library, "보관함")
+        // 키즈 모드엔 라디오 탭을 숨김 (동요만)
+        navItems[Tab.RADIO]?.visibility = if (Prefs.mKids) View.GONE else View.VISIBLE
         col.addView(navBox, Ui.lp(-1, dp(56)))
     }
 
@@ -403,6 +420,7 @@ class MusicActivity : Activity() {
         tab = t
         homeScroll.visibility = if (t == Tab.HOME) View.VISIBLE else View.GONE
         searchScroll.visibility = if (t == Tab.SEARCH) View.VISIBLE else View.GONE
+        radioScroll.visibility = if (t == Tab.RADIO) View.VISIBLE else View.GONE
         libScroll.visibility = if (t == Tab.LIB) View.VISIBLE else View.GONE
         Tab.values().forEach { k ->
             val on = k == t
@@ -421,6 +439,7 @@ class MusicActivity : Activity() {
                     main.postDelayed({ getSystemService(InputMethodManager::class.java)?.showSoftInput(searchBox, 0) }, 120)
                 }
             }
+            Tab.RADIO -> renderRadio()
             Tab.LIB -> renderLib()
         }
     }
@@ -433,6 +452,7 @@ class MusicActivity : Activity() {
         when (t) {
             Tab.HOME -> homeScroll.smoothScrollTo(0, 0)
             Tab.SEARCH -> searchScroll.smoothScrollTo(0, 0)
+            Tab.RADIO -> radioScroll.smoothScrollTo(0, 0)
             Tab.LIB -> libScroll.smoothScrollTo(0, 0)
         }
     }
@@ -445,6 +465,85 @@ class MusicActivity : Activity() {
     private fun closeSearch() {
         hideKeyboard()
         selectTab(Tab.HOME)
+    }
+
+    // ── 라디오 ──
+    /** 방송 칸들 (같은 방송이 '최근'과 방송사 묶음에 함께 있을 수 있음) */
+    private val radioTiles = ArrayList<Pair<String, Square>>()
+    private var radioKey = ""
+
+    private fun renderRadio() {
+        val recent = Radio.recent()
+        val key = recent.joinToString(",") { it.id }
+        if (key != radioKey || radioBox.childCount == 0) {
+            radioKey = key
+            radioBox.removeAllViews()
+            radioTiles.clear()
+            radioBox.addView(Ui.tv(this, "실시간 라디오", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
+            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요 · ⏮⏭로 옆 방송", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
+            if (recent.isNotEmpty()) {
+                radioBox.addView(section("🕘", "최근 들은 방송", null, null))
+                radioBox.addView(stationGrid(recent.map { Radio.vid(it) }, "radio:recent"))
+            }
+            Radio.GROUPS.forEach { g ->
+                radioBox.addView(section(g.substringBefore(' '), g.substringAfter(' '), null, null))
+                radioBox.addView(stationGrid(Radio.vids(g), "radio:$g"))
+            }
+            radioBox.addView(
+                Ui.tv(this, "방송사가 웹·앱으로 내보내는 실시간 방송을 그대로 들어요 · 데이터는 1시간에 약 30~60MB", 12f, Ui.fg3).apply {
+                    setPadding(dp(18), dp(20), dp(18), 0)
+                    setLineSpacing(0f, 1.3f)
+                },
+            )
+        }
+        markRadio()
+    }
+
+    /** 방송 칸 세 개씩 (누르면 그 묶음을 재생 목록으로 — ⏮⏭로 옆 방송) */
+    private fun stationGrid(l: List<Vid>, src: String): View {
+        val grid = Ui.lin(this).apply { setPadding(dp(12), 0, dp(12), dp(2)) }
+        l.chunked(3).forEachIndexed { ri, three ->
+            val row = Ui.lin(this, false)
+            three.forEachIndexed { k, v ->
+                val idx = ri * 3 + k
+                val b = Ui.lin(this).apply { setPadding(dp(5), dp(4), dp(5), dp(8)) }
+                val sq = Square(this)
+                val iv = artView(dp(12).toFloat())
+                sq.addView(iv, Ui.flp(-1, -1))
+                Img.load(iv, Yt.art(v), 240)
+                b.addView(sq, Ui.lp(-1, -2))
+                b.addView(Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+                Ui.press(b, null, dp(12).toFloat())
+                b.contentDescription = "${v.title} 듣기"
+                b.setOnClickListener {
+                    if (Mq.current()?.id == v.id && playing()) {
+                        showNp(true)
+                    } else {
+                        Mq.start(l, idx, src = src)
+                        snack("${v.title} 연결 중…", "📻")
+                    }
+                }
+                radioTiles += v.id to sq
+                row.addView(b, Ui.lp(0, -2, 1f))
+            }
+            repeat(3 - three.size) { row.addView(View(this), Ui.lp(0, 1, 1f)) }
+            grid.addView(row)
+        }
+        return grid
+    }
+
+    /** 지금 듣는 방송 칸에 테두리 */
+    private fun markRadio() {
+        val cur = Mq.current()?.id
+        radioTiles.forEach { (id, sq) ->
+            val on = id == cur
+            if ((sq.foreground != null) != on) {
+                sq.foreground = if (!on) null else GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(3), ACC_LIGHT)
+                }
+            }
+        }
     }
 
     // ── 홈 ──
@@ -557,6 +656,7 @@ class MusicActivity : Activity() {
         searchedFor = ""
         searchList.removeAllViews()
         homeKey = ""
+        navItems[Tab.RADIO]?.visibility = if (on) View.GONE else View.VISIBLE
         selectTab(Tab.HOME)
         homeScroll.scrollTo(0, 0)
     }
@@ -1472,6 +1572,10 @@ class MusicActivity : Activity() {
 
     // ── 메뉴 ──
     private fun songMenu(v: Vid, from: String?) {
+        if (Radio.isRadio(v)) {
+            radioMenu(v)
+            return
+        }
         Sheet.open(this, null) { c, d ->
             // 곡 머리
             val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(4), dp(20), dp(10)) }
@@ -1578,6 +1682,42 @@ class MusicActivity : Activity() {
     }
 
     /** 잠자기 타이머 (깃털 튜브와 같은 타이머) */
+    /** 라디오 방송 메뉴 (지금 재생 화면 ⋮) */
+    private fun radioMenu(v: Vid) {
+        Sheet.open(this, null) { c, d ->
+            val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(4), dp(20), dp(10)) }
+            val iv = artView(dp(6).toFloat())
+            Img.load(iv, Yt.art(v), 160)
+            head.addView(iv, Ui.lp(dp(46), dp(46)))
+            val tx = Ui.lin(this).apply { setPadding(dp(12), 0, 0, 0) }
+            tx.addView(Ui.tv(this, v.title, 15f, Ui.fg, Ui.semi(this), 2))
+            tx.addView(Ui.tv(this, "실시간 · ${v.channel}", 13f, Ui.fg2, null, 1), Ui.lp(-1, -2).apply { topMargin = dp(3) })
+            head.addView(tx, Ui.lp(0, -2, 1f))
+            c.addView(head)
+            c.addView(View(this).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+            Sheet.row(this, c, "📻", "방송 목록", "다른 방송 고르기") {
+                d.dismiss()
+                hideNp()
+                selectTab(Tab.RADIO)
+            }
+            Sheet.row(this, c, "🔄", "지금 방송으로", "멈췄던 곳이 아니라 실시간 위치부터") {
+                d.dismiss()
+                val pl = Hub.peek()
+                if (pl == null || pl.mediaItemCount == 0) {
+                    Mq.play()
+                } else {
+                    pl.seekToDefaultPosition()
+                    if (pl.playbackState == Player.STATE_IDLE) pl.prepare()
+                    pl.play()
+                }
+            }
+            Sheet.row(this, c, "🌙", "잠자기 타이머", sleepLabel()) {
+                d.dismiss()
+                sleepMenu()
+            }
+        }
+    }
+
     private fun sleepMenu() {
         Sheet.open(this, "🌙 잠자기 타이머 · ${sleepLabel()}") { c, d ->
             listOf(15, 30, 45, 60, 90).forEach { m ->
@@ -1587,7 +1727,8 @@ class MusicActivity : Activity() {
                     snack("${m}분 뒤에 멈출게요", "🌙")
                 }
             }
-            Sheet.row(this, c, "🎵", "이 곡 끝나면", "") {
+            // 라디오는 끝이 없어서 '이 곡 끝나면'이 없음
+            if (!Radio.isRadio(Mq.current())) Sheet.row(this, c, "🎵", "이 곡 끝나면", "") {
                 d.dismiss()
                 Hub.setSleep(-1)
                 snack("이 곡이 끝나면 멈출게요", "🌙")
@@ -1908,14 +2049,16 @@ class MusicActivity : Activity() {
         info.addView(tx, Ui.lp(0, -2, 1f))
         npLike = Ui.icon(this, R.drawable.ic_heart_o, Color.WHITE, 46, 10, "좋아요") { Mq.current()?.let { toggleLike(it) } }
         info.addView(npLike)
-        info.addView(Ui.icon(this, R.drawable.ic_playlist_add, Color.WHITE, 46, 10, "플레이리스트에 담기") { Mq.current()?.let { pickPlist(it) } })
+        npAdd = Ui.icon(this, R.drawable.ic_playlist_add, Color.WHITE, 46, 10, "플레이리스트에 담기") { Mq.current()?.let { pickPlist(it) } }
+        info.addView(npAdd)
         // 이 분위기 그대로 (벅스 '함께 들으면 좋은 곡'·멜론 믹스업처럼 한 번에)
-        info.addView(Ui.icon(this, R.drawable.ic_radio, Color.WHITE, 46, 11, "이 곡으로 믹스") {
+        npMix = Ui.icon(this, R.drawable.ic_mix, Color.WHITE, 46, 11, "이 곡으로 믹스") {
             Mq.current()?.let {
                 Mq.mix(it)
                 snack("'${it.title}'와 비슷한 곡으로 이어 들어요", "🎛️")
             }
-        })
+        }
+        info.addView(npMix)
         npLyric = Ui.tv(this, "", 15f, 0xCCFFFFFF.toInt(), Ui.semi(this), 2).apply {
             setPadding(dp(18), dp(2), dp(18), dp(2))
             setLineSpacing(0f, 1.2f)
@@ -2006,6 +2149,17 @@ class MusicActivity : Activity() {
         lyrLabel = lyrT
         queueBtn.addView(lyrBtn, Ui.lp(-2, dp(40)).apply { marginEnd = dp(10) })
         queueBtn.addView(npBtn(R.drawable.ic_queue, "다음 곡") { openQueue() }.first, Ui.lp(-2, dp(40)))
+        npSongBtns = queueBtn
+        // 라디오: 가사·다음 곡 대신 방송 목록·잠자기
+        val radioBtns = Ui.lin(this, false, Gravity.CENTER).apply { visibility = View.GONE }
+        radioBtns.addView(npBtn(R.drawable.ic_radio, "방송 목록") {
+            hideNp()
+            selectTab(Tab.RADIO)
+        }.first, Ui.lp(-2, dp(40)).apply { marginEnd = dp(10) })
+        val (sleepBtn, sleepT) = npBtn(R.drawable.ic_bedtime, "잠자기") { sleepMenu() }
+        npSleepT = sleepT
+        radioBtns.addView(sleepBtn, Ui.lp(-2, dp(40)))
+        npRadioBtns = radioBtns
 
         if (!land) {
             c.addView(top, Ui.lp(-1, dp(52)))
@@ -2016,6 +2170,7 @@ class MusicActivity : Activity() {
             c.addView(times, Ui.lp(-1, -2).apply { topMargin = dp(2) })
             c.addView(ctr, Ui.lp(-1, -2).apply { topMargin = dp(10) })
             c.addView(queueBtn, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(14) })
+            c.addView(radioBtns, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(14) })
             c.addView(npRoute, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(6); bottomMargin = dp(10) })
             wrap.addView(c, Ui.lp(-1, -1))
         } else {
@@ -2031,6 +2186,7 @@ class MusicActivity : Activity() {
             c.addView(times, Ui.lp(-1, -2))
             c.addView(ctr, Ui.lp(-1, -2).apply { topMargin = dp(6) })
             c.addView(queueBtn, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(10) })
+            c.addView(radioBtns, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(10) })
             c.addView(npRoute, Ui.lp(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(4) })
             c.addView(View(this), Ui.lp(-1, 0, 1f))
             wrap.addView(c, Ui.lp(0, -1, 1.1f))
@@ -2196,6 +2352,8 @@ class MusicActivity : Activity() {
         updatePlayer()
         // 곡이 바뀌면 보고 있는 목록의 지금 곡 표시(♪)도 (재생·멈춤만 바뀔 때는 다시 그리지 않음)
         val cur = Mq.current()?.id
+        // 라디오 탭: 듣는 방송 테두리·최근 들은 방송 (바뀐 게 없으면 그리지 않음)
+        if (tab == Tab.RADIO) renderRadio()
         if (cur != shownCur) {
             shownCur = cur
             // 최근 들은 곡은 듣는 곡이 맨 위로 올라가 목록이 뒤섞이므로 보고 있는 동안은 그대로
@@ -2238,16 +2396,22 @@ class MusicActivity : Activity() {
             return
         }
         val on = playing()
+        val live = Radio.isRadio(v)
         val icon = if (on) R.drawable.ic_pause else R.drawable.ic_play
         miniPlay.setImageResource(icon)
         miniPlay.contentDescription = if (on) "일시정지" else "재생"
         npPlay.setImageResource(icon)
         npPlay.contentDescription = if (on) "일시정지" else "재생"
         if (miniTitle.text.toString() != v.title) miniTitle.text = v.title
-        miniSub.text = v.channel
+        miniSub.text = if (live) "실시간 · ${v.channel}" else v.channel
         if (miniArt.tag != Yt.art(v)) Img.load(miniArt, Yt.art(v), 160)
         if (npTitle.text.toString() != v.title) npTitle.text = v.title
-        npSub.text = v.channel
+        npSub.text = if (live) "실시간 · ${v.channel}" else v.channel
+        if (npLive != live) {
+            npLive = live
+            npMode(live)
+        }
+        if (live) npSleepT.text = if (Hub.sleepAt > 0) "잠자기 · ${sleepLabel()}" else "잠자기"
         npShuffle.alpha = if (Mq.shuffle) 1f else 0.45f
         npShuffle.imageTintList = ColorStateList.valueOf(if (Mq.shuffle) ACC_LIGHT else Color.WHITE)
         npRepeat.setImageResource(if (Mq.repeat == 2) R.drawable.ic_repeat_one else R.drawable.ic_repeat)
@@ -2272,6 +2436,27 @@ class MusicActivity : Activity() {
         updateAbLabel()
         updateProgress()
         if (started) tick()
+    }
+
+    /** 지금 재생 화면: 노래 / 실시간 라디오 (라디오는 되감기·반복·가사·좋아요가 없음) */
+    private fun npMode(live: Boolean) {
+        val song = if (live) View.GONE else View.VISIBLE
+        npLike.visibility = song
+        npAdd.visibility = song
+        npMix.visibility = song
+        npSeek.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        npShuffle.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        npRepeat.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        npSongBtns.visibility = song
+        npRadioBtns.visibility = if (live) View.VISIBLE else View.GONE
+        npDur.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        if (live) {
+            if (lyrPanel.visibility == View.VISIBLE) toggleLyrics()
+            npLyric.visibility = View.GONE
+            val sb = android.text.SpannableStringBuilder("●  실시간 방송")
+            sb.setSpan(android.text.style.ForegroundColorSpan(0xFFFF5252.toInt()), 0, 1, 0)
+            npPos.text = sb
+        }
     }
 
     // ── 손동작 ──
@@ -2484,6 +2669,7 @@ class MusicActivity : Activity() {
 
     private fun toggleLyrics() {
         val on = lyrPanel.visibility != View.VISIBLE
+        if (on && Radio.isRadio(Mq.current())) return
         lyrPanel.visibility = if (on) View.VISIBLE else View.GONE
         npArtWrap.visibility = if (on) View.INVISIBLE else View.VISIBLE
         lyrLabel.text = if (on) "앨범아트" else "가사"
@@ -2502,6 +2688,13 @@ class MusicActivity : Activity() {
     private fun loadLyrics() {
         val v = Mq.current() ?: return
         if (lyrFor == v.id) return
+        // 실시간 라디오는 가사가 없음
+        if (Radio.isRadio(v)) {
+            lyrFor = v.id
+            lyr = null
+            npLyric.visibility = View.GONE
+            return
+        }
         lyr = null
         lyrCur = -1
         previewIdx = -2
@@ -2704,6 +2897,11 @@ class MusicActivity : Activity() {
     }
 
     private fun updateProgress() {
+        // 실시간 라디오: 진행 막대 없음 (지금 재생 화면엔 '실시간 방송')
+        if (npLive == true) {
+            if (miniBar.layoutParams.width != 0) miniBar.layoutParams = (miniBar.layoutParams as FrameLayout.LayoutParams).apply { width = 0 }
+            return
+        }
         val d = durMs()
         val p = posMs()
         val f = if (d > 0) (p.toFloat() / d).coerceIn(0f, 1f) else 0f

@@ -50,7 +50,7 @@ object Ui {
     const val RED = 0xFFF04452.toInt()
     const val BLUE = 0xFF3182F6.toInt()
 
-    private val faces = HashMap<Int, Typeface>()
+    private val faces = java.util.concurrent.ConcurrentHashMap<Int, Typeface>()
     private fun face(c: Context, id: Int): Typeface = faces.getOrPut(id) {
         try { c.resources.getFont(id) } catch (_: Exception) { Typeface.DEFAULT }
     }
@@ -298,6 +298,8 @@ object Img {
     fun get(url: String, maxW: Int = 720): Bitmap? = mem.get(url) ?: fetch(url, maxW)?.also { mem.put(url, it) }
 
     private fun fetch(url: String, maxW: Int): Bitmap? {
+        // 라디오 방송 그림은 앱이 그림
+        if (url.startsWith(Radio.ART)) return Net.ctx?.let { c -> try { Radio.art(c, url, maxW.coerceIn(160, 720)) } catch (_: Throwable) { null } }
         val bytes = Net.bytes(url, 4 shl 20) ?: return null
         return try {
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }

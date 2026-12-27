@@ -15,6 +15,8 @@ object Net {
     const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
 
     private var app: android.content.Context? = null
+    /** 앱 문맥 (그림을 직접 그릴 때 글꼴용) */
+    val ctx: android.content.Context? get() = app
 
     fun init(c: android.content.Context) {
         app = c.applicationContext

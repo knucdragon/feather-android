@@ -198,7 +198,8 @@ object Yt {
 
     /** 앨범아트 주소: 정사각 그림이 있으면 그것, 없으면 영상 썸네일(검은 띠 없는 것) */
     fun art(v: Vid, big: Boolean = false): String =
-        if (squareArt(v.thumb)) bigArt(v.thumb, if (big) 720 else 226)
+        if (v.thumb.startsWith(Radio.ART)) (if (big) v.thumb + "?big" else v.thumb)
+        else if (squareArt(v.thumb)) bigArt(v.thumb, if (big) 720 else 226)
         else if (big) "https://i.ytimg.com/vi/${v.id}/hq720.jpg" else thumb(v.id)
 
     /** 음악 검색: 유튜브 뮤직 '노래' (앨범아트·가수 이름), 못 찾으면 일반 동영상 검색 */

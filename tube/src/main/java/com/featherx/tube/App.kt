@@ -62,13 +62,14 @@ class App : Application() {
 class ArtProvider : ContentProvider() {
     override fun onCreate() = true
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
-    override fun getType(uri: Uri): String = "image/jpeg"
+    override fun getType(uri: Uri): String = if (uri.getQueryParameter("u")?.startsWith(Radio.ART) == true) "image/png" else "image/jpeg"
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val src = uri.getQueryParameter("u") ?: throw FileNotFoundException()
+        if (src.startsWith(Radio.ART)) return radioArt(src)
         val host = Uri.parse(src).host ?: throw FileNotFoundException()
         if (!src.startsWith("https://") || ALLOWED.none { host == it || host.endsWith(".$it") }) throw FileNotFoundException(host)
         val dir = File(context!!.cacheDir, "art").apply { mkdirs() }
@@ -79,6 +80,21 @@ class ArtProvider : ContentProvider() {
             tmp.writeBytes(bytes)
             tmp.renameTo(f)
             trim(dir)
+        }
+        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    /** 깃털뮤직 라디오 방송 그림 — 앱이 그려 파일로 (버전마다 새로) */
+    private fun radioArt(src: String): ParcelFileDescriptor {
+        val c = context ?: throw FileNotFoundException()
+        val dir = File(c.cacheDir, "art").apply { mkdirs() }
+        val f = File(dir, "radio-${BuildConfig.VERSION_CODE}-" + src.removePrefix(Radio.ART).filter { it.isLetterOrDigit() || it == '-' } + ".png")
+        if (!f.exists() || f.length() == 0L) {
+            val b = Radio.art(c, src, 320) ?: throw FileNotFoundException(src)
+            val tmp = File(dir, f.name + ".tmp")
+            tmp.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            b.recycle()
+            tmp.renameTo(f)
         }
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
     }

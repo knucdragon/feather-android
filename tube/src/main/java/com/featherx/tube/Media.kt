@@ -104,6 +104,7 @@ private class ItemTimeline(t: Timeline, private val item: MediaItem) : Forwardin
 /**
  * tube://영상ID — 재생할 차례가 되면 그때 주소를 풀어 붙임
  * (재생 주소는 몇 시간 뒤 만료되므로 미리 풀어 두지 않음. 자동재생·오토 재생 목록도 같은 방식)
+ * radio://방송ID — 깃털뮤직 실시간 라디오: 틀 때마다 방송사 공식 주소를 새로 받아 HLS로
  */
 class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) : CompositeMediaSource<Int>() {
     private var child: MediaSource? = null
@@ -117,6 +118,13 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
         val h = Handler(Looper.myLooper() ?: Looper.getMainLooper())
         val g = ++gen
         val id = item.mediaId
+        if (item.localConfiguration?.uri?.scheme == "radio") {
+            Yt.fast.execute {
+                val r = runCatching { f.radio(Radio.resolve(id), item) }
+                h.post { attach(g, id, r) }
+            }
+            return
+        }
         val audioOnly = item.localConfiguration?.uri?.getQueryParameter("m") == "a"
         Yt.fast.execute {
             // 자막은 켰을 때만 받음 (못 받으면 자막 없이 재생)
@@ -130,14 +138,20 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
             h.post {
                 if (g != gen) return@post
                 if (cc.isNotEmpty() && r.isSuccess) Hub.post { Hub.subNotice?.invoke(id, sub?.label) }
-                r.onSuccess { c ->
-                    child = c
-                    prepareChildSource(0, c)
-                }.onFailure { e ->
-                    Hub.noteError(id, e)
-                    error = e as? IOException ?: IOException(e.message ?: e.javaClass.simpleName, e)
-                }
+                attach(g, id, r)
             }
+        }
+    }
+
+    /** 받은 미디어를 붙이거나, 못 받았으면 그 까닭을 플레이어 오류로 */
+    private fun attach(g: Int, id: String, r: Result<MediaSource>) {
+        if (g != gen) return
+        r.onSuccess { c ->
+            child = c
+            prepareChildSource(0, c)
+        }.onFailure { e ->
+            Hub.noteError(id, e)
+            error = e as? IOException ?: IOException(e.message ?: e.javaClass.simpleName, e)
         }
     }
 
@@ -218,7 +232,16 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
     override fun getSupportedTypes(): IntArray = fallback.supportedTypes
 
     override fun createMediaSource(mediaItem: MediaItem): MediaSource =
-        if (mediaItem.localConfiguration?.uri?.scheme == "tube") LazySource(mediaItem, this) else fallback.createMediaSource(mediaItem)
+        when (mediaItem.localConfiguration?.uri?.scheme) {
+            "tube", "radio" -> LazySource(mediaItem, this)
+            else -> fallback.createMediaSource(mediaItem)
+        }
+
+    /** 실시간 라디오 (다른 스레드에서) — 임시 저장 없이 바로 받음 */
+    fun radio(url: String, item: MediaItem): MediaSource {
+        val mi = MediaItem.Builder().setMediaId(item.mediaId).setUri(url).build()
+        return if (url.contains(".m3u8")) hls.createMediaSource(mi) else ProgressiveMediaSource.Factory(http).createMediaSource(mi)
+    }
 
     /** 재생 계획 → 실제 미디어 (다른 스레드에서) */
     fun build(i: StreamInfo, p: Yt.Plan, item: MediaItem, sub: Captions.Track? = null): MediaSource {

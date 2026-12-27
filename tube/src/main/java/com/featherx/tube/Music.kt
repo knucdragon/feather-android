@@ -91,7 +91,8 @@ object Mq {
         songs.addAll(list.take(1000))
         if (shuffleOn != null) setShuffleFlag(shuffleOn)
         val first = if (idx in songs.indices) idx else if (shuffle) songs.indices.random() else 0
-        order = if (shuffle) shuffled(first) else IntArray(songs.size) { it }
+        // 라디오 방송 목록은 섞지 않음 (⏮⏭로 이웃 방송)
+        order = if (shuffle && !Radio.isRadio(songs[first])) shuffled(first) else IntArray(songs.size) { it }
         radioFor = null
         playAt(order.indexOf(first), startMs)
     }
@@ -104,7 +105,7 @@ object Mq {
         songs.clear()
         songs.addAll(list.take(1000))
         val first = idx.coerceIn(0, songs.size - 1)
-        order = if (shuffle) shuffled(first) else IntArray(songs.size) { it }
+        order = if (shuffle && !Radio.isRadio(songs[first])) shuffled(first) else IntArray(songs.size) { it }
         pos = order.indexOf(first)
         radioFor = null
         savedMs = 0
@@ -150,8 +151,10 @@ object Mq {
         }
         val pl = Hub.player(app)
         Hub.manualHeight = 0
-        pl.repeatMode = if (repeat == 2) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-        pl.setMediaItems(listOf(slot(pos)), 0, if (startMs > 0) startMs else C.TIME_UNSET)
+        // 실시간 라디오: 늘 지금 방송(실시간 위치)부터, 한 곡 반복 없음
+        val live = Radio.isRadio(songs[si])
+        pl.repeatMode = if (repeat == 2 && !live) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        pl.setMediaItems(listOf(slot(pos)), 0, if (startMs > 0 && !live) startMs else C.TIME_UNSET)
         pl.prepare()
         if (play) pl.play()
         changed()
@@ -176,7 +179,18 @@ object Mq {
         } else if (pl.playbackState == Player.STATE_IDLE) {
             pl.prepare()
         }
+        catchUp(pl)
         pl.play()
+    }
+
+    // ── 실시간 라디오: 오래 멈췄다가 다시 들으면 지금 방송으로 ──
+    private var liveStopAt = 0L
+
+    /** 15초 넘게 멈춰 있었으면 실시간 위치로 (잠깐 멈춘 건 그 자리부터) */
+    fun catchUp(pl: Player) {
+        if (!Radio.isRadio(pl.currentMediaItem?.mediaId) || pl.isPlaying) return
+        val stopped = liveStopAt
+        if (stopped > 0 && android.os.SystemClock.elapsedRealtime() - stopped > 15_000) pl.seekToDefaultPosition()
     }
 
     fun toggle() {
@@ -240,13 +254,15 @@ object Mq {
     /** 3초 넘게 들었으면 처음으로, 아니면 앞 곡 */
     fun prev() {
         val pl = Hub.peek()
-        if (pl != null && pl.mediaItemCount > 0 && pl.currentPosition > 3000) {
+        // 라디오는 처음으로 돌아갈 게 없으니 늘 앞 방송 (첫 방송이면 맨 끝 방송)
+        val live = Radio.isRadio(current())
+        if (!live && pl != null && pl.mediaItemCount > 0 && pl.currentPosition > 3000) {
             pl.seekTo(0)
             return
         }
         when {
             pos > 0 -> skipTo(pos - 1)
-            repeat == 1 && order.isNotEmpty() -> skipTo(order.size - 1)
+            (repeat == 1 || live) && order.isNotEmpty() -> skipTo(order.size - 1)
             else -> pl?.seekTo(0)
         }
     }
@@ -260,6 +276,11 @@ object Mq {
     fun setShuffle(on: Boolean) {
         if (on == shuffle) return
         setShuffleFlag(on)
+        // 라디오 방송 목록은 순서를 그대로 (설정만 기억)
+        if (Radio.isRadio(current())) {
+            changed()
+            return
+        }
         val cur = order.getOrNull(pos)
         order = if (on) shuffled(cur) else IntArray(songs.size) { it }
         pos = if (cur == null) (if (order.isEmpty()) -1 else 0) else order.indexOf(cur)
@@ -272,7 +293,7 @@ object Mq {
     fun setRepeat(r: Int) {
         repeat = r.coerceIn(0, 2)
         Prefs.mRepeat = repeat
-        Hub.peek()?.repeatMode = if (repeat == 2) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        Hub.peek()?.repeatMode = if (repeat == 2 && !Radio.isRadio(current())) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         syncNext()
         changed()
         maybeRadio()
@@ -421,7 +442,8 @@ object Mq {
      * @param force 믹스: 설정과 위치에 상관없이 바로
      */
     private fun maybeRadio(force: Boolean = false) {
-        if (radioBusy) return
+        // (여기서 radio는 '비슷한 곡 이어 듣기' — 실시간 라디오를 듣는 중엔 붙이지 않음)
+        if (radioBusy || Radio.isRadio(current())) return
         if (!force) {
             if (!Prefs.mRadio || repeat != 0) return
             if (order.isEmpty() || pos < order.size - 2) return
@@ -467,7 +489,8 @@ object Mq {
     private fun nextPos(): Int? = when {
         order.isEmpty() || pos < 0 -> null
         pos + 1 < order.size -> pos + 1
-        repeat == 1 -> 0
+        // 라디오는 마지막 방송 다음이 첫 방송
+        repeat == 1 || Radio.isRadio(current()) -> 0
         else -> null
     }
 
@@ -481,6 +504,11 @@ object Mq {
         val pl = hooked ?: return
         val idx = pl.currentMediaItemIndex
         if (idx < 0 || pl.currentMediaItem?.localConfiguration?.tag !is Slot) return
+        // 라디오: 다음 방송을 미리 붙이지 않음 (붙이면 듣지도 않는 방송을 계속 받음)
+        if (Radio.isRadio(current())) {
+            if (idx + 1 < pl.mediaItemCount) pl.removeMediaItems(idx + 1, pl.mediaItemCount)
+            return
+        }
         val n = nextPos()
         val want = n?.let { songAt(it) }
         if (idx + 1 < pl.mediaItemCount) {
@@ -557,7 +585,7 @@ object Mq {
     private val prefetchRun = Runnable { prefetch() }
 
     private fun prefetch() {
-        if (pos < 0 || order.isEmpty()) return
+        if (pos < 0 || order.isEmpty() || Radio.isRadio(current())) return
         val g = gen
         for (k in 1..2) {
             val p = pos + k
@@ -630,7 +658,7 @@ object Mq {
             val p = pl.currentPosition
             var v = 1f
             if (p < 1500) v = minOf(v, 0.15f + 0.85f * p / 1500f)
-            if (d > 6000 && repeat != 2) v = minOf(v, ((d - p) / 3000f).coerceIn(0.1f, 1f))
+            if (d > 6000 && repeat != 2 && !pl.isCurrentMediaItemLive) v = minOf(v, ((d - p) / 3000f).coerceIn(0.1f, 1f))
             pl.volume = v.coerceIn(0f, 1f)
             if (pl.isPlaying) main.postDelayed(this, 100)
         }
@@ -666,6 +694,7 @@ object Mq {
             songAt(t.p)?.id == m.mediaId -> t.p
             else -> order.indices.firstOrNull { songs[order[it]].id == m.mediaId } ?: pos
         }
+        if (Radio.isRadio(m.mediaId)) Radio.touch(m.mediaId)
         main.post {
             val p2 = hooked ?: return@post
             // 지나간 곡은 플레이어에서 빼서 늘 두 곡만
@@ -688,6 +717,7 @@ object Mq {
                 if (state == Player.STATE_READY) {
                     fails = 0
                     netTries = 0
+                    liveTries = 0
                     syncNext()
                     main.removeCallbacks(prefetchRun)
                     main.postDelayed(prefetchRun, 1500)
@@ -698,6 +728,7 @@ object Mq {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (!isPlaying) save()
+                liveStopAt = if (isPlaying) 0L else android.os.SystemClock.elapsedRealtime()
                 main.removeCallbacks(listenRun)
                 main.removeCallbacks(fadeRun)
                 if (isPlaying) {
@@ -719,6 +750,10 @@ object Mq {
                 main.postDelayed({
                     if (hooked !== pl || pl.playerError == null || pl.currentMediaItem?.mediaId != id) return@postDelayed
                     if (net && netRetry(pl, id)) return@postDelayed
+                    if (Radio.isRadio(id)) {
+                        liveError(pl, id, error)
+                        return@postDelayed
+                    }
                     val n = nextPos()
                     when {
                         fails >= 2 -> {
@@ -742,6 +777,33 @@ object Mq {
 
     fun unhook() {
         hooked = null
+    }
+
+    // ── 실시간 라디오가 멈췄을 때: 다음 방송으로 넘기지 않음 ──
+    private var liveFor: String? = null
+    private var liveTries = 0
+
+    private fun liveError(pl: ExoPlayer, id: String, e: PlaybackException) {
+        // 오래 멈춰 둔 사이 방송이 앞서 감 → 실시간 위치로
+        if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+            PlayLog.add("라디오 → 실시간 위치로")
+            pl.seekToDefaultPosition()
+            pl.prepare()
+            pl.play()
+            return
+        }
+        if (liveFor != id) {
+            liveFor = id
+            liveTries = 0
+        }
+        // 방송 주소가 바뀌었을 수 있음 → 새로 받아 두 번까지
+        if (liveTries < 2) {
+            liveTries++
+            PlayLog.add("라디오 다시 받기 ($liveTries/2) · ${e.errorCodeName}")
+            playAt(pos)
+            return
+        }
+        notice?.invoke("이 방송은 지금 들을 수 없어요. 잠시 뒤 다시 해 주세요")
     }
 
     // ── 인터넷이 끊겼을 때: 다음 곡으로 넘기지 않고 그 자리에서 기다렸다가 이어서 ──
@@ -788,6 +850,7 @@ object Mq {
 
     private fun resumeHere(pl: ExoPlayer, id: String) {
         if (hooked !== pl || pl.playerError == null || pl.currentMediaItem?.mediaId != id) return
+        if (Radio.isRadio(id)) pl.seekToDefaultPosition()
         pl.prepare()
         pl.play()
     }
@@ -836,6 +899,11 @@ object Mq {
     )
 
     fun sessionPlayer(pl: ExoPlayer): Player = object : ForwardingPlayer(pl) {
+        // 라디오를 오래 멈췄다가 오토·블루투스로 다시 틀면 지금 방송으로
+        override fun play() {
+            catchUp(this)
+            super.play()
+        }
         override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon().addAll(*NAV).build()
         override fun isCommandAvailable(command: Int): Boolean = command in NAV || super.isCommandAvailable(command)
         override fun hasNextMediaItem(): Boolean = !Mq.isEmpty()

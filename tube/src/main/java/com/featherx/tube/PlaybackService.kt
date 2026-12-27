@@ -53,7 +53,7 @@ class PlaybackService : MediaLibraryService() {
             refresh = {
                 main.post {
                     session?.let { s ->
-                        listOf(ROOT, "m_home", "m_charts", "m_genre", "m_kidsrec", "m_lib", "m_mode").forEach { s.notifyChildrenChanged(it, 1, null) }
+                        listOf(ROOT, "m_home", "m_charts", "m_genre", "m_radio", "m_kidsrec", "m_lib", "m_mode").forEach { s.notifyChildrenChanged(it, 1, null) }
                         setModeButton()
                     }
                 }
@@ -121,6 +121,7 @@ class PlaybackService : MediaLibraryService() {
     private fun items(l: List<Vid>): ImmutableList<MediaItem> = ImmutableList.copyOf(l.map { Hub.item(it, audioOnlyNow()) })
 
     private fun find(id: String): Vid? {
+        if (BuildConfig.MUSIC) Radio.of(id)?.let { return Radio.vid(it) }
         shown.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
         searches.values.forEach { l -> l.firstOrNull { it.id == id }?.let { return it } }
         return Prefs.history().firstOrNull { it.id == id } ?: if (BuildConfig.MUSIC) Prefs.liked().firstOrNull { it.id == id } else null
@@ -143,6 +144,9 @@ class PlaybackService : MediaLibraryService() {
     /** 깃털뮤직: 고른 곡부터 그 목록 끝까지 (셔플이면 섞어서) — 플레이어엔 첫 곡만, 나머지는 재생 순서가 이어 붙임 */
     private fun musicSet(mediaItems: MutableList<MediaItem>, startIndex: Int): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         val q = mediaItems.firstOrNull()?.requestMetadata?.searchQuery
+        // "깃털뮤직에서 KBS 1라디오 틀어 줘" — 방송 이름이면 그 방송 (키즈 모드 아닐 때)
+        val st = if (mediaItems.size == 1 && !q.isNullOrBlank() && !Prefs.mKids) Radio.match(q) else null
+        if (st != null) return startFrom { Radio.vids(st.group).let { l -> l to l.indexOfFirst { it.id == Radio.PREFIX + st.id } } }
         if (mediaItems.size == 1 && !q.isNullOrBlank()) {
             val f = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             Yt.io.execute {
@@ -170,8 +174,10 @@ class PlaybackService : MediaLibraryService() {
             val id = mediaItems[0].mediaId
             val list = (shown.values + searches.values).firstOrNull { l -> l.any { it.id == id } }
             if (list != null) return startFrom { list to list.indexOfFirst { it.id == id } }
+            // 오토 목록을 거치지 않고 방송을 고름 (구글 어시스턴트 등) → 그 방송사 묶음으로
+            Radio.of(id)?.let { s -> return startFrom { Radio.vids(s.group).let { l -> l to l.indexOfFirst { it.id == id } } } }
         }
-        val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 } }
+        val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 || Radio.isRadio(it.id) } }
         if (vids.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no song"))
         return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(Mq.prepare(vids, startIndex.coerceIn(0, vids.size - 1)), 0, C.TIME_UNSET))
     }

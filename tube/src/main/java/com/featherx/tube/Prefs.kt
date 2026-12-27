@@ -28,8 +28,8 @@ data class Vid(
     companion object {
         fun of(o: JSONObject): Vid? {
             val id = o.optString("id")
-            // '?노래 가수' = 아직 유튜브에서 찾지 않은 차트·AI 추천 곡 (깃털뮤직 재생 목록에서만)
-            if (id.length != 11 && !(id.length > 1 && id.startsWith("?"))) return null
+            // '?노래 가수' = 아직 유튜브에서 찾지 않은 차트·AI 추천 곡, 'radio:방송' = 실시간 라디오 (깃털뮤직 재생 목록에서만)
+            if (id.length != 11 && !(id.length > 1 && id.startsWith("?")) && Radio.of(id) == null) return null
             return Vid(
                 id, o.optString("t"), o.optString("c"), o.optString("cu"), o.optString("th"), o.optString("a"),
                 o.optLong("d", -1), o.optLong("v", -1), o.optString("dt"), o.optBoolean("l"), false, o.optLong("at", -1),
@@ -305,7 +305,8 @@ object Prefs {
     fun history(): List<Vid> = vids("history")
 
     fun addHistory(v: Vid) {
-        if (v.title.isEmpty()) return
+        // 실시간 라디오는 '최근 들은 곡'에 넣지 않음
+        if (v.title.isEmpty() || Radio.isRadio(v)) return
         val old = history()
         // 같은 영상을 다시 붙이거나 반복할 때는 쓰지 않음
         if (old.firstOrNull()?.let { it.id == v.id && it.title == v.title && it.thumb == v.thumb } == true) return

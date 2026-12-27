@@ -19,6 +19,7 @@ import java.util.List;
  * 2) 맨 끝 탭(키즈 모드) 열기 → 큰 타일 'mode:kids' 누름(playFromMediaId)
  * 3) 탭이 다시 오는지(구독 알림) · 동요 탭으로 바뀌었는지 · 재생 화면 버튼
  * 4) 다시 눌러 원래대로
+ * 5) 라디오 탭 → 방송사 묶음 → KBS 1라디오 재생 → 다음 방송 → 말로 찾기('SBS 파워FM')
  * am start -n com.featherx.tubeprobe/.BrowseProbe → 로그 'tube-browse'
  */
 public final class BrowseProbe extends Activity {
@@ -49,7 +50,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 120_000);
+        h.postDelayed(this::finish, 150_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -81,6 +82,49 @@ public final class BrowseProbe extends Activity {
             controller.getTransportControls().playFromMediaId("mode:kids", null);
         }, 30_000);
         h.postDelayed(() -> state("끈 뒤"), 50_000);
+        h.postDelayed(this::radio, 54_000);
+    }
+
+    private void list(String id) {
+        browser.subscribe(id, new MediaBrowserCompat.SubscriptionCallback() {
+            @Override
+            public void onChildrenLoaded(String parentId, List<MediaBrowserCompat.MediaItem> children) {
+                StringBuilder sb = new StringBuilder();
+                for (MediaBrowserCompat.MediaItem i : children) {
+                    sb.append(i.getMediaId()).append("=").append(i.getDescription().getTitle());
+                    if (i.getDescription().getIconUri() != null) sb.append("[그림]");
+                    sb.append(" | ");
+                }
+                Log.i(TAG, parentId + " 안 " + children.size() + "개: " + sb);
+            }
+        });
+    }
+
+    private void radio() {
+        list("m_radio");
+        h.postDelayed(() -> list("rg:0"), 2000);
+        h.postDelayed(() -> list("rg:1"), 3000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: radio:kbs-1r");
+            controller.getTransportControls().playFromMediaId("radio:kbs-1r", null);
+        }, 5000);
+        h.postDelayed(() -> state("라디오 10초"), 15_000);
+        h.postDelayed(() -> state("라디오 20초"), 25_000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 다음 방송");
+            controller.getTransportControls().skipToNext();
+        }, 27_000);
+        h.postDelayed(() -> state("다음 방송"), 42_000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "말로 찾기: SBS 파워FM 틀어 줘");
+            controller.getTransportControls().playFromSearch("SBS 파워FM 틀어 줘", null);
+        }, 44_000);
+        h.postDelayed(() -> state("말로 찾은 방송"), 60_000);
+        h.postDelayed(() -> list("m_radio"), 62_000);
+        h.postDelayed(() -> {
+            controller.getTransportControls().pause();
+            state("멈춤");
+        }, 66_000);
     }
 
     private void state(String when) {
@@ -92,6 +136,7 @@ public final class BrowseProbe extends Activity {
         }
         Log.i(TAG, when + ": 상태=" + (s == null ? "-" : s.getState() + " " + s.getErrorMessage())
                 + " 곡=" + (m == null ? "-" : m.getString(MediaMetadataCompat.METADATA_KEY_TITLE))
+                + " 위치=" + (s == null ? "-" : (s.getPosition() / 1000) + "초")
                 + " 버튼=[" + acts + "] 탭 받은 횟수=" + rootLoads);
     }
 
