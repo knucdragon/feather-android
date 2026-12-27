@@ -318,7 +318,8 @@ object Hub {
 
     // ── 미디어 항목 ──
     /** @param fresh 같은 영상이라도 새로 풀게 (화질·자막을 바꿨을 때) */
-    fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false, queued: Boolean = false): MediaItem {
+    /** @param big 지금 재생할 곡 (깃털뮤직: 오토 재생 화면·알림에 크게 나오므로 큰 앨범아트) */
+    fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false, queued: Boolean = false, big: Boolean = false): MediaItem {
         if (Radio.isRadio(v)) return radioItem(v)
         val extras = Bundle().apply {
             putString("cu", v.channelUrl)
@@ -329,6 +330,13 @@ object Hub {
             putString("dt", v.date)
         }
         val art = v.thumb.ifEmpty { Yt.thumb(v.id) }
+        // 깃털뮤직 오토: 앨범아트가 120px짜리라 흐렸음 → 목록은 300px, 재생 화면은 720px (영상 썸네일이면 hq720, 없으면 hqdefault)
+        val artUri = when {
+            !BuildConfig.MUSIC -> ArtProvider.uri(art)
+            Yt.squareArt(v.thumb) -> ArtProvider.uri(Yt.bigArt(v.thumb, if (big) 720 else 300))
+            big && v.id.length == 11 -> ArtProvider.uri("https://i.ytimg.com/vi/${v.id}/hq720.jpg", "https://i.ytimg.com/vi/${v.id}/hqdefault.jpg")
+            else -> ArtProvider.uri(art)
+        }
         return MediaItem.Builder()
             .setMediaId(v.id)
             .setUri("tube://${v.id}?m=${if (audioOnly) "a" else "av"}" + (if (queued) "&q=1" else "") + (if (fresh) "&r=${System.nanoTime()}" else ""))
@@ -338,7 +346,7 @@ object Hub {
                     .setArtist(v.channel)
                     .setDisplayTitle(v.title)
                     .setSubtitle(v.channel)
-                    .setArtworkUri(ArtProvider.uri(art))
+                    .setArtworkUri(artUri)
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_VIDEO)
@@ -555,8 +563,13 @@ object Hub {
         if (play) pl.play()
     }
 
-    private fun keepTag(nu: MediaItem, old: MediaItem): MediaItem =
-        old.localConfiguration?.tag?.let { nu.buildUpon().setTag(it).build() } ?: nu
+    /** 다시 풀어 붙일 때 표(Slot)와 그림(큰 앨범아트)은 그대로 */
+    private fun keepTag(nu: MediaItem, old: MediaItem): MediaItem {
+        val b = nu.buildUpon()
+        old.localConfiguration?.tag?.let { b.setTag(it) }
+        old.mediaMetadata.artworkUri?.let { b.setMediaMetadata(nu.mediaMetadata.buildUpon().setArtworkUri(it).build()) }
+        return b.build()
+    }
 
     /** 자막 켜기·끄기 (끌 때는 다시 받지 않고 숨기기만) */
     fun applyText(pl: ExoPlayer? = p) {

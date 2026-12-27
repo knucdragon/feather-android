@@ -70,12 +70,14 @@ class ArtProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
         val src = uri.getQueryParameter("u") ?: throw FileNotFoundException()
         if (src.startsWith(Radio.ART)) return radioArt(src)
-        val host = Uri.parse(src).host ?: throw FileNotFoundException()
-        if (!src.startsWith("https://") || ALLOWED.none { host == it || host.endsWith(".$it") }) throw FileNotFoundException(host)
+        // 큰 그림이 없으면(예: hq720이 없는 옛 영상) 대신 받을 그림
+        val alt = uri.getQueryParameter("f")
+        check(src)
+        alt?.let { check(it) }
         val dir = File(context!!.cacheDir, "art").apply { mkdirs() }
         val f = File(dir, sha1(src) + ".jpg")
         if (!f.exists() || f.length() == 0L) {
-            val bytes = Net.bytes(src, 2 shl 20) ?: throw FileNotFoundException(src)
+            val bytes = Net.bytes(src, 2 shl 20) ?: alt?.let { Net.bytes(it, 2 shl 20) } ?: throw FileNotFoundException(src)
             val tmp = File(dir, f.name + ".tmp")
             tmp.writeBytes(bytes)
             tmp.renameTo(f)
@@ -84,13 +86,19 @@ class ArtProvider : ContentProvider() {
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
+    private fun check(src: String) {
+        val host = Uri.parse(src).host ?: throw FileNotFoundException()
+        if (!src.startsWith("https://") || ALLOWED.none { host == it || host.endsWith(".$it") }) throw FileNotFoundException(host)
+    }
+
     /** 깃털뮤직 라디오 방송 그림 — 앱이 그려 파일로 (버전마다 새로) */
     private fun radioArt(src: String): ParcelFileDescriptor {
         val c = context ?: throw FileNotFoundException()
         val dir = File(c.cacheDir, "art").apply { mkdirs() }
         val f = File(dir, "radio-${BuildConfig.VERSION_CODE}-" + src.removePrefix(Radio.ART).filter { it.isLetterOrDigit() || it == '-' } + ".png")
         if (!f.exists() || f.length() == 0L) {
-            val b = Radio.art(c, src, 320) ?: throw FileNotFoundException(src)
+            // 오토 재생 화면에 크게 나와도 흐리지 않게
+            val b = Radio.art(c, src, 640) ?: throw FileNotFoundException(src)
             val tmp = File(dir, f.name + ".tmp")
             tmp.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             b.recycle()
@@ -110,7 +118,8 @@ class ArtProvider : ContentProvider() {
         val AUTH = BuildConfig.APPLICATION_ID + ".art"
         private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com")
 
-        fun uri(url: String): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url).build()
+        fun uri(url: String, fallback: String? = null): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url)
+            .apply { if (fallback != null) appendQueryParameter("f", fallback) }.build()
 
         private fun sha1(s: String): String =
             MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }

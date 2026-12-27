@@ -494,7 +494,7 @@ object Mq {
         else -> null
     }
 
-    private fun slot(p: Int): MediaItem = Hub.item(songs[order[p]], audioOnly = true).buildUpon().setTag(Slot(p)).build()
+    private fun slot(p: Int): MediaItem = Hub.item(songs[order[p]], audioOnly = true, big = true).buildUpon().setTag(Slot(p)).build()
 
     /**
      * 플레이어의 '지금 곡 다음' 항목을 재생 순서에 맞춤

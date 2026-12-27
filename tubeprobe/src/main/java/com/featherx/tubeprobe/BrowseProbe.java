@@ -21,7 +21,7 @@ import java.util.List;
  * 4) 다시 눌러 원래대로
  * 5) 라디오 탭 → 방송사 묶음 → KBS 1라디오 재생 → 다음 방송 → 말로 찾기('SBS 파워FM')
  * 6) ⭐ 즐겨찾기 칸(폰에서 넣은 TBN 대구·경북)에서 틀고 ⏭ → 즐겨찾기끼리 넘어가는지
- * 7) SBS 파워FM(30초 창) 60초 듣기 — 2초마다 상태, 끊긴(재생 아님) 횟수
+ * 7) SBS 파워FM·KBS 1라디오·MBC 표준FM 40초씩 듣기 — 2초마다 상태, 끊긴(재생 아님) 횟수
  * am start -n com.featherx.tubeprobe/.BrowseProbe → 로그 'tube-browse'
  */
 public final class BrowseProbe extends Activity {
@@ -53,7 +53,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 260_000);
+        h.postDelayed(this::finish, 320_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -134,24 +134,31 @@ public final class BrowseProbe extends Activity {
             controller.getTransportControls().skipToNext();
         }, 78_000);
         h.postDelayed(() -> state("즐겨찾기 다음"), 90_000);
+        String[] ids = {"radio:sbs-power", "radio:kbs-1r", "radio:mbc-sfm"};
+        for (int i = 0; i < ids.length; i++) listen(ids[i], 94_000L + i * 44_000L);
         h.postDelayed(() -> {
-            Log.i(TAG, "60초 듣기: radio:sbs-power");
-            controller.getTransportControls().playFromMediaId("radio:sbs-power", null);
-            for (int k = 1; k <= 30; k++) {
+            controller.getTransportControls().pause();
+            state("멈춤");
+        }, 94_000L + ids.length * 44_000L);
+    }
+
+    /** 한 방송을 40초 듣고 2초마다 상태 (시작 6초 뒤부터 재생이 아니면 끊김으로 셈) */
+    private void listen(String id, long at) {
+        h.postDelayed(() -> {
+            Log.i(TAG, "40초 듣기: " + id);
+            gaps = 0;
+            controller.getTransportControls().playFromMediaId(id, null);
+            for (int k = 1; k <= 20; k++) {
                 final int n = k;
                 h.postDelayed(() -> {
                     PlaybackStateCompat st = controller.getPlaybackState();
                     int code = st == null ? -1 : st.getState();
                     if (n > 3 && code != PlaybackStateCompat.STATE_PLAYING) gaps++;
-                    Log.i(TAG, "  " + (n * 2) + "초: 상태=" + code + " 위치=" + (st == null ? -1 : st.getPosition() / 1000) + "초");
-                    if (n == 30) Log.i(TAG, "60초 듣기 끝: 시작 6초 뒤부터 재생 아닌 순간 " + gaps + "번");
+                    Log.i(TAG, "  " + id + " " + (n * 2) + "초: 상태=" + code + " 위치=" + (st == null ? -1 : st.getPosition() / 1000) + "초");
+                    if (n == 20) Log.i(TAG, "40초 듣기 끝 " + id + ": 시작 6초 뒤부터 재생 아닌 순간 " + gaps + "번");
                 }, n * 2000L);
             }
-        }, 94_000);
-        h.postDelayed(() -> {
-            controller.getTransportControls().pause();
-            state("멈춤");
-        }, 158_000);
+        }, at);
     }
 
     private void state(String when) {
