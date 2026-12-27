@@ -475,14 +475,21 @@ class MusicActivity : Activity() {
     private var radioKey = ""
 
     private fun renderRadio() {
-        val recent = Radio.recent()
-        val key = recent.joinToString(",") { it.id }
+        // 맨 위 즐겨찾기 → 최근 들은 방송(즐겨찾기 빼고) → 방송사 묶음
+        val favs = Radio.favs()
+        val recent = Radio.recent().filter { s -> favs.none { it.id == s.id } }
+        val key = favs.joinToString(",") { it.id } + "|" + recent.joinToString(",") { it.id }
         if (key != radioKey || radioBox.childCount == 0) {
             radioKey = key
             radioBox.removeAllViews()
             radioTiles.clear()
             radioBox.addView(Ui.tv(this, "실시간 라디오", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
-            radioBox.addView(Ui.tv(this, "누르면 지금 방송을 바로 들어요", 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
+            val sub = if (favs.isEmpty()) "칸 오른쪽 위 ☆을 누르거나 길게 누르면 즐겨찾기 — 맨 위에 모여요" else "누르면 지금 방송을 바로 들어요"
+            radioBox.addView(Ui.tv(this, sub, 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
+            if (favs.isNotEmpty()) {
+                radioBox.addView(section("⭐", "즐겨찾기", null, null))
+                radioBox.addView(stationGrid(favs.map { Radio.vid(it) }, RADIO_FAV))
+            }
             if (recent.isNotEmpty()) {
                 radioBox.addView(section("🕘", "최근 들은 방송", null, null))
                 radioBox.addView(stationGrid(recent.map { Radio.vid(it) }, "radio:recent"))
@@ -513,6 +520,18 @@ class MusicActivity : Activity() {
                 val iv = artView(dp(12).toFloat())
                 sq.addView(iv, Ui.flp(-1, -1))
                 Img.load(iv, Yt.art(v), 240)
+                // 오른쪽 위 별: 누르면 즐겨찾기 넣기·빼기 (방송은 틀지 않음)
+                val fav = Radio.isFav(v.id)
+                val star = ImageView(this).apply {
+                    setImageResource(if (fav) R.drawable.ic_star else R.drawable.ic_star_o)
+                    imageTintList = ColorStateList.valueOf(if (fav) 0xFFFFD43B.toInt() else 0xE6FFFFFF.toInt())
+                    val p = dp(8)
+                    setPadding(p, p, p, p)
+                    contentDescription = "${v.title} 즐겨찾기 " + if (fav) "빼기" else "추가"
+                    Ui.press(this, null, dp(20).toFloat())
+                    setOnClickListener { toggleRadioFav(v, src) }
+                }
+                sq.addView(star, Ui.flp(dp(40), dp(40), Gravity.TOP or Gravity.END))
                 b.addView(sq, Ui.lp(-1, -2))
                 b.addView(Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
                 Ui.press(b, null, dp(12).toFloat())
@@ -525,6 +544,12 @@ class MusicActivity : Activity() {
                         snack("${v.title} 연결 중…", "📻")
                     }
                 }
+                // 길게 누르면 메뉴 (즐겨찾기·듣기)
+                b.setOnLongClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    stationMenu(v, src) { Mq.start(l, idx, src = src) }
+                    true
+                }
                 radioTiles += v.id to sq
                 row.addView(b, Ui.lp(0, -2, 1f))
             }
@@ -532,6 +557,53 @@ class MusicActivity : Activity() {
             grid.addView(row)
         }
         return grid
+    }
+
+    /** 즐겨찾기 넣기·빼기 — 아래쪽 칸에서 넣었으면 보던 자리를 그대로 (맨 위에 한 줄이 생겨도 화면이 밀리지 않게) */
+    private fun toggleRadioFav(v: Vid, src: String) {
+        val on = Radio.toggleFav(v.id)
+        snack(if (on) "즐겨찾기에 넣었어요 · 라디오 탭 맨 위" else "즐겨찾기에서 뺐어요", "⭐")
+        if (tab != Tab.RADIO) return
+        val before = radioBox.height
+        val keep = src != RADIO_FAV && radioScroll.scrollY > 0
+        renderRadio()
+        if (keep) radioBox.post {
+            val d = radioBox.height - before
+            if (d != 0) radioScroll.scrollBy(0, d)
+        }
+    }
+
+    /** 방송 칸을 길게 누르면 (지금 재생 화면 ⋮ 메뉴와 같은 즐겨찾기) */
+    private fun stationMenu(v: Vid, src: String, play: () -> Unit) {
+        Sheet.open(this, null) { c, d ->
+            val head = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(4), dp(20), dp(10)) }
+            val iv = artView(dp(6).toFloat())
+            Img.load(iv, Yt.art(v), 160)
+            head.addView(iv, Ui.lp(dp(46), dp(46)))
+            val tx = Ui.lin(this).apply { setPadding(dp(12), 0, 0, 0) }
+            tx.addView(Ui.tv(this, v.title, 15f, Ui.fg, Ui.semi(this), 2))
+            tx.addView(Ui.tv(this, "실시간 · ${v.channel}", 13f, Ui.fg2, null, 1), Ui.lp(-1, -2).apply { topMargin = dp(3) })
+            head.addView(tx, Ui.lp(0, -2, 1f))
+            c.addView(head)
+            c.addView(View(this).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+            val fav = Radio.isFav(v.id)
+            Sheet.row(this, c, "⭐", if (fav) "즐겨찾기에서 빼기" else "즐겨찾기에 넣기", if (fav) "" else "라디오 탭 맨 위에") {
+                d.dismiss()
+                toggleRadioFav(v, src)
+            }
+            if (fav && Radio.favs().firstOrNull()?.id != Radio.of(v.id)?.id) {
+                Sheet.row(this, c, "⬆️", "즐겨찾기 맨 앞으로", "오토에서도 맨 앞") {
+                    d.dismiss()
+                    Radio.favFirst(v.id)
+                    renderRadio()
+                }
+            }
+            Sheet.row(this, c, "▶️", "지금 듣기", "") {
+                d.dismiss()
+                play()
+                snack("${v.title} 연결 중…", "📻")
+            }
+        }
     }
 
     /** 지금 듣는 방송 칸에 테두리 */
@@ -1697,6 +1769,11 @@ class MusicActivity : Activity() {
             head.addView(tx, Ui.lp(0, -2, 1f))
             c.addView(head)
             c.addView(View(this).apply { setBackgroundColor(Ui.line) }, Ui.lp(-1, 1))
+            val fav = Radio.isFav(v.id)
+            Sheet.row(this, c, "⭐", if (fav) "즐겨찾기에서 빼기" else "즐겨찾기에 넣기", if (fav) "" else "라디오 탭 맨 위에") {
+                d.dismiss()
+                toggleRadioFav(v, RADIO_FAV)
+            }
             Sheet.row(this, c, "📻", "방송 목록", "다른 방송 고르기") {
                 d.dismiss()
                 hideNp()
@@ -3015,6 +3092,8 @@ class MusicActivity : Activity() {
     companion object {
         /** 깃털뮤직 보라 */
         const val ACC = 0xFF7950F2.toInt()
+        /** 라디오 즐겨찾기 묶음 (재생 목록 출처) */
+        const val RADIO_FAV = "radio:fav"
         const val ACC_LIGHT = 0xFFB197FC.toInt()
         const val K_LIKED = "liked"
         const val K_RECENT = "recent"

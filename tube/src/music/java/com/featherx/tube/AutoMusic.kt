@@ -172,14 +172,22 @@ object AutoMusic {
         folder("chart:${k.key}", k.name, "멜론 ${k.name} 일간 TOP100", Charts.cached(k.key).firstOrNull()?.v?.thumb.orEmpty(), group = group)
     }
 
-    /** 라디오 탭: 최근 들은 방송(바로 재생) + 방송사 묶음 폴더 — 운전 중엔 목록이 짧아야 해서 묶음으로 */
+    /**
+     * 라디오 탭: ⭐ 즐겨찾기 · 🕘 최근 들은 방송(바로 재생) + 방송사 묶음 폴더 — 운전 중엔 목록이 짧아야 해서 묶음으로
+     * 즐겨찾기·최근 칸은 'radio:방송@fav'처럼 어느 칸인지 붙여 둠 → 고르면 그 칸끼리 ⏮⏭ (같은 방송이 방송사 묶음에도 있어서)
+     */
     private fun radioPage(): Page {
         val out = ArrayList<MediaItem>()
         val lists = HashMap<String, List<Vid>>()
-        val recent = Radio.recent().take(4).map { Radio.vid(it) }
+        val favs = Radio.favs().map { Radio.vid(it) }
+        if (favs.isNotEmpty()) {
+            lists["radio:fav"] = favs
+            favs.forEach { out += radioItem(it, "fav", "⭐ 즐겨찾기") }
+        }
+        val recent = Radio.recent().filter { s -> favs.none { it.id == Radio.PREFIX + s.id } }.take(4).map { Radio.vid(it) }
         if (recent.isNotEmpty()) {
             lists["radio:recent"] = recent
-            recent.forEach { out += song(it, true, "🕘 최근 들은 방송") }
+            recent.forEach { out += radioItem(it, "recent", "🕘 최근 들은 방송") }
         }
         Radio.GROUPS.forEachIndexed { i, g ->
             val l = Radio.ALL.filter { it.group == g }
@@ -295,6 +303,9 @@ object AutoMusic {
             else -> null
         }
     }
+
+    private fun radioItem(v: Vid, from: String, group: String): MediaItem =
+        song(v, true, group).buildUpon().setMediaId(v.id + "@" + from).build()
 
     private fun songs(key: String, l: List<Vid>, audioOnly: Boolean): Page =
         Page((if (l.size > 1) listOf(shuffleItem(key, l.size)) else emptyList()) + l.map { song(it, audioOnly) }, mapOf(key to l))

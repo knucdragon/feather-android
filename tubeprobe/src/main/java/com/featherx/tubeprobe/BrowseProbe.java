@@ -20,6 +20,7 @@ import java.util.List;
  * 3) 탭이 다시 오는지(구독 알림) · 동요 탭으로 바뀌었는지 · 재생 화면 버튼
  * 4) 다시 눌러 원래대로
  * 5) 라디오 탭 → 방송사 묶음 → KBS 1라디오 재생 → 다음 방송 → 말로 찾기('SBS 파워FM')
+ * 6) ⭐ 즐겨찾기 칸(폰에서 넣은 TBN 대구·경북)에서 틀고 ⏭ → 즐겨찾기끼리 넘어가는지
  * am start -n com.featherx.tubeprobe/.BrowseProbe → 로그 'tube-browse'
  */
 public final class BrowseProbe extends Activity {
@@ -50,7 +51,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 150_000);
+        h.postDelayed(this::finish, 180_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -122,9 +123,19 @@ public final class BrowseProbe extends Activity {
         h.postDelayed(() -> state("말로 찾은 방송"), 60_000);
         h.postDelayed(() -> list("m_radio"), 62_000);
         h.postDelayed(() -> {
+            Log.i(TAG, "누름: radio:tbn-daegu@fav (즐겨찾기 칸)");
+            controller.getTransportControls().playFromMediaId("radio:tbn-daegu@fav", null);
+        }, 64_000);
+        h.postDelayed(() -> state("즐겨찾기 칸"), 76_000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 다음 (즐겨찾기끼리)");
+            controller.getTransportControls().skipToNext();
+        }, 78_000);
+        h.postDelayed(() -> state("즐겨찾기 다음"), 90_000);
+        h.postDelayed(() -> {
             controller.getTransportControls().pause();
             state("멈춤");
-        }, 66_000);
+        }, 94_000);
     }
 
     private void state(String when) {

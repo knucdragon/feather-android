@@ -159,6 +159,14 @@ class PlaybackService : MediaLibraryService() {
             }
             return f
         }
+        // 오토 라디오 탭의 ⭐ 즐겨찾기·🕘 최근 칸 ('radio:방송@fav'): 그 칸끼리 ⏮⏭
+        val rid = mediaItems.singleOrNull()?.mediaId
+        if (rid != null && Radio.isRadio(rid) && '@' in rid) {
+            val canon = rid.substringBefore('@')
+            val l = shown["radio:" + rid.substringAfter('@')]?.takeIf { l -> l.any { it.id == canon } }
+                ?: Radio.of(canon)?.let { Radio.vids(it.group) }.orEmpty()
+            return startFrom { l to l.indexOfFirst { it.id == canon }.coerceAtLeast(0) }
+        }
         // '🧸 키즈 모드' 탭: 바꾸고(모든 탭이 동요로) 바로 그 모드의 빠른 선곡을 이어서
         if (mediaItems.size == 1 && mediaItems[0].mediaId == AutoMusic.MODE) {
             AutoMusic.setKids(!Prefs.mKids)
@@ -172,10 +180,10 @@ class PlaybackService : MediaLibraryService() {
         }
         if (mediaItems.size == 1) {
             val id = mediaItems[0].mediaId
+            // 방송사 묶음 폴더에서 고른 방송(구글 어시스턴트 등도) → 그 방송사 묶음으로 (즐겨찾기 목록과 섞이지 않게 먼저)
+            Radio.of(id)?.let { s -> return startFrom { Radio.vids(s.group).let { l -> l to l.indexOfFirst { it.id == id } } } }
             val list = (shown.values + searches.values).firstOrNull { l -> l.any { it.id == id } }
             if (list != null) return startFrom { list to list.indexOfFirst { it.id == id } }
-            // 오토 목록을 거치지 않고 방송을 고름 (구글 어시스턴트 등) → 그 방송사 묶음으로
-            Radio.of(id)?.let { s -> return startFrom { Radio.vids(s.group).let { l -> l to l.indexOfFirst { it.id == id } } } }
         }
         val vids = mediaItems.mapNotNull { m -> (find(m.mediaId) ?: Vid(m.mediaId, m.mediaMetadata.title?.toString() ?: "")).takeIf { it.id.length == 11 || Radio.isRadio(it.id) } }
         if (vids.isEmpty()) return Futures.immediateFailedFuture(IllegalArgumentException("no song"))

@@ -142,7 +142,8 @@ object Radio {
 
     fun isRadio(id: String?): Boolean = id?.startsWith(PREFIX) == true
     fun isRadio(v: Vid?): Boolean = isRadio(v?.id)
-    fun of(id: String): Station? = byId[id.removePrefix(PREFIX)]
+    /** 'radio:방송ID' (오토 목록의 'radio:방송ID@fav'처럼 어느 칸에서 골랐는지 붙은 것도) */
+    fun of(id: String): Station? = if (!id.startsWith(PREFIX)) null else byId[id.removePrefix(PREFIX).substringBefore('@')]
 
     fun vid(s: Station): Vid = Vid(id = PREFIX + s.id, title = s.name, channel = s.sub, thumb = ART + s.id, live = true)
     fun vids(group: String? = null): List<Vid> = ALL.filter { group == null || it.group == group }.map { vid(it) }
@@ -166,6 +167,32 @@ object Radio {
         if (s.group == G_TBN) l += listOf(norm(s.ch + "교통방송"), norm("tbn" + s.ch))
         if (s.brand == "KBS" || s.brand == "MBC" || s.brand == "SBS") l += norm(s.ch)
         return l.filter { it.length >= 3 }
+    }
+
+    // ── 즐겨찾기 (넣은 순서, '맨 앞으로'로 바꿈) — 폰·오토 라디오 탭 맨 위 ──
+    private const val K_FAV = "m_radio_fav"
+
+    private fun favIds(): List<String> = Prefs.str(K_FAV).split(',').filter { byId.containsKey(it) }
+
+    fun favs(): List<Station> = favIds().mapNotNull { byId[it] }
+
+    fun isFav(id: String): Boolean = of(id)?.let { it.id in favIds() } == true
+
+    /** 넣었으면 true (오토 목록도 바로 바뀜) */
+    fun toggleFav(id: String): Boolean {
+        val s = of(id) ?: return false
+        val l = favIds()
+        val on = s.id !in l
+        Prefs.putStr(K_FAV, (if (on) l + s.id else l - s.id).joinToString(","))
+        PlayLog.add(if (on) "라디오 즐겨찾기 넣음: ${s.name}" else "라디오 즐겨찾기 뺌: ${s.name}")
+        PlaybackService.refresh?.invoke()
+        return on
+    }
+
+    fun favFirst(id: String) {
+        val s = of(id) ?: return
+        Prefs.putStr(K_FAV, (listOf(s.id) + (favIds() - s.id)).joinToString(","))
+        PlaybackService.refresh?.invoke()
     }
 
     // ── 최근 들은 방송 (여섯 개까지, 최근 것부터) ──
@@ -225,7 +252,7 @@ object Radio {
 
     // ── 방송 그림: 방송사 색 바탕에 이름 (오토 목록·재생 화면 공용) ──
     fun art(c: Context, id: String, size: Int): Bitmap? {
-        val s = of(id.removePrefix(ART).substringBefore('?')) ?: return null
+        val s = byId[id.removePrefix(ART).substringBefore('?')] ?: return null
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)
         val r = size / 8f
@@ -238,14 +265,14 @@ object Radio {
             textSize = size * 0.16f
         }
         cv.drawText(if (s.group == G_TBN) "🚗" else "📻", size * 0.09f, size * 0.24f, emo)
+        // LIVE는 왼쪽 위 그림 옆 (오른쪽 위는 폰 화면의 즐겨찾기 별 자리)
         val live = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             alpha = 210
             typeface = Ui.title(c)
             textSize = size * 0.085f
-            textAlign = Paint.Align.RIGHT
         }
-        cv.drawText("LIVE", size * 0.91f, size * 0.2f, live)
+        cv.drawText("LIVE", size * 0.29f, size * 0.205f, live)
         val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             typeface = Ui.title(c)
