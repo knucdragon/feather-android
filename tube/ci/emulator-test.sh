@@ -482,7 +482,7 @@ if [ -s out/feathermusic.apk ]; then
   sleep 3
   shot 44a_music_radio_tab
   ui mr1b
-  XY=$(python3 tube/ci/find.py "$OUT/ui_mr1b.xml" "TBN 대구 교통방송")
+  XY=$(python3 tube/ci/find.py "$OUT/ui_mr1b.xml" "TBN 대구 교통방송 듣기")
   [ -n "$XY" ] && adb shell input swipe $XY $XY 900
   sleep 2
   shot 44d_music_radio_menu
@@ -491,7 +491,7 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "TBN 경북 교통방송 즐겨찾기 추가" mr3
   sleep 2
   shot 44e_music_radio_favs
-  tap_text "TBN 대구 교통방송" mr4 first
+  tap_text "TBN 대구 교통방송 듣기" mr4 first
   sleep 12
   shot 44b_music_radio_playing
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity --ez expand true

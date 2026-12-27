@@ -484,7 +484,7 @@ class MusicActivity : Activity() {
             radioBox.removeAllViews()
             radioTiles.clear()
             radioBox.addView(Ui.tv(this, "실시간 라디오", 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
-            val sub = if (favs.isEmpty()) "칸 오른쪽 위 ☆을 누르거나 길게 누르면 즐겨찾기 — 맨 위에 모여요" else "누르면 지금 방송을 바로 들어요"
+            val sub = if (favs.isEmpty()) "☆을 누르면 즐겨찾기 — 맨 위에 모여요" else "누르면 지금 방송을 바로 들어요"
             radioBox.addView(Ui.tv(this, sub, 13f, Ui.fg2).apply { setPadding(dp(18), 0, dp(18), dp(2)) })
             if (favs.isNotEmpty()) {
                 radioBox.addView(section("⭐", "즐겨찾기", null, null))
@@ -533,14 +533,9 @@ class MusicActivity : Activity() {
                 }
                 sq.addView(star, Ui.flp(dp(40), dp(40), Gravity.TOP or Gravity.END))
                 b.addView(sq, Ui.lp(-1, -2))
-                b.addView(
-                    Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 2).apply {
-                        gravity = Gravity.CENTER
-                        // 두 줄일 때 낱말 단위로 ('교통방\n송'처럼 끊기지 않게)
-                        if (Build.VERSION.SDK_INT >= 33) lineBreakWordStyle = android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE
-                    },
-                    Ui.lp(-1, -2).apply { topMargin = dp(6) },
-                )
+                // 긴 이름은 마지막 낱말 앞에서 줄을 바꿈 ('교통방\n송'처럼 글자 중간에서 끊기지 않게)
+                val label = if (v.title.length > 9 && ' ' in v.title) v.title.substringBeforeLast(' ') + "\n" + v.title.substringAfterLast(' ') else v.title
+                b.addView(Ui.tv(this, label, 12.5f, Ui.fg, Ui.semi(this), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
                 Ui.press(b, null, dp(12).toFloat())
                 b.contentDescription = "${v.title} 듣기"
                 b.setOnClickListener {
