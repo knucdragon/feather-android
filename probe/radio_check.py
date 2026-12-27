@@ -5,7 +5,9 @@ import requests
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 UA = "Mozilla/5.0 (Linux; Android 15) FeatherMusic"
-S = [
+S = [(f"tbn-{k}", "fixed", f"https://www.tbn.it.kr/{k}/myStream/playlist.m3u8") for k in ["busan","ulsan","gyeongnam","gwangju","jeonbuk","daejeon","chungbuk","chungnam","gangwon","jeju"]] + [
+    ("febc-daegu", "fixed", "https://mlive3.febc.net/live5/daegulive/playlist.m3u8"),
+    ("kbs-23", "kbs", "23"), ("kbs-26", "kbs", "26"),
     ("tbn-daegu", "fixed", "https://www.tbn.it.kr/daegu/myStream/playlist.m3u8"),
     ("tbn-kyungbuk", "fixed", "https://www.tbn.it.kr/kyungbuk/myStream/playlist.m3u8"),
     ("tbn-gyeongin", "fixed", "https://www.tbn.it.kr/gyeongin/myStream/playlist.m3u8"),
