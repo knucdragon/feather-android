@@ -640,8 +640,9 @@ class MusicActivity : Activity() {
             renderKidsHome()
             return
         }
-        val hist = Prefs.history()
-        val liked = Prefs.liked()
+        // 일반 모드 홈은 동요를 빼고 (아이에게 동요만 틀어 줬어도 일반 모드 추천이 동요로 채워지지 않게 — 보관함은 그대로)
+        val hist = KidsRec.notKids(Prefs.history())
+        val liked = KidsRec.notKids(Prefs.liked())
         val lists = Prefs.plists()
         // 때에 맞춘 인사 + 바로가기 격자 (스포티파이처럼 자주 가는 곳을 맨 위에 한 번에)
         homeBox.addView(Ui.tv(this, greeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(10)) })
@@ -673,10 +674,10 @@ class MusicActivity : Activity() {
         homeBox.addView(plistShelf(lists))
         val seed0 = hist.firstOrNull() ?: liked.firstOrNull()
         Yt.io.execute {
-            val seeds = Plays.seeds(6).ifEmpty { liked.take(6) }
-            val ago = Plays.yearAgo()
+            val seeds = KidsRec.seeds(6).ifEmpty { liked.take(6) }
+            val ago = KidsRec.notKids(Plays.yearAgo())
             val qSeed = seeds.firstOrNull() ?: seed0
-            val quick = quickPicks(qSeed)
+            val quick = KidsRec.notKids(quickPicks(qSeed))
             main.post {
                 if (isDestroyed) return@post
                 if (quick.isNotEmpty()) {
@@ -908,7 +909,7 @@ class MusicActivity : Activity() {
         } catch (_: Throwable) {
         }
         val real = Resolve.find(seed) ?: return emptyList()
-        val l = Yt.mix(real.id).take(20)
+        val l = KidsRec.notKids(Yt.mix(real.id)).take(20)
         if (l.isNotEmpty()) {
             val a = org.json.JSONArray()
             l.forEach { a.put(it.json()) }
@@ -1056,7 +1057,7 @@ class MusicActivity : Activity() {
         snack("AI DJ가 노래를 고르는 중이에요…", "🎧")
         Yt.io.execute {
             val r: Any = try {
-                Ai.dj(q, Plays.topArtists())
+                Ai.dj(q, KidsRec.artists())
             } catch (e: Ai.AiError) {
                 e.message ?: "AI DJ가 답하지 못했어요"
             } catch (_: Throwable) {

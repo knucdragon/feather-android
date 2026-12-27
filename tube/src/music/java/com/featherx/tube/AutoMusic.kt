@@ -204,7 +204,7 @@ object AutoMusic {
         try {
             val j = org.json.JSONObject(Prefs.str("m_quick"))
             val a = j.getJSONArray("l")
-            val l = (0 until a.length()).mapNotNull { Vid.of(a.getJSONObject(it)) }
+            val l = KidsRec.notKids((0 until a.length()).mapNotNull { Vid.of(a.getJSONObject(it)) })
             if (l.isNotEmpty()) return l
         } catch (_: Exception) {
         }
@@ -224,7 +224,7 @@ object AutoMusic {
                     q.take(8).forEach { out += song(it, audioOnly, "⚡ 빠른 선곡") }
                 }
                 if (!kids) {
-                    val seeds = Plays.seeds(6).ifEmpty { Prefs.liked().take(6) }
+                    val seeds = KidsRec.seeds(6).ifEmpty { KidsRec.notKids(Prefs.liked()).take(6) }
                     seeds.forEach { s -> out += folder("mix:${s.id}", "${s.title} 믹스", s.channel, s.thumb, LIST, "🎛️ 나를 위한 믹스") }
                     if (chartsTab) {
                         out += folder("chart:all", "깃털 종합 TOP100", "7개 차트 종합", Charts.cached("all").firstOrNull()?.v?.thumb.orEmpty(), LIST, "🏆 인기 차트")
@@ -239,7 +239,8 @@ object AutoMusic {
                         out += folder("kr:$i", "${sh.emoji} ${sh.title}", "동요 추천", KidsRec.cached(sh).firstOrNull()?.thumb.orEmpty(), LIST, "🧸 동요 추천")
                     }
                 }
-                val hist = kidsOnly(Prefs.history()).take(20)
+                // 다시 듣기: 키즈 모드면 동요만, 일반 모드면 동요 빼고
+                val hist = (if (kids) kidsOnly(Prefs.history()) else KidsRec.notKids(Prefs.history())).take(20)
                 if (hist.isNotEmpty()) {
                     lists["home:recent"] = hist
                     hist.take(8).forEach { out += song(it, audioOnly, "🕘 다시 듣기") }

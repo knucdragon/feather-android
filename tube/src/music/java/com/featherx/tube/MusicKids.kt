@@ -37,6 +37,8 @@ object KidsRec {
 
     fun init(c: Context) {
         dir = File(c.cacheDir, "kids").apply { mkdirs() }
+        // 일반 모드 홈에서 동요를 가려낼 목록을 미리 (바탕에서)
+        worker.execute { known() }
     }
 
     private fun file(s: Shelf): File? = dir?.let { File(it, Integer.toHexString(s.q.hashCode()) + ".json") }
@@ -84,6 +86,55 @@ object KidsRec {
     /** 키즈 모드 검색어: '동요'를 붙여 찾음 (이미 동요·자장가·키즈 말이 있으면 그대로) */
     fun query(q: String): String =
         if (Regex("동요|자장가|키즈|kids|핑크퐁|뽀로로|타요|베베핀|티니핑|아기상어", RegexOption.IGNORE_CASE).containsMatchIn(q)) q else "$q 동요"
+
+    // ── 일반 모드와 나누기: 일반 모드 홈·추천(빠른 선곡·믹스·다시 듣기·1년 전 오늘·AI DJ)에는 동요를 안 보여 줌 ──
+    /** 동요임이 분명한 말 (스트레이 키즈처럼 '키즈'만 든 이름은 빼고) */
+    private val WORDS = Regex("(?i)동요|자장가|핑크퐁|pinkfong|아기\\s*상어|baby\\s*shark|뽀로로|pororo|꼬마버스|tayo|베베핀|bebefinn|티니핑|콩순이|로보카\\s*폴리|robocar|코코멜론|cocomelon|nursery\\s*rhyme")
+    @Volatile private var knownSet: Set<String> = emptySet()
+    @Volatile private var knownAt = 0L
+    @Volatile private var building = false
+
+    /** 동요 차트·동요 추천에 든 곡 (ID와 제목) — 5분마다 새로, 화면 스레드에선 받아 둔 것만 (파일 읽기는 바탕에서) */
+    private fun known(): Set<String> {
+        val now = System.currentTimeMillis()
+        if (knownAt > 0 && now - knownAt < 300_000L) return knownSet
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            if (!building) {
+                building = true
+                worker.execute {
+                    try { known() } finally { building = false }
+                }
+            }
+            return knownSet
+        }
+        val s = HashSet<String>()
+        try {
+            (Charts.KIDS_KINDS.flatMap { k -> Charts.cached(k.key).map { it.v } } + SHELVES.flatMap { cached(it) }).forEach { v ->
+                s += v.id
+                Match.norm(v.title).takeIf { it.length >= 2 }?.let { s += it }
+            }
+        } catch (_: Throwable) {
+        }
+        knownSet = s
+        knownAt = now
+        return s
+    }
+
+    /** 동요인지: 키즈 모드에서 들은·담은 곡, 동요 차트·추천에 든 곡, 동요 이름이 든 곡 */
+    fun isKids(v: Vid): Boolean =
+        Prefs.kidsHas(v.id) || WORDS.containsMatchIn(v.title) || WORDS.containsMatchIn(v.channel) ||
+            known().let { v.id in it || Match.norm(v.title) in it }
+
+    fun notKids(l: List<Vid>): List<Vid> = l.filter { !isKids(it) }
+
+    /** 일반 모드 '나를 위한 믹스'·빠른 선곡 씨앗: 많이 들은 곡 중 동요 빼고 */
+    fun seeds(limit: Int = 6): List<Vid> = Plays.seeds(30).filter { !isKids(it) }.take(limit)
+
+    /** AI DJ에 알려 줄 많이 들은 가수 (동요 가수 빼고) */
+    fun artists(): List<String> {
+        val kidsArtists = Plays.seeds(60).filter { isKids(it) }.map { it.channel }.toSet()
+        return Plays.topArtists(16).filter { it !in kidsArtists && !WORDS.containsMatchIn(it) }.take(8)
+    }
 
     /** 이어 듣기에 붙일 동요 (동요 종합 차트 + 받아 둔 추천 곡에서, 지금 목록에 없는 것) */
     fun pool(exclude: Set<String>): List<Vid> {
