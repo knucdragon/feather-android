@@ -454,6 +454,10 @@ object Prefs {
         return p
     }
 
+    /** 정해진 ID의 플레이리스트 (없으면 만듦) — 오토 재생 화면 '담기'는 '🚗 차에서 담은 곡'에 */
+    fun ensurePlist(id: String, name: String): Plist =
+        plist(id) ?: Plist(id, name, emptyList(), System.currentTimeMillis()).also { savePlists(listOf(it) + plists()) }
+
     fun renamePlist(id: String, name: String) {
         val t = name.trim().take(40)
         if (t.isEmpty()) return

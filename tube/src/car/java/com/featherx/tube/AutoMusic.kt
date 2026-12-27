@@ -24,4 +24,11 @@ object AutoMusic {
     fun startList(): List<Vid> = emptyList()
 
     fun modeButton(): androidx.media3.session.CommandButton? = null
+
+    fun carButtons(): List<androidx.media3.session.CommandButton> = emptyList()
+
+    fun carSig(): String = ""
+
+    const val CAR_PL = "pcar"
+    const val CAR_PL_NAME = ""
 }

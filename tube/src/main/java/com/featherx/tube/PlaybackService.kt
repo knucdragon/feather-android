@@ -58,8 +58,11 @@ class PlaybackService : MediaLibraryService() {
                     }
                 }
             }
-            // 오토에 연결·해제되면 '키즈 모드' 버튼을 붙이고 뗌 (폰만 쓸 때는 잠금 화면에 안 보이게)
+            // 오토에 연결·해제되면 재생 화면 버튼(좋아요·싫어요·담기·키즈 모드)을 붙이고 뗌 (폰만 쓸 때는 잠금 화면에 안 보이게)
+            // 곡이 바뀌거나 좋아요를 누르면 버튼 모양도 (♡ → ♥)
             CarState.listeners += carChanged
+            Mq.listeners += carChanged
+            Prefs.listeners += carChanged
             if (CarState.connected) setModeButton()
         }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
@@ -74,12 +77,16 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val carChanged: () -> Unit = { main.post { setModeButton() } }
+    private var buttonsSig: String? = null
 
-    /** 깃털뮤직: 오토 재생 화면 '키즈 모드' 버튼을 지금 상태대로 (오토 연결 중에만) */
-    private fun setModeButton() {
+    /** 깃털뮤직: 오토 재생 화면 버튼을 지금 상태대로 (오토 연결 중에만, 바뀐 게 없으면 안 보냄) */
+    private fun setModeButton(force: Boolean = false) {
         val s = session ?: return
-        val b = AutoMusic.modeButton()
-        s.setMediaButtonPreferences(listOfNotNull(b))
+        val sig = AutoMusic.carSig()
+        if (!force && sig == buttonsSig) return
+        buttonsSig = sig
+        val bs = AutoMusic.carButtons()
+        s.setMediaButtonPreferences(bs)
         // 기록: 오토가 실제로 보는 버튼 (안드로이드 미디어 세션의 custom actions)
         main.postDelayed({
             val acts = try {
@@ -87,13 +94,15 @@ class PlaybackService : MediaLibraryService() {
             } catch (e: Throwable) {
                 e.javaClass.simpleName
             }
-            PlayLog.add("오토 버튼 ${b?.displayName ?: "없음"} → 세션 [$acts]")
+            PlayLog.add("오토 버튼 ${bs.joinToString(" · ") { it.displayName }.ifEmpty { "없음" }} → 세션 [$acts]")
         }, 600)
     }
 
     override fun onDestroy() {
         refresh = null
         CarState.listeners -= carChanged
+        Mq.listeners -= carChanged
+        Prefs.listeners -= carChanged
         session?.let {
             it.player.release()
             it.release()
@@ -260,10 +269,14 @@ class PlaybackService : MediaLibraryService() {
             if (!BuildConfig.MUSIC) return super.onConnect(session, controller)
             val cmds = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(SessionCommand(CMD_KIDS, Bundle.EMPTY))
+                .add(SessionCommand(CMD_LIKE, Bundle.EMPTY))
+                .add(SessionCommand(CMD_DISLIKE, Bundle.EMPTY))
+                .add(SessionCommand(CMD_ADD, Bundle.EMPTY))
+                .add(SessionCommand(CMD_FAV, Bundle.EMPTY))
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(cmds)
-                .setMediaButtonPreferences(listOfNotNull(AutoMusic.modeButton()))
+                .setMediaButtonPreferences(AutoMusic.carButtons())
                 .build()
         }
 
@@ -274,7 +287,48 @@ class PlaybackService : MediaLibraryService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
-            if (!BuildConfig.MUSIC || customCommand.customAction != CMD_KIDS) return super.onCustomCommand(session, controller, customCommand, args)
+            if (!BuildConfig.MUSIC) return super.onCustomCommand(session, controller, customCommand, args)
+            val ok = Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            val v = Mq.current()
+            when (customCommand.customAction) {
+                CMD_KIDS -> {}
+                // ♡ 좋아요: 담고 비슷한 곡 세 곡을 바로 뒤에 (다시 누르면 취소)
+                CMD_LIKE -> {
+                    if (v != null && !Radio.isRadio(v) && !Resolve.pending(v)) {
+                        val on = Prefs.toggleLike(v)
+                        PlayLog.add(if (on) "오토 좋아요: ${v.title}" else "오토 좋아요 취소: ${v.title}")
+                        if (on) {
+                            Taste.liked(v)
+                            Mq.curate(v)
+                        }
+                    }
+                    setModeButton(true)
+                    return ok
+                }
+                // 👎 싫어요: 넘기고 그 곡·비슷한 추천은 다시 안 나오게
+                CMD_DISLIKE -> {
+                    if (v != null && !Radio.isRadio(v) && !Resolve.pending(v)) Mq.dislike(v)
+                    setModeButton(true)
+                    return ok
+                }
+                // ＋ 담기: '🚗 차에서 담은 곡' (다시 누르면 뺌)
+                CMD_ADD -> {
+                    if (v != null && !Radio.isRadio(v) && !Resolve.pending(v)) {
+                        val p = Prefs.ensurePlist(AutoMusic.CAR_PL, AutoMusic.CAR_PL_NAME)
+                        if (p.songs.any { it.id == v.id }) Prefs.removeFromPlist(p.id, v.id) else Prefs.addToPlist(p.id, v)
+                        PlayLog.add("오토 담기: ${v.title} → ${p.name}")
+                    }
+                    setModeButton(true)
+                    return ok
+                }
+                // ☆ 라디오 즐겨찾기
+                CMD_FAV -> {
+                    if (v != null && Radio.isRadio(v)) Radio.toggleFav(v.id)
+                    setModeButton(true)
+                    return ok
+                }
+                else -> return super.onCustomCommand(session, controller, customCommand, args)
+            }
             val on = !Prefs.mKids
             AutoMusic.setKids(on)
             if (on) {
@@ -470,5 +524,9 @@ class PlaybackService : MediaLibraryService() {
 
         /** 오토 재생 화면 '키즈 모드' 버튼 */
         const val CMD_KIDS = "com.featherx.music.KIDS"
+        const val CMD_LIKE = "com.featherx.music.LIKE"
+        const val CMD_DISLIKE = "com.featherx.music.DISLIKE"
+        const val CMD_ADD = "com.featherx.music.ADD"
+        const val CMD_FAV = "com.featherx.music.FAV"
     }
 }

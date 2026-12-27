@@ -504,8 +504,12 @@ if [ -s out/feathermusic.apk ]; then
   adb logcat -d | grep -E "tube-log" | grep -E "라디오|알림" | tail -30 > "$OUT/music_radio_phone.txt" || true
   # 오토 흉내: 맨 끝 '키즈 모드' 탭 → 타일 누름 → 탭이 동요로 다시 오는지 → 다시 눌러 원래대로
   # (이어서 라디오: 라디오 탭(⭐ 즐겨찾기 맨 위) → 방송사 묶음 → KBS 1라디오 → 다음 방송 → 말로 찾기 → 즐겨찾기 칸끼리 ⏭)
+  # 오토 연결 흉내 중에 (재생 화면 버튼: 좋아요·싫어요·담기·즐겨찾기)
+  adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest --ez car true
+  sleep 1
   adb shell am start -n com.featherx.tubeprobe/.BrowseProbe
-  sleep 296
+  sleep 300
+  adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest --ez car false
   adb logcat -d | grep -E "tube-browse|tube-resolve|tube-log" | grep -vE "WifiThroughput" | tail -300 > "$OUT/music_aa_browse.txt" || true
   adb shell am force-stop com.featherx.tubeprobe
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity

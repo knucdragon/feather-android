@@ -1067,7 +1067,7 @@ class MusicActivity : Activity() {
                 djBusy = false
                 if (isDestroyed) return@post
                 if (r is Ai.Mix) {
-                    Mq.start(r.songs, 0, shuffleOn = false, src = "ai")
+                    Mq.start(Taste.filter(r.songs).ifEmpty { r.songs }, 0, shuffleOn = false, src = "ai")
                     showNp(true)
                     snack(r.title + (if (r.comment.isNotBlank()) " — ${r.comment}" else ""), "🎧")
                 } else {
@@ -1686,9 +1686,13 @@ class MusicActivity : Activity() {
                 showNp(true)
             }
             val liked = Prefs.isLiked(v.id)
-            Sheet.row(this, c, if (liked) "💔" else "❤️", if (liked) "좋아요 취소" else "좋아요", "") {
+            Sheet.row(this, c, if (liked) "💔" else "❤️", if (liked) "좋아요 취소" else "좋아요", if (liked) "" else "비슷한 곡을 더 추천") {
                 d.dismiss()
                 real(v) { toggleLike(it) }
+            }
+            if (!liked) Sheet.row(this, c, "👎", "싫어요", "이 곡은 다시 안 나오고 비슷한 추천도 줄여요") {
+                d.dismiss()
+                real(v) { dislike(it) }
             }
             Sheet.row(this, c, "📂", "플레이리스트에 담기", "") {
                 d.dismiss()
@@ -1839,8 +1843,57 @@ class MusicActivity : Activity() {
 
     private fun toggleLike(v: Vid) {
         val on = Prefs.toggleLike(v)
-        snack(if (on) "좋아요 표시한 곡에 담았어요" else "좋아요를 취소했어요", if (on) "❤️" else "💔")
+        // 좋아요: 듣는 중인 곡이면 비슷한 곡 세 곡을 바로 뒤에 (오토 재생 화면 ♡와 같음)
+        val now = on && Mq.current()?.id == v.id
+        if (on) {
+            Taste.liked(v)
+            Mq.curate(v)
+        }
+        snack(
+            when {
+                now -> "좋아요 — 비슷한 곡을 바로 뒤에 이어 드릴게요"
+                on -> "좋아요 표시한 곡에 담았어요 · 빠른 선곡에 비슷한 곡이 더 나와요"
+                else -> "좋아요를 취소했어요"
+            },
+            if (on) "❤️" else "💔",
+        )
         updateLike()
+    }
+
+    /** 싫어요: 이 곡은 다시 안 나오고, 그 가수는 추천에서 뺌 (좋아요한 곡이 있는 가수는 곡만) */
+    private fun dislike(v: Vid) {
+        val artistLiked = Prefs.liked().any { it.channel == v.channel }
+        Mq.dislike(v)
+        homeKey = ""
+        snack(if (artistLiked) "싫어요 — 이 곡은 다시 안 들려 드릴게요" else "싫어요 — 이 곡과 ${v.channel.substringBefore(" (").take(14)} 곡은 추천에서 뺄게요", "👎")
+    }
+
+    /** 설정 '싫어요 목록': 누르면 되돌림 */
+    private fun dislikeMenu() {
+        val songs = Taste.dislikedSongs()
+        val artists = Taste.blockedArtists()
+        Sheet.open(this, "👎 싫어요 목록 · 누르면 되돌려요") { c, d ->
+            if (songs.isEmpty() && artists.isEmpty()) {
+                c.addView(Ui.tv(this, "싫어요 한 곡이 없어요\n곡 메뉴나 오토 재생 화면의 👎로 표시해요", 14f, Ui.fg2).apply { setPadding(dp(20), dp(8), dp(20), dp(16)); setLineSpacing(0f, 1.3f) })
+                return@open
+            }
+            artists.take(40).forEach { a ->
+                Sheet.row(this, c, "🎤", a, "추천에서 뺀 가수 · 되돌리기") {
+                    d.dismiss()
+                    Taste.undoArtist(a)
+                    homeKey = ""
+                    snack("$a 곡을 다시 추천해요", "🎤")
+                }
+            }
+            songs.take(60).forEach { v ->
+                Sheet.row(this, c, "🎵", v.title, "${v.channel.take(16)} · 되돌리기") {
+                    d.dismiss()
+                    Taste.undoSong(v.id)
+                    homeKey = ""
+                    snack("'${v.title.take(16)}'을 다시 들려 드려요", "🎵")
+                }
+            }
+        }
     }
 
     /** 담을 플레이리스트 고르기 (없으면 새로 만들기) */
@@ -1935,6 +1988,10 @@ class MusicActivity : Activity() {
                 Prefs.mRadio = !Prefs.mRadio
                 Mq.radioChanged()
                 snack(if (Prefs.mRadio) "목록이 끝나면 비슷한 곡을 이어서 들려 드려요" else "목록이 끝나면 멈춰요", "🔁")
+            }
+            Sheet.row(this, c, "👎", "싫어요 목록", "${Taste.dislikedSongs().size}곡 · 가수 ${Taste.blockedArtists().size}") {
+                d.dismiss()
+                dislikeMenu()
             }
             Sheet.row(this, c, "🔀", "덜 반복되는 셔플", onOff(Prefs.mFresh)) {
                 d.dismiss()

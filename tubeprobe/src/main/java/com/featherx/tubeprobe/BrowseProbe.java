@@ -53,7 +53,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 320_000);
+        h.postDelayed(this::finish, 330_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -85,7 +85,18 @@ public final class BrowseProbe extends Activity {
             controller.getTransportControls().playFromMediaId("mode:kids", null);
         }, 30_000);
         h.postDelayed(() -> state("끈 뒤"), 50_000);
-        h.postDelayed(this::radio, 54_000);
+        // 재생 화면 버튼 (오토 연결 흉내 중): ♡ 좋아요 → ♥로 바뀌는지, 👎 싫어요 → 다음 곡으로 넘어가는지
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 좋아요 버튼");
+            controller.getTransportControls().sendCustomAction("com.featherx.music.LIKE", null);
+        }, 51_000);
+        h.postDelayed(() -> state("좋아요 뒤"), 53_000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 싫어요 버튼");
+            controller.getTransportControls().sendCustomAction("com.featherx.music.DISLIKE", null);
+        }, 54_000);
+        h.postDelayed(() -> state("싫어요 뒤"), 56_500);
+        h.postDelayed(this::radio, 58_000);
     }
 
     private void list(String id) {
@@ -134,6 +145,11 @@ public final class BrowseProbe extends Activity {
             controller.getTransportControls().skipToNext();
         }, 78_000);
         h.postDelayed(() -> state("즐겨찾기 다음"), 90_000);
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 즐겨찾기 버튼 (라디오)");
+            controller.getTransportControls().sendCustomAction("com.featherx.music.FAV", null);
+        }, 91_000);
+        h.postDelayed(() -> state("즐겨찾기 버튼 뒤"), 93_000);
         String[] ids = {"radio:sbs-power", "radio:kbs-1r", "radio:mbc-sfm"};
         for (int i = 0; i < ids.length; i++) listen(ids[i], 94_000L + i * 44_000L);
         h.postDelayed(() -> {

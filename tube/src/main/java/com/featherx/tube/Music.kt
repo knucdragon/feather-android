@@ -373,6 +373,55 @@ object Mq {
         changed()
     }
 
+    // ── 좋아요·싫어요 (폰·오토 재생 화면 버튼) ──
+    /** 좋아요한 곡이 지금 곡이면 비슷한 곡 세 곡을 바로 뒤에 (이미 담긴 곡·싫어요 한 곡은 빼고) */
+    fun curate(v: Vid) {
+        val cur = current() ?: return
+        if (cur.id != v.id || Radio.isRadio(cur)) return
+        val g = gen
+        val exclude = HashSet<String>().apply { songs.forEach { add(it.id); add(Match.norm(it.title)) } }
+        Yt.io.execute {
+            val l = try { Taste.similar(v, exclude) } catch (_: Throwable) { emptyList() }
+            main.post {
+                if (g != gen || l.isEmpty() || current()?.id != v.id) return@post
+                val o = order.toMutableList()
+                l.forEachIndexed { k, s ->
+                    songs.add(s)
+                    o.add(pos + 1 + k, songs.size - 1)
+                }
+                order = o.toIntArray()
+                PlayLog.add("좋아요 → 비슷한 곡 ${l.size}곡 다음에: " + l.joinToString(" · ") { it.title.take(20) })
+                syncNext()
+                changed()
+            }
+        }
+    }
+
+    /** 싫어요: 기록하고, 앞으로 나올 곡 중 싫어요 한 곡·추천에서 뺀 가수 곡은 빼고, 지금 곡이면 넘김 */
+    fun dislike(v: Vid) {
+        Taste.dislike(v)
+        if (pos >= 0) {
+            val keep = order.filterIndexed { i, si -> i <= pos || Taste.ok(songs[si]) }
+            if (keep.size != order.size) {
+                order = keep.toIntArray()
+                syncNext()
+            }
+        }
+        changed()
+        if (current()?.id != v.id) return
+        if (nextPos() != null) {
+            next()
+        } else {
+            // 다음 곡이 없으면 비슷한 곡을 받아 넘기고, 받을 수 없으면 멈춤
+            wantNext = true
+            maybeRadio(force = true)
+            if (!radioBusy) {
+                wantNext = false
+                Hub.peek()?.pause()
+            }
+        }
+    }
+
     /** 재생 목록 끝에 */
     fun add(v: Vid) {
         if (order.isEmpty()) {
@@ -464,7 +513,8 @@ object Mq {
                 if (g != gen || songs.isEmpty() || radioFor != seed.id) return@post
                 val have = songs.map { it.id }.toHashSet()
                 s?.let { have += it.id }
-                val add = l.filter { have.add(it.id) }.take(if (many) 25 else 15)
+                // 싫어요 한 곡·추천에서 뺀 가수는 안 붙임
+                val add = Taste.filter(l).filter { have.add(it.id) }.take(if (many) 25 else 15)
                 if (add.isEmpty()) {
                     wantNext = false
                     return@post
@@ -486,12 +536,21 @@ object Mq {
     // ── 플레이어와 맞추기 ──
     private fun songAt(p: Int): Vid? = order.getOrNull(p)?.let { songs.getOrNull(it) }
 
-    private fun nextPos(): Int? = when {
-        order.isEmpty() || pos < 0 -> null
-        pos + 1 < order.size -> pos + 1
-        // 라디오는 마지막 방송 다음이 첫 방송
-        repeat == 1 || Radio.isRadio(current()) -> 0
-        else -> null
+    /** 다음에 틀 곡 (싫어요 한 곡은 건너뜀 — 라디오는 마지막 방송 다음이 첫 방송) */
+    private fun nextPos(): Int? {
+        if (order.isEmpty() || pos < 0) return null
+        val wrap = repeat == 1 || Radio.isRadio(current())
+        var p = pos
+        for (k in order.indices) {
+            p = when {
+                p + 1 < order.size -> p + 1
+                wrap -> 0
+                else -> return null
+            }
+            val s = songAt(p) ?: return null
+            if (Radio.isRadio(s) || !Taste.isDisliked(s)) return p
+        }
+        return null
     }
 
     private fun slot(p: Int): MediaItem = Hub.item(songs[order[p]], audioOnly = true, big = true).buildUpon().setTag(Slot(p)).build()

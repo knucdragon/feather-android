@@ -125,10 +125,17 @@ object KidsRec {
         Prefs.kidsHas(v.id) || WORDS.containsMatchIn(v.title) || WORDS.containsMatchIn(v.channel) ||
             known().let { v.id in it || Match.norm(v.title) in it }
 
-    fun notKids(l: List<Vid>): List<Vid> = l.filter { !isKids(it) }
+    /** 일반 모드 홈·추천에 보일 곡: 동요와 싫어요 한 곡·추천에서 뺀 가수를 빼고 */
+    fun notKids(l: List<Vid>): List<Vid> = l.filter { !isKids(it) && Taste.ok(it) }
 
-    /** 일반 모드 '나를 위한 믹스'·빠른 선곡 씨앗: 많이 들은 곡 중 동요 빼고 */
-    fun seeds(limit: Int = 6): List<Vid> = Plays.seeds(30).filter { !isKids(it) }.take(limit)
+    /**
+     * 일반 모드 '나를 위한 믹스'·빠른 선곡 씨앗: 최근 좋아요한 두 곡을 먼저(좋아요하면 그 곡과 비슷한 곡으로 큐레이션), 그다음 많이 들은 곡
+     * 동요·싫어요는 빼고, 같은 가수는 하나만
+     */
+    fun seeds(limit: Int = 6): List<Vid> {
+        val seen = HashSet<String>()
+        return (Prefs.liked().take(2) + Plays.seeds(30)).filter { !isKids(it) && Taste.ok(it) && seen.add(it.channel.ifEmpty { it.id }) }.take(limit)
+    }
 
     /** AI DJ에 알려 줄 많이 들은 가수 (동요 가수 빼고) */
     fun artists(): List<String> {

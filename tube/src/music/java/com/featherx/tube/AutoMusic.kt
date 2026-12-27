@@ -81,6 +81,51 @@ object AutoMusic {
             .build()
     }
 
+    /** 오토 재생 화면 '담기'가 담는 플레이리스트 */
+    const val CAR_PL = "pcar"
+    const val CAR_PL_NAME = "🚗 차에서 담은 곡"
+
+    private fun cmd(icon: Int, name: String, action: String) = androidx.media3.session.CommandButton.Builder(androidx.media3.session.CommandButton.ICON_UNDEFINED)
+        .setCustomIconResId(icon)
+        .setDisplayName(name)
+        .setSessionCommand(androidx.media3.session.SessionCommand(action, Bundle.EMPTY))
+        .build()
+
+    /**
+     * 오토 재생 화면 버튼 (오토에 연결돼 있을 때만)
+     * 노래: ♡ 좋아요(비슷한 곡 큐레이션) · 👎 싫어요(넘기고 비슷한 곡 덜) · ＋ 차에서 담은 곡 · 🧸 키즈 모드
+     * 라디오: ☆ 즐겨찾기 · 🧸 키즈 모드
+     */
+    fun carButtons(): List<androidx.media3.session.CommandButton> {
+        if (!CarState.connected) return emptyList()
+        val v = Mq.current()
+        val out = ArrayList<androidx.media3.session.CommandButton>()
+        if (v != null && Radio.isRadio(v)) {
+            val fav = Radio.isFav(v.id)
+            out += cmd(if (fav) R.drawable.ic_star else R.drawable.ic_star_o, if (fav) "즐겨찾기 빼기" else "즐겨찾기", PlaybackService.CMD_FAV)
+        } else if (v != null && !Resolve.pending(v)) {
+            val liked = Prefs.isLiked(v.id)
+            out += cmd(if (liked) R.drawable.ic_heart else R.drawable.ic_heart_o, if (liked) "좋아요 취소" else "좋아요", PlaybackService.CMD_LIKE)
+            out += cmd(R.drawable.ic_thumb_down, "싫어요", PlaybackService.CMD_DISLIKE)
+            val added = Prefs.plist(CAR_PL)?.songs?.any { it.id == v.id } == true
+            out += cmd(if (added) R.drawable.ic_playlist_added else R.drawable.ic_playlist_add, if (added) "차에서 담은 곡에서 빼기" else "차에서 담은 곡에 담기", PlaybackService.CMD_ADD)
+        }
+        modeButton()?.let { out += it }
+        return out
+    }
+
+    /** 버튼이 바뀌었는지 (같으면 다시 보내지 않음) */
+    fun carSig(): String {
+        if (!CarState.connected) return "off"
+        val v = Mq.current()
+        return "${Prefs.mKids}|${v?.id}|" + when {
+            v == null -> ""
+            Radio.isRadio(v) -> "r${Radio.isFav(v.id)}"
+            Resolve.pending(v) -> "p"
+            else -> "${Prefs.isLiked(v.id)}|${Prefs.plist(CAR_PL)?.songs?.any { it.id == v.id } == true}"
+        }
+    }
+
     private fun modeItem(): MediaItem {
         val kids = Prefs.mKids
         val art = android.net.Uri.parse("android.resource://${BuildConfig.APPLICATION_ID}/" + (if (kids) R.drawable.aa_kids_off else R.drawable.aa_kids_on))
@@ -295,7 +340,7 @@ object AutoMusic {
                 val now = System.currentTimeMillis()
                 val l = mixes[id]?.takeIf { now - it.first < 3_600_000L }?.second
                     ?: Yt.mix(id).also { if (it.isNotEmpty()) mixes[id] = now to it }
-                songs(parentId, l, audioOnly)
+                songs(parentId, Taste.filter(l), audioOnly)
             }
             parentId.startsWith("kr:") -> {
                 val sh = KidsRec.SHELVES.getOrNull(parentId.removePrefix("kr:").toIntOrNull() ?: -1) ?: return Page(emptyList())
