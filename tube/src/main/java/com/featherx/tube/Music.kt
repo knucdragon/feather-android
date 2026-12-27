@@ -899,11 +899,6 @@ object Mq {
     )
 
     fun sessionPlayer(pl: ExoPlayer): Player = object : ForwardingPlayer(pl) {
-        // 라디오를 오래 멈췄다가 오토·블루투스로 다시 틀면 지금 방송으로
-        override fun play() {
-            catchUp(this)
-            super.play()
-        }
         override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon().addAll(*NAV).build()
         override fun isCommandAvailable(command: Int): Boolean = command in NAV || super.isCommandAvailable(command)
         override fun hasNextMediaItem(): Boolean = !Mq.isEmpty()
@@ -928,8 +923,14 @@ object Mq {
         )
 
         // 앱을 껐다 켠 뒤 블루투스 ▶: 마지막 곡을 그 자리부터
+        // 라디오를 오래 멈췄다가 오토·블루투스로 다시 틀면 지금 방송으로
         override fun play() {
-            if (pl.mediaItemCount == 0 && Mq.current() != null) Mq.play() else super.play()
+            if (pl.mediaItemCount == 0 && Mq.current() != null) {
+                Mq.play()
+            } else {
+                catchUp(this)
+                super.play()
+            }
         }
     }
 
