@@ -533,7 +533,14 @@ class MusicActivity : Activity() {
                 }
                 sq.addView(star, Ui.flp(dp(40), dp(40), Gravity.TOP or Gravity.END))
                 b.addView(sq, Ui.lp(-1, -2))
-                b.addView(Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+                b.addView(
+                    Ui.tv(this, v.title, 12.5f, Ui.fg, Ui.semi(this), 2).apply {
+                        gravity = Gravity.CENTER
+                        // 두 줄일 때 낱말 단위로 ('교통방\n송'처럼 끊기지 않게)
+                        if (Build.VERSION.SDK_INT >= 33) lineBreakWordStyle = android.graphics.text.LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE
+                    },
+                    Ui.lp(-1, -2).apply { topMargin = dp(6) },
+                )
                 Ui.press(b, null, dp(12).toFloat())
                 b.contentDescription = "${v.title} 듣기"
                 b.setOnClickListener {

@@ -481,7 +481,8 @@ if [ -s out/feathermusic.apk ]; then
   tap_text "라디오" mr1
   sleep 3
   shot 44a_music_radio_tab
-  XY=$(python3 tube/ci/find.py "$OUT/ui_mr1.xml" "TBN 대구 교통방송")
+  ui mr1b
+  XY=$(python3 tube/ci/find.py "$OUT/ui_mr1b.xml" "TBN 대구 교통방송")
   [ -n "$XY" ] && adb shell input swipe $XY $XY 900
   sleep 2
   shot 44d_music_radio_menu
