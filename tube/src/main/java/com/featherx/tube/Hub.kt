@@ -197,7 +197,7 @@ object Hub {
 
     private fun create(ctx: Context): ExoPlayer {
         appCtx = ctx
-        val pl = ExoPlayer.Builder(ctx, DefaultRenderersFactory(ctx).setEnableDecoderFallback(true))
+        val pl = ExoPlayer.Builder(ctx, (if (BuildConfig.MUSIC) RadioTap.renderers(ctx) else DefaultRenderersFactory(ctx)).setEnableDecoderFallback(true))
             .setLoadControl(loadControl())
             .setMediaSourceFactory(TubeSourceFactory(ctx))
             .setAudioAttributes(
@@ -377,7 +377,9 @@ object Hub {
             playing && show != null -> show.title
             else -> name
         }
+        val status = if (playing) RadioTap.status(v.id) else null
         val sub = when {
+            status != null -> "🎵 $status"
             song != null -> listOf(song.artist, show?.title ?: name).filter { it.isNotEmpty() }.joinToString(" · ")
             playing && show != null -> "$name · ${show.range()}"
             show != null -> show.title

@@ -105,6 +105,7 @@ object AutoMusic {
         if (v != null && Radio.isRadio(v)) {
             val fav = Radio.isFav(v.id)
             out += cmd(if (fav) R.drawable.ic_star else R.drawable.ic_star_o, if (fav) "즐겨찾기 빼기" else "즐겨찾기", PlaybackService.CMD_FAV)
+            if (RadioTap.usable(v.id)) out += cmd(R.drawable.ic_search, "곡 찾기", PlaybackService.CMD_FIND)
         } else if (v != null && !Resolve.pending(v)) {
             val liked = Prefs.isLiked(v.id)
             out += cmd(if (liked) R.drawable.ic_heart else R.drawable.ic_heart_o, if (liked) "좋아요 취소" else "좋아요", PlaybackService.CMD_LIKE)

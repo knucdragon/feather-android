@@ -881,6 +881,7 @@ object Mq {
         val on = pl != null && v != null && Radio.isRadio(v) && pl.playWhenReady &&
             pl.playbackState != Player.STATE_IDLE && pl.playbackState != Player.STATE_ENDED && pl.currentMediaItem?.mediaId == v.id
         RadioSong.watch(if (on) v?.id else null)
+        RadioTap.watch(if (on) v?.id else null)
     }
 
     /** 플레이어 항목의 제목·부제·그림을 지금 방송·지금 곡으로 (주소가 같아 다시 받지 않음 — 소리 안 끊김) */

@@ -88,6 +88,8 @@ class MusicActivity : Activity() {
     private lateinit var npSub: TextView
     /** 라디오: 지금 나오는 곡 (MBC·SBS) — 누르면 '라디오에서 나온 곡' */
     private lateinit var npSong: TextView
+    /** 라디오 '곡 찾기' (곡 정보를 안 주는 KBS·CBS·교통방송 등) */
+    private lateinit var npFind: TextView
     private lateinit var npLike: ImageView
     private lateinit var npSeek: SeekBar
     private lateinit var npPos: TextView
@@ -525,7 +527,7 @@ class MusicActivity : Activity() {
                 radioBox.addView(stationGrid(Radio.vids(g), "radio:$g"))
             }
             radioBox.addView(
-                Ui.tv(this, "방송사가 웹·앱으로 내보내는 실시간 방송을 그대로 들어요 · 데이터는 1시간에 약 30~60MB · MBC·SBS는 지금 나오는 곡도 보여요", 12f, Ui.fg3).apply {
+                Ui.tv(this, "방송사가 웹·앱으로 내보내는 실시간 방송을 그대로 들어요 · 데이터는 1시간에 약 30~60MB · MBC·SBS는 지금 나오는 곡이 저절로 보이고, 다른 방송은 재생 화면의 '곡 찾기'로 찾아요", 12f, Ui.fg3).apply {
                     setPadding(dp(18), dp(20), dp(18), 0)
                     setLineSpacing(0f, 1.3f)
                 },
@@ -1645,7 +1647,7 @@ class MusicActivity : Activity() {
             btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f))
             box.addView(btns)
         } else if (key == K_ONAIR) {
-            box.addView(state("📻", "아직 라디오에서 나온 곡이 없어요", "MBC·SBS 라디오를 들으면 나온 곡이 여기에 모여요"))
+            box.addView(state("📻", "아직 라디오에서 나온 곡이 없어요", "MBC·SBS에서 나온 곡과 '곡 찾기'로 찾은 곡이 여기에 모여요"))
         } else {
             box.addView(state("🎵", "아직 담긴 노래가 없어요", "노래의 ⋮ → '플레이리스트에 담기'"))
         }
@@ -2265,6 +2267,15 @@ class MusicActivity : Activity() {
         tx.addView(npSub, Ui.lp(-1, -2).apply { topMargin = dp(6) })
         tx.addView(npSong, Ui.lp(-1, -2).apply { topMargin = dp(6) })
         info.addView(tx, Ui.lp(0, -2, 1f))
+        npFind = Ui.tv(this, "곡 찾기", 13.5f, Color.WHITE, Ui.semi(this), 1).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(14), 0, dp(14), 0)
+            contentDescription = "지금 나오는 곡 찾기"
+            visibility = View.GONE
+            Ui.press(this, Ui.rect(ACC, dp(19).toFloat()), dp(19).toFloat())
+            setOnClickListener { RadioTap.find(Mq.current()?.id) }
+        }
+        info.addView(npFind, Ui.lp(-2, dp(38)).apply { marginStart = dp(8); marginEnd = dp(12) })
         npLike = Ui.icon(this, R.drawable.ic_heart_o, Color.WHITE, 46, 10, "좋아요") { Mq.current()?.let { toggleLike(it) } }
         info.addView(npLike)
         npAdd = Ui.icon(this, R.drawable.ic_playlist_add, Color.WHITE, 46, 10, "플레이리스트에 담기") { Mq.current()?.let { pickPlist(it) } }
@@ -2662,11 +2673,14 @@ class MusicActivity : Activity() {
             live -> "실시간 · ${v.channel}"
             else -> v.channel
         }
-        val songLine = song?.let { "♪ ${it.line()}  ›" }
+        val status = if (live) RadioTap.status(v.id) else null
+        npFind.visibility = if (live && RadioTap.usable(v.id)) View.VISIBLE else View.GONE
+        npFind.text = if (live && RadioTap.busy(v.id)) "듣는 중…" else "곡 찾기"
+        val songLine = status ?: song?.let { "♪ ${it.line()}  ›" }
         if (songLine == null) npSong.visibility = View.GONE
         else {
             if (npSong.text.toString() != songLine) npSong.text = songLine
-            npSong.contentDescription = "지금 나오는 곡 ${song.line()} — 누르면 라디오에서 나온 곡"
+            npSong.contentDescription = status ?: "지금 나오는 곡 ${song?.line()} — 누르면 라디오에서 나온 곡"
             npSong.visibility = View.VISIBLE
         }
         if (npLive != live) {

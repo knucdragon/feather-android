@@ -119,7 +119,23 @@ object RadioSong {
         fire()
     }
 
-    private fun fire() = listeners.forEach { runCatching { it() } }
+    internal fun fire() = listeners.forEach { runCatching { it() } }
+
+    /** 소리로 찾은 곡 (KBS·CBS 등 — [RadioTap]): 끝을 알 수 없어 보통 곡 길이(3분 반)만큼만 보여 줌 */
+    fun found(id: String, h: SongFinder.Hit) {
+        val now = System.currentTimeMillis()
+        val left = (210_000L - h.offsetMs).coerceIn(45_000L, 210_000L)
+        val s = Song(norm(id), h.title, h.artist, h.image, now - h.offsetMs.coerceIn(0L, 600_000L), now + left, null)
+        cur = s
+        remember(s)
+        fire()
+        main.postDelayed({
+            if (cur === s) {
+                cur = null
+                fire()
+            }
+        }, left + 500)
+    }
 
     // ── 받기·읽기 ──
     private fun fetch(sid: String): Song? {

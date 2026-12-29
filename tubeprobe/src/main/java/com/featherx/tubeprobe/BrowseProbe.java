@@ -152,7 +152,7 @@ public final class BrowseProbe extends Activity {
         }, 91_000);
         h.postDelayed(() -> state("즐겨찾기 버튼 뒤"), 93_000);
         // 지금 나오는 곡: SBS·MBC (곡=곡 이름, 부제=가수 · 프로그램 — 말하는 중이면 프로그램)
-        String[] ids = {"radio:sbs-power", "radio:kbs-1r", "radio:mbc-fm4u"};
+        String[] ids = {"radio:cbs-mfm", "radio:kbs-1r", "radio:mbc-fm4u"};
         for (int i = 0; i < ids.length; i++) listen(ids[i], 94_000L + i * 44_000L);
         long end = 94_000L + ids.length * 44_000L;
         h.postDelayed(() -> {
@@ -177,7 +177,8 @@ public final class BrowseProbe extends Activity {
                     int code = st == null ? -1 : st.getState();
                     if (n > 3 && code != PlaybackStateCompat.STATE_PLAYING) gaps++;
                     Log.i(TAG, "  " + id + " " + (n * 2) + "초: 상태=" + code + " 위치=" + (st == null ? -1 : st.getPosition() / 1000) + "초");
-                    if (n == 10 || n == 20) state("  " + id + " " + (n * 2) + "초 지금 곡");
+                    if (n == 6 && id.contains("cbs")) controller.getTransportControls().sendCustomAction("com.featherx.music.FIND", null);
+                    if (n == 7 || n == 10 || n == 20) state("  " + id + " " + (n * 2) + "초 지금 곡");
                     if (n == 20) Log.i(TAG, "40초 듣기 끝 " + id + ": 시작 6초 뒤부터 재생 아닌 순간 " + gaps + "번");
                 }, n * 2000L);
             }

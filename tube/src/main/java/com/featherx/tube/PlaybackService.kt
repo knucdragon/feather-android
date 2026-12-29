@@ -285,6 +285,7 @@ class PlaybackService : MediaLibraryService() {
                 .add(SessionCommand(CMD_DISLIKE, Bundle.EMPTY))
                 .add(SessionCommand(CMD_ADD, Bundle.EMPTY))
                 .add(SessionCommand(CMD_FAV, Bundle.EMPTY))
+                .add(SessionCommand(CMD_FIND, Bundle.EMPTY))
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(cmds)
@@ -331,6 +332,11 @@ class PlaybackService : MediaLibraryService() {
                         PlayLog.add("오토 담기: ${v.title} → ${p.name}")
                     }
                     setModeButton(true)
+                    return ok
+                }
+                // 🔍 라디오 곡 찾기 (듣고 있는 소리로)
+                CMD_FIND -> {
+                    RadioTap.find(v?.id)
                     return ok
                 }
                 // ☆ 라디오 즐겨찾기
@@ -540,5 +546,6 @@ class PlaybackService : MediaLibraryService() {
         const val CMD_DISLIKE = "com.featherx.music.DISLIKE"
         const val CMD_ADD = "com.featherx.music.ADD"
         const val CMD_FAV = "com.featherx.music.FAV"
+        const val CMD_FIND = "com.featherx.music.FIND"
     }
 }

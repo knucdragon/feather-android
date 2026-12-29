@@ -530,7 +530,21 @@ if [ -s out/feathermusic.apk ]; then
   shot 44h_music_radio_tab_heard
   adb shell input keyevent KEYCODE_MEDIA_PAUSE
   sleep 1
-  adb logcat -d | grep -E "tube-log" | grep -E "지금 곡|지금 방송" | tail -40 > "$OUT/music_radio_song.txt" || true
+  # 곡 찾기: CBS 음악FM(최근 들은 방송) → 곡 찾기 버튼
+  tap_text "CBS 음악FM 듣기" mr8 first
+  sleep 14
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity --ez expand true
+  sleep 3
+  tap_text "지금 나오는 곡 찾기" mr9
+  sleep 1
+  shot 44i_music_find_busy
+  sleep 13
+  shot 44j_music_find_done
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE
+  sleep 1
+  adb logcat -d | grep -E "tube-log" | grep -E "지금 곡|지금 방송|곡 찾|곡 못" | tail -40 > "$OUT/music_radio_song.txt" || true
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2
