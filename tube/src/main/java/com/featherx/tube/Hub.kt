@@ -320,7 +320,7 @@ object Hub {
     /** @param fresh 같은 영상이라도 새로 풀게 (화질·자막을 바꿨을 때) */
     /** @param big 지금 재생할 곡 (깃털뮤직: 오토 재생 화면·알림에 크게 나오므로 큰 앨범아트) */
     fun item(v: Vid, audioOnly: Boolean = false, fresh: Boolean = false, queued: Boolean = false, big: Boolean = false): MediaItem {
-        if (Radio.isRadio(v)) return radioItem(v)
+        if (Radio.isRadio(v)) return radioItem(v, fresh, big || fresh)
         val extras = Bundle().apply {
             putString("cu", v.channelUrl)
             putString("th", v.thumb)
@@ -356,23 +356,39 @@ object Hub {
             .build()
     }
 
-    /** 깃털뮤직 실시간 라디오 항목 (radio://방송ID — 틀 때 주소를 받음) */
-    private fun radioItem(v: Vid): MediaItem {
+    /**
+     * 깃털뮤직 실시간 라디오 항목 (radio://방송ID — 틀 때 주소를 받음)
+     * @param playing 지금 듣는 방송: 제목 = 지금 방송(프로그램), 부제 = '방송 이름 · 18:05~20:00', 그림 = 프로그램 그림
+     *                목록(오토 칸): 제목 = 방송 이름, 부제 = 지금 방송
+     * @param fresh 주소를 새로 받게 (같은 주소면 플레이어가 편성 정보만 바꾸고 다시 받지 않음)
+     */
+    fun radioItem(v: Vid, fresh: Boolean = false, playing: Boolean = false): MediaItem {
+        val st = Radio.of(v.id)
+        val name = st?.name ?: v.title
+        val show = RadioNow.get(v.id)
         val extras = Bundle().apply {
             putString("th", v.thumb)
             putBoolean("l", true)
         }
+        val title = if (playing && show != null) show.title else name
+        val sub = when {
+            playing && show != null -> "$name · ${show.range()}"
+            show != null -> show.title
+            else -> st?.sub ?: v.channel
+        }
+        // 프로그램 그림이 없거나 못 받으면 방송 그림
+        val art = if (playing && show?.image != null) ArtProvider.uri(show.image, v.thumb) else ArtProvider.uri(v.thumb)
         return MediaItem.Builder()
             .setMediaId(v.id)
-            .setUri("radio://${v.id.removePrefix(Radio.PREFIX)}?m=a")
+            .setUri("radio://${v.id.removePrefix(Radio.PREFIX)}?m=a" + if (fresh) "&f=${System.nanoTime()}" else "")
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(v.title)
-                    .setArtist(v.channel)
-                    .setDisplayTitle(v.title)
-                    .setSubtitle(v.channel)
-                    .setStation(v.title)
-                    .setArtworkUri(ArtProvider.uri(v.thumb))
+                    .setTitle(title)
+                    .setArtist(sub)
+                    .setDisplayTitle(title)
+                    .setSubtitle(sub)
+                    .setStation(name)
+                    .setArtworkUri(art)
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)

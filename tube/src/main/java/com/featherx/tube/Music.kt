@@ -755,7 +755,10 @@ object Mq {
             songAt(t.p)?.id == m.mediaId -> t.p
             else -> order.indices.firstOrNull { songs[order[it]].id == m.mediaId } ?: pos
         }
-        if (Radio.isRadio(m.mediaId)) Radio.touch(m.mediaId)
+        if (Radio.isRadio(m.mediaId)) {
+            Radio.touch(m.mediaId)
+            refreshShow()
+        }
         main.post {
             val p2 = hooked ?: return@post
             // 지나간 곡은 플레이어에서 빼서 늘 두 곡만
@@ -843,6 +846,47 @@ object Mq {
 
     fun unhook() {
         hooked = null
+    }
+
+    // ── 라디오 지금 방송 (프로그램 이름·방송 시간·그림) → 플레이어 항목에 (오토·알림·잠금화면이 그대로 보여 줌) ──
+    private val showTick = Runnable { refreshShow() }
+    private val onShows: () -> Unit = { main.post { applyShow() } }
+    private var showsHooked = false
+
+    /** 지금 방송 편성을 필요하면 받고, 받아 둔 것으로 맞춤 — 지금 방송이 끝날 즈음 다시 */
+    fun refreshShow() {
+        if (!showsHooked) {
+            showsHooked = true
+            RadioNow.listeners += onShows
+        }
+        main.removeCallbacks(showTick)
+        val v = current() ?: return
+        if (!Radio.isRadio(v) || !RadioNow.known(v.id)) return
+        RadioNow.want(listOf(v.id))
+        applyShow()
+        val end = RadioNow.endsAt(v.id)
+        val wait = if (end != null) (end - System.currentTimeMillis() + 20_000L).coerceIn(30_000L, 3 * 3_600_000L) else 180_000L
+        main.postDelayed(showTick, wait)
+    }
+
+    /** 플레이어 항목의 제목·부제·그림을 지금 방송으로 (주소가 같아 다시 받지 않음 — 소리 안 끊김) */
+    private fun applyShow() {
+        val pl = hooked ?: return
+        val v = current() ?: return
+        if (!Radio.isRadio(v)) return
+        val m = pl.currentMediaItem ?: return
+        val lc = m.localConfiguration ?: return
+        if (m.mediaId != v.id || lc.tag !is Slot) return
+        val nu = Hub.radioItem(v, playing = true).buildUpon().setUri(lc.uri).setTag(lc.tag).build()
+        val a = nu.mediaMetadata
+        val b = m.mediaMetadata
+        if (a.title == b.title && a.artist == b.artist && a.artworkUri == b.artworkUri) {
+            changed()
+            return
+        }
+        pl.replaceMediaItem(pl.currentMediaItemIndex, nu)
+        PlayLog.add("라디오 지금 방송: ${a.title} · ${a.artist}")
+        changed()
     }
 
     // ── 실시간 라디오가 멈췄을 때: 다음 방송으로 넘기지 않음 ──

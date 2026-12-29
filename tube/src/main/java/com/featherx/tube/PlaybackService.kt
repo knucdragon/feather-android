@@ -63,6 +63,8 @@ class PlaybackService : MediaLibraryService() {
             CarState.listeners += carChanged
             Mq.listeners += carChanged
             Prefs.listeners += carChanged
+            // 라디오 지금 방송을 새로 받으면 오토 라디오 칸의 부제(지금 방송)도
+            RadioNow.listeners += showsChanged
             if (CarState.connected) setModeButton()
         }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
@@ -77,6 +79,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val carChanged: () -> Unit = { main.post { setModeButton() } }
+    private val showsChanged: () -> Unit = {
+        main.post { session?.let { s -> (listOf("m_radio") + Radio.GROUPS.indices.map { "rg:$it" }).forEach { s.notifyChildrenChanged(it, 1, null) } } }
+    }
     private var buttonsSig: String? = null
 
     /** 깃털뮤직: 오토 재생 화면 버튼을 지금 상태대로 (오토 연결 중에만, 바뀐 게 없으면 안 보냄) */
@@ -103,6 +108,7 @@ class PlaybackService : MediaLibraryService() {
         CarState.listeners -= carChanged
         Mq.listeners -= carChanged
         Prefs.listeners -= carChanged
+        RadioNow.listeners -= showsChanged
         session?.let {
             it.player.release()
             it.release()

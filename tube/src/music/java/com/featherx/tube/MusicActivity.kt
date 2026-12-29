@@ -158,6 +158,7 @@ class MusicActivity : Activity() {
         val t = savedInstanceState?.getString("tab")?.let { n -> Tab.values().firstOrNull { it.name == n } } ?: Tab.HOME
         selectTab(t)
         Mq.listeners.add(onQueue)
+        RadioNow.listeners.add(onShows)
         Prefs.listeners.add(onPrefs)
         AudioOut.listeners.add(onRoute)
         kidsShown = Prefs.mKids
@@ -215,6 +216,7 @@ class MusicActivity : Activity() {
 
     override fun onDestroy() {
         Mq.listeners.remove(onQueue)
+        RadioNow.listeners.remove(onShows)
         Prefs.listeners.remove(onPrefs)
         AudioOut.listeners.remove(onRoute)
         AutoMusic.kidsListeners.remove(onKids)
@@ -478,7 +480,10 @@ class MusicActivity : Activity() {
         // 맨 위 즐겨찾기 → 최근 들은 방송(즐겨찾기 빼고) → 방송사 묶음
         val favs = Radio.favs()
         val recent = Radio.recent().filter { s -> favs.none { it.id == s.id } }
-        val key = favs.joinToString(",") { it.id } + "|" + recent.joinToString(",") { it.id }
+        // 지금 방송(프로그램) 정보를 필요하면 받음 — 교통방송은 지역마다 따로 받아야 해서 즐겨찾기·최근·듣는 방송만
+        val near = (favs + recent).map { it.id }.toHashSet().apply { Mq.current()?.takeIf { Radio.isRadio(it) }?.let { add(Radio.of(it.id)?.id ?: "") } }
+        RadioNow.want(Radio.ALL.filter { it.group != Radio.G_TBN || it.id in near }.map { it.id })
+        val key = favs.joinToString(",") { it.id } + "|" + recent.joinToString(",") { it.id } + "|" + Radio.ALL.joinToString(",") { RadioNow.get(it.id)?.title.orEmpty() }
         if (key != radioKey || radioBox.childCount == 0) {
             radioKey = key
             radioBox.removeAllViews()
@@ -536,6 +541,10 @@ class MusicActivity : Activity() {
                 // 긴 이름은 마지막 낱말 앞에서 줄을 바꿈 ('교통방\n송'처럼 글자 중간에서 끊기지 않게)
                 val label = if (v.title.length > 9 && ' ' in v.title) v.title.substringBeforeLast(' ') + "\n" + v.title.substringAfterLast(' ') else v.title
                 b.addView(Ui.tv(this, label, 12.5f, Ui.fg, Ui.semi(this), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+                // 지금 방송 (편성 정보가 있는 방송만)
+                RadioNow.get(v.id)?.let { s ->
+                    b.addView(Ui.tv(this, s.title, 11.5f, Ui.fg2, null, 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(1) })
+                }
                 Ui.press(b, null, dp(12).toFloat())
                 b.contentDescription = "${v.title} 듣기"
                 b.setOnClickListener {
@@ -2487,6 +2496,16 @@ class MusicActivity : Activity() {
 
     private var shownCur: String? = null
 
+    /** 라디오 편성(지금 방송)을 새로 받으면: 라디오 탭 칸·지금 재생 화면 (다른 스레드에서 옴) */
+    private val onShows: () -> Unit = {
+        main.post {
+            if (!isDestroyed) {
+                if (tab == Tab.RADIO) renderRadio()
+                updatePlayer()
+            }
+        }
+    }
+
     private val onQueue: () -> Unit = {
         updatePlayer()
         // 곡이 바뀌면 보고 있는 목록의 지금 곡 표시(♪)도 (재생·멈춤만 바뀔 때는 다시 그리지 않음)
@@ -2541,11 +2560,22 @@ class MusicActivity : Activity() {
         miniPlay.contentDescription = if (on) "일시정지" else "재생"
         npPlay.setImageResource(icon)
         npPlay.contentDescription = if (on) "일시정지" else "재생"
-        if (miniTitle.text.toString() != v.title) miniTitle.text = v.title
-        miniSub.text = if (live) "실시간 · ${v.channel}" else v.channel
+        // 라디오: 제목 = 지금 방송(프로그램), 부제 = 방송 이름 · 방송 시간 (편성 정보가 없는 방송은 방송 이름)
+        val show = if (live) RadioNow.get(v.id) else null
+        val title = show?.title ?: v.title
+        if (miniTitle.text.toString() != title) miniTitle.text = title
+        miniSub.text = when {
+            show != null -> "${v.title} · ${show.range()}"
+            live -> "실시간 · ${v.channel}"
+            else -> v.channel
+        }
         if (miniArt.tag != Yt.art(v)) Img.load(miniArt, Yt.art(v), 160)
-        if (npTitle.text.toString() != v.title) npTitle.text = v.title
-        npSub.text = if (live) "실시간 · ${v.channel}" else v.channel
+        if (npTitle.text.toString() != title) npTitle.text = title
+        npSub.text = when {
+            show != null -> "${v.title} · 실시간 방송 중"
+            live -> "실시간 · ${v.channel}"
+            else -> v.channel
+        }
         if (npLive != live) {
             npLive = live
             npMode(live)
@@ -2557,7 +2587,7 @@ class MusicActivity : Activity() {
         npRepeat.alpha = if (Mq.repeat > 0) 1f else 0.45f
         npRepeat.imageTintList = ColorStateList.valueOf(if (Mq.repeat > 0) ACC_LIGHT else Color.WHITE)
         updateLike()
-        if (np.visibility == View.VISIBLE && npArtFor != v.id) loadNpArt(v)
+        if (np.visibility == View.VISIBLE && npArtFor != npArtKey(v)) loadNpArt(v)
         // 가사는 지금 재생 중을 열면 미리 받아 둠 (아래 두 줄 미리 보기·가사 화면)
         if (np.visibility == View.VISIBLE && lyrFor != v.id) loadLyrics()
         // 멈추면 앨범아트가 살짝 작아짐 (애플 뮤직처럼 — 멈춘 걸 한눈에)
@@ -2577,6 +2607,39 @@ class MusicActivity : Activity() {
         if (started) tick()
     }
 
+    private fun liveProgress() {
+        val show = RadioNow.get(Mq.current()?.id)
+        val now = System.currentTimeMillis()
+        val f = if (show == null) 0f else ((now - show.start).toFloat() / (show.end - show.start)).coerceIn(0f, 1f)
+        val w = miniBarWrap.width
+        val bw = (w * f).toInt()
+        if (miniBar.layoutParams.width != bw) miniBar.layoutParams = (miniBar.layoutParams as FrameLayout.LayoutParams).apply { width = bw }
+        if (np.visibility != View.VISIBLE) return
+        if (show == null) {
+            npSeek.visibility = View.INVISIBLE
+            npDur.visibility = View.INVISIBLE
+            if (npPos.tag != "live") {
+                npPos.tag = "live"
+                val sb = android.text.SpannableStringBuilder("●  실시간 방송")
+                sb.setSpan(android.text.style.ForegroundColorSpan(0xFFFF5252.toInt()), 0, 1, 0)
+                npPos.text = sb
+            }
+            return
+        }
+        npSeek.visibility = View.VISIBLE
+        npSeek.isEnabled = false
+        npSeek.progress = (f * 1000).toInt()
+        npDur.visibility = View.VISIBLE
+        val label = "●  ${RadioNow.hm(show.start)} 시작"
+        if (npPos.tag != label) {
+            npPos.tag = label
+            val sb = android.text.SpannableStringBuilder(label)
+            sb.setSpan(android.text.style.ForegroundColorSpan(0xFFFF5252.toInt()), 0, 1, 0)
+            npPos.text = sb
+        }
+        npDur.text = "${RadioNow.hm(show.end)} 끝"
+    }
+
     /** 지금 재생 화면: 노래 / 실시간 라디오 (라디오는 되감기·반복·가사·좋아요가 없음) */
     private fun npMode(live: Boolean) {
         val song = if (live) View.GONE else View.VISIBLE
@@ -2589,12 +2652,12 @@ class MusicActivity : Activity() {
         npSongBtns.visibility = song
         npRadioBtns.visibility = if (live) View.VISIBLE else View.GONE
         npDur.visibility = if (live) View.INVISIBLE else View.VISIBLE
+        npSeek.isEnabled = !live
+        npPos.tag = null
         if (live) {
             if (lyrPanel.visibility == View.VISIBLE) toggleLyrics()
             npLyric.visibility = View.GONE
-            val sb = android.text.SpannableStringBuilder("●  실시간 방송")
-            sb.setSpan(android.text.style.ForegroundColorSpan(0xFFFF5252.toInt()), 0, 1, 0)
-            npPos.text = sb
+            liveProgress()
         }
     }
 
@@ -2998,10 +3061,14 @@ class MusicActivity : Activity() {
     }
 
     /** 큰 앨범아트 + 그 색으로 배경 (정사각 그림이 없으면 영상 썸네일 가운데) */
+    /** 재생 화면 그림 열쇠 — 라디오는 프로그램이 바뀌면 그림도 (프로그램 그림이 없으면 방송 그림) */
+    private fun npArtKey(v: Vid): String = if (Radio.isRadio(v)) v.id + "|" + RadioNow.get(v.id)?.image.orEmpty() else v.id
+
     private fun loadNpArt(v: Vid) {
-        npArtFor = v.id
+        val key = npArtKey(v)
+        npArtFor = key
         npArt.setImageDrawable(null)
-        val big = Yt.art(v, true)
+        val big = (if (Radio.isRadio(v)) RadioNow.get(v.id)?.image else null) ?: Yt.art(v, true)
         val small = Yt.art(v)
         Yt.io.execute {
             val b: Bitmap? = (if (big !in badArt) Img.get(big, 720) else null) ?: run {
@@ -3010,7 +3077,7 @@ class MusicActivity : Activity() {
             }
             val tint = b?.let { avgColor(it) }
             main.post {
-                if (isDestroyed || npArtFor != v.id) return@post
+                if (isDestroyed || npArtFor != key) return@post
                 if (b != null) {
                     npArt.alpha = 0f
                     npArt.setImageBitmap(b)
@@ -3036,9 +3103,9 @@ class MusicActivity : Activity() {
     }
 
     private fun updateProgress() {
-        // 실시간 라디오: 진행 막대 없음 (지금 재생 화면엔 '실시간 방송')
+        // 실시간 라디오: 막대 = 지금 방송(프로그램)이 얼마나 지났는지 (시작~끝 시각), 편성 정보가 없으면 막대 없이 '실시간 방송'
         if (npLive == true) {
-            if (miniBar.layoutParams.width != 0) miniBar.layoutParams = (miniBar.layoutParams as FrameLayout.LayoutParams).apply { width = 0 }
+            liveProgress()
             return
         }
         val d = durMs()

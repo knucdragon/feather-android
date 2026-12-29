@@ -136,12 +136,29 @@ private class LiveTimeline(t: Timeline, private val item: MediaItem) : Forwardin
  * (재생 주소는 몇 시간 뒤 만료되므로 미리 풀어 두지 않음. 자동재생·오토 재생 목록도 같은 방식)
  * radio://방송ID — 깃털뮤직 실시간 라디오: 틀 때마다 방송사 공식 주소를 새로 받아 HLS로
  */
-class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) : CompositeMediaSource<Int>() {
+class LazySource(private var item: MediaItem, private val f: TubeSourceFactory) : CompositeMediaSource<Int>() {
     private var child: MediaSource? = null
     private var error: IOException? = null
     private var gen = 0
+    private var childTimeline: Timeline? = null
 
     override fun getMediaItem(): MediaItem = item
+
+    /**
+     * 라디오: 주소가 같으면 편성 정보(지금 방송 제목·그림)만 바꿈 — 다시 받지 않아 소리가 안 끊김
+     * (주소를 새로 받아야 할 때는 Hub.radioItem(fresh)가 주소를 바꿔서 옴)
+     */
+    override fun canUpdateMediaItem(mediaItem: MediaItem): Boolean =
+        item.localConfiguration?.uri?.scheme == "radio" && mediaItem.mediaId == item.mediaId &&
+            mediaItem.localConfiguration?.uri == item.localConfiguration?.uri
+
+    override fun updateMediaItem(mediaItem: MediaItem) {
+        item = mediaItem
+        childTimeline?.let { refreshSourceInfo(wrap(it)) }
+    }
+
+    private fun wrap(t: Timeline): Timeline =
+        if (item.localConfiguration?.uri?.scheme == "radio") LiveTimeline(t, item) else ItemTimeline(t, item)
 
     override fun prepareSourceInternal(mediaTransferListener: TransferListener?) {
         super.prepareSourceInternal(mediaTransferListener)
@@ -191,7 +208,8 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
     }
 
     override fun onChildSourceInfoRefreshed(childSourceId: Int?, mediaSource: MediaSource, newTimeline: Timeline) {
-        refreshSourceInfo(if (item.localConfiguration?.uri?.scheme == "radio") LiveTimeline(newTimeline, item) else ItemTimeline(newTimeline, item))
+        childTimeline = newTimeline
+        refreshSourceInfo(wrap(newTimeline))
     }
 
     override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod =
@@ -204,6 +222,7 @@ class LazySource(private val item: MediaItem, private val f: TubeSourceFactory) 
     override fun releaseSourceInternal() {
         gen++
         child = null
+        childTimeline = null
         error = null
         super.releaseSourceInternal()
     }

@@ -230,6 +230,8 @@ object AutoMusic {
             favs.forEach { out += radioItem(it, "fav", "⭐ 즐겨찾기") }
         }
         val recent = Radio.recent().filter { s -> favs.none { it.id == Radio.PREFIX + s.id } }.take(4).map { Radio.vid(it) }
+        // 칸 부제에 지금 방송 (받아 두면 오토 목록을 다시 그림)
+        RadioNow.want((favs + recent).map { it.id })
         if (recent.isNotEmpty()) {
             lists["radio:recent"] = recent
             recent.forEach { out += radioItem(it, "recent", "🕘 최근 들은 방송") }
@@ -307,6 +309,7 @@ object AutoMusic {
             parentId.startsWith("rg:") -> {
                 val g = Radio.GROUPS.getOrNull(parentId.removePrefix("rg:").toIntOrNull() ?: -1) ?: return Page(emptyList())
                 val l = Radio.vids(g)
+                RadioNow.want(l.map { it.id })
                 Page(l.map { song(it, true) }, mapOf(parentId to l))
             }
             parentId == MODE_TAB -> Page(listOf(modeItem()))

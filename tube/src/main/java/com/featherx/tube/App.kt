@@ -73,11 +73,13 @@ class ArtProvider : ContentProvider() {
         // 큰 그림이 없으면(예: hq720이 없는 옛 영상) 대신 받을 그림
         val alt = uri.getQueryParameter("f")
         check(src)
-        alt?.let { check(it) }
+        if (alt != null && !alt.startsWith(Radio.ART)) check(alt)
         val dir = File(context!!.cacheDir, "art").apply { mkdirs() }
         val f = File(dir, sha1(src) + ".jpg")
         if (!f.exists() || f.length() == 0L) {
-            val bytes = Net.bytes(src, 2 shl 20) ?: alt?.let { Net.bytes(it, 2 shl 20) } ?: throw FileNotFoundException(src)
+            val bytes = Net.bytes(src, 2 shl 20)
+                ?: alt?.takeIf { it.startsWith(Radio.ART) }?.let { return radioArt(it) }
+                ?: alt?.let { Net.bytes(it, 2 shl 20) } ?: throw FileNotFoundException(src)
             val tmp = File(dir, f.name + ".tmp")
             tmp.writeBytes(bytes)
             tmp.renameTo(f)
@@ -116,7 +118,11 @@ class ArtProvider : ContentProvider() {
     companion object {
         /** 깃털 튜브·카튜브가 따로 가짐 (같은 주소면 둘을 같이 못 깖) */
         val AUTH = BuildConfig.APPLICATION_ID + ".art"
-        private val ALLOWED = listOf("ytimg.com", "ggpht.com", "googleusercontent.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com")
+        private val ALLOWED = listOf(
+            "ytimg.com", "ggpht.com", "googleusercontent.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com",
+            // 라디오 프로그램 그림 (방송사 공식 편성 정보)
+            "kbs.co.kr", "imbc.com", "sbs.co.kr", "cbs.co.kr", "ebs.co.kr", "febc.net",
+        )
 
         fun uri(url: String, fallback: String? = null): Uri = Uri.Builder().scheme("content").authority(AUTH).path("a").appendQueryParameter("u", url)
             .apply { if (fallback != null) appendQueryParameter("f", fallback) }.build()

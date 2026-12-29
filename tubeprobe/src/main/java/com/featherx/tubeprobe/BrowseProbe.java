@@ -106,6 +106,7 @@ public final class BrowseProbe extends Activity {
                 StringBuilder sb = new StringBuilder();
                 for (MediaBrowserCompat.MediaItem i : children) {
                     sb.append(i.getMediaId()).append("=").append(i.getDescription().getTitle());
+                    if (i.getDescription().getSubtitle() != null) sb.append("(").append(i.getDescription().getSubtitle()).append(")");
                     if (i.getDescription().getIconUri() != null) sb.append("[그림]");
                     sb.append(" | ");
                 }
@@ -186,6 +187,8 @@ public final class BrowseProbe extends Activity {
         }
         Log.i(TAG, when + ": 상태=" + (s == null ? "-" : s.getState() + " " + s.getErrorMessage())
                 + " 곡=" + (m == null ? "-" : m.getString(MediaMetadataCompat.METADATA_KEY_TITLE))
+                + " 부제=" + (m == null ? "-" : m.getString(MediaMetadataCompat.METADATA_KEY_ARTIST))
+                + " 그림=" + (m == null ? "-" : String.valueOf(m.getString(MediaMetadataCompat.METADATA_KEY_ART_URI)).replaceAll(".*u=", "").replaceAll("%2F", "/").replaceAll("%3A", ":"))
                 + " 위치=" + (s == null ? "-" : (s.getPosition() / 1000) + "초")
                 + " 버튼=[" + acts + "] 탭 받은 횟수=" + rootLoads);
     }
