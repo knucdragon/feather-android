@@ -23,7 +23,7 @@ for rnd in range(12):
         it = pl[-1]
         log.append(f"{ch} {p['title']} enc={r.headers.get('content-encoding')} wire={r.headers.get('content-length')} raw={len(r.content)} n={len(pl)} | {it['START_TIME']}→{it['END_TIME']} play={it.get('PLAY_TIME')} act={it.get('IS_ACTIVE')} mod={it.get('MOD_DATE')} reg={it.get('REG_DATE')} {it['SONG_TITLE']}")
         if rnd == 0:
-            log.append("   앞 곡들: " + " | ".join(f"{x['START_TIME'][8:]}→{str(x['END_TIME'])[8:]} p={x.get('PLAY_TIME')}" for x in pl[-5:-1]))
+            log.append("   앞 곡들: " + " | ".join(f"{str(x['START_TIME'])[8:]}→{str(x['END_TIME'])[8:]} p={x.get('PLAY_TIME')}" for x in pl[-5:-1]))
     m = S.get("https://miniapi.imbc.com/music/somitem?rtype=json", timeout=10)
     log.append("mbc " + m.text.replace("\r", "").replace("\n", " ").replace("  ", "")[:300])
     if rnd < 11: time.sleep(30)
