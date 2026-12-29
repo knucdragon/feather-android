@@ -53,7 +53,7 @@ object RadioSong {
     fun get(id: String?): Song? {
         val s = cur ?: return null
         if (id == null || s.sid != norm(id)) return null
-        return if (System.currentTimeMillis() > s.end + 60_000L) null else s
+        return if (System.currentTimeMillis() > s.end) null else s
     }
 
     /** 듣고 있는 방송 (재생 중일 때만, 아니면 null) — 같은 방송이면 아무것도 안 함 */
@@ -105,8 +105,8 @@ object RadioSong {
 
     private fun set(s: Song?) {
         val old = cur
-        if (s?.key() == old?.key() && s?.start == old?.start) {
-            // 같은 곡 — 끝 시각만 늘어남
+        if (s?.key() == old?.key() && kotlin.math.abs((s?.start ?: 0L) - (old?.start ?: 0L)) < 60_000L) {
+            // 같은 곡 — 끝 시각만 늘어남 (SBS 시작 시각은 1초쯤 흔들리기도 함)
             if (s != null) cur = s
             return
         }
@@ -135,7 +135,42 @@ object RadioSong {
         }
         val day = java.time.Instant.ofEpochMilli(show.start).atZone(KST).toLocalDate()
         val d8 = "%04d%02d%02d".format(day.year, day.monthValue, day.dayOfMonth)
-        return parseSbs(sid, RadioNow.text("https://apis.sbs.co.kr/radio-api/playlist/$key/$d8"), now, show.title)
+        return parseSbs(sid, cached("https://apis.sbs.co.kr/radio-api/playlist/$key/$d8"), now, show.title)
+    }
+
+    // SBS 선곡표는 프로그램 하루치(곡마다 가사 포함 — 압축해 15KB쯤)라 바뀌지 않았으면 다시 안 받음 (ETag → 304)
+    private var lastUrl: String? = null
+    private var lastTag: String? = null
+    private var lastBody: String? = null
+
+    /** 받기 (io 스레드) — 지난번과 같은 주소면 '바뀌었을 때만' */
+    private fun cached(url: String): String {
+        val c = Net.open(url, 10_000)
+        try {
+            val tag = lastTag
+            if (url == lastUrl && tag != null) c.setRequestProperty("If-None-Match", tag)
+            val code = c.responseCode
+            val keep = lastBody
+            if (code == 304 && url == lastUrl && keep != null) return keep
+            if (code !in 200..299) throw java.io.IOException("HTTP $code")
+            val body = c.inputStream.use { st ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 shl 10)
+                while (true) {
+                    val n = st.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > 2 shl 20) throw java.io.IOException("너무 큼")
+                }
+                out.toString("UTF-8")
+            }
+            lastUrl = url
+            lastTag = c.getHeaderField("ETag")
+            lastBody = body
+            return body
+        } finally {
+            c.disconnect()
+        }
     }
 
     /** "2026-12-29 19:35:20" · 20261229193520 → 그 시각 (한국 시간) */
@@ -177,7 +212,11 @@ object RadioSong {
         return out
     }
 
-    /** SBS 오늘 선곡표 → 지금 곡 (마지막 곡이 아직 안 끝났을 때만) */
+    /**
+     * SBS 오늘 선곡표 → 지금 곡 (마지막 곡이 아직 안 끝났을 때만)
+     * 끝 시각(END_TIME)은 곡이 나오는 동안 30초쯤마다 늘어남 → 45초 넘게 안 늘었으면 끝난 것
+     * 받은 곡은 다음에 받을 때까지(+75초) 지금 곡으로 둠
+     */
     internal fun parseSbs(sid: String, body: String, now: Long, prog: String?): Song? {
         val a = JSONObject(body).optJSONObject("data")?.optJSONArray("playlist") ?: return null
         var best: JSONObject? = null
@@ -193,13 +232,13 @@ object RadioSong {
             }
         }
         val r = best ?: return null
-        val en = time(r.str("END_TIME"))?.takeIf { it > bestAt } ?: (bestAt + 5 * 60_000L)
-        if (now > en + 60_000L) return null
+        val en = time(r.str("END_TIME"))?.takeIf { it >= bestAt } ?: bestAt
+        if (now > en + 45_000L) return null
         val title = tidy(r.str("SONG_TITLE"))
         if (title.isEmpty()) return null
         val artist = tidy(r.str("DISPLAY_NAME").ifEmpty { r.str("ARTIST_NAME") })
         val img = r.str("ALBUM_IMG").takeIf { it.startsWith("https://") }
-        return Song(sid, title.take(100), artist.take(100), img, bestAt, en, prog)
+        return Song(sid, title.take(100), artist.take(100), img, bestAt, maxOf(en, now) + 75_000L, prog)
     }
 
     // ── 라디오에서 나온 곡 (파일에 최근 100곡) ──
