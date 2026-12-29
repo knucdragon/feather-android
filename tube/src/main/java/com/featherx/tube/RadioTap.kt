@@ -153,7 +153,7 @@ object RadioTap : TeeAudioProcessor.AudioBufferSink {
         }
     }
 
-    private fun attempt(g: Int, sid: String, turn: Int) {
+    private fun attempt(g: Int, sid: String, turn: Int, refused: Int = 0) {
         io.execute {
             var err: Throwable? = null
             val hit = try {
@@ -171,11 +171,14 @@ object RadioTap : TeeAudioProcessor.AudioBufferSink {
                         askFor = null
                         RadioSong.found(sid, hit)
                     }
+                    // 샤잠이 '요청이 많다'고 하면 조금 쉬었다 다시 (세 번까지)
+                    e is SongFinder.Busy && refused < 3 ->
+                        main.postDelayed({ if (g == gen && askFor == sid) attempt(g, sid, turn, refused + 1) }, 3_000L + refused * 2_000L)
                     e != null -> {
                         PlayLog.add("라디오 곡 찾기 안 됨: ${e.javaClass.simpleName} ${e.message.orEmpty().take(60)}")
                         finish(if (Net.online()) "지금은 곡 찾기가 안 돼요. 잠시 뒤 다시 눌러 주세요" else "인터넷 연결을 확인해 주세요")
                     }
-                    turn < 2 -> main.postDelayed({ if (g == gen && askFor == sid) attempt(g, sid, turn + 1) }, 8_000)
+                    turn < 2 -> main.postDelayed({ if (g == gen && askFor == sid) attempt(g, sid, turn + 1, refused) }, 8_000)
                     else -> {
                         PlayLog.add("라디오 곡 못 찾음: $sid")
                         finish("못 찾았어요. 노래가 나올 때 다시 눌러 주세요")

@@ -20,6 +20,9 @@ object SongFinder {
 
     class Hit(val title: String, val artist: String, val image: String?, val offsetMs: Long)
 
+    /** 요청이 많다고 잠깐 거절함 (HTTP 429) */
+    class Busy : IOException("HTTP 429")
+
     private class Peak(val pass: Int, val mag: Int, val bin: Int)
 
     // ── 지문 ──
@@ -184,6 +187,7 @@ object SongFinder {
             c.setRequestProperty("X-Shazam-AppVersion", "14.1.0")
             c.outputStream.use { it.write(body.toByteArray()) }
             val code = c.responseCode
+            if (code == 429) throw Busy()
             if (code !in 200..299) throw IOException("HTTP $code")
             return parse(c.inputStream.use { String(it.readBytes(), Charsets.UTF_8) })
         } finally {
