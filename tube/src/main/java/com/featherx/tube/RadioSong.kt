@@ -87,6 +87,7 @@ object RadioSong {
                     else -> 40_000L
                 }
                 if (!noShow) soonTries = 0
+                lastFail = ""
                 main.post { if (g == gen) set(s) }
             } catch (e: Throwable) {
                 val why = "${sid}:${e.javaClass.simpleName}"
