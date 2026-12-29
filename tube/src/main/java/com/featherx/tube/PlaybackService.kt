@@ -65,6 +65,8 @@ class PlaybackService : MediaLibraryService() {
             Prefs.listeners += carChanged
             // 라디오 지금 방송을 새로 받으면 오토 라디오 칸의 부제(지금 방송)도
             RadioNow.listeners += showsChanged
+            // 라디오에서 나온 곡이 늘면 오토 라디오 탭 '🎵 라디오에서 나온 곡'도
+            RadioSong.histListeners += onairChanged
             if (CarState.connected) setModeButton()
         }
         // 오토 목록(최근 본 영상·구독)이 짝 앱에서 바꾼 것까지 맞게
@@ -81,6 +83,9 @@ class PlaybackService : MediaLibraryService() {
     private val carChanged: () -> Unit = { main.post { setModeButton() } }
     private val showsChanged: () -> Unit = {
         main.post { session?.let { s -> (listOf("m_radio") + Radio.GROUPS.indices.map { "rg:$it" }).forEach { s.notifyChildrenChanged(it, 1, null) } } }
+    }
+    private val onairChanged: () -> Unit = {
+        main.post { session?.let { s -> listOf("m_radio", AutoMusic.ONAIR).forEach { s.notifyChildrenChanged(it, 1, null) } } }
     }
     private var buttonsSig: String? = null
 
@@ -109,6 +114,7 @@ class PlaybackService : MediaLibraryService() {
         Mq.listeners -= carChanged
         Prefs.listeners -= carChanged
         RadioNow.listeners -= showsChanged
+        RadioSong.histListeners -= onairChanged
         session?.let {
             it.player.release()
             it.release()

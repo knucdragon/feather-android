@@ -194,7 +194,7 @@ object Yt {
     private fun step(px: Int, sizes: IntArray): Int = sizes.firstOrNull { it >= px } ?: sizes.last()
 
     /** 정사각 앨범아트인지 (아니면 영상 썸네일 → 가운데를 잘라 씀) */
-    fun squareArt(u: String): Boolean = listOf("googleusercontent.com", "ggpht.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com").any { u.contains(it) }
+    fun squareArt(u: String): Boolean = listOf("googleusercontent.com", "ggpht.com", "melon.co.kr", "genie.co.kr", "music-flo.com", "bugsm.co.kr", "mzstatic.com", "sbs.co.kr/radio/playlist/").any { u.contains(it) }
 
     /** 앨범아트 주소: 정사각 그림이 있으면 그것, 없으면 영상 썸네일(검은 띠 없는 것) */
     fun art(v: Vid, big: Boolean = false): String =

@@ -86,6 +86,8 @@ class MusicActivity : Activity() {
     private lateinit var npArt: ImageView
     private lateinit var npTitle: TextView
     private lateinit var npSub: TextView
+    /** 라디오: 지금 나오는 곡 (MBC·SBS) — 누르면 '라디오에서 나온 곡' */
+    private lateinit var npSong: TextView
     private lateinit var npLike: ImageView
     private lateinit var npSeek: SeekBar
     private lateinit var npPos: TextView
@@ -159,6 +161,9 @@ class MusicActivity : Activity() {
         selectTab(t)
         Mq.listeners.add(onQueue)
         RadioNow.listeners.add(onShows)
+        RadioSong.listeners.add(onShows)
+        RadioSong.histListeners.add(onHeard)
+        RadioSong.warm()
         Prefs.listeners.add(onPrefs)
         AudioOut.listeners.add(onRoute)
         kidsShown = Prefs.mKids
@@ -217,6 +222,8 @@ class MusicActivity : Activity() {
     override fun onDestroy() {
         Mq.listeners.remove(onQueue)
         RadioNow.listeners.remove(onShows)
+        RadioSong.listeners.remove(onShows)
+        RadioSong.histListeners.remove(onHeard)
         Prefs.listeners.remove(onPrefs)
         AudioOut.listeners.remove(onRoute)
         AutoMusic.kidsListeners.remove(onKids)
@@ -483,7 +490,9 @@ class MusicActivity : Activity() {
         // 지금 방송(프로그램) 정보를 필요하면 받음 — 교통방송은 지역마다 따로 받아야 해서 즐겨찾기·최근·듣는 방송만
         val near = (favs + recent).map { it.id }.toHashSet().apply { Mq.current()?.takeIf { Radio.isRadio(it) }?.let { add(Radio.of(it.id)?.id ?: "") } }
         RadioNow.want(Radio.ALL.filter { it.group != Radio.G_TBN || it.id in near }.map { it.id })
-        val key = favs.joinToString(",") { it.id } + "|" + recent.joinToString(",") { it.id } + "|" + Radio.ALL.joinToString(",") { RadioNow.get(it.id)?.title.orEmpty() }
+        val heard = RadioSong.history().distinctBy { it.key() }
+        val key = favs.joinToString(",") { it.id } + "|" + recent.joinToString(",") { it.id } + "|" + Radio.ALL.joinToString(",") { RadioNow.get(it.id)?.title.orEmpty() } +
+            "|" + heard.size + heard.firstOrNull()?.key().orEmpty()
         if (key != radioKey || radioBox.childCount == 0) {
             radioKey = key
             radioBox.removeAllViews()
@@ -499,12 +508,24 @@ class MusicActivity : Activity() {
                 radioBox.addView(section("🕘", "최근 들은 방송", null, null))
                 radioBox.addView(stationGrid(recent.map { Radio.vid(it) }, "radio:recent"))
             }
+            // 라디오에서 나온 곡 (MBC·SBS를 들으면서 나온 곡) — 최근 세 곡, 누르면 그 곡을 찾아 재생
+            if (heard.isNotEmpty()) {
+                radioBox.addView(section("🎵", "라디오에서 나온 곡", "모두 보기") { openDetail(K_ONAIR) })
+                val all = RadioSong.vids(heard)
+                all.take(3).forEachIndexed { i, v ->
+                    val s = heard[i]
+                    radioBox.addView(songRow(v, from = K_ONAIR, note = listOfNotNull(RadioSong.where(s), s.prog).joinToString(" · ")) {
+                        Mq.tapIn(all, i, K_ONAIR)
+                        showNp(true)
+                    })
+                }
+            }
             Radio.GROUPS.forEach { g ->
                 radioBox.addView(section(g.substringBefore(' '), g.substringAfter(' '), null, null))
                 radioBox.addView(stationGrid(Radio.vids(g), "radio:$g"))
             }
             radioBox.addView(
-                Ui.tv(this, "방송사가 웹·앱으로 내보내는 실시간 방송을 그대로 들어요 · 데이터는 1시간에 약 30~60MB", 12f, Ui.fg3).apply {
+                Ui.tv(this, "방송사가 웹·앱으로 내보내는 실시간 방송을 그대로 들어요 · 데이터는 1시간에 약 30~60MB · MBC·SBS는 지금 나오는 곡도 보여요", 12f, Ui.fg3).apply {
                     setPadding(dp(18), dp(20), dp(18), 0)
                     setLineSpacing(0f, 1.3f)
                 },
@@ -1563,6 +1584,7 @@ class MusicActivity : Activity() {
     private fun detailSongs(key: String): Pair<String, List<Vid>>? = when {
         key == K_LIKED -> (if (Prefs.mKids) "좋아하는 동요" else "좋아요 표시한 곡") to myLiked()
         key == K_RECENT -> (if (Prefs.mKids) "최근 들은 동요" else "최근 들은 곡") to myHist()
+        key == K_ONAIR -> "라디오에서 나온 곡" to RadioSong.vids()
         key.startsWith(K_PL) -> Prefs.plist(key.removePrefix(K_PL))?.let { it.name to it.songs }
         else -> null
     }
@@ -1595,13 +1617,19 @@ class MusicActivity : Activity() {
     private fun openDetail(key: String, anim: Boolean = true) {
         val (name, songs) = detailSongs(key) ?: return
         val pl = if (key.startsWith(K_PL)) Prefs.plist(key.removePrefix(K_PL)) else null
-        val (_, box) = pushPage(key, anim, pl?.let { p -> { plistMenu(p) } })
+        val more: (() -> Unit)? = when {
+            pl != null -> { { plistMenu(pl) } }
+            key == K_ONAIR && songs.isNotEmpty() -> { { onairMenu() } }
+            else -> null
+        }
+        val (_, box) = pushPage(key, anim, more)
         // 머리: 그림 · 이름 · 곡 수 · ▶ 재생 · 🔀 셔플
         val top = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(20), dp(4), dp(20), dp(12)) }
         val artSize = dp(112)
         val art: View = when {
             key == K_LIKED -> Ui.lin(this, true, Gravity.CENTER).apply { background = Ui.rect(0xFFFFE3E8.toInt(), dp(12).toFloat()); addView(Ui.emo(this@MusicActivity, "❤️", 44f)) }
             key == K_RECENT -> Ui.lin(this, true, Gravity.CENTER).apply { background = Ui.rect(Ui.soft, dp(12).toFloat()); addView(Ui.emo(this@MusicActivity, "🕘", 44f)) }
+            key == K_ONAIR -> Ui.lin(this, true, Gravity.CENTER).apply { background = Ui.rect(0xFFE5DBFF.toInt(), dp(12).toFloat()); addView(Ui.emo(this@MusicActivity, "📻", 44f)) }
             else -> plistArt(Plist("", name, songs), artSize, dp(12).toFloat())
         }
         top.addView(art, Ui.lp(artSize, artSize))
@@ -1616,13 +1644,17 @@ class MusicActivity : Activity() {
             btns.addView(bigBtn("▶", "재생", true) { Mq.start(songs, 0, false, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
             btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f))
             box.addView(btns)
+        } else if (key == K_ONAIR) {
+            box.addView(state("📻", "아직 라디오에서 나온 곡이 없어요", "MBC·SBS 라디오를 들으면 나온 곡이 여기에 모여요"))
         } else {
             box.addView(state("🎵", "아직 담긴 노래가 없어요", "노래의 ⋮ → '플레이리스트에 담기'"))
         }
         val list = Ui.lin(this)
         box.addView(list)
+        // 라디오에서 나온 곡: 어느 방송·몇 시에 나왔는지
+        val notes = if (key == K_ONAIR) onairNotes() else emptyMap()
         // 같은 목록을 셔플로 듣는 중이면 섞인 순서는 그대로 두고 그 곡만 바로
-        Fill.list(list, songs, 14, 14) { v -> songRow(v, from = key) { Mq.tapIn(songs, songs.indexOfFirst { it.id == v.id }, key); showNp(true) } }
+        Fill.list(list, songs, 14, 14) { v -> songRow(v, from = key, note = notes[v.id]) { Mq.tapIn(songs, songs.indexOfFirst { it.id == v.id }, key); showNp(true) } }
     }
 
     private fun bigBtn(sym: String, label: String, primary: Boolean, onClick: () -> Unit): View {
@@ -1646,7 +1678,7 @@ class MusicActivity : Activity() {
     private fun refreshDetail() {
         val k = detailKey ?: return
         // 차트·결산 화면은 그대로
-        if (!(k == K_LIKED || k == K_RECENT || k.startsWith(K_PL))) return
+        if (!(k == K_LIKED || k == K_RECENT || k == K_ONAIR || k.startsWith(K_PL))) return
         val y = detail?.scrollY ?: 0
         if (detailSongs(k) == null) {
             closeDetail()
@@ -1980,6 +2012,36 @@ class MusicActivity : Activity() {
         }
     }
 
+    /** 라디오에서 나온 곡: 곡 → '방송 · 시각 · 프로그램' */
+    private fun onairNotes(): Map<String, String> {
+        val heard = RadioSong.history().distinctBy { it.key() }
+        return RadioSong.vids(heard).zip(heard).associate { (v, s) -> v.id to listOfNotNull(RadioSong.where(s), s.prog).joinToString(" · ") }
+    }
+
+    private fun onairMenu() {
+        val songs = RadioSong.vids()
+        Sheet.open(this, "라디오에서 나온 곡") { c, d ->
+            Sheet.row(this, c, "📂", "플레이리스트로 만들기", "${songs.size}곡을 새 플레이리스트에") {
+                d.dismiss()
+                askName("새 플레이리스트", "라디오에서 나온 곡", "만들기") { name ->
+                    Prefs.newPlistOf(name, songs)
+                    snack("'$name'에 ${songs.size}곡을 담았어요", "📂")
+                }
+            }
+            Sheet.row(this, c, "🗑️", "목록 비우기", "") {
+                d.dismiss()
+                AlertDialog.Builder(this)
+                    .setMessage("라디오에서 나온 곡 목록을 비울까요?")
+                    .setPositiveButton("비우기") { _, _ ->
+                        RadioSong.clearHistory()
+                        snack("비웠어요", "🗑️")
+                    }
+                    .setNegativeButton("취소", null)
+                    .show()
+            }
+        }
+    }
+
     private fun openSettings() {
         fun onOff(b: Boolean) = if (b) "켬" else "끔"
         Sheet.open(this, "설정") { c, d ->
@@ -2192,8 +2254,16 @@ class MusicActivity : Activity() {
             isSelected = true
         }
         npSub = Ui.tv(this, "", 15f, 0xB3FFFFFF.toInt(), null, 1)
+        npSong = Ui.tv(this, "", 14.5f, ACC_LIGHT, Ui.semi(this), 1).apply {
+            visibility = View.GONE
+            setOnClickListener {
+                hideNp()
+                openDetail(K_ONAIR)
+            }
+        }
         tx.addView(npTitle)
         tx.addView(npSub, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+        tx.addView(npSong, Ui.lp(-1, -2).apply { topMargin = dp(6) })
         info.addView(tx, Ui.lp(0, -2, 1f))
         npLike = Ui.icon(this, R.drawable.ic_heart_o, Color.WHITE, 46, 10, "좋아요") { Mq.current()?.let { toggleLike(it) } }
         info.addView(npLike)
@@ -2284,8 +2354,8 @@ class MusicActivity : Activity() {
         ctr.addView(npRepeat)
         // 아래: 다음 곡 목록
         val queueBtn = Ui.lin(this, false, Gravity.CENTER)
-        fun npBtn(icon: Int, label: String, onClick: () -> Unit): Pair<View, TextView> {
-            val b = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(16), 0, dp(18), 0) }
+        fun npBtn(icon: Int, label: String, pad: Int = 16, onClick: () -> Unit): Pair<View, TextView> {
+            val b = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(pad), 0, dp(pad + 2), 0) }
             b.addView(ImageView(this).apply { setImageResource(icon); imageTintList = ColorStateList.valueOf(Color.WHITE) }, Ui.lp(dp(20), dp(20)).apply { marginEnd = dp(8) })
             val t = Ui.tv(this, label, 14f, Color.WHITE, Ui.semi(this))
             b.addView(t)
@@ -2300,11 +2370,16 @@ class MusicActivity : Activity() {
         npSongBtns = queueBtn
         // 라디오: 가사·다음 곡 대신 방송 목록·잠자기
         val radioBtns = Ui.lin(this, false, Gravity.CENTER).apply { visibility = View.GONE }
-        radioBtns.addView(npBtn(R.drawable.ic_radio, "방송 목록") {
+        radioBtns.addView(npBtn(R.drawable.ic_radio, "방송 목록", 12) {
             hideNp()
             selectTab(Tab.RADIO)
-        }.first, Ui.lp(-2, dp(40)).apply { marginEnd = dp(10) })
-        val (sleepBtn, sleepT) = npBtn(R.drawable.ic_bedtime, "잠자기") { sleepMenu() }
+        }.first, Ui.lp(-2, dp(40)).apply { marginEnd = dp(8) })
+        // 라디오에서 나온 곡 (MBC·SBS를 들으면서 나온 곡 — 나중에 찾아 듣기)
+        radioBtns.addView(npBtn(R.drawable.ic_music_note, "나온 곡", 12) {
+            hideNp()
+            openDetail(K_ONAIR)
+        }.first, Ui.lp(-2, dp(40)).apply { marginEnd = dp(8) })
+        val (sleepBtn, sleepT) = npBtn(R.drawable.ic_bedtime, "잠자기", 12) { sleepMenu() }
         npSleepT = sleepT
         radioBtns.addView(sleepBtn, Ui.lp(-2, dp(40)))
         npRadioBtns = radioBtns
@@ -2506,6 +2581,14 @@ class MusicActivity : Activity() {
         }
     }
 
+    /** 라디오에서 나온 곡이 늘면: 라디오 탭 '라디오에서 나온 곡'·그 목록 화면 (메인 스레드) */
+    private val onHeard: () -> Unit = {
+        if (!isDestroyed) {
+            if (tab == Tab.RADIO) renderRadio()
+            if (detailKey == K_ONAIR) refreshDetail()
+        }
+    }
+
     private val onQueue: () -> Unit = {
         updatePlayer()
         // 곡이 바뀌면 보고 있는 목록의 지금 곡 표시(♪)도 (재생·멈춤만 바뀔 때는 다시 그리지 않음)
@@ -2562,9 +2645,12 @@ class MusicActivity : Activity() {
         npPlay.contentDescription = if (on) "일시정지" else "재생"
         // 라디오: 제목 = 지금 방송(프로그램), 부제 = 방송 이름 · 방송 시간 (편성 정보가 없는 방송은 방송 이름)
         val show = if (live) RadioNow.get(v.id) else null
+        // 라디오에서 지금 나오는 곡 (MBC·SBS)
+        val song = if (live) RadioSong.get(v.id) else null
         val title = show?.title ?: v.title
         if (miniTitle.text.toString() != title) miniTitle.text = title
         miniSub.text = when {
+            song != null -> "♪ ${song.line()}"
             show != null -> "${v.title} · ${show.range()}"
             live -> "실시간 · ${v.channel}"
             else -> v.channel
@@ -2575,6 +2661,13 @@ class MusicActivity : Activity() {
             show != null -> "${v.title} · 실시간 방송 중"
             live -> "실시간 · ${v.channel}"
             else -> v.channel
+        }
+        val songLine = song?.let { "♪ ${it.line()}  ›" }
+        if (songLine == null) npSong.visibility = View.GONE
+        else {
+            if (npSong.text.toString() != songLine) npSong.text = songLine
+            npSong.contentDescription = "지금 나오는 곡 ${song.line()} — 누르면 라디오에서 나온 곡"
+            npSong.visibility = View.VISIBLE
         }
         if (npLive != live) {
             npLive = live
@@ -3062,13 +3155,16 @@ class MusicActivity : Activity() {
 
     /** 큰 앨범아트 + 그 색으로 배경 (정사각 그림이 없으면 영상 썸네일 가운데) */
     /** 재생 화면 그림 열쇠 — 라디오는 프로그램이 바뀌면 그림도 (프로그램 그림이 없으면 방송 그림) */
-    private fun npArtKey(v: Vid): String = if (Radio.isRadio(v)) v.id + "|" + RadioNow.get(v.id)?.image.orEmpty() else v.id
+    private fun npArtKey(v: Vid): String = if (Radio.isRadio(v)) v.id + "|" + radioArt(v).orEmpty() else v.id
+
+    /** 라디오 재생 화면 그림: 지금 곡 앨범 그림(SBS) → 프로그램 그림 → (없으면 null = 방송 그림) */
+    private fun radioArt(v: Vid): String? = RadioSong.get(v.id)?.image ?: RadioNow.get(v.id)?.image
 
     private fun loadNpArt(v: Vid) {
         val key = npArtKey(v)
         npArtFor = key
         npArt.setImageDrawable(null)
-        val big = (if (Radio.isRadio(v)) RadioNow.get(v.id)?.image else null) ?: Yt.art(v, true)
+        val big = (if (Radio.isRadio(v)) radioArt(v) else null) ?: Yt.art(v, true)
         val small = Yt.art(v)
         Yt.io.execute {
             val b: Bitmap? = (if (big !in badArt) Img.get(big, 720) else null) ?: run {
@@ -3225,6 +3321,8 @@ class MusicActivity : Activity() {
         const val K_LIKED = "liked"
         const val K_RECENT = "recent"
         const val K_PL = "pl:"
+        /** 라디오에서 나온 곡 */
+        const val K_ONAIR = "onair"
         /** 지금 재생 중 화면에서 연 메뉴 */
         const val K_NOW = "now"
     }

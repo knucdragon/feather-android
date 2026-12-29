@@ -370,14 +370,25 @@ object Hub {
             putString("th", v.thumb)
             putBoolean("l", true)
         }
-        val title = if (playing && show != null) show.title else name
+        // 듣는 중이고 곡이 나오면: 제목 = 곡, 부제 = 가수 · 프로그램 (MBC·SBS — 방송사가 실시간 선곡 정보를 줌)
+        val song = if (playing) RadioSong.get(v.id) else null
+        val title = when {
+            song != null -> song.title
+            playing && show != null -> show.title
+            else -> name
+        }
         val sub = when {
+            song != null -> listOf(song.artist, show?.title ?: name).filter { it.isNotEmpty() }.joinToString(" · ")
             playing && show != null -> "$name · ${show.range()}"
             show != null -> show.title
             else -> st?.sub ?: v.channel
         }
-        // 프로그램 그림이 없거나 못 받으면 방송 그림
-        val art = if (playing && show?.image != null) ArtProvider.uri(show.image, v.thumb) else ArtProvider.uri(v.thumb)
+        // 곡 앨범 그림 → 프로그램 그림 → 방송 그림 (없거나 못 받으면 다음 것)
+        val art = when {
+            song?.image != null -> ArtProvider.uri(song.image, v.thumb)
+            playing && show?.image != null -> ArtProvider.uri(show.image, v.thumb)
+            else -> ArtProvider.uri(v.thumb)
+        }
         return MediaItem.Builder()
             .setMediaId(v.id)
             .setUri("radio://${v.id.removePrefix(Radio.PREFIX)}?m=a" + if (fresh) "&f=${System.nanoTime()}" else "")

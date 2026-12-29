@@ -442,13 +442,16 @@ object Prefs {
         listeners.toList().forEach { it() }
     }
 
-    fun newPlist(name: String, first: Vid? = null): Plist {
+    fun newPlist(name: String, first: Vid? = null): Plist = newPlistOf(name, listOfNotNull(first))
+
+    /** 곡 여러 개를 담은 새 플레이리스트 (한 번에 저장) */
+    fun newPlistOf(name: String, songs: List<Vid>): Plist {
         val now = System.currentTimeMillis()
-        val p = Plist("p" + now.toString(36), name.trim().ifEmpty { "새 플레이리스트" }.take(40), listOfNotNull(first), now)
+        val p = Plist("p" + now.toString(36), name.trim().ifEmpty { "새 플레이리스트" }.take(40), songs.distinctBy { it.id }.take(1000), now)
         // 키즈 모드에서 만든 플레이리스트는 키즈 모드 보관함에 (비어 있어도)
         if (mKids) {
             kidsMark("pl:" + p.id)
-            first?.let { kidsMark(it.id) }
+            p.songs.forEach { kidsMark(it.id) }
         }
         savePlists(listOf(p) + plists())
         return p

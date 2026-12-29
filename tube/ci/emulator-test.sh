@@ -514,6 +514,23 @@ if [ -s out/feathermusic.apk ]; then
   adb shell am force-stop com.featherx.tubeprobe
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity
   sleep 2
+  # 폰: 지금 나오는 곡 — 최근 들은 방송 칸의 SBS 파워FM → 지금 재생(♪ 곡 · 가수) → '나온 곡' 목록 → 라디오 탭 '라디오에서 나온 곡'
+  tap_text "라디오" mr5
+  sleep 2
+  tap_text "SBS 파워FM 듣기" mr6 first
+  sleep 15
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity --ez expand true
+  sleep 3
+  shot 44f_music_radio_song_np
+  tap_text "나온 곡" mr7
+  sleep 2
+  shot 44g_music_onair_list
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+  shot 44h_music_radio_tab_heard
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE
+  sleep 1
+  adb logcat -d | grep -E "tube-log" | grep -E "지금 곡|지금 방송" | tail -40 > "$OUT/music_radio_song.txt" || true
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2

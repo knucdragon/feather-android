@@ -26,6 +26,8 @@ object AutoMusic {
     const val LISTS = "m_lists"
     /** 실시간 라디오 (방송사별 묶음 — 고른 방송의 묶음이 재생 목록) */
     const val RADIO = "m_radio"
+    /** 라디오에서 나온 곡 (MBC·SBS 실시간 선곡 — 들으면서 나온 곡) */
+    const val ONAIR = "m_onair"
     /** 보관함 옆 '🧸 키즈 모드' / '🎵 일반 모드' 탭 */
     const val MODE_TAB = "m_mode"
 
@@ -236,6 +238,11 @@ object AutoMusic {
             lists["radio:recent"] = recent
             recent.forEach { out += radioItem(it, "recent", "🕘 최근 들은 방송") }
         }
+        // 라디오에서 나온 곡 (나중에 찾아 듣기) — 들은 적이 있을 때만
+        val heard = RadioSong.history()
+        heard.firstOrNull()?.let { last ->
+            out += folder(ONAIR, "🎵 라디오에서 나온 곡", "${heard.distinctBy { it.key() }.size}곡 · 방금 ${last.line()}", last.image ?: (Radio.ART + last.sid), LIST, "🎵 나온 곡")
+        }
         Radio.GROUPS.forEachIndexed { i, g ->
             val l = Radio.ALL.filter { it.group == g }
             out += folder("rg:$i", g, l.take(3).joinToString(" · ") { it.ch } + " …", Radio.ART + l.first().id, GRID, "📡 방송사별")
@@ -312,6 +319,7 @@ object AutoMusic {
                 RadioNow.want(l.map { it.id })
                 Page(l.map { song(it, true) }, mapOf(parentId to l))
             }
+            parentId == ONAIR -> songs(ONAIR, RadioSong.vids(), audioOnly)
             parentId == MODE_TAB -> Page(listOf(modeItem()))
             parentId == GENRES -> Page(genreFolders(null))
             parentId == KIDS -> Page(

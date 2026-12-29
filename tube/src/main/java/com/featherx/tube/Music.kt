@@ -759,6 +759,7 @@ object Mq {
             Radio.touch(m.mediaId)
             refreshShow()
         }
+        songWatch()
         main.post {
             val p2 = hooked ?: return@post
             // 지나간 곡은 플레이어에서 빼서 늘 두 곡만
@@ -787,8 +788,11 @@ object Mq {
                     main.postDelayed(prefetchRun, 1500)
                 }
                 if (state == Player.STATE_ENDED && nextPos() == null && radioBusy) wantNext = true
+                songWatch()
                 changed()
             }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = songWatch()
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (!isPlaying) save()
@@ -858,6 +862,7 @@ object Mq {
         if (!showsHooked) {
             showsHooked = true
             RadioNow.listeners += onShows
+            RadioSong.listeners += onShows
         }
         main.removeCallbacks(showTick)
         val v = current() ?: return
@@ -869,7 +874,16 @@ object Mq {
         main.postDelayed(showTick, wait)
     }
 
-    /** 플레이어 항목의 제목·부제·그림을 지금 방송으로 (주소가 같아 다시 받지 않음 — 소리 안 끊김) */
+    /** 라디오를 듣는 중(재생 눌러 둠)이면 그 방송의 '지금 나오는 곡'을 봄 — 멈추거나 다른 곡이면 안 봄 */
+    private fun songWatch() {
+        val pl = hooked
+        val v = current()
+        val on = pl != null && v != null && Radio.isRadio(v) && pl.playWhenReady &&
+            pl.playbackState != Player.STATE_IDLE && pl.playbackState != Player.STATE_ENDED && pl.currentMediaItem?.mediaId == v.id
+        RadioSong.watch(if (on) v?.id else null)
+    }
+
+    /** 플레이어 항목의 제목·부제·그림을 지금 방송·지금 곡으로 (주소가 같아 다시 받지 않음 — 소리 안 끊김) */
     private fun applyShow() {
         val pl = hooked ?: return
         val v = current() ?: return

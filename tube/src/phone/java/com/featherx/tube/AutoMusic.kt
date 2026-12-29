@@ -16,6 +16,7 @@ object AutoMusic {
     fun dump(audioOnly: Boolean = true) {}
 
     const val MODE = "mode:kids"
+    const val ONAIR = "m_onair"
 
     @Volatile var rootLimit = 4
 

@@ -19,7 +19,8 @@ import java.util.concurrent.Executors
  * - YTN·국악방송·TBS·경인방송·대구 지역 방송 등은 편성 정보를 받을 곳이 없어 방송 이름만
  */
 object RadioNow {
-    class Show(val title: String, val start: Long, val end: Long, val image: String?) {
+    /** @param key 방송사 프로그램 번호 (SBS 선곡표용, 없으면 null) */
+    class Show(val title: String, val start: Long, val end: Long, val image: String?, val key: String? = null) {
         /** 예: 18:05~20:00 */
         fun range(): String = "${hm(start)}~${hm(end)}"
         fun on(now: Long = System.currentTimeMillis()) = now in start until end
@@ -34,6 +35,7 @@ object RadioNow {
     private val tried = ConcurrentHashMap<String, Long>()
     private val failed = ConcurrentHashMap<String, Long>()
     private val busy = ConcurrentHashMap.newKeySet<String>()
+    private val keyTried = ConcurrentHashMap<String, Long>()
     private val pool = Executors.newFixedThreadPool(3, PlayLog.threads("radio-now"))
 
     /** 편성이 바뀌면 (다른 스레드에서 부름) */
@@ -88,7 +90,14 @@ object RadioNow {
     private fun plan(sids: List<String>) {
         if (loadDisk()) listeners.forEach { runCatching { it() } }
         val now = System.currentTimeMillis()
-        val need = sids.filter { get(it) == null }.mapNotNull { provider(it) }.distinct()
+        // SBS는 프로그램 번호(선곡표용)가 없으면 (이전 판이 남긴 편성) 10분에 한 번 다시
+        val need = sids.filter { sid ->
+            val s = get(sid) ?: return@filter true
+            if (s.key != null || provider(sid) != "sbs") return@filter false
+            if (now - (keyTried[sid] ?: 0L) < 600_000L) return@filter false
+            keyTried[sid] = now
+            true
+        }.mapNotNull { provider(it) }.distinct()
         for (p in need) {
             if (now - (tried[p] ?: 0L) < 60_000L) continue
             if (now - (failed[p] ?: 0L) < 180_000L) continue
@@ -134,7 +143,7 @@ object RadioNow {
             f.readLines().forEach { line ->
                 val c = line.split('\t')
                 if (c.size < 5) return@forEach
-                val s = Show(c[3], c[1].toLongOrNull() ?: return@forEach, c[2].toLongOrNull() ?: return@forEach, c[4].ifEmpty { null })
+                val s = Show(c[3], c[1].toLongOrNull() ?: return@forEach, c[2].toLongOrNull() ?: return@forEach, c[4].ifEmpty { null }, c.getOrNull(5)?.ifEmpty { null })
                 if (s.end > lo) got.getOrPut(c[0]) { ArrayList() } += s
             }
         } catch (_: Throwable) {
@@ -154,7 +163,7 @@ object RadioNow {
             val sb = StringBuilder()
             for ((sid, l) in slots) for (s in l) {
                 sb.append(sid).append('\t').append(s.start).append('\t').append(s.end).append('\t')
-                    .append(s.title.replace('\t', ' ').replace('\n', ' ')).append('\t').append(s.image.orEmpty()).append('\n')
+                    .append(s.title.replace('\t', ' ').replace('\n', ' ')).append('\t').append(s.image.orEmpty()).append('\t').append(s.key.orEmpty()).append('\n')
             }
             val tmp = java.io.File(f.path + ".tmp")
             tmp.writeText(sb.toString())
@@ -164,7 +173,7 @@ object RadioNow {
     }
 
     // ── 받기·읽기 (바탕 스레드) ──
-    private fun text(url: String): String {
+    internal fun text(url: String): String {
         val c = Net.open(url, 10_000)
         try {
             if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
@@ -194,13 +203,13 @@ object RadioNow {
         return date.atStartOfDay(KST).plusHours(h.toLong()).plusMinutes(m.toLong()).toInstant().toEpochMilli()
     }
 
-    private fun show(date: LocalDate, start: String, end: String, title: String?, image: String?): Show? {
+    private fun show(date: LocalDate, start: String, end: String, title: String?, image: String?, key: String? = null): Show? {
         val t = title?.trim()?.takeIf { it.isNotEmpty() && it != "null" } ?: return null
         val a = at(date, start) ?: return null
         var b = at(date, end) ?: return null
         if (b <= a) b += 86_400_000L
         if (b - a > 86_400_000L) return null
-        return Show(t.take(80), a, b, image?.takeIf { it.startsWith("https://") })
+        return Show(t.take(80), a, b, image?.takeIf { it.startsWith("https://") }, key?.takeIf { it.isNotBlank() && it.all { c -> c.isLetterOrDigit() } })
     }
 
     private fun today(): LocalDate = ZonedDateTime.now(KST).toLocalDate()
@@ -266,7 +275,7 @@ object RadioNow {
                         val r = rows.optJSONObject(i) ?: continue
                         val img = r.optJSONObject("onair")?.str("image")
                         // 오늘 편성표 (자정 넘어 끝나는 것은 어제 시작으로도)
-                        for (day in listOf(d, d.minusDays(1))) add(sid, show(day, r.str("start_time"), r.str("end_time"), r.str("title"), img))
+                        for (day in listOf(d, d.minusDays(1))) add(sid, show(day, r.str("start_time"), r.str("end_time"), r.str("title"), img, r.str("vod_id")))
                     }
                 }
             }
@@ -324,7 +333,7 @@ object RadioNow {
         val out = ArrayList<Show>()
         for (s in l) {
             val p = out.lastOrNull()
-            if (p != null && p.title == s.title && p.end == s.start) out[out.size - 1] = Show(p.title, p.start, s.end, p.image ?: s.image)
+            if (p != null && p.title == s.title && p.end == s.start) out[out.size - 1] = Show(p.title, p.start, s.end, p.image ?: s.image, p.key ?: s.key)
             else out += s
         }
         return out
