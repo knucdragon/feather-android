@@ -1019,10 +1019,10 @@ class MusicActivity : Activity() {
     /** 메인 화면 맨 위 '이 음악 뭐지?' 버튼 */
     private fun findCard(): View {
         val b = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
-        b.addView(Ui.emo(this, "🎙", 24f), Ui.lp(-2, -2).apply { marginEnd = dp(12) })
+        b.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic) }, Ui.lp(dp(28), dp(28)).apply { marginEnd = dp(10) })
         val tx = Ui.lin(this)
         tx.addView(Ui.tv(this, "이 음악 뭐지?", 17f, Color.WHITE, Ui.title(this), 1))
-        tx.addView(Ui.tv(this, "주변에서 들리는 음악을 찾아 드려요", 12.5f, 0xDDFFFFFF.toInt(), null, 1), Ui.lp(-1, -2).apply { topMargin = dp(2) })
+        tx.addView(Ui.tv(this, "주변에서 들리는 음악 찾기", 12.5f, 0xDDFFFFFF.toInt(), null, 1), Ui.lp(-1, -2).apply { topMargin = dp(2) })
         b.addView(tx, Ui.lp(0, -2, 1f))
         b.addView(Ui.tv(this, "음악 찾기", 13.5f, ACC, Ui.semi(this), 1).apply {
             gravity = Gravity.CENTER
@@ -1065,7 +1065,7 @@ class MusicActivity : Activity() {
                 val ring = View(this).apply { background = Ui.oval(ACC); alpha = 0.25f }
                 val stage = FrameLayout(this)
                 stage.addView(ring, Ui.flp(dp(96), dp(96), Gravity.CENTER))
-                stage.addView(Ui.emo(this, "🎙", 38f).apply { background = Ui.oval(ACC) }, Ui.flp(dp(96), dp(96), Gravity.CENTER))
+                stage.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic); setPadding(dp(26), dp(26), dp(26), dp(26)); background = Ui.oval(ACC) }, Ui.flp(dp(96), dp(96), Gravity.CENTER))
                 body.addView(stage, Ui.lp(-1, dp(190)))
                 body.addView(Ui.tv(this, "듣고 있어요…", 19f, Ui.fg, Ui.title(this), 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2))
                 body.addView(Ui.tv(this, "소리 나는 쪽으로 폰을 가까이 대 주세요", 13.5f, Ui.fg2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })

@@ -199,6 +199,19 @@ object SongFinder {
         val j = JSONObject(s)
         val t = j.optJSONObject("track") ?: return null
         val title = t.optString("title").trim()
+        // 틀린 답 거르기: 진짜 같은 곡이면 빠르기 차이를 시간으로 잰 값과 음높이로 잰 값이 거의 같음 (맞는 답 0.002 이하, 틀린 답 0.03쯤 — 2026.12.31)
+        val ms = j.optJSONArray("matches")
+        if (ms != null && ms.length() > 0) {
+            var best = Double.MAX_VALUE
+            for (i in 0 until ms.length()) {
+                val m = ms.optJSONObject(i) ?: continue
+                best = minOf(best, kotlin.math.abs(m.optDouble("timeskew", 0.0) - m.optDouble("frequencyskew", 0.0)))
+            }
+            if (best > 0.008) {
+                PlayLog.add("곡 찾기: 틀린 답 같아 버림 · $title (어긋남 ${"%.4f".format(best)})")
+                return null
+            }
+        }
         if (title.isEmpty()) return null
         val img = t.optJSONObject("images")?.optString("coverart")?.takeIf { it.startsWith("https://") }
         val off = j.optJSONArray("matches")?.optJSONObject(0)?.optDouble("offset", 0.0) ?: 0.0
