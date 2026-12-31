@@ -113,6 +113,7 @@ object CarNow {
         val at = pl.currentPosition + LEAD
         val i = l.indexOfLast { it.ms <= at }
         val text = l.getOrNull(i)?.text?.trim().orEmpty()
+            .takeIf { t -> t.any { it.isLetterOrDigit() } }.orEmpty() // 간주 표시('♪')만 있는 줄은 빈 줄로
         if (text.isEmpty()) CarText.set(v.id, null, info)
         else CarText.set(v.id, "♪ $text", "${v.title} · $info")
         // 다음 줄이 나올 때 다시 (위치를 옮길 수 있어 길어도 1초마다)

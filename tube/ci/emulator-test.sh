@@ -507,6 +507,10 @@ if [ -s out/feathermusic.apk ]; then
   # 오토 연결 흉내 중에 (재생 화면 버튼: 좋아요·싫어요·가사·즐겨찾기)
   adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest --ez car true
   sleep 1
+  # 1분쯤에서 막히는 재생 주소 흉내(처음 주소는 0.5MB 뒤로 403) → 새 주소로 이어 받아 안 멈추는지 + 오토 한 줄 가사
+  adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest --es play dQw4w9WgXcQ --es t Never_Gonna_Give_You_Up --es a Rick_Astley --el cap 500000
+  sleep 114
+  adb logcat -d | grep -E "tube-cap|tube-log|tube-lyrics" | tail -60 > "$OUT/music_cap.txt" || true
   adb shell am start -n com.featherx.tubeprobe/.BrowseProbe
   sleep 346
   adb shell am broadcast -a com.featherx.tube.TEST_AUTO -n $MUS/com.featherx.tube.AutoTest --ez car false

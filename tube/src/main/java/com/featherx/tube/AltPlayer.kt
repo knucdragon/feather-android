@@ -58,6 +58,10 @@ object AltPlayer {
     @Volatile private var visitor: String? = null
     @Volatile private var visitorAt = 0L
 
+    fun forgetVisitor() {
+        visitor = null
+    }
+
     private fun headers(vis: String?): Map<String, List<String>> = buildMap {
         put("User-Agent", listOf(UA))
         put("X-YouTube-Client-Name", listOf(CLIENT_ID))

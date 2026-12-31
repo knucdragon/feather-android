@@ -443,6 +443,16 @@ object Yt {
         return r
     }
 
+    /** 새 주소로 바꿔도 계속 거절(403)당한 영상 ([StreamFix]) — 앱이 켜져 있는 동안 HLS로 */
+    private val refused = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    fun useHls(id: String) {
+        if (cached(id)?.hlsUrl.isNullOrEmpty()) return
+        if (refused.size > 300) refused.clear()
+        refused[id] = true
+        PlayLog.add("재생 주소가 계속 거절됨 → HLS 통로로")
+    }
+
     // ── 재생 계획: 어떤 영상·소리 주소를 받을지 ──
     class Plan(val video: VideoStream?, val audio: AudioStream?, val muxed: VideoStream?, val hls: String?, val dur: Long)
 
@@ -455,6 +465,8 @@ object Yt {
     fun plan(i: StreamInfo, audioOnly: Boolean, maxH: Int): Plan {
         val hls = i.hlsUrl?.takeIf { it.isNotEmpty() }
         if (live(i.streamType) && hls != null) return Plan(null, null, null, hls, -1)
+        // 바로 받는 주소가 여러 번 거절당한 영상은 HLS 통로로
+        if (hls != null && refused.containsKey(i.id)) return Plan(null, null, null, hls, i.duration)
         // 더빙 언어를 골랐으면 그 언어 먼저, 아니면 원본
         val want = Prefs.audioLang
         val audio0 = i.audioStreams.orEmpty()

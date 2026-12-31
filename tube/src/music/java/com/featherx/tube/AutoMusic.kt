@@ -398,6 +398,22 @@ class AutoTest : android.content.BroadcastReceiver() {
             CarState.set(i.getBooleanExtra("car", false))
             return
         }
+        // 1분에서 막히는 주소 흉내 + 오토 가사: 한 곡을 틀고 5초마다 위치·오토 글자 기록
+        i.getStringExtra("play")?.let { id ->
+            StreamFix.testCap = i.getLongExtra("cap", 0L)
+            if (!Prefs.mCarLyrics) CarNow.toggle()
+            Mq.start(listOf(Vid(id, i.getStringExtra("t") ?: id, i.getStringExtra("a") ?: "")), 0)
+            val h = android.os.Handler(android.os.Looper.getMainLooper())
+            for (k in 1..22) h.postDelayed({
+                val p = Hub.peek()
+                android.util.Log.i("tube-cap", "${k * 5}초: 위치=${(p?.currentPosition ?: -1) / 1000} 받아 둔 곳=${(p?.bufferedPosition ?: -1) / 1000} 상태=${p?.playbackState} 오류=${p?.playerError?.errorCodeName} · ${CarText.title ?: "-"} | ${CarText.sub}")
+                if (k == 22) {
+                    StreamFix.testCap = 0L
+                    if (Prefs.mCarLyrics) CarNow.toggle()
+                }
+            }, k * 5000L)
+            return
+        }
         AutoMusic.init(c)
         // 앱이 열려 있을 때만 쓰는 시험이라 끝날 때까지 프로세스가 살아 있음
         Yt.io.execute {

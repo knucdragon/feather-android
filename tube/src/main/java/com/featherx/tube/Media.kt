@@ -46,6 +46,7 @@ import java.io.IOException
  * 유튜브 영상 주소(videoplayback) 받기 — NewPipe 플레이어와 같은 방식
  * - 범위를 주소에 붙이고(&range=) 요청 번호(&rn=)를 붙여 POST로 받음 (유튜브 앱처럼)
  * - 주소를 만든 쪽(visionOS·어린이용 통로 등)에 맞는 이름표(User-Agent)
+ * - 받는 도중 주소를 거절(403)하면 새 주소로 바꿔 그 자리부터 ([StreamFix])
  */
 class YtDataSource(private val up: HttpDataSource, private val rangeParam: Boolean) : DataSource {
     private var rn = 0L
@@ -53,9 +54,36 @@ class YtDataSource(private val up: HttpDataSource, private val rangeParam: Boole
     override fun addTransferListener(transferListener: TransferListener) = up.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
-        val uri = dataSpec.uri
-        val s = uri.toString()
-        if (uri.path?.startsWith("/videoplayback") != true) return up.open(dataSpec)
+        if (dataSpec.uri.path?.startsWith("/videoplayback") != true) return up.open(dataSpec)
+        val first = dataSpec.uri.toString()
+        var url = StreamFix.current(first)
+        var n = 0
+        while (true) {
+            try {
+                val cap = StreamFix.testCap
+                if (cap > 0 && url == first && dataSpec.position >= cap) {
+                    throw HttpDataSource.InvalidResponseCodeException(403, "test", null, emptyMap(), dataSpec, ByteArray(0))
+                }
+                return openAt(url, dataSpec)
+            } catch (e: HttpDataSource.InvalidResponseCodeException) {
+                if (e.responseCode != 403 && e.responseCode != 410) throw e
+                try { up.close() } catch (_: IOException) { }
+                if (n >= StreamFix.TRIES) {
+                    StreamFix.gaveUp(first)
+                    throw e
+                }
+                n++
+                url = try {
+                    StreamFix.renew(first, url, n)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw java.io.InterruptedIOException()
+                } ?: throw e
+            }
+        }
+    }
+
+    private fun openAt(s: String, dataSpec: DataSpec): Long {
         val b = StringBuilder(s)
         if (!s.contains("&rn=") && !s.contains("?rn=")) b.append("&rn=").append(rn++)
         val pos = dataSpec.position
@@ -321,6 +349,7 @@ class TubeSourceFactory(ctx: Context) : MediaSource.Factory {
             return hls.createMediaSource(item.buildUpon().setUri(u).setMimeType(MimeTypes.APPLICATION_M3U8).build())
         }
         // 영상·소리 중 하나가 따로 없으면 둘이 합쳐진 주소 하나로 (영상만·소리만 나오지 않게)
+        listOfNotNull(p.muxed, p.video, p.audio).forEach { StreamFix.remember(i.id, it) }
         p.muxed?.let { return prog.createMediaSource(item.buildUpon().setUri(it.content).setMimeType(null).build()) }
         val parts = ArrayList<MediaSource>()
         p.video?.let { parts += part(it, i.duration, item) }

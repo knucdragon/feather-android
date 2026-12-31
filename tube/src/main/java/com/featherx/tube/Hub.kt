@@ -269,10 +269,12 @@ object Hub {
             override fun onPlayerError(error: PlaybackException) {
                 val id = pl.currentMediaItem?.mediaId ?: ""
                 lastError = "${error.errorCodeName}: ${error.cause?.message ?: error.message}"
-                // 오래 멈춰 뒀다가 다시 틀면 재생 주소가 만료됨(403) → 한 번은 조용히 새 주소로 그 자리부터
+                // 재생 주소 만료·거절(403)은 받는 쪽(StreamFix)이 먼저 새 주소로 바꿈
+                // 그래도 안 돼 여기까지 오면 한 번은 HLS 통로(없으면 새 주소)로 그 자리부터
                 if (id.isNotEmpty() && expired(error) && renewed[id]?.let { System.currentTimeMillis() - it < 60_000 } != true) {
                     renewed[id] = System.currentTimeMillis()
                     PlayLog.add("재생 주소 만료 → 새로 받아 그 자리부터")
+                    Yt.useHls(id)
                     Yt.forget(id)
                     reload(play = true)
                     return
