@@ -22,6 +22,8 @@ object RadioSong {
     class Song(val sid: String, val title: String, val artist: String, val image: String?, val start: Long, val end: Long, val prog: String?) {
         /** 예: 아틀란티스 소녀 · 보아 */
         fun line(): String = if (artist.isEmpty()) title else "$title · $artist"
+        /** 그림 (없으면 방송 그림, 주변에서 찾은 곡은 빈칸) */
+        fun art(): String = image ?: if (sid == AROUND) "" else Radio.ART + sid
         fun key(): String = "$title|$artist".lowercase()
     }
 
@@ -136,6 +138,12 @@ object RadioSong {
             }
         }, left + 500)
     }
+
+    /** 주변에서 찾은 곡의 방송 자리 */
+    const val AROUND = "around"
+
+    /** 메인 화면 '이 음악 뭐지?'로 찾은 곡 — 목록에만 남김 */
+    fun heardAround(h: SongFinder.Hit) = remember(Song(AROUND, h.title, h.artist, h.image, System.currentTimeMillis(), 0L, null))
 
     // ── 받기·읽기 ──
     private fun fetch(sid: String): Song? {
@@ -337,8 +345,8 @@ object RadioSong {
     }
 
     /** 나온 곡 → 깃털뮤직 곡 (누르면 유튜브 뮤직에서 찾아 재생 — 차트 곡과 같은 방식, 앨범 그림이 없으면 방송 그림) */
-    fun vids(l: List<Song> = history()): List<Vid> = l.distinctBy { it.key() }.map { Resolve.song(it.title, it.artist, it.image ?: (Radio.ART + it.sid)) }
+    fun vids(l: List<Song> = history()): List<Vid> = l.distinctBy { it.key() }.map { Resolve.song(it.title, it.artist, it.art()) }
 
     /** 방송 이름 · 시각 (예: SBS 파워FM · 19:33) */
-    fun where(s: Song): String = listOfNotNull(Radio.of(Radio.PREFIX + s.sid)?.name, RadioNow.hm(s.start)).joinToString(" · ")
+    fun where(s: Song): String = listOfNotNull(if (s.sid == AROUND) "주변에서 찾음" else Radio.of(Radio.PREFIX + s.sid)?.name, RadioNow.hm(s.start)).joinToString(" · ")
 }

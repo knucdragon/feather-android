@@ -214,6 +214,8 @@ class MusicActivity : Activity() {
 
     override fun onStop() {
         started = false
+        // 화면을 벗어나면 마이크를 바로 끔
+        findSheet?.dismiss()
         AppUpdate.detach()
         AudioOut.notice = null
         Mq.notice = null
@@ -512,7 +514,7 @@ class MusicActivity : Activity() {
             }
             // 라디오에서 나온 곡 (MBC·SBS를 들으면서 나온 곡) — 최근 세 곡, 누르면 그 곡을 찾아 재생
             if (heard.isNotEmpty()) {
-                radioBox.addView(section("🎵", "라디오에서 나온 곡", "모두 보기") { openDetail(K_ONAIR) })
+                radioBox.addView(section("🎵", "라디오·찾은 곡", "모두 보기") { openDetail(K_ONAIR) })
                 val all = RadioSong.vids(heard)
                 all.take(3).forEachIndexed { i, v ->
                     val s = heard[i]
@@ -673,6 +675,7 @@ class MusicActivity : Activity() {
         val lists = Prefs.plists()
         // 때에 맞춘 인사 + 바로가기 격자 (스포티파이처럼 자주 가는 곳을 맨 위에 한 번에)
         homeBox.addView(Ui.tv(this, greeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(10)) })
+        homeBox.addView(findCard())
         homeBox.addView(shortcuts(hist, liked, lists))
         // 빠른 선곡 (지니·유튜브 뮤직처럼 — 누르면 바로)
         val quickBox = Ui.lin(this)
@@ -795,6 +798,7 @@ class MusicActivity : Activity() {
         val lists = myLists()
         homeBox.addView(Ui.tv(this, kidsGreeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
         homeBox.addView(Ui.tv(this, "키즈 모드 · 동요만 나와요 (끌 때는 위의 '키즈 모드'를 길게)", 12.5f, Ui.fg3).apply { setPadding(dp(18), 0, dp(18), dp(10)) })
+        homeBox.addView(findCard())
         val lullaby = KidsRec.SHELVES.last()
         val pinkfong = KidsRec.SHELVES.first()
         val tiles = ArrayList<Tile>()
@@ -1008,6 +1012,135 @@ class MusicActivity : Activity() {
 
     // ── AI DJ ──
     private var djBusy = false
+
+    // ── 이 음악 뭐지? (주변에서 들리는 음악 찾기) ──
+    private var findSheet: android.app.Dialog? = null
+
+    /** 메인 화면 맨 위 '이 음악 뭐지?' 버튼 */
+    private fun findCard(): View {
+        val b = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
+        b.addView(Ui.emo(this, "🎙", 24f), Ui.lp(-2, -2).apply { marginEnd = dp(12) })
+        val tx = Ui.lin(this)
+        tx.addView(Ui.tv(this, "이 음악 뭐지?", 17f, Color.WHITE, Ui.title(this), 1))
+        tx.addView(Ui.tv(this, "주변에서 들리는 음악을 찾아 드려요", 12.5f, 0xDDFFFFFF.toInt(), null, 1), Ui.lp(-1, -2).apply { topMargin = dp(2) })
+        b.addView(tx, Ui.lp(0, -2, 1f))
+        b.addView(Ui.tv(this, "음악 찾기", 13.5f, ACC, Ui.semi(this), 1).apply {
+            gravity = Gravity.CENTER
+            background = Ui.rect(Color.WHITE, dp(17).toFloat())
+            setPadding(dp(14), 0, dp(14), 0)
+        }, Ui.lp(-2, dp(34)).apply { marginStart = dp(8) })
+        b.contentDescription = "이 음악 뭐지? 음악 찾기"
+        Ui.press(b, Ui.rect(ACC, dp(16).toFloat()), dp(16).toFloat())
+        b.setOnClickListener { findAround() }
+        return FrameLayout(this).apply {
+            setPadding(dp(16), 0, dp(16), dp(12))
+            addView(b, Ui.flp(-1, -2))
+        }
+    }
+
+    private fun findAround() {
+        if (findSheet != null) return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), REQ_MIC)
+            return
+        }
+        // 이 앱에서 나는 소리를 찾지 않게 잠깐 멈췄다가, 그냥 닫으면 이어서 틂
+        val pl = Hub.peek()
+        val resume = pl?.playWhenReady == true && pl.playbackState != Player.STATE_IDLE && pl.playbackState != Player.STATE_ENDED
+        if (resume) pl?.pause()
+        var keep = false
+        var finder: MicFinder? = null
+        val sheet = Sheet.open(this, null) { c, d ->
+            val body = Ui.lin(this, true, Gravity.CENTER_HORIZONTAL).apply { setPadding(dp(20), dp(10), dp(20), dp(10)) }
+            c.addView(body, Ui.lp(-1, -2))
+
+            fun button(label: String, main: Boolean, onClick: () -> Unit) = Ui.tv(this, label, 15f, if (main) Color.WHITE else Ui.fg, Ui.semi(this), 1).apply {
+                gravity = Gravity.CENTER
+                Ui.press(this, Ui.rect(if (main) ACC else Ui.soft, dp(23).toFloat()), dp(23).toFloat())
+                setOnClickListener { onClick() }
+            }
+
+            fun listen() {
+                body.removeAllViews()
+                val ring = View(this).apply { background = Ui.oval(ACC); alpha = 0.25f }
+                val stage = FrameLayout(this)
+                stage.addView(ring, Ui.flp(dp(96), dp(96), Gravity.CENTER))
+                stage.addView(Ui.emo(this, "🎙", 38f).apply { background = Ui.oval(ACC) }, Ui.flp(dp(96), dp(96), Gravity.CENTER))
+                body.addView(stage, Ui.lp(-1, dp(190)))
+                body.addView(Ui.tv(this, "듣고 있어요…", 19f, Ui.fg, Ui.title(this), 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2))
+                body.addView(Ui.tv(this, "소리 나는 쪽으로 폰을 가까이 대 주세요", 13.5f, Ui.fg2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
+                body.addView(button("그만", false) { d.dismiss() }, Ui.lp(-1, dp(46)).apply { topMargin = dp(20) })
+                finder?.stop()
+                finder = MicFinder(applicationContext, object : MicFinder.Callback {
+                    override fun level(v: Float) {
+                        val s = 1.1f + v * 0.85f
+                        ring.animate().scaleX(s).scaleY(s).setDuration(110).start()
+                    }
+
+                    override fun found(h: SongFinder.Hit) {
+                        RadioSong.heardAround(h)
+                        val v = Resolve.song(h.title, h.artist, h.image.orEmpty())
+                        body.removeAllViews()
+                        val art = ImageView(this@MusicActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+                        Ui.clip(art, dp(14).toFloat())
+                        Img.load(art, h.image)
+                        body.addView(art, Ui.lp(dp(170), dp(170)).apply { topMargin = dp(6) })
+                        body.addView(Ui.tv(this@MusicActivity, h.title, 20f, Ui.fg, Ui.title(this@MusicActivity), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(16) })
+                        body.addView(Ui.tv(this@MusicActivity, h.artist, 15f, Ui.fg2, null, 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(4) })
+                        body.addView(button("재생", true) {
+                            keep = true
+                            d.dismiss()
+                            Mq.start(listOf(v), 0)
+                            showNp(true)
+                        }, Ui.lp(-1, dp(46)).apply { topMargin = dp(18) })
+                        val row = Ui.lin(this@MusicActivity, false)
+                        row.addView(button("담기", false) {
+                            d.dismiss()
+                            pickPlist(v)
+                        }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
+                        row.addView(button("찾은 곡", false) {
+                            d.dismiss()
+                            openDetail(K_ONAIR)
+                        }, Ui.lp(0, dp(46), 1f).apply { marginEnd = dp(8) })
+                        row.addView(button("다시 찾기", false) { listen() }, Ui.lp(0, dp(46), 1f))
+                        body.addView(row, Ui.lp(-1, -2).apply { topMargin = dp(8) })
+                    }
+
+                    override fun failed(msg: String) {
+                        body.removeAllViews()
+                        body.addView(Ui.emo(this@MusicActivity, "🎵", 44f), Ui.lp(-1, -2).apply { topMargin = dp(18) })
+                        body.addView(Ui.tv(this@MusicActivity, msg, 15.5f, Ui.fg).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.3f) }, Ui.lp(-1, -2).apply { topMargin = dp(14) })
+                        body.addView(button("다시 찾기", true) { listen() }, Ui.lp(-1, dp(46)).apply { topMargin = dp(22) })
+                        body.addView(button("닫기", false) { d.dismiss() }, Ui.lp(-1, dp(46)).apply { topMargin = dp(8) })
+                    }
+                }).also { it.start() }
+            }
+            listen()
+        }
+        findSheet = sheet
+        sheet.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        sheet.setOnDismissListener {
+            finder?.stop()
+            findSheet = null
+            if (resume && !keep) Hub.peek()?.play()
+        }
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code != REQ_MIC || results.isEmpty()) return
+        if (results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            findAround()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setMessage("주변 음악을 찾으려면 마이크 권한이 필요해요.\n'이 음악 뭐지?'를 누른 동안만 들어요.")
+            .setPositiveButton("설정 열기") { _, _ ->
+                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+            .setNegativeButton("닫기", null)
+            .show()
+    }
 
     private fun djCard(): View {
         val card = Ui.lin(this).apply {
@@ -1586,7 +1719,7 @@ class MusicActivity : Activity() {
     private fun detailSongs(key: String): Pair<String, List<Vid>>? = when {
         key == K_LIKED -> (if (Prefs.mKids) "좋아하는 동요" else "좋아요 표시한 곡") to myLiked()
         key == K_RECENT -> (if (Prefs.mKids) "최근 들은 동요" else "최근 들은 곡") to myHist()
-        key == K_ONAIR -> "라디오에서 나온 곡" to RadioSong.vids()
+        key == K_ONAIR -> "라디오·찾은 곡" to RadioSong.vids()
         key.startsWith(K_PL) -> Prefs.plist(key.removePrefix(K_PL))?.let { it.name to it.songs }
         else -> null
     }
@@ -1647,7 +1780,7 @@ class MusicActivity : Activity() {
             btns.addView(bigBtn("🔀", "셔플", false) { Mq.start(songs, -1, true, src = key); showNp(true) }, Ui.lp(0, dp(46), 1f))
             box.addView(btns)
         } else if (key == K_ONAIR) {
-            box.addView(state("📻", "아직 라디오에서 나온 곡이 없어요", "MBC·SBS에서 나온 곡과 '곡 찾기'로 찾은 곡이 여기에 모여요"))
+            box.addView(state("📻", "아직 찾은 곡이 없어요", "MBC·SBS에서 나온 곡과 '곡 찾기'·'이 음악 뭐지?'로 찾은 곡이 여기에 모여요"))
         } else {
             box.addView(state("🎵", "아직 담긴 노래가 없어요", "노래의 ⋮ → '플레이리스트에 담기'"))
         }
@@ -2022,10 +2155,10 @@ class MusicActivity : Activity() {
 
     private fun onairMenu() {
         val songs = RadioSong.vids()
-        Sheet.open(this, "라디오에서 나온 곡") { c, d ->
+        Sheet.open(this, "라디오·찾은 곡") { c, d ->
             Sheet.row(this, c, "📂", "플레이리스트로 만들기", "${songs.size}곡을 새 플레이리스트에") {
                 d.dismiss()
-                askName("새 플레이리스트", "라디오에서 나온 곡", "만들기") { name ->
+                askName("새 플레이리스트", "찾은 곡", "만들기") { name ->
                     Prefs.newPlistOf(name, songs)
                     snack("'$name'에 ${songs.size}곡을 담았어요", "📂")
                 }
@@ -2033,7 +2166,7 @@ class MusicActivity : Activity() {
             Sheet.row(this, c, "🗑️", "목록 비우기", "") {
                 d.dismiss()
                 AlertDialog.Builder(this)
-                    .setMessage("라디오에서 나온 곡 목록을 비울까요?")
+                    .setMessage("라디오·찾은 곡 목록을 비울까요?")
                     .setPositiveButton("비우기") { _, _ ->
                         RadioSong.clearHistory()
                         snack("비웠어요", "🗑️")
@@ -3328,6 +3461,7 @@ class MusicActivity : Activity() {
 
     companion object {
         /** 깃털뮤직 보라 */
+        const val REQ_MIC = 71
         const val ACC = 0xFF7950F2.toInt()
         /** 라디오 즐겨찾기 묶음 (재생 목록 출처) */
         const val RADIO_FAV = "radio:fav"

@@ -242,7 +242,7 @@ object AutoMusic {
         // 라디오에서 나온 곡 (나중에 찾아 듣기) — 들은 적이 있을 때만
         val heard = RadioSong.history()
         heard.firstOrNull()?.let { last ->
-            out += folder(ONAIR, "🎵 라디오에서 나온 곡", "${heard.distinctBy { it.key() }.size}곡 · 방금 ${last.line()}", last.image ?: (Radio.ART + last.sid), LIST, "🎵 나온 곡")
+            out += folder(ONAIR, "🎵 라디오·찾은 곡", "${heard.distinctBy { it.key() }.size}곡 · 방금 ${last.line()}", last.art(), LIST, "🎵 나온 곡")
         }
         Radio.GROUPS.forEachIndexed { i, g ->
             val l = Radio.ALL.filter { it.group == g }

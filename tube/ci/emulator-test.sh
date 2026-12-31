@@ -544,7 +544,28 @@ if [ -s out/feathermusic.apk ]; then
   sleep 1
   adb shell input keyevent KEYCODE_MEDIA_PAUSE
   sleep 1
-  adb logcat -d | grep -E "tube-log" | grep -E "지금 곡|지금 방송|곡 찾|곡 못" | tail -40 > "$OUT/music_radio_song.txt" || true
+  # 이 음악 뭐지? — 마이크 허락 창 → 듣는 화면 → 결과(에뮬레이터는 소리가 없어 못 찾음 안내)
+  adb shell am force-stop $MUS
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity
+  sleep 6
+  shot 45a_music_home_find
+  tap_text "이 음악 뭐지? 음악 찾기" mf1
+  sleep 3
+  shot 45b_music_mic_perm
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb shell input keyevent KEYCODE_BACK
+  adb shell pm grant $MUS android.permission.RECORD_AUDIO
+  adb shell am start -n $MUS/com.featherx.tube.MusicActivity
+  sleep 5
+  tap_text "이 음악 뭐지? 음악 찾기" mf2
+  sleep 2
+  shot 45c_music_mic_listen
+  sleep 32
+  shot 45d_music_mic_end
+  adb shell input keyevent KEYCODE_BACK
+  sleep 1
+  adb logcat -d | grep -E "tube-log" | grep -E "지금 곡|지금 방송|곡 찾|곡 못|주변" | tail -40 > "$OUT/music_radio_song.txt" || true
   # 설정 → 업데이트 화면
   tap_text "설정" m13s
   sleep 2

@@ -11,6 +11,12 @@
         android:name="android.permission.RECEIVE_BOOT_COMPLETED"
         tools:node="remove" />
 
+    <!-- 메인 화면 '이 음악 뭐지?' — 누른 동안만 (처음 누를 때 허락을 물음) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <application>
         <meta-data
             android:name="com.google.android.gms.car.application"
