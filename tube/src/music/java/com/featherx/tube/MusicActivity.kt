@@ -1136,7 +1136,7 @@ class MusicActivity : Activity() {
         AlertDialog.Builder(this)
             .setMessage("주변 음악을 찾으려면 마이크 권한이 필요해요.\n'이 음악 뭐지?'를 누른 동안만 들어요.")
             .setPositiveButton("설정 열기") { _, _ ->
-                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
             }
             .setNegativeButton("닫기", null)
             .show()
