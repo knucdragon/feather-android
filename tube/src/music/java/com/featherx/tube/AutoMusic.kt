@@ -50,6 +50,7 @@ object AutoMusic {
         inited = true
         Charts.init(c)
         KidsRec.init(c)
+        CarNow.init(c)
         // 오토로만 켠 경우(폰 화면을 안 염)에도 키즈 모드 이어 듣기는 동요로
         if (Mq.radioFrom == null) Mq.radioFrom = { ex -> if (Prefs.mKids) KidsRec.pool(ex) else null }
     }
@@ -83,9 +84,7 @@ object AutoMusic {
             .build()
     }
 
-    /** 오토 재생 화면 '담기'가 담는 플레이리스트 */
-    const val CAR_PL = "pcar"
-    const val CAR_PL_NAME = "🚗 차에서 담은 곡"
+    fun toggleLyrics() = CarNow.toggle()
 
     private fun cmd(icon: Int, name: String, action: String) = androidx.media3.session.CommandButton.Builder(androidx.media3.session.CommandButton.ICON_UNDEFINED)
         .setCustomIconResId(icon)
@@ -95,7 +94,7 @@ object AutoMusic {
 
     /**
      * 오토 재생 화면 버튼 (오토에 연결돼 있을 때만)
-     * 노래: ♡ 좋아요(비슷한 곡 큐레이션) · 👎 싫어요(넘기고 비슷한 곡 덜) · ＋ 차에서 담은 곡 · 🧸 키즈 모드
+     * 노래: ♡ 좋아요(비슷한 곡 큐레이션) · 👎 싫어요(넘기고 비슷한 곡 덜) · 가사 보기 · 🧸 키즈 모드
      * 라디오: ☆ 즐겨찾기 · 🧸 키즈 모드
      */
     fun carButtons(): List<androidx.media3.session.CommandButton> {
@@ -110,8 +109,7 @@ object AutoMusic {
             val liked = Prefs.isLiked(v.id)
             out += cmd(if (liked) R.drawable.ic_heart else R.drawable.ic_heart_o, if (liked) "좋아요 취소" else "좋아요", PlaybackService.CMD_LIKE)
             out += cmd(R.drawable.ic_thumb_down, "싫어요", PlaybackService.CMD_DISLIKE)
-            val added = Prefs.plist(CAR_PL)?.songs?.any { it.id == v.id } == true
-            out += cmd(if (added) R.drawable.ic_playlist_added else R.drawable.ic_playlist_add, if (added) "차에서 담은 곡에서 빼기" else "차에서 담은 곡에 담기", PlaybackService.CMD_ADD)
+            out += cmd(if (Prefs.mCarLyrics) R.drawable.ic_lyrics else R.drawable.ic_lyrics_off, if (Prefs.mCarLyrics) "가사 끄기" else "가사 보기", PlaybackService.CMD_LYRIC)
         }
         modeButton()?.let { out += it }
         return out
@@ -125,7 +123,7 @@ object AutoMusic {
             v == null -> ""
             Radio.isRadio(v) -> "r${Radio.isFav(v.id)}"
             Resolve.pending(v) -> "p"
-            else -> "${Prefs.isLiked(v.id)}|${Prefs.plist(CAR_PL)?.songs?.any { it.id == v.id } == true}"
+            else -> "${Prefs.isLiked(v.id)}|${Prefs.mCarLyrics}"
         }
     }
 

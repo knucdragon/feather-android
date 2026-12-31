@@ -30,6 +30,5 @@ object AutoMusic {
 
     fun carSig(): String = ""
 
-    const val CAR_PL = "pcar"
-    const val CAR_PL_NAME = ""
+    fun toggleLyrics() {}
 }

@@ -242,7 +242,7 @@ object Match {
     /** 가수 자리에 들어가는 갈래 이름 (동요 차트의 '동요'·'자장가'·'캐롤' 등) — 가수를 모르는 것으로 봄 */
     private val GENERIC = setOf("동요", "자장가", "캐롤", "캐럴", "어린이", "키즈", "kids", "variousartists", "va", "태교", "태교음악", "동화", "전래동요", "인기동요", "유아", "아기", "클래식")
 
-    fun pick(title: String, artist: String, wantDur: Long, cands: List<Cand>): Pick {
+    fun pick(title: String, artist: String, wantDur: Long, cands: List<Cand>, byOrder: Boolean = true): Pick {
         val tk = titleKeys(title)
         val ak = artistKeys(artist).filterNot { it in GENERIC }.toSet()
         val hangulTitle = hasHangul(title)
@@ -258,7 +258,7 @@ object Match {
             val durMatch = wantDur > 0 && c.dur > 0 && abs(c.dur - wantDur) <= 3
             // 제목이 한글↔영어로 달라 맞춰 볼 수 없을 때만 '가수·길이가 같으면 같은 곡'으로 봄
             val crossTitle = hangulTitle != hasHangul(c.title)
-            val s = (55 * ts + 35 * asim).toInt() + ds - pen - 2 * i
+            val s = (55 * ts + 35 * asim).toInt() + ds - pen - (if (byOrder) 2 * i else 0)
             val ok = s >= 50 && (ts >= 0.5 || (crossTitle && asim >= 0.8 && durMatch))
             if (ok && s > best.score) best = Pick(i, s, "제목 ${"%.2f".format(ts)} 가수 ${"%.2f".format(asim)} 길이 ${c.dur}s(${ds}) 감점 $pen")
         }

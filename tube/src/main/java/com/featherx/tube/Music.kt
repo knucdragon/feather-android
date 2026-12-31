@@ -1024,6 +1024,35 @@ object Mq {
     )
 
     fun sessionPlayer(pl: ExoPlayer): Player = object : ForwardingPlayer(pl) {
+        // 오토 재생 화면 글자(가사·차트 순위)는 여기서만 바꿔 보여 줌
+        private val seen = java.util.concurrent.CopyOnWriteArrayList<Player.Listener>()
+
+        init {
+            CarText.onChange = {
+                val m = mediaMetadata
+                seen.forEach { it.onMediaMetadataChanged(m) }
+            }
+        }
+
+        override fun addListener(listener: Player.Listener) {
+            seen.addIfAbsent(listener)
+            super.addListener(listener)
+        }
+
+        override fun removeListener(listener: Player.Listener) {
+            seen.remove(listener)
+            super.removeListener(listener)
+        }
+
+        override fun getMediaMetadata(): androidx.media3.common.MediaMetadata {
+            val m = super.getMediaMetadata()
+            if (!CarText.on(pl.currentMediaItem?.mediaId)) return m
+            val b = m.buildUpon()
+            CarText.title?.let { b.setTitle(it).setDisplayTitle(it) }
+            CarText.sub?.let { b.setArtist(it).setSubtitle(it) }
+            return b.build()
+        }
+
         override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon().addAll(*NAV).build()
         override fun isCommandAvailable(command: Int): Boolean = command in NAV || super.isCommandAvailable(command)
         override fun hasNextMediaItem(): Boolean = !Mq.isEmpty()

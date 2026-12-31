@@ -53,7 +53,7 @@ public final class BrowseProbe extends Activity {
                     }
                 }, hints);
         browser.connect();
-        h.postDelayed(this::finish, 330_000);
+        h.postDelayed(this::finish, 375_000);
     }
 
     private final MediaBrowserCompat.SubscriptionCallback rootCb = new MediaBrowserCompat.SubscriptionCallback() {
@@ -96,7 +96,21 @@ public final class BrowseProbe extends Activity {
             controller.getTransportControls().sendCustomAction("com.featherx.music.DISLIKE", null);
         }, 54_000);
         h.postDelayed(() -> state("싫어요 뒤"), 56_500);
-        h.postDelayed(this::radio, 58_000);
+        // 가사 보기: 큰 글씨가 지금 부르는 가사로 바뀌고 위치는 그대로 이어지는지 → 다시 눌러 끄기
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 가사 보기 버튼");
+            controller.getTransportControls().sendCustomAction("com.featherx.music.LYRIC", null);
+        }, 58_000);
+        for (int i = 1; i <= 13; i++) {
+            final int n = i;
+            h.postDelayed(() -> state("가사 켬 " + (n * 3) + "초"), 58_000 + n * 3000L);
+        }
+        h.postDelayed(() -> {
+            Log.i(TAG, "누름: 가사 끄기 버튼");
+            controller.getTransportControls().sendCustomAction("com.featherx.music.LYRIC", null);
+        }, 99_000);
+        h.postDelayed(() -> state("가사 끈 뒤"), 101_000);
+        h.postDelayed(this::radio, 103_000);
     }
 
     private void list(String id) {

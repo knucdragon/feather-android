@@ -151,7 +151,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none
-          script: timeout 2300 bash tube/ci/emulator-test.sh ${{ matrix.api }} || true
+          script: timeout 2400 bash tube/ci/emulator-test.sh ${{ matrix.api }} || true
       - name: 결과를 tube-test-${{ matrix.api }} 브랜치에 올림
         if: always()
         run: |

@@ -283,7 +283,7 @@ class PlaybackService : MediaLibraryService() {
                 .add(SessionCommand(CMD_KIDS, Bundle.EMPTY))
                 .add(SessionCommand(CMD_LIKE, Bundle.EMPTY))
                 .add(SessionCommand(CMD_DISLIKE, Bundle.EMPTY))
-                .add(SessionCommand(CMD_ADD, Bundle.EMPTY))
+                .add(SessionCommand(CMD_LYRIC, Bundle.EMPTY))
                 .add(SessionCommand(CMD_FAV, Bundle.EMPTY))
                 .add(SessionCommand(CMD_FIND, Bundle.EMPTY))
                 .build()
@@ -324,13 +324,9 @@ class PlaybackService : MediaLibraryService() {
                     setModeButton(true)
                     return ok
                 }
-                // ＋ 담기: '🚗 차에서 담은 곡' (다시 누르면 뺌)
-                CMD_ADD -> {
-                    if (v != null && !Radio.isRadio(v) && !Resolve.pending(v)) {
-                        val p = Prefs.ensurePlist(AutoMusic.CAR_PL, AutoMusic.CAR_PL_NAME)
-                        if (p.songs.any { it.id == v.id }) Prefs.removeFromPlist(p.id, v.id) else Prefs.addToPlist(p.id, v)
-                        PlayLog.add("오토 담기: ${v.title} → ${p.name}")
-                    }
+                // 가사 보기 (오토 재생 화면 큰 글씨를 지금 부르는 가사로)
+                CMD_LYRIC -> {
+                    AutoMusic.toggleLyrics()
                     setModeButton(true)
                     return ok
                 }
@@ -544,7 +540,7 @@ class PlaybackService : MediaLibraryService() {
         const val CMD_KIDS = "com.featherx.music.KIDS"
         const val CMD_LIKE = "com.featherx.music.LIKE"
         const val CMD_DISLIKE = "com.featherx.music.DISLIKE"
-        const val CMD_ADD = "com.featherx.music.ADD"
+        const val CMD_LYRIC = "com.featherx.music.LYRIC"
         const val CMD_FAV = "com.featherx.music.FAV"
         const val CMD_FIND = "com.featherx.music.FIND"
     }
