@@ -47,6 +47,7 @@ fun search(q: String, filter: String): List<Hit> = try {
 
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "alt") { altMain(File(args[1])); return }
+    if (args.firstOrNull() == "cap") { capMain(File(args[1])); return }
     NewPipe.init(Dl, Localization("ko", "KR"), ContentCountry("KR"))
     val tsv = File(args[0])
     val out = File(args[1])
