@@ -674,8 +674,7 @@ class MusicActivity : Activity() {
         val liked = KidsRec.notKids(Prefs.liked())
         val lists = Prefs.plists()
         // 때에 맞춘 인사 + 바로가기 격자 (스포티파이처럼 자주 가는 곳을 맨 위에 한 번에)
-        homeBox.addView(Ui.tv(this, greeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(10)) })
-        homeBox.addView(findCard())
+        homeBox.addView(helloRow(greeting()))
         homeBox.addView(shortcuts(hist, liked, lists))
         // 빠른 선곡 (지니·유튜브 뮤직처럼 — 누르면 바로)
         val quickBox = Ui.lin(this)
@@ -796,9 +795,8 @@ class MusicActivity : Activity() {
         val hist = myHist()
         val liked = myLiked()
         val lists = myLists()
-        homeBox.addView(Ui.tv(this, kidsGreeting(), 22f, Ui.fg, Ui.title(this)).apply { setPadding(dp(18), dp(10), dp(18), dp(2)) })
+        homeBox.addView(helloRow(kidsGreeting()))
         homeBox.addView(Ui.tv(this, "키즈 모드 · 동요만 나와요 (끌 때는 위의 '키즈 모드'를 길게)", 12.5f, Ui.fg3).apply { setPadding(dp(18), 0, dp(18), dp(10)) })
-        homeBox.addView(findCard())
         val lullaby = KidsRec.SHELVES.last()
         val pinkfong = KidsRec.SHELVES.first()
         val tiles = ArrayList<Tile>()
@@ -1016,26 +1014,18 @@ class MusicActivity : Activity() {
     // ── 이 음악 뭐지? (주변에서 들리는 음악 찾기) ──
     private var findSheet: android.app.Dialog? = null
 
-    /** 메인 화면 맨 위 '이 음악 뭐지?' 버튼 */
-    private fun findCard(): View {
-        val b = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(16), dp(12), dp(16), dp(12)) }
-        b.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic) }, Ui.lp(dp(28), dp(28)).apply { marginEnd = dp(10) })
-        val tx = Ui.lin(this)
-        tx.addView(Ui.tv(this, "이 음악 뭐지?", 17f, Color.WHITE, Ui.title(this), 1))
-        tx.addView(Ui.tv(this, "주변에서 들리는 음악 찾기", 12.5f, 0xDDFFFFFF.toInt(), null, 1), Ui.lp(-1, -2).apply { topMargin = dp(2) })
-        b.addView(tx, Ui.lp(0, -2, 1f))
-        b.addView(Ui.tv(this, "음악 찾기", 13.5f, ACC, Ui.semi(this), 1).apply {
-            gravity = Gravity.CENTER
-            background = Ui.rect(Color.WHITE, dp(17).toFloat())
-            setPadding(dp(14), 0, dp(14), 0)
-        }, Ui.lp(-2, dp(34)).apply { marginStart = dp(8) })
+    /** 메인 화면 맨 위 한 줄: 인사말 + 작은 '이 음악 뭐지?' 버튼 */
+    private fun helloRow(hello: String): View {
+        val row = Ui.lin(this, false, Gravity.CENTER_VERTICAL).apply { setPadding(dp(18), dp(8), dp(16), dp(8)) }
+        row.addView(Ui.tv(this, hello, 20f, Ui.fg, Ui.title(this), 2), Ui.lp(0, -2, 1f))
+        val b = Ui.lin(this, false, Gravity.CENTER).apply { setPadding(dp(10), 0, dp(13), 0) }
+        b.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic) }, Ui.lp(dp(17), dp(17)).apply { marginEnd = dp(4) })
+        b.addView(Ui.tv(this, "이 음악 뭐지?", 13.5f, Color.WHITE, Ui.semi(this), 1))
         b.contentDescription = "이 음악 뭐지? 음악 찾기"
-        Ui.press(b, Ui.rect(ACC, dp(16).toFloat()), dp(16).toFloat())
+        Ui.press(b, Ui.rect(ACC, dp(18).toFloat()), dp(18).toFloat())
         b.setOnClickListener { findAround() }
-        return FrameLayout(this).apply {
-            setPadding(dp(16), 0, dp(16), dp(12))
-            addView(b, Ui.flp(-1, -2))
-        }
+        row.addView(b, Ui.lp(-2, dp(36)).apply { marginStart = dp(10) })
+        return row
     }
 
     private fun findAround() {
@@ -1064,9 +1054,9 @@ class MusicActivity : Activity() {
                 body.removeAllViews()
                 val ring = View(this).apply { background = Ui.oval(ACC); alpha = 0.25f }
                 val stage = FrameLayout(this)
-                stage.addView(ring, Ui.flp(dp(96), dp(96), Gravity.CENTER))
-                stage.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic); setPadding(dp(26), dp(26), dp(26), dp(26)); background = Ui.oval(ACC) }, Ui.flp(dp(96), dp(96), Gravity.CENTER))
-                body.addView(stage, Ui.lp(-1, dp(190)))
+                stage.addView(ring, Ui.flp(dp(52), dp(52), Gravity.CENTER))
+                stage.addView(ImageView(this).apply { setImageResource(R.drawable.ic_mic); setPadding(dp(13), dp(13), dp(13), dp(13)); background = Ui.oval(ACC) }, Ui.flp(dp(52), dp(52), Gravity.CENTER))
+                body.addView(stage, Ui.lp(-1, dp(100)))
                 body.addView(Ui.tv(this, "듣고 있어요…", 19f, Ui.fg, Ui.title(this), 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2))
                 body.addView(Ui.tv(this, "소리 나는 쪽으로 폰을 가까이 대 주세요", 13.5f, Ui.fg2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(6) })
                 body.addView(button("그만", false) { d.dismiss() }, Ui.lp(-1, dp(46)).apply { topMargin = dp(20) })
@@ -1084,7 +1074,7 @@ class MusicActivity : Activity() {
                         val art = ImageView(this@MusicActivity).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
                         Ui.clip(art, dp(14).toFloat())
                         Img.load(art, h.image)
-                        body.addView(art, Ui.lp(dp(170), dp(170)).apply { topMargin = dp(6) })
+                        body.addView(art, Ui.lp(dp(96), dp(96)).apply { topMargin = dp(4) })
                         body.addView(Ui.tv(this@MusicActivity, h.title, 20f, Ui.fg, Ui.title(this@MusicActivity), 2).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(16) })
                         body.addView(Ui.tv(this@MusicActivity, h.artist, 15f, Ui.fg2, null, 1).apply { gravity = Gravity.CENTER }, Ui.lp(-1, -2).apply { topMargin = dp(4) })
                         body.addView(button("재생", true) {

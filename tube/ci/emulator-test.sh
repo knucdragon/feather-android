@@ -550,7 +550,7 @@ if [ -s out/feathermusic.apk ]; then
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity
   sleep 6
   shot 45a_music_home_find
-  tap_text "이 음악 뭐지? 음악 찾기" mf1
+  tap_text "이 음악 뭐지?" mf1
   sleep 3
   shot 45b_music_mic_perm
   adb shell input keyevent KEYCODE_BACK
@@ -559,7 +559,7 @@ if [ -s out/feathermusic.apk ]; then
   adb shell pm grant $MUS android.permission.RECORD_AUDIO
   adb shell am start -n $MUS/com.featherx.tube.MusicActivity
   sleep 5
-  tap_text "이 음악 뭐지? 음악 찾기" mf2
+  tap_text "이 음악 뭐지?" mf2
   sleep 2
   shot 45c_music_mic_listen
   sleep 32
