@@ -16,39 +16,34 @@ fun capMain(out: File) {
     NewPipe.init(Dl, Localization("ko", "KR"), ContentCountry("KR"))
     val sb = StringBuilder()
     fun p(s: String) { println(s); sb.append(s).append('\n'); File(out, "cap.txt").writeText(sb.toString()) }
-    fun code(u: String, ua: String, from: Long): String = try {
-        val c = URL("$u&range=$from-${from + 4095}&rn=1").openConnection() as HttpURLConnection
-        c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("User-Agent", ua)
-        c.connectTimeout = 10000; c.readTimeout = 10000
-        c.outputStream.use { it.write(byteArrayOf(0x78, 0)) }
-        c.responseCode.toString().also { c.disconnect() }
+    /** how: q=주소에 range(앱의 DASH), h=Range 머리말(앱의 통째 받기), get=GET+Range */
+    fun probe(u: String, ua: String, from: Long, n: Int, how: String): String = try {
+        val c = URL(if (how == "q") "$u&range=$from-${from + n - 1}&rn=1" else "$u&rn=1").openConnection() as HttpURLConnection
+        if (how != "q") c.setRequestProperty("Range", "bytes=$from-${from + n - 1}")
+        c.setRequestProperty("User-Agent", ua); c.connectTimeout = 10000; c.readTimeout = 10000
+        if (how != "get") { c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(byteArrayOf(0x78, 0)) } }
+        val k = c.responseCode
+        val b = if (k < 400) c.inputStream.use { it.readBytes().size } else 0
+        c.disconnect(); if (b == n) "$k" else "$k(${b}B)"
     } catch (e: Exception) { "ERR" }
-    val ids = LinkedHashMap<String, String>()
-    for (q in listOf("KNI さくらんぼ", "KNI 사쿠란보", "아이유 Celebrity")) {
-        try {
-            val s = SearchInfo.getInfo(ServiceList.YouTube, ServiceList.YouTube.searchQHFactory.fromQuery(q, listOf("music_songs"), ""))
-            s.relatedItems.filter { it.infoType == InfoItem.InfoType.STREAM }.take(3).forEachIndexed { k, i ->
-                p("찾기 [$q] ${i.name} / ${(i as org.schabi.newpipe.extractor.stream.StreamInfoItem).uploaderName} ${i.duration}s ${i.url}")
-                if (k == 0) Regex("v=([\\w-]{11})").find(i.url)?.let { ids[it.groupValues[1]] = i.name }
-            }
-        } catch (e: Throwable) { p("찾기 실패 $q $e") }
-    }
-    ids["dQw4w9WgXcQ"] = "일반"; ids["761ae_KDg_Q"] = "어린이용(두 번째 통로)"
-    for (round in 1..7) for ((id, name) in ids) {
-        val t0 = System.currentTimeMillis()
-        val alt = id == "761ae_KDg_Q"
-        val r = runCatching { if (alt) AltPlayer.info(id) else StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
-        val ms = System.currentTimeMillis() - t0
-        r.onFailure { p("$round $id 실패 ${ms}ms ${it.javaClass.simpleName} ${it.message?.take(80)}") }
+    val ids = listOf("dQw4w9WgXcQ", "kJQP7kiw5Fk", "9bZkp7q19f0", "JGwWNGJdvx8", "fJ9rUzIMcZQ", "OPf0YbXqDm0", "hT_nvWreIhg", "YQHsXMglC9A", "RgKAFK5djSk", "CevxZvSJLk8")
+    for (round in 1..5) for (id in ids) {
+        val r = runCatching { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+        r.onFailure { p("$round $id 실패 ${it.javaClass.simpleName}") }
         r.onSuccess { i ->
-            val a = i.audioStreams.maxByOrNull { it.averageBitrate } ?: return@onSuccess p("$round $id 소리 없음")
-            val u = a.content
-            val ua = if (alt) AltPlayer.UA else if (YoutubeParsingHelper.isVisionOsStreamingUrl(u)) YoutubeParsingHelper.getVisionOsUserAgent(null) else "Mozilla/5.0"
-            val len = a.itagItem!!.contentLength
-            val fexp = Regex("[?&]fexp=([^&]*)").find(u)?.groupValues?.get(1).orEmpty()
-            val codes = listOf(0.0, 0.2, 0.35, 0.6, 0.95).joinToString(" ") { f -> "${(f * 100).toInt()}%=" + code(u, ua, (len * f).toLong()) }
-            p("$round $id ${name.take(12)} ${ms}ms c=${Regex("[?&]c=([^&]*)").find(u)?.groupValues?.get(1)} 52227522=${u.contains("52227522")} $codes hls=${!i.hlsUrl.isNullOrEmpty()} fexp=$fexp")
+            val flag = i.audioStreams.any { it.content.contains("52227522") }
+            for (a in listOfNotNull(i.audioStreams.firstOrNull { it.itagItem?.id == 251 }, i.audioStreams.firstOrNull { it.itagItem?.id == 140 })) {
+                val u = a.content
+                val ua = YoutubeParsingHelper.getVisionOsUserAgent(null)
+                val len = a.itagItem!!.contentLength
+                val sb2 = StringBuilder()
+                for (how in listOf("q", "h", "get")) {
+                    sb2.append(" $how:")
+                    for (f in listOf(0.0, 0.25, 0.4, 0.9)) sb2.append(" " + probe(u, ua, (len * f).toLong(), 65536, how))
+                }
+                p("$round $id itag=${a.itagItem?.id} len=$len 표시=$flag$sb2")
+            }
         }
-        Thread.sleep(700)
+        Thread.sleep(300)
     }
 }
