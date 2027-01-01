@@ -9,6 +9,7 @@ import androidx.media3.common.Player
  * 오토 재생 화면: 차트 순위(멜론·지니·스포티파이)와 한 줄 가사
  * - 가사 끔: 큰 글씨 = 곡, 작은 글씨 = 가수 · 멜론 12위 · 지니 8위 · 스포티파이 15위 (100위 안에 있는 차트만)
  * - 가사 켬: 큰 글씨 = 지금 부르는 가사, 작은 글씨 = 곡 · 가수 · 순위 (전주·간주나 시간 없는 가사면 곡 이름)
+ * - 길어서 잘리는 글은 좌우로 왔다 갔다 ([CarSlide])
  * - 오토에 연결돼 있고 노래일 때만 일함 (라디오는 방송 정보 그대로)
  */
 object CarNow {
@@ -45,7 +46,7 @@ object CarNow {
             id = null
             gen++
             main.removeCallbacks(tick)
-            CarText.set(null, null, null)
+            CarSlide.set(null, null, "", "")
             return
         }
         if (id != v.id) {
@@ -101,12 +102,12 @@ object CarNow {
         val info = listOf(v.channel, ranks).filter { it.isNotEmpty() }.joinToString(" · ")
         val l = lines
         if (!Prefs.mCarLyrics || l == null) {
-            CarText.set(v.id, null, note?.takeIf { Prefs.mCarLyrics } ?: info)
+            CarSlide.set(v.id, null, v.title, note?.takeIf { Prefs.mCarLyrics } ?: info)
             return
         }
         val pl = Hub.peek()
         if (pl == null || pl.currentMediaItem?.mediaId != v.id) {
-            CarText.set(v.id, null, info)
+            CarSlide.set(v.id, null, v.title, info)
             return
         }
         // 화면에 뜨는 데 걸리는 만큼 조금 먼저
@@ -114,8 +115,8 @@ object CarNow {
         val i = l.indexOfLast { it.ms <= at }
         val text = l.getOrNull(i)?.text?.trim().orEmpty()
             .takeIf { t -> t.any { it.isLetterOrDigit() } }.orEmpty() // 간주 표시('♪')만 있는 줄은 빈 줄로
-        if (text.isEmpty()) CarText.set(v.id, null, info)
-        else CarText.set(v.id, "♪ $text", "${v.title} · $info")
+        if (text.isEmpty()) CarSlide.set(v.id, null, v.title, info)
+        else CarSlide.set(v.id, "♪ $text", v.title, "${v.title} · $info")
         // 다음 줄이 나올 때 다시 (위치를 옮길 수 있어 길어도 1초마다)
         if (pl.isPlaying || pl.playbackState == Player.STATE_BUFFERING) {
             val next = l.getOrNull(i + 1)?.ms

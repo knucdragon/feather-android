@@ -404,6 +404,13 @@ class AutoTest : android.content.BroadcastReceiver() {
             if (!Prefs.mCarLyrics) CarNow.toggle()
             Mq.start(listOf(Vid(id, i.getStringExtra("t") ?: id, i.getStringExtra("a") ?: "")), 0)
             val h = android.os.Handler(android.os.Looper.getMainLooper())
+            // 긴 글이 좌우로 움직이는지: 처음 40초는 0.5초마다 바뀐 글자만
+            var last = ""
+            for (k in 1..80) h.postDelayed({
+                val now = "${CarText.title ?: "-"} | ${CarText.sub}"
+                if (now != last) android.util.Log.i("tube-slide", now)
+                last = now
+            }, k * 500L)
             for (k in 1..22) h.postDelayed({
                 val p = Hub.peek()
                 android.util.Log.i("tube-cap", "${k * 5}초: 위치=${(p?.currentPosition ?: -1) / 1000} 받아 둔 곳=${(p?.bufferedPosition ?: -1) / 1000} 상태=${p?.playbackState} 오류=${p?.playerError?.errorCodeName} · ${CarText.title ?: "-"} | ${CarText.sub}")
