@@ -1,0 +1,11 @@
+01-01 06:31:11.660  8922  8922 I tube-log: 오토 버튼 즐겨찾기 빼기 · 곡 찾기 · 키즈 모드 켜기 → 세션 [즐겨찾기 빼기, 곡 찾기, 키즈 모드 켜기]
+01-01 06:36:40.114  8922  8922 I tube-log: 라디오 지금 방송: 한동준의 FM POPS · 🎵 곡을 찾는 중이에요…
+01-01 06:36:41.037  8922  8922 I tube-log: 라디오 곡 찾음: radio:cbs-mfm · Travellin' · The Jeremy Spencer Band
+01-01 06:36:41.040  8922  8922 I tube-log: 라디오 지금 방송: Travellin' · The Jeremy Spencer Band · 한동준의 FM POPS
+01-01 06:37:58.545  8922  8922 I tube-log: 라디오 지금 곡: mbc-fm4u · NANSEN · 송소희
+01-01 06:37:58.548  8922  8922 I tube-log: 라디오 지금 방송: NANSEN · 송소희 · 두시의 데이트 안영미입니다
+01-01 06:38:40.117  8922  8922 I tube-log: 라디오 지금 방송: 두시의 데이트 안영미입니다 · MBC FM4U · 14:00~16:00
+01-01 06:39:47.993  8922  8922 I tube-log: 라디오 지금 방송: 한동준의 FM POPS · 🎵 곡을 찾는 중이에요…
+01-01 06:39:48.691  8922  8922 I tube-log: 라디오 곡 찾음: radio:cbs-mfm · Travellin' · The Jeremy Spencer Band
+01-01 06:39:48.694  8922  8922 I tube-log: 라디오 지금 방송: Travellin' · The Jeremy Spencer Band · 한동준의 FM POPS
+01-01 06:40:48.350 10323 10475 I tube-log: 주변 음악 못 찾음

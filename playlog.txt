@@ -1,0 +1,200 @@
+01-01 06:21:48.140  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:21:48.144  7328  7328 I tube-log: ♪ IU 'Dear my crazy soulma · 목록 바뀜
+01-01 06:21:48.148  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:21:48.276  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:21:49.778  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:21:49.781  7328  7328 I tube-log: ♪ [MV] IU(아이유) _ BBIBBI(삐삐 · 목록 바뀜
+01-01 06:21:49.783  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:21:49.961  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:21:51.462  7328  7328 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:22:22.947  7328  7328 I tube-log: 좋아요 → 비슷한 곡 3곡 다음에: [MV] IU(아이유) _ straw · [MV] HIGH4, IU(하이포,  · IU (아이유) _ Good Day 
+01-01 06:24:10.974  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:11.338  7328  7328 I tube-log: ♪ 꿈꾸던 어른이 되었나요? · 목록 바뀜
+01-01 06:24:11.341  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:11.635  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:13.135  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:24:13.137  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:13.545  7328  7328 I tube-log: ♪ 연애의 조건 (Love Options) · 목록 바뀜
+01-01 06:24:13.549  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:13.896  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:15.396  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:24:15.398  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:15.976  7328  7328 I tube-log: ♪ 체포하겠어 · 목록 바뀜
+01-01 06:24:15.981  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:16.260  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:17.761  7328  7328 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:24:41.475  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:41.841  7328  7328 I tube-log: ⏸ 멈춤 0:00 · 앱 · Mq.skipTo:47 ← Mq.next:109
+01-01 06:24:42.940  7328  7328 I tube-log: ♪ With · 목록 바뀜
+01-01 06:24:42.944  7328  7328 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166
+01-01 06:24:43.082  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:44.583  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:24:44.585  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:45.175  7328  7328 I tube-log: ♪ REDRED · 목록 바뀜
+01-01 06:24:45.179  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:45.416  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:46.918  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:24:46.921  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:47.337  7328  7328 I tube-log: ♪ The End Of The World (Fr · 목록 바뀜
+01-01 06:24:47.341  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:47.477  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:48.977  7328  7328 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:24:57.644  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:58.011  7328  7328 I tube-log: ♪ BAD · 목록 바뀜
+01-01 06:24:58.014  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:24:58.121  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:24:59.621  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:24:59.624  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:24:59.965  7328  7328 I tube-log: ♪ NEON · 목록 바뀜
+01-01 06:24:59.967  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:25:00.100  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:25:01.602  7328  7328 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:25:01.604  7328  7328 I tube-log: ♪ - · 목록 바뀜
+01-01 06:25:02.465  7328  7328 I tube-log: ♪ Heavy Serenade · 목록 바뀜
+01-01 06:25:02.468  7328  7328 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:25:02.573  7328  7328 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:25:04.073  7328  7328 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:27:20.157  8922  8934 I tube-log: 앱 시작 · 0.2.5.76
+01-01 06:27:20.159  8922  8934 I tube-log: 지난번 앱 꺼짐 01-01 06:27:18 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 8902
+01-01 06:28:11.523  8922  8922 I tube-log: 키즈 모드 켬
+01-01 06:28:12.258  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:29:10.598  8922  8922 I tube-log: ♪ 바나나차차 · 목록 바뀜
+01-01 06:29:10.606  8922  8922 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166
+01-01 06:29:11.064  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:29:12.565  8922  8922 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:29:12.568  8922  8922 I tube-log: ♪ - · 목록 바뀜
+01-01 06:29:12.987  8922  8922 I tube-log: ♪ 상어 가족 · 목록 바뀜
+01-01 06:29:12.993  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:29:13.177  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:29:14.678  8922  8922 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:29:14.680  8922  8922 I tube-log: ♪ - · 목록 바뀜
+01-01 06:29:15.141  8922  8922 I tube-log: ♪ 곰세마리 · 목록 바뀜
+01-01 06:29:15.144  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:29:15.310  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:29:16.810  8922  8922 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+01-01 06:29:43.173  8922  8922 I tube-log: 키즈 모드 끔
+01-01 06:29:49.556  8922  8922 I tube-log: 키즈 모드 켬
+01-01 06:30:17.832  8922  8922 I tube-log: 오토 순위: 곰세마리 → 지니 동요 3위
+01-01 06:30:18.425  8922  8922 I tube-log: 오토 버튼 좋아요 · 싫어요 · 가사 보기 · 키즈 모드 끄기 → 세션 [좋아요, 싫어요, 가사 보기, 키즈 모드 끄기]
+01-01 06:30:21.444  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:30:27.460  8922  8922 I tube-log: 키즈 모드 끔
+01-01 06:30:44.242  8922  8922 I tube-log: 라디오 즐겨찾기 넣음: TBN 대구 교통방송
+01-01 06:30:48.857  8922  8922 I tube-log: 라디오 즐겨찾기 넣음: TBN 경북 교통방송
+01-01 06:30:53.493  8922  8922 I tube-log: ♪ tbn 차차차 (대구) · 목록 바뀜
+01-01 06:30:53.497  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:30:53.516  8922  9272 I tube-log: 라디오 TBN 대구 교통방송 주소 받음
+01-01 06:30:55.304  8922  8922 I tube-log: 받기 끝 · 1.8초 기다림
+01-01 06:31:08.795  8922  8922 I tube-log: ⏸ 멈춤 0:14 · 알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼
+01-01 06:31:11.660  8922  8922 I tube-log: 오토 버튼 즐겨찾기 빼기 · 곡 찾기 · 키즈 모드 켜기 → 세션 [즐겨찾기 빼기, 곡 찾기, 키즈 모드 켜기]
+01-01 06:31:13.098  8922  8922 I tube-log: 오토 가사 켬
+01-01 06:31:13.102  8922  8922 I tube-log: ♪ Never_Gonna_Give_You_Up · 목록 바뀜
+01-01 06:31:13.120  8922  8922 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166 ← Mq.playAt$default:7 ← Mq.start$default:169
+01-01 06:31:13.301  8922  8922 I tube-log: 오토 순위: Never_Gonna_Give_You_Up → 100위 밖
+01-01 06:31:13.833  8922  8922 I tube-log: 오토 버튼 좋아요 · 싫어요 · 가사 끄기 · 키즈 모드 켜기 → 세션 [좋아요, 싫어요, 가사 끄기, 키즈 모드 켜기]
+01-01 06:31:15.351  8922  9728 I tube-log: 재생 주소 거절(403) → 새 주소로 바꿔 이어 받음 (1/5)
+01-01 06:31:15.665  8922  8922 I tube-log: 오토 가사: Never_Gonna_Give_You_Up → 시간 맞춘 가사 없음
+01-01 06:33:03.125  8922  8922 I tube-log: 오토 가사 끔
+01-01 06:33:06.879  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:33:13.100  8922  8922 I tube-log: 키즈 모드 켬
+01-01 06:33:13.147  8922  8922 I tube-log: ♪ 바나나차차 · 목록 바뀜
+01-01 06:33:13.153  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:13.332  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:33:14.834  8922  8922 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:14.835  8922  8922 I tube-log: ♪ - · 목록 바뀜
+01-01 06:33:14.839  8922  8922 I tube-log: ♪ 상어 가족 · 목록 바뀜
+01-01 06:33:14.843  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:15.002  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:33:16.504  8922  8922 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:16.506  8922  8922 I tube-log: ♪ - · 목록 바뀜
+01-01 06:33:16.512  8922  8922 I tube-log: ♪ 곰세마리 · 목록 바뀜
+01-01 06:33:16.514  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:16.689  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:33:18.191  8922  8922 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+01-01 06:33:41.103  8922  8922 I tube-log: 키즈 모드 끔
+01-01 06:33:41.127  8922  8922 I tube-log: ♪ [MV] IU(아이유) _ Blueming( · 목록 바뀜
+01-01 06:33:41.133  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:41.292  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:33:42.794  8922  8922 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:42.798  8922  8922 I tube-log: ♪ [MV] IU(아이유) _ Celebrity · 목록 바뀜
+01-01 06:33:42.802  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:42.933  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:33:44.435  8922  8922 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:44.438  8922  8922 I tube-log: ♪ [MV] IU(아이유)_LILAC(라일락) · 목록 바뀜
+01-01 06:33:44.440  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:44.580  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:33:46.082  8922  8922 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:34:02.105  8922  8922 I tube-log: 오토 좋아요: [MV] IU(아이유)_LILAC(라일락)
+01-01 06:34:02.708  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:02.899  8922  8922 I tube-log: 좋아요 → 비슷한 곡 3곡 다음에: [MV] IU(아이유) _ BBIBB · IU '이 별로부터(Unknown P · IU 'Love wins all' M
+01-01 06:34:05.107  8922  8922 I tube-log: 싫어요: [MV] IU(아이유)_LILAC(라일락) · 1theK (원더케이) (좋아요한 가수라 곡만)
+01-01 06:34:05.112  8922  8922 I tube-log: ♪ [MV] IU(아이유) _ BBIBBI(삐삐 · 목록 바뀜
+01-01 06:34:05.120  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:05.376  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:05.728  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:06.878  8922  8922 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:06.882  8922  8922 I tube-log: ♪ IU '이 별로부터(Unknown Plane · 목록 바뀜
+01-01 06:34:06.888  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:07.009  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:08.511  8922  8922 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:08.515  8922  8922 I tube-log: ♪ IU 'Love wins all' MV · 목록 바뀜
+01-01 06:34:08.517  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:08.629  8922  8922 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:09.098  8922  8922 I tube-log: 오토 가사 켬
+01-01 06:34:09.700  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:10.129  8922  8922 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:34:50.098  8922  8922 I tube-log: 오토 가사 끔
+01-01 06:34:50.700  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:59.103  8922  8922 I tube-log: ♪ 지금 이 사람 · 목록 바뀜
+01-01 06:34:59.109  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:59.934  8922  9272 I tube-log: 라디오 KBS 1라디오 주소 받음
+01-01 06:35:00.765  8922  8922 I tube-log: 받기 끝 · 1.6초 기다림
+01-01 06:35:21.104  8922  8922 I tube-log: ♪ 은가은의 빛나는 트로트 · 목록 바뀜
+01-01 06:35:21.108  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:35:21.648  8922  9284 I tube-log: 라디오 KBS 2라디오 해피FM 주소 받음
+01-01 06:35:22.882  8922  8922 I tube-log: 받기 끝 · 1.7초 기다림
+01-01 06:35:38.107  8922  8922 I tube-log: ♪ 두시탈출 컬투쇼 · 목록 바뀜
+01-01 06:35:38.111  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:35:38.605  8922  9284 I tube-log: 라디오 SBS 파워FM 주소 받음
+01-01 06:35:40.604  8922  8922 I tube-log: 받기 끝 · 2.4초 기다림
+01-01 06:35:58.105  8922  8922 I tube-log: ♪ tbn 차차차 (대구) · 목록 바뀜
+01-01 06:35:58.106  8922  9284 I tube-log: 라디오 TBN 대구 교통방송 주소 받음
+01-01 06:35:58.109  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:35:59.948  8922  8922 I tube-log: 받기 끝 · 1.8초 기다림
+01-01 06:36:12.104  8922  8922 I tube-log: ♪ tbn 차차차 (경북) · 목록 바뀜
+01-01 06:36:12.105  8922  9272 I tube-log: 라디오 TBN 경북 교통방송 주소 받음
+01-01 06:36:12.111  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:12.686  8922  8922 I tube-log: 받기 끝 · 0.5초 기다림
+01-01 06:36:25.099  8922  8922 I tube-log: 라디오 즐겨찾기 뺌: TBN 경북 교통방송
+01-01 06:36:25.702  8922  8922 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:36:28.100  8922  8922 I tube-log: ♪ 한동준의 FM POPS · 목록 바뀜
+01-01 06:36:28.105  8922  9272 I tube-log: 라디오 CBS 음악FM 주소 받음
+01-01 06:36:28.106  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:31.490  8922  8922 I tube-log: 받기 끝 · 3.3초 기다림
+01-01 06:36:40.114  8922  8922 I tube-log: 라디오 지금 방송: 한동준의 FM POPS · 🎵 곡을 찾는 중이에요…
+01-01 06:36:41.037  8922  8922 I tube-log: 라디오 곡 찾음: radio:cbs-mfm · Travellin' · The Jeremy Spencer Band
+01-01 06:36:41.040  8922  8922 I tube-log: 라디오 지금 방송: Travellin' · The Jeremy Spencer Band · 한동준의 FM POPS
+01-01 06:37:12.105  8922  8922 I tube-log: ♪ 지금 이 사람 · 목록 바뀜
+01-01 06:37:12.110  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:37:13.363  8922  9272 I tube-log: 라디오 KBS 1라디오 주소 받음
+01-01 06:37:14.474  8922  8922 I tube-log: 받기 끝 · 2.3초 기다림
+01-01 06:37:56.107  8922  8922 I tube-log: ♪ 두시의 데이트 안영미입니다 · 목록 바뀜
+01-01 06:37:56.112  8922  8922 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:37:57.245  8922  9272 I tube-log: 라디오 MBC FM4U 주소 받음
+01-01 06:37:58.545  8922  8922 I tube-log: 라디오 지금 곡: mbc-fm4u · NANSEN · 송소희
+01-01 06:37:58.548  8922  8922 I tube-log: 라디오 지금 방송: NANSEN · 송소희 · 두시의 데이트 안영미입니다
+01-01 06:37:59.423  8922  8922 I tube-log: 받기 끝 · 3.3초 기다림
+01-01 06:38:40.104  8922  8922 I tube-log: ⏸ 멈춤 0:05 · 알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼
+01-01 06:38:40.117  8922  8922 I tube-log: 라디오 지금 방송: 두시의 데이트 안영미입니다 · MBC FM4U · 14:00~16:00
+01-01 06:39:28.795  8922  8922 I tube-log: ♪ 한동준의 FM POPS · 목록 바뀜
+01-01 06:39:28.803  8922  9284 I tube-log: 라디오 CBS 음악FM 주소 받음
+01-01 06:39:28.808  8922  8922 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166 ← Mq.playAt$default:7 ← Mq.start$default:169
+01-01 06:39:47.993  8922  8922 I tube-log: 라디오 지금 방송: 한동준의 FM POPS · 🎵 곡을 찾는 중이에요…
+01-01 06:39:48.691  8922  8922 I tube-log: 라디오 곡 찾음: radio:cbs-mfm · Travellin' · The Jeremy Spencer Band
+01-01 06:39:48.694  8922  8922 I tube-log: 라디오 지금 방송: Travellin' · The Jeremy Spencer Band · 한동준의 FM POPS
+01-01 06:40:03.293  8922  8922 I tube-log: ⏸ 멈춤 0:12 · 알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼
+01-01 06:40:04.781 10323 10336 I tube-log: 앱 시작 · 0.2.5.76
+01-01 06:40:04.783 10323 10336 I tube-log: 지난번 앱 꺼짐 01-01 06:40:04 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 10292
+01-01 06:40:48.350 10323 10475 I tube-log: 주변 음악 못 찾음
+01-01 06:41:15.770 10323 10416 I tube-log: 업데이트 설치 맡김 0.2.5.77 (쉴 때) — 곧 앱이 바뀌며 꺼짐
+01-01 06:41:16.317 10595 10609 I tube-log: 앱 시작 · 0.2.5.77
+01-01 06:41:16.334 10595 10609 I tube-log: 지난번 앱 꺼짐 01-01 06:41:16 · 앱 업데이트 · 그때 쉬는 중 · stop com.featherx.music due to installPackageLI
