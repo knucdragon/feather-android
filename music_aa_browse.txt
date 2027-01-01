@@ -1,0 +1,300 @@
+01-01 06:25:19.619  6574  6574 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:25:19.905  6574  6574 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:25:21.407  6574  6574 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:25:21.409  6574  6574 I tube-log: ♪ - · 목록 바뀜
+01-01 06:25:22.455  6574  6805 D tube-resolve:   노래 10개 중 0 (60) 제목 0.00 가수 1.00 길이 212s(25) 감점 0
+01-01 06:25:22.455  6574  6805 D tube-resolve: 퇴사할게여 (Narr. 기안84) 소연 (SOYEON) → nxdxwZztGj0 I’m gonna TOESA (Narr. KIAN84) / SOYEON (212s) 1044ms
+01-01 06:25:22.457  6574  6574 I tube-log: ♪ 퇴사할게여 (Narr. 기안84) · 목록 바뀜
+01-01 06:25:22.460  6574  6574 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:25:22.762  6574  6574 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:25:24.262  6574  6574 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:25:24.264  6574  6574 I tube-log: ♪ - · 목록 바뀜
+01-01 06:25:25.199  6574  6805 D tube-resolve:   노래 10개 중 0 (60) 제목 0.00 가수 1.00 길이 197s(25) 감점 0
+01-01 06:25:25.199  6574  6805 D tube-resolve: 생각을 멈추다 보면 최유리 → jWYFI10cZfw When I stop thinking / 최유리 (197s) 933ms
+01-01 06:25:25.203  6574  6574 I tube-log: ♪ 생각을 멈추다 보면 · 목록 바뀜
+01-01 06:25:25.205  6574  6574 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:25:25.515  6574  6574 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:25:27.015  6574  6574 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:27:42.007  8177  8190 I tube-log: 앱 시작 · 0.2.5.76
+01-01 06:27:42.011  8177  8190 I tube-log: 지난번 앱 꺼짐 01-01 06:27:40 · 사용자가 끔(강제 종료·최근 앱 지우기) · 그때 화면에 보이는 중 · [FORCE STOP] stop com.featherx.music due to from pid 8162
+01-01 06:28:33.472  8177  8177 I tube-log: 키즈 모드 켬
+01-01 06:28:34.236  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:29:32.393  8177  8476 D tube-resolve:   노래 10개 중 0 (77) 제목 0.72 가수 0.95 길이 51s(5) 감점 0
+01-01 06:29:32.393  8177  8476 D tube-resolve: 상어 가족 핑크퐁 → uFV5uyuycQI 상어 가족 어디 숨었나 / Pinkfong 한국어 (51s) 520ms
+01-01 06:29:32.397  8177  8177 I tube-log: ♪ 상어 가족 · 목록 바뀜
+01-01 06:29:32.403  8177  8177 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166
+01-01 06:29:32.883  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:29:34.385  8177  8177 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:29:34.388  8177  8177 I tube-log: ♪ - · 목록 바뀜
+01-01 06:29:34.831  8177  8476 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 193s(5) 감점 0
+01-01 06:29:34.831  8177  8476 D tube-resolve: Steal The Show (From "Elemental") LAUV → SzQG_qK4LVo Steal The Show / Lauv (193s) 439ms
+01-01 06:29:34.834  8177  8177 I tube-log: ♪ Steal The Show (From "El · 목록 바뀜
+01-01 06:29:34.841  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:29:34.983  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:29:36.484  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:29:36.488  8177  8177 I tube-log: ♪ - · 목록 바뀜
+01-01 06:29:36.925  8177  8476 D tube-resolve:   노래 10개 중 0 (95) 제목 1.00 가수 1.00 길이 128s(5) 감점 0
+01-01 06:29:36.925  8177  8476 D tube-resolve: 바나나차차 뽀로로 → cyJgx5kFAfI 바나나차차 (BANANA CHACHA) /  뽀로로 (Pororo the Little Penguin) (128s) 432ms
+01-01 06:29:36.928  8177  8177 I tube-log: ♪ 바나나차차 · 목록 바뀜
+01-01 06:29:36.930  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:29:37.424  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:29:38.925  8177  8177 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+01-01 06:30:05.419  8177  8177 I tube-log: 키즈 모드 끔
+01-01 06:30:11.790  8177  8177 I tube-log: 키즈 모드 켬
+01-01 06:30:40.033  8177  8177 I tube-log: 오토 순위: 바나나차차 → 멜론 동요 4위 · 지니 동요 1위
+01-01 06:30:40.612  8177  8177 I tube-log: 오토 버튼 좋아요 · 싫어요 · 가사 보기 · 키즈 모드 끄기 → 세션 [좋아요, 싫어요, 가사 보기, 키즈 모드 끄기]
+01-01 06:30:43.676  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:30:49.690  8177  8177 I tube-log: 키즈 모드 끔
+01-01 06:31:06.100  8177  8177 I tube-log: 라디오 즐겨찾기 넣음: TBN 대구 교통방송
+01-01 06:31:10.722  8177  8177 I tube-log: 라디오 즐겨찾기 넣음: TBN 경북 교통방송
+01-01 06:31:15.364  8177  8177 I tube-log: ♪ tbn 차차차 (대구) · 목록 바뀜
+01-01 06:31:15.366  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:31:15.385  8177  8476 I tube-log: 라디오 TBN 대구 교통방송 주소 받음
+01-01 06:31:17.020  8177  8177 I tube-log: 받기 끝 · 1.6초 기다림
+01-01 06:31:30.700  8177  8177 I tube-log: ⏸ 멈춤 0:14 · 알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼
+01-01 06:31:33.541  8177  8177 I tube-log: 오토 버튼 즐겨찾기 빼기 · 곡 찾기 · 키즈 모드 켜기 → 세션 [즐겨찾기 빼기, 곡 찾기, 키즈 모드 켜기]
+01-01 06:31:34.975  8177  8177 I tube-log: 오토 가사 켬
+01-01 06:31:34.981  8177  8177 I tube-log: ♪ Never_Gonna_Give_You_Up · 목록 바뀜
+01-01 06:31:34.993  8177  8177 I tube-log: ▶ 재생 0:00 · 앱 · Mq.playAt:166 ← Mq.playAt$default:7 ← Mq.start$default:169
+01-01 06:31:35.203  8177  8177 I tube-log: 오토 순위: Never_Gonna_Give_You_Up → 100위 밖
+01-01 06:31:35.649  8177  8177 I tube-log: 오토 버튼 좋아요 · 싫어요 · 가사 끄기 · 키즈 모드 켜기 → 세션 [좋아요, 싫어요, 가사 끄기, 키즈 모드 켜기]
+01-01 06:31:37.192  8177  8177 I tube-log: 오토 가사: Never_Gonna_Give_You_Up → 시간 맞춘 가사 없음
+01-01 06:31:37.541  8177  9065 I tube-log: 재생 주소 거절(403) → 새 주소로 바꿔 이어 받음 (1/5)
+01-01 06:33:25.003  8177  8177 I tube-log: 오토 가사 끔
+01-01 06:33:28.617  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:33:28.792  9199  9199 I tube-browse: 연결됨 root=root
+01-01 06:33:28.800  9199  9199 I tube-browse: 탭 받음 #1: 🏠 홈 | 📻 라디오 | 📚 보관함 | 🧸 키즈 모드 | 
+01-01 06:33:32.803  9199  9199 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+01-01 06:33:34.803  9199  9199 I tube-browse: 누름: mode:kids (1)
+01-01 06:33:34.806  8177  8177 I tube-log: 키즈 모드 켬
+01-01 06:33:34.827  9199  9199 I tube-browse: 탭 받음 #2: 🏠 동요 홈 | 🏆 동요 차트 | 📚 보관함 | 🎵 일반 모드 | 
+01-01 06:33:34.828  9199  9199 I tube-browse: 키즈 탭 안: mode:kids=🎵 키즈 모드 끄기 | 
+01-01 06:33:34.832  8177  8177 I tube-log: ♪ 상어 가족 · 목록 바뀜
+01-01 06:33:34.836  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:35.086  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:33:36.589  8177  8177 I tube-log: 알림: 유튜브가 막은 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:36.591  8177  8177 I tube-log: ♪ - · 목록 바뀜
+01-01 06:33:36.597  8177  8177 I tube-log: ♪ Steal The Show (From "El · 목록 바뀜
+01-01 06:33:36.604  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:36.728  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:33:38.229  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:33:38.231  8177  8177 I tube-log: ♪ - · 목록 바뀜
+01-01 06:33:38.238  8177  8177 I tube-log: ♪ 바나나차차 · 목록 바뀜
+01-01 06:33:38.240  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:33:38.496  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← Yt$Blocked: 두 통로 모두 막힘 · Got error UNPLAYABLE: "This video is not availa ← ContentNotAvailableException: Got error UNPLAYABLE: "This video is not available"
+01-01 06:33:39.998  8177  8177 I tube-log: 알림: 유튜브가 이 곡들 재생을 막고 있어요. 잠시 뒤 다시 해 주세요
+01-01 06:33:57.833  9199  9199 I tube-browse: 켠 뒤: 상태=7 Source error 곡=바나나차차 부제=뽀로로 그림=https://cdnimg.melon.co.kr/cm/album/images/102/69/480/10269480_500.jpg%3F574eb4be1a41401fa4f792edf107f204/melon/resize/720/quality/80/optimize 위치=0초 버튼=[] 탭 받은 횟수=2
+01-01 06:34:02.807  9199  9199 I tube-browse: 누름: mode:kids (2)
+01-01 06:34:02.809  8177  8177 I tube-log: 키즈 모드 끔
+01-01 06:34:02.824  9199  9199 I tube-browse: 탭 받음 #3: 🏠 홈 | 📻 라디오 | 📚 보관함 | 🧸 키즈 모드 | 
+01-01 06:34:02.824  9199  9199 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+01-01 06:34:02.833  8177  8177 I tube-log: ♪ [MV] IU(아이유) _ Blueming( · 목록 바뀜
+01-01 06:34:02.836  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:02.991  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:04.493  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:04.497  8177  8177 I tube-log: ♪ [달의 연인 - 보보경심 려 OST Part · 목록 바뀜
+01-01 06:34:04.502  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:04.621  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:06.123  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:06.128  8177  8177 I tube-log: ♪ NewJeans (뉴진스) 'OMG' Off · 목록 바뀜
+01-01 06:34:06.134  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:06.276  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:07.778  8177  8177 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:34:22.825  9199  9199 I tube-browse: 끈 뒤: 상태=7 Source error 곡=NewJeans (뉴진스) 'OMG' Official MV (Performance ver.1) 부제=HYBE LABELS 그림=https://i.ytimg.com/vi/sVTy_wmn5SU/hq720.jpg&f=https://i.ytimg.com/vi/sVTy_wmn5SU/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:23.803  9199  9199 I tube-browse: 누름: 좋아요 버튼
+01-01 06:34:23.814  8177  8177 I tube-log: 오토 좋아요: NewJeans (뉴진스) 'OMG' Official MV (Performance ver.1)
+01-01 06:34:24.417  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:24.652  8177  8177 I tube-log: 좋아요 → 비슷한 곡 3곡 다음에: NewJeans (뉴진스) 'Ditt · NewJeans (뉴진스) 'Hype · NewJeans (뉴진스) 'Atte
+01-01 06:34:25.807  9199  9199 I tube-browse: 좋아요 뒤: 상태=7 Source error 곡=NewJeans (뉴진스) 'OMG' Official MV (Performance ver.1) 부제=HYBE LABELS 그림=https://i.ytimg.com/vi/sVTy_wmn5SU/hq720.jpg&f=https://i.ytimg.com/vi/sVTy_wmn5SU/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:26.803  9199  9199 I tube-browse: 누름: 싫어요 버튼
+01-01 06:34:26.812  8177  8177 I tube-log: 싫어요: NewJeans (뉴진스) 'OMG' Official MV (Performance ver.1) · HYBE LABELS (가수도 추천에서 뺌)
+01-01 06:34:26.819  8177  8177 I tube-log: ♪ NewJeans (뉴진스) 'Ditto' P · 목록 바뀜
+01-01 06:34:26.824  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:27.112  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:27.428  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:28.613  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:28.617  8177  8177 I tube-log: ♪ IU 'Dear my crazy soulma · 목록 바뀜
+01-01 06:34:28.620  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:28.880  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:29.321  9199  9199 I tube-browse: 싫어요 뒤: 상태=7 Source error 곡=IU 'Dear my crazy soulmate' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/RdUV9Ms5GM4/hq720.jpg&f=https://i.ytimg.com/vi/RdUV9Ms5GM4/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:30.383  8177  8177 I tube-log: 알림: 재생할 수 없는 곡이라 다음 곡으로 넘겼어요
+01-01 06:34:30.387  8177  8177 I tube-log: ♪ IU '이 별로부터(Unknown Plane · 목록 바뀜
+01-01 06:34:30.389  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:34:30.531  8177  8177 I tube-log: ⚠️ 오류 0:00 · ERROR_CODE_IO_UNSPECIFIED · IOException: YouTube probably temporarily blocked anonymous watch access  ← SignInConfirmNotBotException: YouTube probably temporarily blocked anonymous watch access 
+01-01 06:34:30.802  9199  9199 I tube-browse: 누름: 가사 보기 버튼
+01-01 06:34:30.804  8177  8177 I tube-log: 오토 가사 켬
+01-01 06:34:31.405  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:34:32.031  8177  8177 I tube-log: 알림: 재생하지 못했어요. 인터넷 연결을 확인해 주세요
+01-01 06:34:33.807  9199  9199 I tube-browse: 가사 켬 3초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:36.808  9199  9199 I tube-browse: 가사 켬 6초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:39.807  9199  9199 I tube-browse: 가사 켬 9초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:42.809  9199  9199 I tube-browse: 가사 켬 12초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:45.808  9199  9199 I tube-browse: 가사 켬 15초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:48.808  9199  9199 I tube-browse: 가사 켬 18초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:51.807  9199  9199 I tube-browse: 가사 켬 21초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:54.808  9199  9199 I tube-browse: 가사 켬 24초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:34:57.807  9199  9199 I tube-browse: 가사 켬 27초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:00.807  9199  9199 I tube-browse: 가사 켬 30초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:03.808  9199  9199 I tube-browse: 가사 켬 33초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:06.807  9199  9199 I tube-browse: 가사 켬 36초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:09.807  9199  9199 I tube-browse: 가사 켬 39초: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:11.804  9199  9199 I tube-browse: 누름: 가사 끄기 버튼
+01-01 06:35:11.806  8177  8177 I tube-log: 오토 가사 끔
+01-01 06:35:12.408  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:35:13.806  9199  9199 I tube-browse: 가사 끈 뒤: 상태=7 Source error 곡=IU '이 별로부터(Unknown Planet)' MV 부제=이지금 [IU Official] 그림=https://i.ytimg.com/vi/nP1xjFX86Po/hq720.jpg&f=https://i.ytimg.com/vi/nP1xjFX86Po/hqdefault.jpg 위치=0초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:15.808  9199  9199 I tube-browse: m_radio 안 7개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:35:17.810  9199  9199 I tube-browse: rg:0 안 13개: radio:tbn-daegu=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:tbn-gyeongin=TBN 경인 교통방송(tbn 차차차 (경인))[그림] | radio:tbn-busan=TBN 부산 교통방송(빵빵한 2시)[그림] | radio:tbn-ulsan=TBN 울산 교통방송(tbn 차차차 (울산))[그림] | radio:tbn-gyeongnam=TBN 경남 교통방송(tbn 차차차 (경남))[그림] | radio:tbn-gwangju=TBN 광주 교통방송(교통 정보 · 음악)[그림] | radio:tbn-jeonbuk=TBN 전북 교통방송(tbn 차차차 (전북))[그림] | radio:tbn-daejeon=TBN 대전 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-chungbuk=TBN 충북 교통방송(tbn 차차차(충북))[그림] | radio:tbn-chungnam=TBN 충남 교통방송(교통 정보 · 음악)[그림] | radio:tbn-gangwon=TBN 강원 교통방송(교통 정보 · 음악)[그림] | radio:tbn-jeju=TBN 제주 교통방송(교통 정보 · 음악)[그림] | 
+01-01 06:35:18.808  9199  9199 I tube-browse: rg:1 안 6개: radio:kbs-1r=KBS 1라디오(지금 이 사람)[그림] | radio:kbs-2r=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1fm=KBS 1FM(명연주 명음반)[그림] | radio:kbs-2fm=KBS 2FM 쿨FM(가비의 슈퍼라디오)[그림] | radio:kbs-3r=KBS 3라디오(세월따라 노래따라)[그림] | radio:kbs-hm=KBS 한민족방송(이산가족 이야기 '나의 살던 고향은')[그림] | 
+01-01 06:35:19.368  9199  9199 I tube-browse: m_radio 안 7개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:35:19.369  9199  9199 I tube-browse: rg:0 안 13개: radio:tbn-daegu=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:tbn-gyeongin=TBN 경인 교통방송(tbn 차차차 (경인))[그림] | radio:tbn-busan=TBN 부산 교통방송(빵빵한 2시)[그림] | radio:tbn-ulsan=TBN 울산 교통방송(tbn 차차차 (울산))[그림] | radio:tbn-gyeongnam=TBN 경남 교통방송(tbn 차차차 (경남))[그림] | radio:tbn-gwangju=TBN 광주 교통방송(교통 정보 · 음악)[그림] | radio:tbn-jeonbuk=TBN 전북 교통방송(tbn 차차차 (전북))[그림] | radio:tbn-daejeon=TBN 대전 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-chungbuk=TBN 충북 교통방송(tbn 차차차(충북))[그림] | radio:tbn-chungnam=TBN 충남 교통방송(교통 정보 · 음악)[그림] | radio:tbn-gangwon=TBN 강원 교통방송(tbn 차차차 (강원))[그림] | radio:tbn-jeju=TBN 제주 교통방송(교통 정보 · 음악)[그림] | 
+01-01 06:35:19.370  9199  9199 I tube-browse: rg:1 안 6개: radio:kbs-1r=KBS 1라디오(지금 이 사람)[그림] | radio:kbs-2r=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1fm=KBS 1FM(명연주 명음반)[그림] | radio:kbs-2fm=KBS 2FM 쿨FM(가비의 슈퍼라디오)[그림] | radio:kbs-3r=KBS 3라디오(세월따라 노래따라)[그림] | radio:kbs-hm=KBS 한민족방송(이산가족 이야기 '나의 살던 고향은')[그림] | 
+01-01 06:35:19.491  9199  9199 I tube-browse: m_radio 안 7개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:35:19.492  9199  9199 I tube-browse: rg:0 안 13개: radio:tbn-daegu=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:tbn-gyeongin=TBN 경인 교통방송(tbn 차차차 (경인))[그림] | radio:tbn-busan=TBN 부산 교통방송(빵빵한 2시)[그림] | radio:tbn-ulsan=TBN 울산 교통방송(tbn 차차차 (울산))[그림] | radio:tbn-gyeongnam=TBN 경남 교통방송(tbn 차차차 (경남))[그림] | radio:tbn-gwangju=TBN 광주 교통방송(tbn 차차차 (전남광주))[그림] | radio:tbn-jeonbuk=TBN 전북 교통방송(tbn 차차차 (전북))[그림] | radio:tbn-daejeon=TBN 대전 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-chungbuk=TBN 충북 교통방송(tbn 차차차(충북))[그림] | radio:tbn-chungnam=TBN 충남 교통방송(교통 정보 · 음악)[그림] | radio:tbn-gangwon=TBN 강원 교통방송(tbn 차차차 (강원))[그림] | radio:tbn-jeju=TBN 제주 교통방송(교통 정보 · 음악)[그림] | 
+01-01 06:35:19.492  9199  9199 I tube-browse: rg:1 안 6개: radio:kbs-1r=KBS 1라디오(지금 이 사람)[그림] | radio:kbs-2r=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1fm=KBS 1FM(명연주 명음반)[그림] | radio:kbs-2fm=KBS 2FM 쿨FM(가비의 슈퍼라디오)[그림] | radio:kbs-3r=KBS 3라디오(세월따라 노래따라)[그림] | radio:kbs-hm=KBS 한민족방송(이산가족 이야기 '나의 살던 고향은')[그림] | 
+01-01 06:35:19.530  9199  9199 I tube-browse: m_radio 안 7개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:35:19.530  9199  9199 I tube-browse: rg:1 안 6개: radio:kbs-1r=KBS 1라디오(지금 이 사람)[그림] | radio:kbs-2r=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1fm=KBS 1FM(명연주 명음반)[그림] | radio:kbs-2fm=KBS 2FM 쿨FM(가비의 슈퍼라디오)[그림] | radio:kbs-3r=KBS 3라디오(세월따라 노래따라)[그림] | radio:kbs-hm=KBS 한민족방송(이산가족 이야기 '나의 살던 고향은')[그림] | 
+01-01 06:35:19.531  9199  9199 I tube-browse: rg:0 안 13개: radio:tbn-daegu=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:tbn-gyeongin=TBN 경인 교통방송(tbn 차차차 (경인))[그림] | radio:tbn-busan=TBN 부산 교통방송(빵빵한 2시)[그림] | radio:tbn-ulsan=TBN 울산 교통방송(tbn 차차차 (울산))[그림] | radio:tbn-gyeongnam=TBN 경남 교통방송(tbn 차차차 (경남))[그림] | radio:tbn-gwangju=TBN 광주 교통방송(tbn 차차차 (전남광주))[그림] | radio:tbn-jeonbuk=TBN 전북 교통방송(tbn 차차차 (전북))[그림] | radio:tbn-daejeon=TBN 대전 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-chungbuk=TBN 충북 교통방송(tbn 차차차(충북))[그림] | radio:tbn-chungnam=TBN 충남 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-gangwon=TBN 강원 교통방송(tbn 차차차 (강원))[그림] | radio:tbn-jeju=TBN 제주 교통방송(교통 정보 · 음악)[그림] | 
+01-01 06:35:19.836  9199  9199 I tube-browse: rg:1 안 6개: radio:kbs-1r=KBS 1라디오(지금 이 사람)[그림] | radio:kbs-2r=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1fm=KBS 1FM(명연주 명음반)[그림] | radio:kbs-2fm=KBS 2FM 쿨FM(가비의 슈퍼라디오)[그림] | radio:kbs-3r=KBS 3라디오(세월따라 노래따라)[그림] | radio:kbs-hm=KBS 한민족방송(이산가족 이야기 '나의 살던 고향은')[그림] | 
+01-01 06:35:19.837  9199  9199 I tube-browse: rg:0 안 13개: radio:tbn-daegu=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:tbn-gyeongin=TBN 경인 교통방송(tbn 차차차 (경인))[그림] | radio:tbn-busan=TBN 부산 교통방송(빵빵한 2시)[그림] | radio:tbn-ulsan=TBN 울산 교통방송(tbn 차차차 (울산))[그림] | radio:tbn-gyeongnam=TBN 경남 교통방송(tbn 차차차 (경남))[그림] | radio:tbn-gwangju=TBN 광주 교통방송(tbn 차차차 (전남광주))[그림] | radio:tbn-jeonbuk=TBN 전북 교통방송(tbn 차차차 (전북))[그림] | radio:tbn-daejeon=TBN 대전 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-chungbuk=TBN 충북 교통방송(tbn 차차차(충북))[그림] | radio:tbn-chungnam=TBN 충남 교통방송(tbn 차차차 (대전))[그림] | radio:tbn-gangwon=TBN 강원 교통방송(tbn 차차차 (강원))[그림] | radio:tbn-jeju=TBN 제주 교통방송(tbn 차차차(제주))[그림] | 
+01-01 06:35:19.837  9199  9199 I tube-browse: m_radio 안 7개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:35:20.806  9199  9199 I tube-browse: 누름: radio:kbs-1r
+01-01 06:35:20.811  8177  8177 I tube-log: ♪ 지금 이 사람 · 목록 바뀜
+01-01 06:35:20.817  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:35:21.580  8177  8476 I tube-log: 라디오 KBS 1라디오 주소 받음
+01-01 06:35:22.263  8177  8177 I tube-log: 받기 끝 · 1.4초 기다림
+01-01 06:35:30.815  9199  9199 I tube-browse: 라디오 10초: 상태=3 null 곡=지금 이 사람 부제=KBS 1라디오 · 15:30~15:58 그림=https://mediafactory.play.kbs.co.kr/upload/radioImage/Program/R2023-0184_1740636435299.R2023-0184.jpeg&f=radio-art:kbs-1r 위치=9초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:40.817  9199  9199 I tube-browse: 라디오 20초: 상태=3 null 곡=지금 이 사람 부제=KBS 1라디오 · 15:30~15:58 그림=https://mediafactory.play.kbs.co.kr/upload/radioImage/Program/R2023-0184_1740636435299.R2023-0184.jpeg&f=radio-art:kbs-1r 위치=3초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:42.807  9199  9199 I tube-browse: 누름: 다음 방송
+01-01 06:35:42.814  8177  8177 I tube-log: ♪ 은가은의 빛나는 트로트 · 목록 바뀜
+01-01 06:35:42.817  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:35:43.367  8177  8482 I tube-log: 라디오 KBS 2라디오 해피FM 주소 받음
+01-01 06:35:44.356  8177  8177 I tube-log: 받기 끝 · 1.5초 기다림
+01-01 06:35:57.821  9199  9199 I tube-browse: 다음 방송: 상태=3 null 곡=은가은의 빛나는 트로트 부제=KBS 2라디오 해피FM · 15:00~16:00 그림=https://programres.kbs.co.kr/r2024-0030/2024/3/20/1710914667318_511393.jpg&f=radio-art:kbs-2r 위치=10초 버튼=[] 탭 받은 횟수=3
+01-01 06:35:59.807  9199  9199 I tube-browse: 말로 찾기: SBS 파워FM 틀어 줘
+01-01 06:35:59.816  8177  8177 I tube-log: ♪ 두시탈출 컬투쇼 · 목록 바뀜
+01-01 06:35:59.818  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:00.245  8177  8482 I tube-log: 라디오 SBS 파워FM 주소 받음
+01-01 06:36:01.946  8177  8177 I tube-log: 받기 끝 · 2.1초 기다림
+01-01 06:36:15.821  9199  9199 I tube-browse: 말로 찾은 방송: 상태=3 null 곡=두시탈출 컬투쇼 부제=SBS 파워FM · 14:00~16:00 그림=https://image.cloud.sbs.co.kr/2022/10/30/xm61667141037022.png&f=radio-art:sbs-power 위치=14초 버튼=[] 탭 받은 횟수=3
+01-01 06:36:17.811  9199  9199 I tube-browse: m_radio 안 10개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@fav=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:sbs-power@recent=SBS 파워FM(두시탈출 컬투쇼)[그림] | radio:kbs-2r@recent=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:36:19.807  9199  9199 I tube-browse: 누름: radio:tbn-daegu@fav (즐겨찾기 칸)
+01-01 06:36:19.813  8177  8177 I tube-log: ♪ tbn 차차차 (대구) · 목록 바뀜
+01-01 06:36:19.817  8177  8482 I tube-log: 라디오 TBN 대구 교통방송 주소 받음
+01-01 06:36:19.820  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:21.376  8177  8177 I tube-log: 받기 끝 · 1.5초 기다림
+01-01 06:36:31.814  9199  9199 I tube-browse: 즐겨찾기 칸: 상태=3 null 곡=tbn 차차차 (대구) 부제=TBN 대구 교통방송 · 14:05~15:55 그림=radio-art:tbn-daegu 위치=21초 버튼=[] 탭 받은 횟수=3
+01-01 06:36:33.807  9199  9199 I tube-browse: 누름: 다음 (즐겨찾기끼리)
+01-01 06:36:33.817  8177  8177 I tube-log: ♪ tbn 차차차 (경북) · 목록 바뀜
+01-01 06:36:33.819  8177  8476 I tube-log: 라디오 TBN 경북 교통방송 주소 받음
+01-01 06:36:33.829  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:34.451  8177  8177 I tube-log: 받기 끝 · 0.6초 기다림
+01-01 06:36:45.818  9199  9199 I tube-browse: 즐겨찾기 다음: 상태=3 null 곡=tbn 차차차 (경북) 부제=TBN 경북 교통방송 · 14:05~15:55 그림=radio-art:tbn-kyungbuk 위치=22초 버튼=[] 탭 받은 횟수=3
+01-01 06:36:46.806  9199  9199 I tube-browse: 누름: 즐겨찾기 버튼 (라디오)
+01-01 06:36:46.808  8177  8177 I tube-log: 라디오 즐겨찾기 뺌: TBN 경북 교통방송
+01-01 06:36:46.810  9199  9199 I tube-browse: 탭 받음 #4: 🏠 홈 | 📻 라디오 | 📚 보관함 | 🧸 키즈 모드 | 
+01-01 06:36:46.812  9199  9199 I tube-browse: m_radio 안 10개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:sbs-power@recent=SBS 파워FM(두시탈출 컬투쇼)[그림] | radio:kbs-2r@recent=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:36:46.813  9199  9199 I tube-browse: m_radio 안 10개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:sbs-power@recent=SBS 파워FM(두시탈출 컬투쇼)[그림] | radio:kbs-2r@recent=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:36:46.813  9199  9199 I tube-browse: 키즈 탭 안: mode:kids=🧸 키즈 모드 켜기 | 
+01-01 06:36:47.410  8177  8177 I tube-log: 오토 버튼 없음 → 세션 []
+01-01 06:36:48.808  9199  9199 I tube-browse: 즐겨찾기 버튼 뒤: 상태=3 null 곡=tbn 차차차 (경북) 부제=TBN 경북 교통방송 · 14:05~15:55 그림=radio-art:tbn-kyungbuk 위치=15초 버튼=[] 탭 받은 횟수=4
+01-01 06:36:49.805  9199  9199 I tube-browse: 40초 듣기: radio:cbs-mfm
+01-01 06:36:49.808  8177  8177 I tube-log: ♪ 한동준의 FM POPS · 목록 바뀜
+01-01 06:36:49.815  8177  8476 I tube-log: 라디오 CBS 음악FM 주소 받음
+01-01 06:36:49.819  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:36:51.808  9199  9199 I tube-browse:   radio:cbs-mfm 2초: 상태=6 위치=10초
+01-01 06:36:51.817  8177  8177 I tube-log: 받기 끝 · 1.9초 기다림
+01-01 06:36:53.810  9199  9199 I tube-browse:   radio:cbs-mfm 4초: 상태=3 위치=11초
+01-01 06:36:55.809  9199  9199 I tube-browse:   radio:cbs-mfm 6초: 상태=3 위치=13초
+01-01 06:36:57.810  9199  9199 I tube-browse:   radio:cbs-mfm 8초: 상태=3 위치=15초
+01-01 06:36:59.809  9199  9199 I tube-browse:   radio:cbs-mfm 10초: 상태=3 위치=17초
+01-01 06:37:01.808  9199  9199 I tube-browse:   radio:cbs-mfm 12초: 상태=3 위치=19초
+01-01 06:37:01.823  8177  8177 I tube-log: 라디오 지금 방송: 한동준의 FM POPS · 🎵 곡을 찾는 중이에요…
+01-01 06:37:02.798  8177  8177 I tube-log: 라디오 곡 찾음: radio:cbs-mfm · Travellin' · The Jeremy Spencer Band
+01-01 06:37:02.801  8177  8177 I tube-log: 라디오 지금 방송: Travellin' · The Jeremy Spencer Band · 한동준의 FM POPS
+01-01 06:37:02.813  9199  9199 I tube-browse: m_radio 안 11개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:cbs-mfm@recent=CBS 음악FM(한동준의 FM POPS)[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:sbs-power@recent=SBS 파워FM(두시탈출 컬투쇼)[그림] | radio:kbs-2r@recent=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | m_onair=🎵 라디오·찾은 곡(1곡 · 방금 Travellin' · The Jeremy Spencer Band)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:37:02.814  9199  9199 I tube-browse: m_radio 안 11개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:cbs-mfm@recent=CBS 음악FM(한동준의 FM POPS)[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | radio:sbs-power@recent=SBS 파워FM(두시탈출 컬투쇼)[그림] | radio:kbs-2r@recent=KBS 2라디오 해피FM(은가은의 빛나는 트로트)[그림] | m_onair=🎵 라디오·찾은 곡(1곡 · 방금 Travellin' · The Jeremy Spencer Band)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:37:03.808  9199  9199 I tube-browse:   radio:cbs-mfm 14초: 상태=3 위치=21초
+01-01 06:37:03.810  9199  9199 I tube-browse:   radio:cbs-mfm 14초 지금 곡: 상태=3 null 곡=Travellin' 부제=The Jeremy Spencer Band · 한동준의 FM POPS 그림=https://is1-ssl.mzstatic.com/image/thumb/Music/54/54/b7/mzi.johcegrr.jpg/400x400cc.jpg&f=radio-art:cbs-mfm 위치=21초 버튼=[] 탭 받은 횟수=4
+01-01 06:37:05.810  9199  9199 I tube-browse:   radio:cbs-mfm 16초: 상태=3 위치=13초
+01-01 06:37:07.808  9199  9199 I tube-browse:   radio:cbs-mfm 18초: 상태=3 위치=15초
+01-01 06:37:09.809  9199  9199 I tube-browse:   radio:cbs-mfm 20초: 상태=3 위치=17초
+01-01 06:37:09.812  9199  9199 I tube-browse:   radio:cbs-mfm 20초 지금 곡: 상태=3 null 곡=Travellin' 부제=The Jeremy Spencer Band · 한동준의 FM POPS 그림=https://is1-ssl.mzstatic.com/image/thumb/Music/54/54/b7/mzi.johcegrr.jpg/400x400cc.jpg&f=radio-art:cbs-mfm 위치=17초 버튼=[] 탭 받은 횟수=4
+01-01 06:37:11.808  9199  9199 I tube-browse:   radio:cbs-mfm 22초: 상태=3 위치=19초
+01-01 06:37:13.808  9199  9199 I tube-browse:   radio:cbs-mfm 24초: 상태=3 위치=11초
+01-01 06:37:15.809  9199  9199 I tube-browse:   radio:cbs-mfm 26초: 상태=3 위치=13초
+01-01 06:37:17.809  9199  9199 I tube-browse:   radio:cbs-mfm 28초: 상태=3 위치=15초
+01-01 06:37:19.810  9199  9199 I tube-browse:   radio:cbs-mfm 30초: 상태=3 위치=17초
+01-01 06:37:21.808  9199  9199 I tube-browse:   radio:cbs-mfm 32초: 상태=3 위치=19초
+01-01 06:37:23.808  9199  9199 I tube-browse:   radio:cbs-mfm 34초: 상태=3 위치=11초
+01-01 06:37:25.808  9199  9199 I tube-browse:   radio:cbs-mfm 36초: 상태=3 위치=13초
+01-01 06:37:27.810  9199  9199 I tube-browse:   radio:cbs-mfm 38초: 상태=3 위치=15초
+01-01 06:37:29.809  9199  9199 I tube-browse:   radio:cbs-mfm 40초: 상태=3 위치=17초
+01-01 06:37:29.812  9199  9199 I tube-browse:   radio:cbs-mfm 40초 지금 곡: 상태=3 null 곡=Travellin' 부제=The Jeremy Spencer Band · 한동준의 FM POPS 그림=https://is1-ssl.mzstatic.com/image/thumb/Music/54/54/b7/mzi.johcegrr.jpg/400x400cc.jpg&f=radio-art:cbs-mfm 위치=17초 버튼=[] 탭 받은 횟수=4
+01-01 06:37:29.812  9199  9199 I tube-browse: 40초 듣기 끝 radio:cbs-mfm: 시작 6초 뒤부터 재생 아닌 순간 0번
+01-01 06:37:33.807  9199  9199 I tube-browse: 40초 듣기: radio:kbs-1r
+01-01 06:37:33.817  8177  8177 I tube-log: ♪ 지금 이 사람 · 목록 바뀜
+01-01 06:37:33.824  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:37:35.029  8177  8476 I tube-log: 라디오 KBS 1라디오 주소 받음
+01-01 06:37:35.812  9199  9199 I tube-browse:   radio:kbs-1r 2초: 상태=6 위치=0초
+01-01 06:37:36.562  8177  8177 I tube-log: 받기 끝 · 2.7초 기다림
+01-01 06:37:37.809  9199  9199 I tube-browse:   radio:kbs-1r 4초: 상태=3 위치=6초
+01-01 06:37:39.811  9199  9199 I tube-browse:   radio:kbs-1r 6초: 상태=3 위치=4초
+01-01 06:37:41.811  9199  9199 I tube-browse:   radio:kbs-1r 8초: 상태=3 위치=6초
+01-01 06:37:43.811  9199  9199 I tube-browse:   radio:kbs-1r 10초: 상태=3 위치=8초
+01-01 06:37:45.811  9199  9199 I tube-browse:   radio:kbs-1r 12초: 상태=3 위치=6초
+01-01 06:37:47.810  9199  9199 I tube-browse:   radio:kbs-1r 14초: 상태=3 위치=8초
+01-01 06:37:47.812  9199  9199 I tube-browse:   radio:kbs-1r 14초 지금 곡: 상태=3 null 곡=지금 이 사람 부제=KBS 1라디오 · 15:30~15:58 그림=https://mediafactory.play.kbs.co.kr/upload/radioImage/Program/R2023-0184_1740636435299.R2023-0184.jpeg&f=radio-art:kbs-1r 위치=8초 버튼=[] 탭 받은 횟수=4
+01-01 06:37:49.811  9199  9199 I tube-browse:   radio:kbs-1r 16초: 상태=3 위치=6초
+01-01 06:37:51.811  9199  9199 I tube-browse:   radio:kbs-1r 18초: 상태=3 위치=8초
+01-01 06:37:53.811  9199  9199 I tube-browse:   radio:kbs-1r 20초: 상태=3 위치=10초
+01-01 06:37:53.814  9199  9199 I tube-browse:   radio:kbs-1r 20초 지금 곡: 상태=3 null 곡=지금 이 사람 부제=KBS 1라디오 · 15:30~15:58 그림=https://mediafactory.play.kbs.co.kr/upload/radioImage/Program/R2023-0184_1740636435299.R2023-0184.jpeg&f=radio-art:kbs-1r 위치=10초 버튼=[] 탭 받은 횟수=4
+01-01 06:37:55.811  9199  9199 I tube-browse:   radio:kbs-1r 22초: 상태=3 위치=8초
+01-01 06:37:57.812  9199  9199 I tube-browse:   radio:kbs-1r 24초: 상태=3 위치=6초
+01-01 06:37:59.811  9199  9199 I tube-browse:   radio:kbs-1r 26초: 상태=3 위치=8초
+01-01 06:38:01.812  9199  9199 I tube-browse:   radio:kbs-1r 28초: 상태=3 위치=6초
+01-01 06:38:03.811  9199  9199 I tube-browse:   radio:kbs-1r 30초: 상태=3 위치=8초
+01-01 06:38:05.811  9199  9199 I tube-browse:   radio:kbs-1r 32초: 상태=3 위치=10초
+01-01 06:38:07.811  9199  9199 I tube-browse:   radio:kbs-1r 34초: 상태=3 위치=8초
+01-01 06:38:09.810  9199  9199 I tube-browse:   radio:kbs-1r 36초: 상태=3 위치=6초
+01-01 06:38:11.811  9199  9199 I tube-browse:   radio:kbs-1r 38초: 상태=3 위치=8초
+01-01 06:38:13.810  9199  9199 I tube-browse:   radio:kbs-1r 40초: 상태=3 위치=10초
+01-01 06:38:13.813  9199  9199 I tube-browse:   radio:kbs-1r 40초 지금 곡: 상태=3 null 곡=지금 이 사람 부제=KBS 1라디오 · 15:30~15:58 그림=https://mediafactory.play.kbs.co.kr/upload/radioImage/Program/R2023-0184_1740636435299.R2023-0184.jpeg&f=radio-art:kbs-1r 위치=10초 버튼=[] 탭 받은 횟수=4
+01-01 06:38:13.813  9199  9199 I tube-browse: 40초 듣기 끝 radio:kbs-1r: 시작 6초 뒤부터 재생 아닌 순간 0번
+01-01 06:38:17.807  9199  9199 I tube-browse: 40초 듣기: radio:mbc-fm4u
+01-01 06:38:17.815  8177  8177 I tube-log: ♪ 두시의 데이트 안영미입니다 · 목록 바뀜
+01-01 06:38:17.818  8177  8177 I tube-log: ⏳ 받는 중(버퍼링) 0:00
+01-01 06:38:18.848  8177  8476 I tube-log: 라디오 MBC FM4U 주소 받음
+01-01 06:38:19.811  9199  9199 I tube-browse:   radio:mbc-fm4u 2초: 상태=6 위치=0초
+01-01 06:38:19.829  8177  8177 I tube-log: 라디오 지금 곡: mbc-fm4u · NANSEN · 송소희
+01-01 06:38:19.832  8177  8177 I tube-log: 라디오 지금 방송: NANSEN · 송소희 · 두시의 데이트 안영미입니다
+01-01 06:38:19.838  9199  9199 I tube-browse: m_radio 안 11개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:mbc-fm4u@recent=MBC FM4U(두시의 데이트 안영미입니다)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | radio:cbs-mfm@recent=CBS 음악FM(한동준의 FM POPS)[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | m_onair=🎵 라디오·찾은 곡(2곡 · 방금 NANSEN · 송소희)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:38:19.840  9199  9199 I tube-browse: m_radio 안 11개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:mbc-fm4u@recent=MBC FM4U(두시의 데이트 안영미입니다)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | radio:cbs-mfm@recent=CBS 음악FM(한동준의 FM POPS)[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | m_onair=🎵 라디오·찾은 곡(2곡 · 방금 NANSEN · 송소희)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:38:21.569  8177  8177 I tube-log: 받기 끝 · 3.7초 기다림
+01-01 06:38:21.815  9199  9199 I tube-browse:   radio:mbc-fm4u 4초: 상태=3 위치=4초
+01-01 06:38:23.809  9199  9199 I tube-browse:   radio:mbc-fm4u 6초: 상태=3 위치=6초
+01-01 06:38:25.811  9199  9199 I tube-browse:   radio:mbc-fm4u 8초: 상태=3 위치=8초
+01-01 06:38:27.810  9199  9199 I tube-browse:   radio:mbc-fm4u 10초: 상태=3 위치=7초
+01-01 06:38:29.811  9199  9199 I tube-browse:   radio:mbc-fm4u 12초: 상태=3 위치=9초
+01-01 06:38:31.811  9199  9199 I tube-browse:   radio:mbc-fm4u 14초: 상태=3 위치=5초
+01-01 06:38:31.814  9199  9199 I tube-browse:   radio:mbc-fm4u 14초 지금 곡: 상태=3 null 곡=NANSEN 부제=송소희 · 두시의 데이트 안영미입니다 그림=https://img.imbc.com/adams/Program/20246/133620165908167676.jpg&f=radio-art:mbc-fm4u 위치=5초 버튼=[] 탭 받은 횟수=4
+01-01 06:38:33.815  9199  9199 I tube-browse:   radio:mbc-fm4u 16초: 상태=3 위치=4초
+01-01 06:38:35.811  9199  9199 I tube-browse:   radio:mbc-fm4u 18초: 상태=3 위치=6초
+01-01 06:38:37.812  9199  9199 I tube-browse:   radio:mbc-fm4u 20초: 상태=3 위치=8초
+01-01 06:38:37.814  9199  9199 I tube-browse:   radio:mbc-fm4u 20초 지금 곡: 상태=3 null 곡=NANSEN 부제=송소희 · 두시의 데이트 안영미입니다 그림=https://img.imbc.com/adams/Program/20246/133620165908167676.jpg&f=radio-art:mbc-fm4u 위치=8초 버튼=[] 탭 받은 횟수=4
+01-01 06:38:39.811  9199  9199 I tube-browse:   radio:mbc-fm4u 22초: 상태=3 위치=7초
+01-01 06:38:41.812  9199  9199 I tube-browse:   radio:mbc-fm4u 24초: 상태=3 위치=9초
+01-01 06:38:43.810  9199  9199 I tube-browse:   radio:mbc-fm4u 26초: 상태=3 위치=8초
+01-01 06:38:45.811  9199  9199 I tube-browse:   radio:mbc-fm4u 28초: 상태=3 위치=4초
+01-01 06:38:47.811  9199  9199 I tube-browse:   radio:mbc-fm4u 30초: 상태=3 위치=6초
+01-01 06:38:49.819  9199  9199 I tube-browse:   radio:mbc-fm4u 32초: 상태=3 위치=8초
+01-01 06:38:51.812  9199  9199 I tube-browse:   radio:mbc-fm4u 34초: 상태=3 위치=7초
+01-01 06:38:53.811  9199  9199 I tube-browse:   radio:mbc-fm4u 36초: 상태=3 위치=9초
+01-01 06:38:55.811  9199  9199 I tube-browse:   radio:mbc-fm4u 38초: 상태=3 위치=8초
+01-01 06:38:57.811  9199  9199 I tube-browse:   radio:mbc-fm4u 40초: 상태=3 위치=4초
+01-01 06:38:57.814  9199  9199 I tube-browse:   radio:mbc-fm4u 40초 지금 곡: 상태=3 null 곡=NANSEN 부제=송소희 · 두시의 데이트 안영미입니다 그림=https://img.imbc.com/adams/Program/20246/133620165908167676.jpg&f=radio-art:mbc-fm4u 위치=4초 버튼=[] 탭 받은 횟수=4
+01-01 06:38:57.814  9199  9199 I tube-browse: 40초 듣기 끝 radio:mbc-fm4u: 시작 6초 뒤부터 재생 아닌 순간 0번
+01-01 06:39:01.809  8177  8177 I tube-log: ⏸ 멈춤 0:05 · 알림·잠금화면·블루투스(이어폰·사운드바 버튼 포함)·오토 버튼
+01-01 06:39:01.812  9199  9199 I tube-browse: 멈춤: 상태=3 null 곡=NANSEN 부제=송소희 · 두시의 데이트 안영미입니다 그림=https://img.imbc.com/adams/Program/20246/133620165908167676.jpg&f=radio-art:mbc-fm4u 위치=8초 버튼=[] 탭 받은 횟수=4
+01-01 06:39:01.843  8177  8177 I tube-log: 라디오 지금 방송: 두시의 데이트 안영미입니다 · MBC FM4U · 14:00~16:00
+01-01 06:39:03.809  9199  9199 I tube-browse: m_radio 안 11개: radio:tbn-daegu@fav=TBN 대구 교통방송(tbn 차차차 (대구))[그림] | radio:mbc-fm4u@recent=MBC FM4U(두시의 데이트 안영미입니다)[그림] | radio:kbs-1r@recent=KBS 1라디오(지금 이 사람)[그림] | radio:cbs-mfm@recent=CBS 음악FM(한동준의 FM POPS)[그림] | radio:tbn-kyungbuk@recent=TBN 경북 교통방송(tbn 차차차 (경북))[그림] | m_onair=🎵 라디오·찾은 곡(2곡 · 방금 NANSEN · 송소희)[그림] | rg:0=🚗 교통방송(대구 · 경북 · 경인 …)[그림] | rg:1=📡 KBS(1라디오 · 해피FM · 클래식FM …)[그림] | rg:2=📡 MBC(표준FM · FM4U · 올댓뮤직 …)[그림] | rg:3=📡 SBS(파워FM · 러브FM · 고릴라M …)[그림] | rg:4=📻 그 밖의 방송(표준FM · 음악FM · 표준FM …)[그림] | 
+01-01 06:39:05.809  9199  9199 I tube-browse: m_onair 안 3개: shuffle:m_onair=🔀 섞어 듣기(2곡) | ?NANSEN 송소희=NANSEN(송소희)[그림] | ?Travellin' The Jeremy Spencer Band=Travellin'(The Jeremy Spencer Band)[그림] | 

@@ -1,0 +1,2 @@
+FAKEAA registered result=0
+FAKEAA sink ok

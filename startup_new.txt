@@ -1,0 +1,7 @@
+## new APK 6579379 bytes
+TotalTime: 873
+TotalTime: 853
+TotalTime: 873
+TotalTime: 790
+TotalTime: 778
+ TOTAL PSS: 29191 TOTAL RSS: 139244 TOTAL SWAP PSS: 313
